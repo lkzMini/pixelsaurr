@@ -25,7 +25,8 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
   - LibVLCSharp: sirve para reproducir, pero da mal control cuadro a cuadro.
   - GStreamer: es pesado en Windows.
   - Exportar con las librerías: es mucho más código y tiene más fallas posibles.
-- **Pendiente (fase 0):** anotar la versión exacta de FFmpeg detectada y la versión de FFmpeg.AutoGen elegida.
+- **Versión detectada (fase 0, 2026-12-19):** Mint 22.3 trae FFmpeg **6.1.1** (libavcodec 60, libavformat 60, libavutil 58). Se elige **FFmpeg.AutoGen 6.1.0.1**, la última de la serie 6.1. Lo verifica el test `FFmpegLibrariesTests`, que carga las `.so` del sistema y compara la versión mayor con `ffmpeg.LIBAVCODEC_VERSION_MAJOR`.
+- **Pendiente para Fedora y Windows (decidir antes de la fase 4):** FFmpeg.AutoGen ata el código a una sola versión mayor de FFmpeg. Fedora trae FFmpeg 7 o posterior, y en Windows las builds LGPL actuales son 8.1 y 9.1 (BtbN ya no publica 6.1). Opciones a evaluar: (a) aislar el uso de FFmpeg.AutoGen detrás de una interfaz pequeña en `Lienzo.Media` y compilar un backend por versión mayor; (b) en Windows llevar nuestras propias DLL 6.1 (compiladas como LGPL); (c) subir todo a una versión nueva y en Mint usar un FFmpeg distinto del sistema. Por ahora se aplica (a) en lo posible: todo el acceso a FFmpeg queda concentrado en `Lienzo.Media`.
 
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 
@@ -36,26 +37,61 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
 
 ## D-004 — Licencias
 
-- **Fecha:** 2026-12-19
-- **Estado:** a completar en la fase 0.
-- **A documentar:**
-  - Licencia de cada paquete NuGet.
-  - FFmpeg: LGPL si se enlaza dinámicamente con una build LGPL. Las builds de las distros pueden ser GPL (por libx264 y otras), lo que importa si algún día se redistribuyen los binarios.
-  - Magick.NET (Apache 2.0) y el ImageMagick que trae.
+- **Fecha:** 2026-12-19 (completada en la fase 0)
+- **Decisión:** todas las dependencias son MIT, Apache 2.0, BSD o LGPL enlazada dinámicamente. Ninguna obliga a abrir el código de Lienzo mientras no se redistribuyan binarios GPL junto con la app.
+- **Detalle por dependencia:**
+  - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent: **MIT**. Avalonia.Fonts.Inter incluye la fuente Inter (**SIL OFL 1.1**: se puede redistribuir, no se puede vender sola).
+  - CommunityToolkit.Mvvm: **MIT**.
+  - SkiaSharp: **MIT**; el Skia nativo es **BSD-3**.
+  - Svg.Skia: **MIT**.
+  - Magick.NET-Q8-AnyCPU: **Apache 2.0**. Trae ImageMagick nativo (licencia ImageMagick, compatible con Apache 2.0) con sus delegates compilados adentro (libheif, libraw, libjxl, libwebp, etc., cada uno con su licencia: varias LGPL). Antes de publicar un paquete hay que copiar el aviso de licencias de Magick.Native a `docs/` o al instalador.
+  - FFmpeg.AutoGen: **LGPL 3.0**. Es un ensamblado aparte que se usa sin modificar, así que la app puede tener otra licencia.
+  - FFmpeg del sistema (Mint): la build de Ubuntu es **GPL** (`--enable-gpl`, libx264, libx265). Usarla en la máquina del usuario no tiene problema: no la redistribuimos. El ejecutable `ffmpeg` se lanza como proceso aparte (no es enlace). **Si algún día se redistribuyen las DLL o `.so` de FFmpeg** (Windows, AppImage), tienen que ser una build **LGPL** (sin libx264/libx265); el ffmpeg GPL se puede ofrecer como descarga separada o usar el que tenga instalado el usuario.
+  - Silk.NET.OpenAL: **MIT**. OpenAL Soft (sistema en Linux; `Silk.NET.OpenAL.Soft.Native` 1.23.1 en Windows, fase 5): **LGPL 2.0 o posterior**, enlazado dinámicamente.
+  - xUnit v3: **Apache 2.0**, solo para los tests (no se distribuye).
 
 ---
 
 ## Versiones de paquetes verificadas
 
-_Completar en la fase 0 con las versiones reales consultadas en NuGet._
+Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paquete>/index.json`). Las versiones se fijan una sola vez en `Directory.Packages.props` (gestión central de paquetes).
 
 | Paquete | Versión | Licencia | Verificado el |
 |---------|---------|----------|---------------|
-| Avalonia | | | |
-| CommunityToolkit.Mvvm | | | |
-| SkiaSharp | | | |
-| Magick.NET (variante Q8/Q16) | | | |
-| Svg.Skia | | | |
-| FFmpeg.AutoGen | | | |
-| Silk.NET.OpenAL (+ OpenAL Soft) | | | |
-| xUnit | | | |
+| Avalonia (+ Desktop, Themes.Fluent, Fonts.Inter) | 12.2.2 | MIT (Inter: OFL 1.1) | 2026-12-19 |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | 2026-12-19 |
+| SkiaSharp (+ NativeAssets.Linux) | **3.119.4** (la última es 4.159.0; ver D-005) | MIT | 2026-12-19 |
+| Magick.NET (variante **Q8**, AnyCPU) | 15.1.2 | Apache 2.0 | 2026-12-19 |
+| Svg.Skia | **5.1.1** (la última es 5.2.5; ver D-005) | MIT | 2026-12-19 |
+| FFmpeg.AutoGen | **6.1.0.1** (coincide con FFmpeg 6.1.1 del sistema) | LGPL 3.0 | 2026-12-19 |
+| Silk.NET.OpenAL (+ OpenAL Soft 1.23.1 del sistema) | 2.23.0 | MIT (OpenAL Soft: LGPL 2.0+) | 2026-12-19 |
+| xUnit (xunit.v3) | 4.0.4 | Apache 2.0 | 2026-12-19 |
+
+## D-005 — SkiaSharp fijado en la versión de Avalonia (3.119.4) y Svg.Skia 5.1.1
+
+- **Fecha:** 2026-12-19
+- **Decisión:** SkiaSharp queda fijado en **3.119.4**, la versión de la que depende `Avalonia.Skia` 12.2.2, con fijación transitiva activada. Svg.Skia se usa en la versión **5.1.1**, la última que depende de SkiaSharp 3.x (5.2.0 en adelante pide SkiaSharp 4.x).
+- **Por qué:** CLAUDE.md pide usar el mismo Skia que Avalonia, y SkiaSharp 4 cambia el binario nativo y la API. Mezclar versiones forzaría a Avalonia a correr con un SkiaSharp con el que no fue compilado. El test `Vector.Tests/EnvironmentTests` comprueba que Svg.Skia 5.1.1 renderiza con 3.119.4.
+- **Descartado:** SkiaSharp 4.159.0 con Svg.Skia 5.2.5 (rompe la compatibilidad con Avalonia 12.2.2).
+- **Revisar:** cuando salga una Avalonia que dependa de SkiaSharp 4, subir las dos juntas.
+
+## D-006 — Magick.NET en variante Q8
+
+- **Fecha:** 2026-12-19
+- **Decisión:** `Magick.NET-Q8-AnyCPU`.
+- **Por qué:** internamente se trabaja con `SKBitmap` de 8 bits por canal, así que la profundidad Q16 no se aprovecha. Q8 usa la mitad de memoria por píxel en Magick: con una foto de 24 MP y 12 GB de RAM, importa.
+- **Descartado:** Q16 y Q16-HDRI (el doble de memoria, sin beneficio con el pipeline de 8 bits). Si más adelante se quiere edición en 16 bits, habría que revisar esto junto con el formato interno.
+- **Comprobado:** Magick.NET lee HEIC pero **no lo escribe** (la spec tampoco pide exportar HEIC). Declara lectura de DNG, CR2 y NEF.
+
+## D-007 — Tests con xUnit v3 sobre Microsoft.Testing.Platform
+
+- **Fecha:** 2026-12-19
+- **Decisión:** xunit.v3 4.0.4, con el runner Microsoft.Testing.Platform activado en `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`). Se corre con `dotnet test --solution Lienzo.sln` (o `./build.sh test`).
+- **Por qué:** el SDK de .NET 10 ya no permite el modo VSTest con los paquetes actuales de xUnit v3 (`dotnet test` falla con "Testing with VSTest target is no longer supported"). Con MTP no hacen falta `Microsoft.NET.Test.Sdk` ni `xunit.runner.visualstudio`.
+- **Descartado:** xUnit 2.9.3 (en mantenimiento, la línea nueva es v3).
+
+## D-008 — Configuración común de compilación
+
+- **Fecha:** 2026-12-19
+- **Decisión:** `Directory.Build.props` fija net10.0, `Nullable`, analizadores `latest-recommended`, estilo de código en la compilación y **warnings como errores**. `Directory.Packages.props` centraliza las versiones de NuGet. `global.json` fija el SDK 10.0.1xx con `rollForward: latestFeature`.
+- **Por qué:** arrancar con cero warnings es mucho más barato que limpiarlos después, y las versiones en un solo lugar evitan mezclas como la de D-005.

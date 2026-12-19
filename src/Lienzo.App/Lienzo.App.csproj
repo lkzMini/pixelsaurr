@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>lienzo</AssemblyName>
+    <RootNamespace>Lienzo.App</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Lienzo.Core\Lienzo.Core.csproj" />
+    <ProjectReference Include="..\Lienzo.Imaging\Lienzo.Imaging.csproj" />
+    <ProjectReference Include="..\Lienzo.Vector\Lienzo.Vector.csproj" />
+    <ProjectReference Include="..\Lienzo.Media\Lienzo.Media.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

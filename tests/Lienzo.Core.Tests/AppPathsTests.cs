@@ -1,0 +1,39 @@
+using Lienzo.Core;
+
+namespace Lienzo.Core.Tests;
+
+public class AppPathsTests
+{
+    private static Func<string, string?> Env(params (string Key, string Value)[] vars) =>
+        key => vars.FirstOrDefault(v => v.Key == key).Value;
+
+    [Fact]
+    public void Linux_uses_xdg_cache_home_when_set()
+    {
+        var paths = new AppPaths(Env(("HOME", "/home/u"), ("XDG_CACHE_HOME", "/tmp/xdgcache")), isWindows: false);
+        Assert.Equal("/tmp/xdgcache/lienzo", paths.CacheDirectory);
+    }
+
+    [Fact]
+    public void Linux_falls_back_to_home_dot_cache()
+    {
+        var paths = new AppPaths(Env(("HOME", "/home/u")), isWindows: false);
+        Assert.Equal("/home/u/.cache/lienzo", paths.CacheDirectory);
+        Assert.Equal("/home/u/.config/lienzo", paths.ConfigDirectory);
+    }
+
+    [Fact]
+    public void Linux_ignores_relative_xdg_value()
+    {
+        var paths = new AppPaths(Env(("HOME", "/home/u"), ("XDG_CACHE_HOME", "relative/path")), isWindows: false);
+        Assert.Equal("/home/u/.cache/lienzo", paths.CacheDirectory);
+    }
+
+    [Fact]
+    public void Missing_home_throws_clear_error()
+    {
+        var paths = new AppPaths(Env(), isWindows: false);
+        var ex = Assert.Throws<InvalidOperationException>(() => paths.CacheDirectory);
+        Assert.Contains("HOME", ex.Message, StringComparison.Ordinal);
+    }
+}

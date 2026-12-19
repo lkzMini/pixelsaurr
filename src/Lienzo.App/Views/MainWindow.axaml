@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        x:Class="Lienzo.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1280" Height="800"
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen">
+  <TextBlock Text="{Binding Title}"
+             HorizontalAlignment="Center"
+             VerticalAlignment="Center"
+             FontSize="32"
+             Opacity="0.4" />
+</Window>
