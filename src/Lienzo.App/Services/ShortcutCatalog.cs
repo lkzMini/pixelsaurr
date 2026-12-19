@@ -38,6 +38,7 @@ public enum ShortcutCommand
     SendBackward,
     BringToFront,
     SendToBack,
+    ImportMedia,
 }
 
 public sealed record Shortcut(ShortcutCommand Command, KeyGesture Gesture, string DescriptionKey, string GroupKey);
@@ -53,6 +54,7 @@ public static class ShortcutCatalog
     private const string Window = "Shortcuts_GroupWindow";
     private const string Image = "Shortcuts_GroupImage";
     private const string Illustration = "Shortcuts_GroupIllustration";
+    private const string Video = "Shortcuts_GroupVideo";
 
     public static IReadOnlyList<Shortcut> All { get; } =
     [
@@ -93,6 +95,14 @@ public static class ShortcutCatalog
         new(ShortcutCommand.SendBackward, KeyGesture.Parse("Ctrl+OemOpenBrackets"), "Cmd_SendBackward", Illustration),
         new(ShortcutCommand.BringToFront, KeyGesture.Parse("Ctrl+Shift+OemCloseBrackets"), "Cmd_BringToFront", Illustration),
         new(ShortcutCommand.SendToBack, KeyGesture.Parse("Ctrl+Shift+OemOpenBrackets"), "Cmd_SendToBack", Illustration),
+        new(ShortcutCommand.ImportMedia, KeyGesture.Parse("Ctrl+I"), "Cmd_ImportMedia", Video),
+    ];
+
+    /// <summary>Plain keys of the video editor (listed in the shortcuts panel).</summary>
+    public static IReadOnlyList<CanvasKey> VideoEditor { get; } =
+    [
+        new("Space", "Key_VideoPlay"), new("J  /  K  /  L", "Key_VideoJkl"), new("← →", "Key_VideoStep"), new("Shift + ← →", "Key_VideoStep10"),
+        new("Home  /  End", "Key_VideoHomeEnd"),
     ];
 
     /// <summary>Tool keys of the image canvas (listed in the shortcuts panel).</summary>

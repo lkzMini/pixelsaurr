@@ -46,6 +46,43 @@ public sealed class DialogService(Window owner) : IDialogService
         return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
 
+    public async Task<IReadOnlyList<string>> PickMediaFilesAsync()
+    {
+        var loc = Localizer.Instance;
+        var all = FileTypes.VideoExtensions.Concat(FileTypes.AudioExtensions).Concat(FileTypes.RasterExtensions).Select(e => "*" + e).ToList();
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = loc["Cmd_ImportMedia"].TrimEnd('…'),
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(loc["FileType_Supported"]) { Patterns = all },
+                new FilePickerFileType(loc["FileType_Media"]) { Patterns = [.. FileTypes.VideoExtensions.Concat(FileTypes.AudioExtensions).Select(e => "*" + e)] },
+                new FilePickerFileType(loc["FileType_Images"]) { Patterns = [.. FileTypes.RasterExtensions.Select(e => "*" + e)] },
+                FilePickerFileTypes.All,
+            ],
+        });
+        FocusCanvas();
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    public async Task<string?> PickReplacementFileAsync(string missingName)
+    {
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Localizer.Instance.Format("Relink_PickTitle", missingName),
+            AllowMultiple = false,
+            FileTypeFilter = [FilePickerFileTypes.All],
+        });
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    public async Task<string?> PickFolderAsync(string title)
+    {
+        var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
     public async Task<string?> PickSavePathAsync(string suggestedName)
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -113,6 +150,7 @@ public sealed class DialogService(Window owner) : IDialogService
             AdjustmentViewModel => new AdjustmentWindow(),
             TextToolViewModel => new TextToolWindow(),
             VectorExportViewModel => new VectorExportWindow(),
+            RelinkViewModel => new RelinkWindow(),
             _ => throw new NotSupportedException(viewModel.GetType().Name),
         };
         window.DataContext = viewModel;

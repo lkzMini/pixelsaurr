@@ -41,19 +41,33 @@ Para medir el arranque y la memoria en reposo (necesita `wmctrl`, que ya está i
 ./build.sh publish && tools/measure.sh
 ```
 
-Los tests de entorno (`tests/*/EnvironmentTests.cs`, `FFmpegLibrariesTests`, `OpenALTests`) fallan si falta FFmpeg 6.x, OpenAL o un dispositivo de audio: son la forma rápida de comprobar una máquina nueva.
+### Librerías de FFmpeg para la preview (obligatorio desde la fase 4)
+
+Lienzo decodifica con librerías LGPL de **FFmpeg 8.1 incluidas con la app** (D-002); **no usa** las libav* del sistema (las 6.1 de Mint quedan sin uso). Para desarrollar hay que bajarlas una vez, con verificación de SHA-256 y sin tocar el sistema:
+
+```bash
+tools/fetch-ffmpeg.sh
+```
+
+Quedan en `third_party/ffmpeg/linux-x64` (ignorada por git) y el build las copia a `ffmpeg/` junto al ejecutable. Si no se bajaron, la app avisa con un mensaje claro y los tests de Media fallan.
+
+El **ejecutable `ffmpeg` del sistema** se sigue usando para exportar (fase 6) y para generar los medios de prueba de los tests.
+
+Los tests de entorno (`tests/*/EnvironmentTests.cs`, `FFmpegLibrariesTests`, `OpenALTests`) fallan si faltan las librerías de FFmpeg, OpenAL o un dispositivo de audio: son la forma rápida de comprobar una máquina nueva.
+
+**VAAPI en la preview:** con estas librerías necesita libva ≥ 2.21 (Mint 22 trae 2.20), así que ahí se decodifica por software (D-020).
 
 ## Fedora KDE (Wayland)
 
-_Sin probar todavía._ Ojo: Fedora trae un FFmpeg más nuevo que Mint (7.x o posterior, `libavcodec.so.61` o más), así que los bindings de FFmpeg.AutoGen 6.1 **no** van a coincidir. El FFmpeg completo viene de RPM Fusion. Ver el riesgo anotado en `DECISIONS.md` (D-002, "Pendiente para Fedora").
+_Sin probar todavía._ Como las librerías de FFmpeg van incluidas con la app (D-002), la versión de FFmpeg de Fedora no importa para la preview: alcanza con `tools/fetch-ffmpeg.sh`. Para exportar hace falta un `ffmpeg` con libx264 (RPM Fusion: `ffmpeg`), o apuntar a uno en Ajustes.
 
 ## Windows 11
 
-_Sin probar todavía: los pasos de abajo son el plan, no están verificados en una máquina Windows._
+_Sin probar todavía: los pasos de abajo son el plan, no están verificados en una máquina Windows (el script `fetch-ffmpeg.ps1` no se corrió)._
 
 1. **SDK de .NET 10:** `winget install Microsoft.DotNet.SDK.10`.
-2. **Librerías de FFmpeg para la preview:** tienen que ser de la **misma versión mayor que los bindings (FFmpeg 6.1, `avcodec-60.dll`)**. Comprobado el 2026-12-19: las autobuilds de BtbN ya **no** publican 6.1 (solo 8.1, 9.1 y master); una build 6.1 compartida que sigue publicada es `ffmpeg-6.1.1-full_build-shared.zip` de gyan.dev (github.com/GyanD/codexffmpeg, release `6.1.1`), que es **GPL**. Sirve para desarrollar: copiar los `.dll` de su carpeta `bin/` (avcodec-60, avformat-60, avutil-58, swscale-7, swresample-4, avfilter-9, avdevice-60, postproc-57) junto a `lienzo.exe`; `FFmpegLibraries` las busca en la carpeta del ejecutable. Para **redistribuir** en Windows hace falta una build LGPL, y eso está abierto en D-002/D-004 de `DECISIONS.md`.
-3. **Ejecutable `ffmpeg.exe` para exportar:** puede ser el de ese mismo zip, o una build GPL (por ejemplo la "full" de gyan.dev) si se quiere libx264. La ruta se configura en Ajustes (fase 1).
+2. **Librerías de FFmpeg para la preview:** `powershell -File tools\fetch-ffmpeg.ps1` baja la build LGPL shared 8.1 de BtbN (`win64`), verifica el SHA-256 y copia las DLL a `third_party\ffmpeg\win-x64`; el build las deja en `ffmpeg\` junto a `lienzo.exe`.
+3. **Ejecutable `ffmpeg.exe` para exportar:** una build con libx264 (por ejemplo la "full" de gyan.dev o la GPL de BtbN), con la ruta en Ajustes. No se redistribuye con Lienzo (D-002).
 4. **OpenAL Soft:** se va a incluir con el paquete NuGet `Silk.NET.OpenAL.Soft.Native` 1.23.1 (misma versión que la del sistema en Mint) cuando se implemente el motor de audio en la fase 5. No hay que instalar nada a mano.
 
 ```powershell

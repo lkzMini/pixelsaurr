@@ -44,7 +44,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool HasRecentFiles => RecentFiles.Count > 0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(ActiveCanvas), nameof(ActiveVector), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
+    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(ActiveCanvas), nameof(ActiveVector), nameof(ActiveVideo), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(CloseTabCommand), nameof(UndoCommand), nameof(RedoCommand))]
     public partial TabViewModel? SelectedTab { get; set; }
 
@@ -53,6 +53,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public RasterDocumentViewModel? ActiveRaster => SelectedTab as RasterDocumentViewModel;
 
     public VectorDocumentViewModel? ActiveVector => SelectedTab as VectorDocumentViewModel;
+
+    public VideoDocumentViewModel? ActiveVideo => SelectedTab as VideoDocumentViewModel;
 
     public ICanvasDocument? ActiveCanvas => SelectedTab as ICanvasDocument;
 
@@ -73,7 +75,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public DocumentViewModel AddDocument(Document document, string? embeddedMediaDirectory = null)
     {
         document.History.SetLimits(_services.Settings.UndoMaxSteps, _services.Settings.UndoMaxBytes);
-        var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs);
+        var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs, _services);
         document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
         document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
         Tabs.Add(viewModel);
@@ -113,7 +115,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 await OpenSvgAsync(fullPath);
                 break;
             case FileCategory.Video or FileCategory.Audio:
-                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetMedia", name));
+                await OpenMediaAsync(fullPath);
                 break;
             default:
                 await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_UnknownFormat", name));
@@ -462,14 +464,52 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>A video or audio file opens as a new project with the file in the library and on the timeline.</summary>
+    private async Task OpenMediaAsync(string path)
+    {
+        var loc = Localizer.Instance;
+        var settings = VideoSettings.Default;
+        try
+        {
+            var analysis = await _services.Media.CreateAnalyzer().AnalyzeAsync(path);
+            if (analysis.Properties.Video is { Width: > 0, Height: > 0 } video && analysis.Kind == MediaKind.Video)
+            {
+                settings = new VideoSettings(video.Width / 2 * 2, video.Height / 2 * 2, ProjectFrameRate(video.FrameRate));
+            }
+        }
+        catch (Exception ex) when (ex is Media.MediaException or Imaging.ImageException or IOException)
+        {
+            Log.Error($"Opening {path}", ex);
+            await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], ex is Media.MediaException { Error: Media.MediaError.UnsupportedFormat }
+                ? loc.Format("Error_MediaUnsupported", Path.GetFileName(path))
+                : ErrorMessages.ForFile(ex, path));
+            return;
+        }
+
+        var document = VideoDocument.CreateBlank(Path.GetFileNameWithoutExtension(path), settings, loc.Format("Doc_VideoTrackN", 1), loc.Format("Doc_AudioTrackN", 1));
+        var viewModel = (VideoDocumentViewModel)AddDocument(document);
+        await viewModel.ImportAsync([path], addToTimeline: true);
+        RememberRecent(path);
+    }
+
+    /// <summary>The project follows the first clip's rate when it is a standard one; a variable or odd rate gives 30 fps.</summary>
+    private static Core.Timeline.FrameRate ProjectFrameRate(Core.Timeline.FrameRate source) =>
+        Core.Timeline.FrameRate.FromDouble(source.Value) is var rate && Math.Abs(rate.Value - source.Value) < 0.01 && rate.Value is >= 12 and <= 60
+            ? rate
+            : Core.Timeline.FrameRate.Fps30;
+
     private async Task OpenProjectAsync(string path)
     {
         var embedded = _services.EmbeddedMediaDirectory(Guid.NewGuid());
         try
         {
             var document = await Task.Run(() => _services.Serializer.Load(path, embedded));
-            AddDocument(document, embedded);
+            var opened = AddDocument(document, embedded);
             RememberRecent(path);
+            if (opened is VideoDocumentViewModel video)
+            {
+                await video.OfferRelinkAsync();
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFormatException)
         {

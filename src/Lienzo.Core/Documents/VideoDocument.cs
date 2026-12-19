@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Lienzo.Core.Timeline;
 
 namespace Lienzo.Core.Documents;
 
@@ -16,10 +18,17 @@ public enum TrackKind
     Audio,
 }
 
-public sealed record VideoSettings(int Width, int Height, double FramesPerSecond, int SampleRate = 48000)
+public sealed record VideoSettings(int Width, int Height, FrameRate FrameRate, int SampleRate = 48000)
 {
-    public static VideoSettings Default => new(1920, 1080, 30);
+    public static VideoSettings Default => new(1920, 1080, FrameRate.Fps30);
 }
+
+public sealed record VideoStreamProperties(string Codec, int Width, int Height, FrameRate FrameRate);
+
+public sealed record AudioStreamProperties(string Codec, int SampleRate, int Channels);
+
+/// <summary>Technical data of a media file, kept in the project so the library still shows it when the file is missing.</summary>
+public sealed record MediaProperties(MediaTime Duration, string Container, VideoStreamProperties? Video, AudioStreamProperties? Audio);
 
 /// <summary>
 /// A media file used by the project. External media is referenced by path and never copied.
@@ -27,11 +36,15 @@ public sealed record VideoSettings(int Width, int Height, double FramesPerSecond
 /// </summary>
 public sealed partial class MediaReference : ObservableObject
 {
-    public MediaReference(MediaKind kind, string path, bool isEmbedded = false)
+    /// <summary>How long a still image lasts when it is added to the timeline.</summary>
+    public static readonly MediaTime DefaultStillDuration = new(5 * MediaTime.TicksPerSecond);
+
+    public MediaReference(MediaKind kind, string path, bool isEmbedded = false, MediaProperties? properties = null)
     {
         Kind = kind;
         Path = path;
         IsEmbedded = isEmbedded;
+        Properties = properties;
     }
 
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -40,52 +53,49 @@ public sealed partial class MediaReference : ObservableObject
 
     /// <summary>Absolute path on disk. For embedded media, where it is extracted while the project is open.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Name), nameof(Exists))]
     public partial string Path { get; set; }
+
+    [ObservableProperty]
+    public partial MediaProperties? Properties { get; set; }
 
     public bool IsEmbedded { get; }
 
+    public string Name => System.IO.Path.GetFileName(Path);
+
     public bool Exists => File.Exists(Path);
+
+    public bool HasVideo => Kind != MediaKind.Audio;
+
+    public bool HasAudio => Kind == MediaKind.Video && Properties?.Audio is not null || Kind == MediaKind.Audio;
+
+    /// <summary>Length of the source; null for stills, which can be stretched freely.</summary>
+    public MediaTime? SourceLength => Kind == MediaKind.Image ? null : Properties?.Duration;
 }
 
-public sealed partial class Clip : ObservableObject
+/// <summary>
+/// A piece of media placed on a track. Clips are immutable: an edit replaces them (see <see cref="TimelineEditor"/>), which
+/// makes undo a swap of two arrays. All times are on the project's frame grid.
+/// </summary>
+public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime SourceIn, MediaTime Duration)
 {
-    public Clip(Guid mediaId, TimeSpan timelineStart, TimeSpan sourceIn, TimeSpan duration)
-    {
-        MediaId = mediaId;
-        TimelineStart = timelineStart;
-        SourceIn = sourceIn;
-        Duration = duration;
-    }
+    /// <summary>Linear gain, 1 = unchanged (used from phase 5).</summary>
+    public double Volume { get; init; } = 1;
 
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public MediaTime FadeIn { get; init; }
 
-    public Guid MediaId { get; }
+    public MediaTime FadeOut { get; init; }
 
-    [ObservableProperty]
-    public partial TimeSpan TimelineStart { get; set; }
+    /// <summary>The audio clip linked to this video clip (or vice versa); null once the audio is separated.</summary>
+    public Guid? LinkedClipId { get; init; }
 
-    /// <summary>Offset into the source media where the clip starts.</summary>
-    [ObservableProperty]
-    public partial TimeSpan SourceIn { get; set; }
+    public MediaTime End => Start + Duration;
 
-    [ObservableProperty]
-    public partial TimeSpan Duration { get; set; }
+    public MediaTime SourceOut => SourceIn + Duration;
 
-    /// <summary>Linear gain, 1 = unchanged.</summary>
-    [ObservableProperty]
-    public partial double Volume { get; set; } = 1;
+    public bool Contains(MediaTime time) => time >= Start && time < End;
 
-    [ObservableProperty]
-    public partial TimeSpan FadeIn { get; set; }
-
-    [ObservableProperty]
-    public partial TimeSpan FadeOut { get; set; }
-
-    /// <summary>The audio clip linked to this video clip (or vice versa); null once "Separate audio" is applied.</summary>
-    [ObservableProperty]
-    public partial Guid? LinkedClipId { get; set; }
-
-    public TimeSpan TimelineEnd => TimelineStart + Duration;
+    public MediaTime ToSourceTime(MediaTime timelineTime) => SourceIn + (timelineTime - Start);
 }
 
 public sealed partial class Track : ObservableObject
@@ -112,7 +122,11 @@ public sealed partial class Track : ObservableObject
     [ObservableProperty]
     public partial double Volume { get; set; } = 1;
 
-    public ObservableCollection<Clip> Clips { get; } = [];
+    /// <summary>Clips sorted by start time; never overlapping.</summary>
+    [ObservableProperty]
+    public partial ImmutableArray<Clip> Clips { get; set; } = [];
+
+    public MediaTime End => Clips.IsEmpty ? MediaTime.Zero : Clips[^1].End;
 }
 
 public sealed class VideoDocument : Document
@@ -121,6 +135,7 @@ public sealed class VideoDocument : Document
         : base(title)
     {
         Settings = settings;
+        Tracks.CollectionChanged += (_, _) => RaiseTimelineChanged();
     }
 
     public override DocumentKind Kind => DocumentKind.Video;
@@ -132,7 +147,33 @@ public sealed class VideoDocument : Document
     /// <summary>Video tracks first (top track is drawn last), then audio tracks.</summary>
     public ObservableCollection<Track> Tracks { get; } = [];
 
+    /// <summary>Raised after clips, tracks or their properties change (an edit, an undo or a redo).</summary>
+    public event EventHandler? TimelineChanged;
+
     public IEnumerable<MediaReference> MissingMedia => Media.Where(m => !m.Exists);
+
+    /// <summary>End of the last clip on any track.</summary>
+    public MediaTime Duration => Tracks.Select(t => t.End).DefaultIfEmpty().Max();
+
+    public MediaReference? FindMedia(Guid id) => Media.FirstOrDefault(m => m.Id == id);
+
+    public (Track Track, Clip Clip)? FindClip(Guid id)
+    {
+        foreach (var track in Tracks)
+        {
+            foreach (var clip in track.Clips)
+            {
+                if (clip.Id == id)
+                {
+                    return (track, clip);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public void RaiseTimelineChanged() => TimelineChanged?.Invoke(this, EventArgs.Empty);
 
     public static VideoDocument CreateBlank(string title, VideoSettings settings, string videoTrackName, string audioTrackName)
     {

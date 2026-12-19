@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        xmlns:l="using:Lienzo.App.Services"
+        x:Class="Lienzo.App.Views.RelinkWindow"
+        x:DataType="vm:RelinkViewModel"
+        Title="{l:Tr Relink_Title}"
+        Width="640" Height="420" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterOwner" CanResize="True">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+      <TextBlock Classes="h2" Text="{l:Tr Relink_Heading}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Relink_Explain}" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="{l:Tr Relink_SearchFolder}" Command="{Binding SearchFolderCommand}" />
+      <Button Content="{l:Tr Relink_Apply}" Command="{Binding AcceptCommand}" IsDefault="True" />
+      <Button Content="{l:Tr Relink_Skip}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+    <ListBox ItemsSource="{Binding Items}">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="vm:RelinkItemViewModel">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+            <StackPanel Grid.Column="0" Spacing="1">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" FontSize="11" Text="{Binding OldPath}" TextTrimming="CharacterEllipsis" />
+              <TextBlock FontSize="12" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Content="{l:Tr Relink_Locate}"
+                    Command="{Binding $parent[ListBox].((vm:RelinkViewModel)DataContext).LocateCommand}" CommandParameter="{Binding}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

@@ -40,18 +40,29 @@ internal sealed record VectorGroupEntry(Guid Id, string Name, bool Visible, bool
 internal sealed record VectorObjectEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, Matrix2D? Transform, ShapeGeometry Geometry, ShapeStyle Style)
     : VectorNodeEntry(Id, Name, Visible, Locked, Opacity, Transform);
 
-internal sealed record VideoContent(VideoSettings Settings, List<MediaEntry> Media, List<TrackEntry> Tracks);
+/// <param name="Settings">Format 3 writes <c>frameRate</c>; format 1-2 files only have <c>framesPerSecond</c>.</param>
+internal sealed record VideoContent(VideoSettingsEntry Settings, List<MediaEntry> Media, List<TrackEntry> Tracks);
+
+internal sealed record VideoSettingsEntry(int Width, int Height, FrameRateEntry? FrameRate, double? FramesPerSecond, int SampleRate = 48000);
+
+internal sealed record FrameRateEntry(int Num, int Den);
 
 /// <param name="Path">Absolute path of external media.</param>
 /// <param name="RelativePath">Path relative to the .lienzo file's folder, tried when <paramref name="Path"/> is missing.</param>
 /// <param name="Entry">Zip entry of embedded media (voice-over recordings).</param>
-internal sealed record MediaEntry(Guid Id, MediaKind Kind, string? Path, string? RelativePath, string? Entry);
+/// <param name="Properties">Technical data kept so the library shows it while the file is missing (format 3).</param>
+internal sealed record MediaEntry(Guid Id, MediaKind Kind, string? Path, string? RelativePath, string? Entry, MediaPropertiesEntry? Properties = null);
+
+internal sealed record MediaPropertiesEntry(long DurationTicks, string Container, VideoPropertiesEntry? Video, AudioStreamProperties? Audio);
+
+internal sealed record VideoPropertiesEntry(string Codec, int Width, int Height, FrameRateEntry FrameRate);
 
 internal sealed record TrackEntry(Guid Id, TrackKind Kind, string Name, bool Muted, bool Solo, double Volume, List<ClipEntry> Clips);
 
+/// <summary>Times are ticks (<see cref="Timeline.MediaTime"/>). Format 1-2 clips used other field names and have no ticks, so they read as empty and are dropped.</summary>
 internal sealed record ClipEntry(
-    Guid Id, Guid MediaId, TimeSpan TimelineStart, TimeSpan SourceIn, TimeSpan Duration,
-    double Volume, TimeSpan FadeIn, TimeSpan FadeOut, Guid? LinkedClipId);
+    Guid Id, Guid MediaId, long StartTicks, long SourceInTicks, long DurationTicks,
+    double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

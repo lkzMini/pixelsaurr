@@ -1,0 +1,425 @@
+using System.Collections.Immutable;
+using Lienzo.Core.Commands;
+using Lienzo.Core.Documents;
+
+namespace Lienzo.Core.Timeline;
+
+public enum TrimEdge
+{
+    Start,
+    End,
+}
+
+/// <summary>The clip lists of the tracks an edit touches, before and after it.</summary>
+public sealed record TimelineEdit(IReadOnlyList<TrackChange> Changes)
+{
+    public bool IsEmpty => Changes.Count == 0;
+
+    /// <summary>Id of a clip the edit created or moved that the UI may want to select, if any.</summary>
+    public IReadOnlyList<Guid> ResultingClipIds { get; init; } = [];
+}
+
+public sealed record TrackChange(Track Track, ImmutableArray<Clip> Before, ImmutableArray<Clip> After);
+
+/// <summary>Undoable swap of clip lists. Every timeline edit is one of these, so undo is exact by construction.</summary>
+public sealed class TimelineEditCommand(VideoDocument document, TimelineEdit edit, string description) : IUndoableCommand
+{
+    public string Description => description;
+
+    public long EstimatedBytes => edit.Changes.Sum(c => (long)(c.Before.Length + c.After.Length) * 160);
+
+    public void Execute() => Apply(after: true);
+
+    public void Undo() => Apply(after: false);
+
+    private void Apply(bool after)
+    {
+        foreach (var change in edit.Changes)
+        {
+            change.Track.Clips = after ? change.After : change.Before;
+        }
+
+        document.RaiseTimelineChanged();
+    }
+}
+
+/// <summary>
+/// Pure timeline editing rules: placing, moving, trimming, splitting and deleting clips on the project's frame grid.
+/// Each method computes a <see cref="TimelineEdit"/> without touching the document; run it through
+/// <see cref="TimelineEditCommand"/> to apply it with undo.
+/// </summary>
+public static class TimelineEditor
+{
+    /// <summary>Default length of a still image on the timeline.</summary>
+    public static MediaTime StillDuration => MediaReference.DefaultStillDuration;
+
+    public static TimelineEdit AddMedia(VideoDocument document, MediaReference media, MediaTime? at = null)
+    {
+        var frames = document.Settings.FrameRate;
+        var length = frames.FloorToFrame(media.SourceLength ?? StillDuration);
+        if (length < frames.FrameDuration)
+        {
+            length = frames.FrameDuration;
+        }
+
+        var changes = new List<TrackChange>();
+        var created = new List<Guid>();
+        var videoId = Guid.NewGuid();
+        var audioId = Guid.NewGuid();
+        var withAudio = media.Kind == MediaKind.Video && media.HasAudio;
+
+        if (media.Kind != MediaKind.Audio)
+        {
+            var track = FirstTrackFree(document, TrackKind.Video, at, length);
+            var start = at is { } fixedStart ? frames.SnapToFrame(fixedStart) : track.End;
+            var clip = new Clip(videoId, media.Id, start, MediaTime.Zero, length) { LinkedClipId = withAudio ? audioId : null };
+            changes.Add(Insert(track, clip));
+            created.Add(clip.Id);
+            at ??= start;
+        }
+
+        if (media.Kind == MediaKind.Audio || withAudio)
+        {
+            var track = FirstTrackFree(document, TrackKind.Audio, at, length);
+            var start = at is { } fixedStart ? frames.SnapToFrame(fixedStart) : track.End;
+            var clip = new Clip(audioId, media.Id, start, MediaTime.Zero, length) { LinkedClipId = media.Kind == MediaKind.Video ? videoId : null };
+            changes.Add(Insert(track, clip));
+            created.Add(clip.Id);
+        }
+
+        return new TimelineEdit(changes) { ResultingClipIds = created };
+    }
+
+    /// <summary>Splits every clip that straddles <paramref name="at"/> (or only <paramref name="onlyClips"/> and their linked partners).</summary>
+    public static TimelineEdit Split(VideoDocument document, MediaTime at, IReadOnlyCollection<Guid>? onlyClips = null)
+    {
+        var frames = document.Settings.FrameRate;
+        at = frames.SnapToFrame(at);
+        var targets = new HashSet<Guid>();
+        foreach (var track in document.Tracks)
+        {
+            foreach (var clip in track.Clips)
+            {
+                if (clip.Start < at && at < clip.End && (onlyClips is null || onlyClips.Contains(clip.Id)))
+                {
+                    targets.Add(clip.Id);
+                    if (clip.LinkedClipId is { } partner && document.FindClip(partner) is { Clip: var other } && other.Start < at && at < other.End)
+                    {
+                        targets.Add(partner);
+                    }
+                }
+            }
+        }
+
+        var rightIds = targets.ToDictionary(id => id, _ => Guid.NewGuid());
+        var changes = new List<TrackChange>();
+        var created = new List<Guid>();
+        foreach (var track in document.Tracks)
+        {
+            if (!track.Clips.Any(c => targets.Contains(c.Id)))
+            {
+                continue;
+            }
+
+            var after = ImmutableArray.CreateBuilder<Clip>();
+            foreach (var clip in track.Clips)
+            {
+                if (!targets.Contains(clip.Id))
+                {
+                    after.Add(clip);
+                    continue;
+                }
+
+                var leftDuration = at - clip.Start;
+                var linkedRight = clip.LinkedClipId is { } l && rightIds.TryGetValue(l, out var partnerRight) ? partnerRight : (Guid?)null;
+                after.Add(clip with { Duration = leftDuration, FadeOut = MediaTime.Zero });
+                var right = clip with
+                {
+                    Id = rightIds[clip.Id],
+                    Start = at,
+                    SourceIn = clip.SourceIn + leftDuration,
+                    Duration = clip.Duration - leftDuration,
+                    FadeIn = MediaTime.Zero,
+                    LinkedClipId = clip.LinkedClipId is null ? null : linkedRight,
+                };
+                after.Add(right);
+                created.Add(right.Id);
+            }
+
+            changes.Add(new TrackChange(track, track.Clips, after.ToImmutable()));
+        }
+
+        return new TimelineEdit(changes) { ResultingClipIds = created };
+    }
+
+    /// <summary>
+    /// Moves clips by <paramref name="delta"/> (clamped so nothing overlaps or goes before 0) and optionally puts
+    /// <paramref name="primary"/> on another track of the same kind. Linked partners follow in time. Returns the edit and the delta applied.
+    /// </summary>
+    public static (TimelineEdit Edit, MediaTime AppliedDelta) Move(
+        VideoDocument document, IReadOnlyCollection<Guid> clipIds, MediaTime delta, Guid? primary = null, Track? targetTrack = null)
+    {
+        var frames = document.Settings.FrameRate;
+        delta = frames.SnapToFrame(delta);
+        var moving = WithLinked(document, clipIds);
+        var destination = new Dictionary<Guid, Track>();
+        foreach (var track in document.Tracks)
+        {
+            foreach (var clip in track.Clips.Where(c => moving.Contains(c.Id)))
+            {
+                destination[clip.Id] = track;
+            }
+        }
+
+        if (primary is { } primaryId && targetTrack is not null && destination.TryGetValue(primaryId, out var from) && from.Kind == targetTrack.Kind)
+        {
+            destination[primaryId] = targetTrack;
+        }
+
+        var high = MediaTime.MaxValue;
+        var low = new MediaTime(long.MinValue);
+        foreach (var id in moving)
+        {
+            var clip = document.FindClip(id)!.Value.Clip;
+            low = MediaTime.Max(low, -clip.Start);
+            foreach (var other in destination[id].Clips.Where(o => !moving.Contains(o.Id)))
+            {
+                if (other.End <= clip.Start)
+                {
+                    low = MediaTime.Max(low, other.End - clip.Start);
+                }
+                else if (other.Start >= clip.End)
+                {
+                    high = MediaTime.Min(high, other.Start - clip.End);
+                }
+                else
+                {
+                    return (new TimelineEdit([]), MediaTime.Zero);
+                }
+            }
+        }
+
+        var applied = MediaTime.Clamp(delta, low, high);
+
+        var affected = destination.Values.Concat(destination.Keys.Select(k => document.FindClip(k)!.Value.Track)).Distinct().ToList();
+        var changes = new List<TrackChange>();
+        foreach (var track in affected)
+        {
+            var after = track.Clips.Where(c => !moving.Contains(c.Id)).ToList();
+            foreach (var id in moving.Where(m => destination[m] == track))
+            {
+                var clip = document.FindClip(id)!.Value.Clip;
+                after.Add(clip with { Start = clip.Start + applied });
+            }
+
+            var sorted = Sorted(after);
+            if (!sorted.SequenceEqual(track.Clips))
+            {
+                changes.Add(new TrackChange(track, track.Clips, sorted));
+            }
+        }
+
+        return (new TimelineEdit(changes) { ResultingClipIds = [.. moving] }, applied);
+    }
+
+    /// <summary>Moves one edge of a clip (and of its linked partner, if they are in step), within the source and the neighbors.</summary>
+    public static TimelineEdit Trim(VideoDocument document, Guid clipId, TrimEdge edge, MediaTime newEdge)
+    {
+        if (document.FindClip(clipId) is not { } found)
+        {
+            return new TimelineEdit([]);
+        }
+
+        var frames = document.Settings.FrameRate;
+        var group = new List<(Track Track, Clip Clip)> { found };
+        if (found.Clip.LinkedClipId is { } partnerId && document.FindClip(partnerId) is { } partner
+            && partner.Clip.Start == found.Clip.Start && partner.Clip.Duration == found.Clip.Duration && partner.Clip.SourceIn == found.Clip.SourceIn)
+        {
+            group.Add(partner);
+        }
+
+        newEdge = frames.SnapToFrame(newEdge);
+        var delta = edge == TrimEdge.Start ? newEdge - found.Clip.Start : newEdge - found.Clip.End;
+        var minimum = frames.FrameDuration;
+        var lowDelta = new MediaTime(long.MinValue);
+        var highDelta = MediaTime.MaxValue;
+        foreach (var (track, clip) in group)
+        {
+            var source = document.FindMedia(clip.MediaId)?.SourceLength;
+            var neighbors = track.Clips.Where(c => c.Id != clip.Id).ToList();
+            if (edge == TrimEdge.Start)
+            {
+                var previousEnd = neighbors.Where(c => c.End <= clip.Start).Select(c => c.End).DefaultIfEmpty().Max();
+                lowDelta = MediaTime.Max(lowDelta, previousEnd - clip.Start);
+                if (source is not null)
+                {
+                    lowDelta = MediaTime.Max(lowDelta, -clip.SourceIn);
+                }
+
+                highDelta = MediaTime.Min(highDelta, clip.Duration - minimum);
+            }
+            else
+            {
+                var next = neighbors.Where(c => c.Start >= clip.End).Select(c => c.Start).DefaultIfEmpty(MediaTime.MaxValue).Min();
+                if (next != MediaTime.MaxValue)
+                {
+                    highDelta = MediaTime.Min(highDelta, next - clip.End);
+                }
+
+                if (source is { } length)
+                {
+                    highDelta = MediaTime.Min(highDelta, frames.FloorToFrame(length) - clip.SourceOut);
+                }
+
+                lowDelta = MediaTime.Max(lowDelta, minimum - clip.Duration);
+            }
+        }
+
+        delta = MediaTime.Clamp(delta, lowDelta, highDelta);
+        if (delta == MediaTime.Zero)
+        {
+            return new TimelineEdit([]);
+        }
+
+        var changes = new List<TrackChange>();
+        foreach (var (track, clip) in group)
+        {
+            var trimmed = edge == TrimEdge.Start
+                ? clip with
+                {
+                    Start = clip.Start + delta,
+                    SourceIn = document.FindMedia(clip.MediaId)?.Kind == MediaKind.Image ? MediaTime.Zero : clip.SourceIn + delta,
+                    Duration = clip.Duration - delta,
+                }
+                : clip with { Duration = clip.Duration + delta };
+            changes.Add(new TrackChange(track, track.Clips, Sorted(track.Clips.Select(c => c.Id == clip.Id ? trimmed : c))));
+        }
+
+        return new TimelineEdit(changes) { ResultingClipIds = [.. group.Select(g => g.Clip.Id)] };
+    }
+
+    /// <summary>
+    /// Removes clips and their linked partners. With <paramref name="ripple"/> the later clips of the affected tracks
+    /// shift left to close each gap.
+    /// </summary>
+    public static TimelineEdit Delete(VideoDocument document, IReadOnlyCollection<Guid> clipIds, bool ripple)
+    {
+        var removing = WithLinked(document, clipIds);
+        var changes = new List<TrackChange>();
+        foreach (var track in document.Tracks)
+        {
+            if (!track.Clips.Any(c => removing.Contains(c.Id)))
+            {
+                continue;
+            }
+
+            var after = ImmutableArray.CreateBuilder<Clip>();
+            var shift = MediaTime.Zero;
+            foreach (var clip in track.Clips)
+            {
+                if (removing.Contains(clip.Id))
+                {
+                    if (ripple)
+                    {
+                        shift += clip.Duration;
+                    }
+
+                    continue;
+                }
+
+                after.Add(clip with { Start = clip.Start - shift });
+            }
+
+            changes.Add(new TrackChange(track, track.Clips, after.ToImmutable()));
+        }
+
+        return new TimelineEdit(changes);
+    }
+
+    /// <summary>Unlinks a clip from its audio (or video) so each can be moved, trimmed and deleted on its own.</summary>
+    public static TimelineEdit SeparateAudio(VideoDocument document, Guid clipId)
+    {
+        if (document.FindClip(clipId) is not { } found || found.Clip.LinkedClipId is not { } partnerId || document.FindClip(partnerId) is not { } partner)
+        {
+            return new TimelineEdit([]);
+        }
+
+        var changes = new List<TrackChange>();
+        foreach (var (track, clip) in new[] { found, partner })
+        {
+            changes.Add(new TrackChange(track, track.Clips, [.. track.Clips.Select(c => c.Id == clip.Id ? c with { LinkedClipId = null } : c)]));
+        }
+
+        return new TimelineEdit(changes) { ResultingClipIds = [found.Clip.Id, partner.Clip.Id] };
+    }
+
+    /// <summary>Times other edits can snap to: 0, the playhead and the edges of every clip not in <paramref name="exclude"/>.</summary>
+    public static IReadOnlyList<MediaTime> SnapPoints(VideoDocument document, MediaTime playhead, IReadOnlyCollection<Guid>? exclude = null)
+    {
+        var points = new List<MediaTime> { MediaTime.Zero, playhead };
+        foreach (var clip in document.Tracks.SelectMany(t => t.Clips).Where(c => exclude is null || !exclude.Contains(c.Id)))
+        {
+            points.Add(clip.Start);
+            points.Add(clip.End);
+        }
+
+        return points;
+    }
+
+    /// <summary>
+    /// Offset that aligns the nearest of <paramref name="edges"/> to the nearest of <paramref name="points"/>, if closer than
+    /// <paramref name="threshold"/>; otherwise zero.
+    /// </summary>
+    public static MediaTime SnapOffset(IEnumerable<MediaTime> edges, IReadOnlyList<MediaTime> points, MediaTime threshold)
+    {
+        var best = MediaTime.Zero;
+        var bestDistance = threshold;
+        var found = false;
+        foreach (var edge in edges)
+        {
+            foreach (var point in points)
+            {
+                var offset = point - edge;
+                var distance = new MediaTime(Math.Abs(offset.Ticks));
+                if (distance <= bestDistance && (!found || distance < bestDistance))
+                {
+                    best = offset;
+                    bestDistance = distance;
+                    found = true;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    private static HashSet<Guid> WithLinked(VideoDocument document, IEnumerable<Guid> ids)
+    {
+        var set = new HashSet<Guid>(ids);
+        foreach (var id in set.ToList())
+        {
+            if (document.FindClip(id)?.Clip.LinkedClipId is { } partner && document.FindClip(partner) is not null)
+            {
+                set.Add(partner);
+            }
+        }
+
+        return set;
+    }
+
+    private static Track FirstTrackFree(VideoDocument document, TrackKind kind, MediaTime? at, MediaTime length)
+    {
+        var tracks = document.Tracks.Where(t => t.Kind == kind).ToList();
+        if (at is not { } start)
+        {
+            return tracks[0];
+        }
+
+        return tracks.FirstOrDefault(t => !t.Clips.Any(c => c.Start < start + length && start < c.End)) ?? tracks[0];
+    }
+
+    private static TrackChange Insert(Track track, Clip clip) =>
+        new(track, track.Clips, Sorted(track.Clips.Append(clip)));
+
+    private static ImmutableArray<Clip> Sorted(IEnumerable<Clip> clips) => [.. clips.OrderBy(c => c.Start)];
+}

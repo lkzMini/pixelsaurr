@@ -5,19 +5,13 @@ namespace Lienzo.Media.FFmpeg;
 public sealed record FFmpegVersionInfo(int AvCodecMajor, int AvFormatMajor, int AvUtilMajor, string VersionString);
 
 /// <summary>
-/// Locates and loads the shared FFmpeg libraries. Loading happens once, on first use, never at app startup.
-/// The FFmpeg.AutoGen bindings target one FFmpeg major version; the installed libraries must match it.
+/// Loads the LGPL shared FFmpeg libraries bundled with the app (the "ffmpeg" folder next to the executable; see
+/// docs/DECISIONS.md D-002). The system's FFmpeg is never used for decoding. Loading happens once, on first use.
+/// The FFmpeg.AutoGen bindings target one FFmpeg major version; the bundled libraries must match it.
 /// </summary>
 public static class FFmpegLibraries
 {
     public const int ExpectedAvCodecMajor = ffmpeg.LIBAVCODEC_VERSION_MAJOR;
-
-    private static readonly string[] LinuxSearchPaths =
-    [
-        "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib64",
-        "/usr/lib",
-    ];
 
     private static readonly Lock InitLock = new();
     private static FFmpegVersionInfo? _loaded;
@@ -45,7 +39,7 @@ public static class FFmpegLibraries
             {
                 throw new MediaException(
                     MediaError.BackendUnavailable,
-                    $"FFmpeg {ExpectedAvCodecMajor}.x shared libraries (libavcodec {ExpectedAvCodecMajor}) not found in '{root}'.",
+                    $"Bundled FFmpeg shared libraries (libavcodec {ExpectedAvCodecMajor}) not found in '{root}'. Run tools/fetch-ffmpeg.",
                     ex);
             }
 
@@ -60,6 +54,32 @@ public static class FFmpegLibraries
             _loaded = version;
             return version;
         }
+    }
+
+    /// <summary>
+    /// Whether VAAPI decoding can be tried. The bundled libraries call libva through lazy trampolines that abort the whole process
+    /// (not an exception) when a symbol is missing, so the system libva is checked first: the bundled build needs
+    /// <c>vaMapBuffer2</c> (libva 2.21 or newer; Linux Mint 22 ships 2.20).
+    /// </summary>
+    public static bool IsVaapiUsable { get; } = DetectVaapi();
+
+    private static bool DetectVaapi()
+    {
+        if (!OperatingSystem.IsLinux() || !Directory.Exists("/dev/dri"))
+        {
+            return false;
+        }
+
+        if (!System.Runtime.InteropServices.NativeLibrary.TryLoad("libva.so.2", out var va)
+            || !System.Runtime.InteropServices.NativeLibrary.TryLoad("libva-drm.so.2", out var vaDrm))
+        {
+            return false;
+        }
+
+        var hasSymbol = System.Runtime.InteropServices.NativeLibrary.TryGetExport(va, "vaMapBuffer2", out _);
+        System.Runtime.InteropServices.NativeLibrary.Free(va);
+        System.Runtime.InteropServices.NativeLibrary.Free(vaDrm);
+        return hasSymbol;
     }
 
     internal static unsafe string ErrorText(int errorCode)
@@ -81,14 +101,5 @@ public static class FFmpegLibraries
             ffmpeg.av_version_info());
     }
 
-    private static string DefaultRootPath()
-    {
-        if (OperatingSystem.IsLinux())
-        {
-            var soName = $"libavcodec.so.{ExpectedAvCodecMajor}";
-            return LinuxSearchPaths.FirstOrDefault(dir => File.Exists(Path.Combine(dir, soName))) ?? string.Empty;
-        }
-
-        return AppContext.BaseDirectory;
-    }
+    private static string DefaultRootPath() => Path.Combine(AppContext.BaseDirectory, "ffmpeg");
 }

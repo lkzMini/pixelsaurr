@@ -170,9 +170,8 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData("clip.mp4", "fase 4")]
     [InlineData("notas.txt", "No se reconoce")]
-    public async Task Files_not_yet_supported_explain_why(string name, string expected)
+    public async Task Unknown_files_explain_why(string name, string expected)
     {
         await _viewModel.OpenPathAsync(PathIn(name));
 

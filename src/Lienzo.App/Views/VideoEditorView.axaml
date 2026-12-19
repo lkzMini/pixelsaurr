@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lienzo.App.ViewModels"
+             xmlns:c="using:Lienzo.App.Controls"
+             xmlns:l="using:Lienzo.App.Services"
+             x:Class="Lienzo.App.Views.VideoEditorView"
+             x:DataType="vm:VideoDocumentViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.transport">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinWidth" Value="38" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="*,Auto,260" ColumnDefinitions="300,*">
+    <!-- Media library -->
+    <DockPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Margin="10">
+      <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Library_Title}" />
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+        <Button Content="{l:Tr Cmd_ImportMedia}" Command="{Binding ImportCommand}" />
+        <Button Content="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding StatusMessage}" />
+      <Panel>
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="12"
+                   IsVisible="{Binding !HasMedia}" Text="{l:Tr Library_Empty}" />
+        <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedMedia}" IsVisible="{Binding HasMedia}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:MediaItemViewModel">
+              <Grid ColumnDefinitions="76,*" Margin="0,3" Background="Transparent" Tag="{Binding}">
+                <Border Width="72" Height="48" CornerRadius="3" Background="#222" ClipToBounds="True">
+                  <Panel>
+                    <TextBlock Text="{Binding Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Opacity="0.6" />
+                    <Image Source="{Binding ThumbnailPath, Converter={x:Static l:Converters.PathToBitmap}}" Stretch="UniformToFill"
+                           IsVisible="{Binding HasThumbnail}" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="11" Text="{Binding Duration}" />
+                  <TextBlock Classes="muted" FontSize="11" Text="{Binding Details}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" />
+              <MenuItem Header="{l:Tr Cmd_RemoveMedia}" Command="{Binding RemoveMediaCommand}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+
+    <!-- Viewer -->
+    <DockPanel Grid.Row="0" Grid.Column="1" Margin="0,10,10,0">
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+          <Button Classes="transport" Content="⏮" Command="{Binding GoToStartCommand}" ToolTip.Tip="{l:Tr Viewer_GoStart}" />
+          <Button Classes="transport" Content="◀|" Command="{Binding StepBackCommand}" ToolTip.Tip="{l:Tr Viewer_StepBack}" />
+          <Button Classes="transport" Content="{Binding PlayButtonText}" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{l:Tr Viewer_Play}" />
+          <Button Classes="transport" Content="|▶" Command="{Binding StepForwardCommand}" ToolTip.Tip="{l:Tr Viewer_StepForward}" />
+          <Button Classes="transport" Content="⏭" Command="{Binding GoToEndCommand}" ToolTip.Tip="{l:Tr Viewer_GoEnd}" />
+          <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="monospace" Text="{Binding TimecodeText}" />
+          <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="Bold" Text="{Binding SpeedText}" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="muted" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding StatsText}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <TextBlock VerticalAlignment="Center" Classes="muted" Text="{l:Tr Viewer_Resolution}" />
+          <ComboBox ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="110" />
+        </StackPanel>
+      </Grid>
+      <Panel>
+        <c:VideoViewer ViewModel="{Binding}" />
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" Padding="14,10" CornerRadius="4"
+                IsVisible="{Binding ProblemText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" MaxWidth="460">
+          <TextBlock TextWrapping="Wrap" TextAlignment="Center" Text="{Binding ProblemText}" />
+        </Border>
+      </Panel>
+    </DockPanel>
+
+    <!-- Timeline toolbar -->
+    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,8,10,6">
+      <Button Content="{l:Tr Doc_AddVideoTrack}" Command="{Binding AddVideoTrackCommand}" />
+      <Button Content="{l:Tr Doc_AddAudioTrack}" Command="{Binding AddAudioTrackCommand}" />
+    </StackPanel>
+
+    <c:TimelineCanvas Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ViewModel="{Binding}" ClipToBounds="True" />
+  </Grid>
+</UserControl>

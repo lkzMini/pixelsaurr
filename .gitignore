@@ -34,3 +34,6 @@ Thumbs.db
 
 # Local test media (keep large samples out of git)
 samples/local/
+
+# Pinned FFmpeg libraries fetched by tools/fetch-ffmpeg.* (never committed)
+third_party/

@@ -49,8 +49,6 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
     public override string Summary => Loc.Format("Doc_SizePx", _document.Width, _document.Height);
 
-    public override string PlaceholderText => string.Empty;
-
     public string ZoomText => $"{Viewport.Zoom * 100:0.#} %";
 
     [ObservableProperty]

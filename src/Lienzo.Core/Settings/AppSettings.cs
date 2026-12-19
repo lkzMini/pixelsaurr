@@ -30,6 +30,12 @@ public sealed class AppSettings
     /// <summary>OpenAL capture device name; null = system default.</summary>
     public string? AudioInputDevice { get; set; }
 
+    /// <summary>Try VAAPI to decode the video preview (falls back to software). Off by default: see docs/DECISIONS.md D-021.</summary>
+    public bool PreviewHardwareDecoding { get; set; }
+
+    /// <summary>Preview size divisor of the video viewer: 1 = full, 2 = half, 4 = quarter.</summary>
+    public int PreviewResolutionDivisor { get; set; } = 2;
+
     public int UndoMaxSteps { get; set; } = 100;
 
     public int UndoMaxMemoryMegabytes { get; set; } = 1024;
@@ -62,6 +68,7 @@ public sealed class AppSettings
             Theme = AppTheme.Dark;
         }
 
+        PreviewResolutionDivisor = PreviewResolutionDivisor is 1 or 2 or 4 ? PreviewResolutionDivisor : 2;
         UndoMaxSteps = Math.Clamp(UndoMaxSteps, 1, 10_000);
         UndoMaxMemoryMegabytes = Math.Clamp(UndoMaxMemoryMegabytes, 16, 16_384);
         AutosaveIntervalSeconds = AutosaveIntervalSeconds <= 0 ? 0 : Math.Clamp(AutosaveIntervalSeconds, 15, 3600);

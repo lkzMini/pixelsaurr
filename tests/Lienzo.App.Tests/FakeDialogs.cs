@@ -23,6 +23,18 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task<string?> PickSavePathAsync(string suggestedName) => Task.FromResult(SavePath);
 
+    public IReadOnlyList<string> MediaToImport { get; set; } = [];
+
+    public string? ReplacementFile { get; set; }
+
+    public string? Folder { get; set; }
+
+    public Task<IReadOnlyList<string>> PickMediaFilesAsync() => Task.FromResult(MediaToImport);
+
+    public Task<string?> PickReplacementFileAsync(string missingName) => Task.FromResult(ReplacementFile);
+
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
+
     public Task<SaveChangesChoice> AskSaveChangesAsync(string documentTitle)
     {
         SaveChangesQuestions++;

@@ -22,8 +22,8 @@
     <DataTemplate DataType="vm:VectorDocumentViewModel">
       <v:VectorEditorView />
     </DataTemplate>
-    <DataTemplate DataType="vm:DocumentViewModel">
-      <v:PlaceholderDocumentView />
+    <DataTemplate DataType="vm:VideoDocumentViewModel">
+      <v:VideoEditorView />
     </DataTemplate>
   </Window.DataTemplates>
   <Window.Styles>
@@ -53,6 +53,7 @@
         <MenuItem x:Name="RecentMenu" Header="{l:Tr Cmd_OpenRecent}" />
         <MenuItem Header="{l:Tr Cmd_OpenSvgAsImage}" Command="{Binding OpenSvgAsImageCommand}" />
         <MenuItem Header="{l:Tr Cmd_Place}" Command="{Binding ActiveVector.PlaceCommand}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem Header="{l:Tr Cmd_ImportMedia}" InputGesture="Ctrl+I" Command="{Binding ActiveVideo.ImportCommand}" IsVisible="{Binding ActiveVideo, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Separator />
         <MenuItem x:Name="MenuSave" Header="{l:Tr Cmd_Save}" Command="{Binding SaveCommand}" />
         <MenuItem x:Name="MenuSaveAs" Header="{l:Tr Cmd_SaveAs}" Command="{Binding SaveAsCommand}" />

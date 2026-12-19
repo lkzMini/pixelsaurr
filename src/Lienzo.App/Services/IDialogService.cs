@@ -18,6 +18,15 @@ public interface IDialogService
 
     Task<string?> PickSavePathAsync(string suggestedName);
 
+    /// <summary>Choose media files to import into a video project; empty if cancelled.</summary>
+    Task<IReadOnlyList<string>> PickMediaFilesAsync();
+
+    /// <summary>Choose one file to replace a missing one; null if cancelled.</summary>
+    Task<string?> PickReplacementFileAsync(string missingName);
+
+    /// <summary>Choose a folder to search; null if cancelled.</summary>
+    Task<string?> PickFolderAsync(string title);
+
     Task<SaveChangesChoice> AskSaveChangesAsync(string documentTitle);
 
     Task ShowMessageAsync(string title, string message);

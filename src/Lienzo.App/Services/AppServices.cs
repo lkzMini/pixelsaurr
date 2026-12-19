@@ -18,6 +18,7 @@ public sealed class AppServices : IDisposable
         CorruptSettingsBackup = loaded.CorruptFileBackup;
         Serializer = new ProjectSerializer(rasterCodec, AppVersion);
         Autosave = new AutosaveStore(paths.AutosaveDirectory);
+        Media = new MediaServices(() => CacheDirectory);
     }
 
     public static string AppVersion { get; } =
@@ -34,6 +35,8 @@ public sealed class AppServices : IDisposable
     public ProjectSerializer Serializer { get; }
 
     public AutosaveStore Autosave { get; }
+
+    public MediaServices Media { get; }
 
     public string CacheDirectory => Settings.CacheDirectory ?? Paths.CacheDirectory;
 

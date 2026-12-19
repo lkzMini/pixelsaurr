@@ -59,8 +59,6 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     public override string Summary => Loc.Format("Doc_ArtboardFormat", PresetLabel(_document.Artboard), _document.Artboard.Width, _document.Artboard.Height);
 
-    public override string PlaceholderText => Loc["Doc_PlaceholderVector"];
-
     public static string PresetLabel(Artboard artboard) =>
         Artboard.Presets.Any(p => p.Preset == artboard.Preset) ? Loc["Preset_" + artboard.Preset] : Loc["New_Custom"];
 

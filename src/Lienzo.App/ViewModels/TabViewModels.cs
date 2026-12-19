@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lienzo.App.Services;
@@ -92,7 +91,7 @@ public abstract partial class DocumentViewModel : TabViewModel
         {
             return null;
         }
-        catch (Exception e) when (e is Imaging.ImageException or IOException or UnauthorizedAccessException or ImageMagick.MagickException)
+        catch (Exception e) when (e is Imaging.ImageException or IOException or UnauthorizedAccessException or ImageMagick.MagickException or Media.MediaException)
         {
             Log.Error("Background operation failed", e);
             await Dialogs.ShowMessageAsync(Loc["Error_Title"], ErrorMessages.ForFile(e, Document.Title));
@@ -112,8 +111,6 @@ public abstract partial class DocumentViewModel : TabViewModel
     public abstract string KindLabel { get; }
 
     public abstract string Summary { get; }
-
-    public abstract string PlaceholderText { get; }
 
     public string FileText => Document.FilePath ?? Loc["Doc_NotSaved"];
 
@@ -136,38 +133,11 @@ public abstract partial class DocumentViewModel : TabViewModel
     {
     }
 
-    public static DocumentViewModel Create(Document document, string embeddedMediaDirectory, IDialogService dialogs) => document switch
+    public static DocumentViewModel Create(Document document, string embeddedMediaDirectory, IDialogService dialogs, AppServices services) => document switch
     {
         RasterDocument raster => new RasterDocumentViewModel(raster, embeddedMediaDirectory, dialogs),
         VectorDocument vector => new VectorDocumentViewModel(vector, embeddedMediaDirectory, dialogs),
-        VideoDocument video => new VideoDocumentViewModel(video, embeddedMediaDirectory, dialogs),
+        VideoDocument video => new VideoDocumentViewModel(video, embeddedMediaDirectory, dialogs, services),
         _ => throw new NotSupportedException(document.GetType().Name),
     };
-}
-
-public sealed partial class VideoDocumentViewModel(VideoDocument document, string embeddedMediaDirectory, IDialogService dialogs)
-    : DocumentViewModel(document, embeddedMediaDirectory, dialogs)
-{
-    public ObservableCollection<Track> Tracks => document.Tracks;
-
-    public override string KindLabel => Loc["Doc_KindVideo"];
-
-    public override string Summary => Loc.Format("Doc_VideoFormat", document.Settings.Width, document.Settings.Height, document.Settings.FramesPerSecond);
-
-    public override string PlaceholderText => Loc["Doc_PlaceholderVideo"];
-
-    [RelayCommand]
-    private void AddVideoTrack()
-    {
-        var count = Tracks.Count(t => t.Kind == TrackKind.Video);
-        var index = Tracks.ToList().FindLastIndex(t => t.Kind == TrackKind.Video) + 1;
-        Execute(new InsertItemCommand<Track>(Tracks, index, new Track(TrackKind.Video, Loc.Format("Doc_VideoTrackN", count + 1)), "Doc_AddVideoTrack"));
-    }
-
-    [RelayCommand]
-    private void AddAudioTrack()
-    {
-        var count = Tracks.Count(t => t.Kind == TrackKind.Audio);
-        Execute(new InsertItemCommand<Track>(Tracks, Tracks.Count, new Track(TrackKind.Audio, Loc.Format("Doc_AudioTrackN", count + 1)), "Doc_AddAudioTrack"));
-    }
 }

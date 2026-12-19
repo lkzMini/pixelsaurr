@@ -16,20 +16,55 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
   - GTK# o Gir.Core, que tienen soporte flojo en Windows.
   - ReactiveUI: CommunityToolkit.Mvvm es más simple y suficiente.
 
-## D-002 — Dos vías para FFmpeg: librerías para preview, ejecutable para exportar
+## D-002 — Dos vías para FFmpeg: librerías LGPL incluidas para la preview, ejecutable del sistema para exportar
+
+- **Fecha:** 2026-12-19 (abierta en la fase 0; **cerrada antes de la fase 4**)
+- **Decisión:**
+  - **Preview y decodificación:** librerías compartidas **LGPL** de FFmpeg, de una versión fija, **incluidas con la app** y cargadas desde `<carpeta de la app>/ffmpeg`, nunca desde el sistema. Bindings: FFmpeg.AutoGen de la misma versión.
+    - Versión fijada: **FFmpeg 8.1** (BtbN FFmpeg-Builds, release `autobuild-2026-11-30-12-45`; `ffmpeg-n8.1.3-1018-g945159fc5b-<plataforma>-lgpl-shared-8.1`) con **FFmpeg.AutoGen 8.1.0**.
+    - Linux: `libavcodec.so.62`, `libavformat.so.62`, `libavutil.so.60`, `libswscale.so.9`, `libswresample.so.6`. Windows: las DLL equivalentes de la build `win64`.
+    - Se obtienen con `tools/fetch-ffmpeg.sh` (Linux) o `tools/fetch-ffmpeg.ps1` (Windows), que descargan el archivo fijado, **verifican el SHA-256** y copian las librerías a `third_party/ffmpeg/<plataforma>` (ignorada por git: no se versionan binarios). El `.csproj` de `Lienzo.Media` las copia a `ffmpeg/` junto al ejecutable.
+    - SHA-256 Linux `179ac9ed630bb93420b17fd21a4c790cf32e10e6a171ea40decff096d103f727` (verificado descargando); Windows `ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e` (tomado del digest de GitHub; el script de Windows **no se corrió**).
+  - **Exportación:** el ejecutable `ffmpeg` del sistema, o el que se elija en Ajustes, lanzado como proceso con un `filter_complex` generado desde el timeline y el progreso por `-progress pipe:1`.
+- **Por qué:**
+  - FFmpeg.AutoGen ata el código a una versión mayor; con una versión incluida, Mint, Fedora y Windows ejecutan **el mismo código y las mismas librerías**.
+  - La preview necesita acceso cuadro a cuadro con poca latencia; el CLI es lo más robusto para códecs y aceleración por hardware al exportar, y separa sus fallos de los de la app.
+- **Por qué la licencia GPL del `ffmpeg` de exportación no afecta a Lienzo:**
+  - Se lanza como **proceso independiente**, comunicándose por argumentos y pipes. No se enlaza ni se redistribuye con la app: es el del usuario (o el que él elija).
+  - Lo único enlazado por Lienzo son las librerías **LGPL** (sin `--enable-gpl`, sin libx264/libx265), de forma dinámica y reemplazables por el usuario.
+  - Obligaciones de la LGPL al redistribuir: incluir `LICENSE.txt` y el aviso de que se usa FFmpeg (lo copia el script junto a las `.so`), y ofrecer el código fuente de esa build (BtbN publica el commit exacto: `n8.1.3-1018-g945159fc5b`).
+  - Consecuencia: la build LGPL **no trae libx264/libx265**, pero no se usa para codificar; para exportar H.264 hace falta el `ffmpeg` del sistema.
+- **Descartado:**
+  - Depender del FFmpeg del sistema (6.1 en Mint, 7+ en Fedora, nada en Windows): obliga a un backend por versión.
+  - FFmpeg 7.1: BtbN ya no la publica (solo 8.1 y 9.1).
+  - LibVLCSharp (mal control cuadro a cuadro) y GStreamer (pesado en Windows).
+  - Exportar con las librerías: mucho más código y más fallas posibles.
+- **Costo:** las librerías pesan unos **140 MB** (libavcodec 95 MB). Recortar (build propia con solo los códecs necesarios) queda para la fase 7.
+- **Verificado:** carga y versión en tests (`FFmpegLibrariesTests`), decodificación H.264/VP9/audio/imágenes, seeks exactos con GOP largo y VFR. **Sin verificar:** Windows y Fedora.
+
+## D-020 — VAAPI en la preview: solo si libva del sistema es suficientemente nueva
 
 - **Fecha:** 2026-12-19
-- **Decisión:** la preview usa las librerías de FFmpeg vía FFmpeg.AutoGen, con bindings que coincidan con la versión instalada. La exportación lanza el ejecutable `ffmpeg` con un `filter_complex` generado desde el timeline.
-- **Por qué:** la preview necesita acceso cuadro a cuadro con poca latencia. Para exportar, el CLI es lo más robusto en cuanto a códecs y aceleración por hardware (VAAPI), y separa los fallos del proceso de la app.
-- **Descartado:**
-  - LibVLCSharp: sirve para reproducir, pero da mal control cuadro a cuadro.
-  - GStreamer: es pesado en Windows.
-  - Exportar con las librerías: es mucho más código y tiene más fallas posibles.
-- **Versión detectada (fase 0, 2026-12-19):** Mint 22.3 trae FFmpeg **6.1.1** (libavcodec 60, libavformat 60, libavutil 58). Se elige **FFmpeg.AutoGen 6.1.0.1**, la última de la serie 6.1. Lo verifica el test `FFmpegLibrariesTests`, que carga las `.so` del sistema y compara la versión mayor con `ffmpeg.LIBAVCODEC_VERSION_MAJOR`.
-- **Pendiente para Fedora y Windows: decidirlo antes de la fase 4.** Hay que definir cómo se distribuye FFmpeg en Fedora y Windows. FFmpeg.AutoGen ata el código a una sola versión mayor de FFmpeg; Fedora trae la 7 o posterior, y en Windows las builds LGPL publicadas son 8.1 y 9.1 (BtbN ya no publica 6.1).
-  - **Opción a evaluar primero (indicada por Mini):** incluir con la app una build **LGPL "shared" de versión fija**, en lugar de depender del FFmpeg del sistema, y usar bindings de esa misma versión en todas las plataformas.
-  - Otras: un backend por versión mayor de FFmpeg, o seguir con el FFmpeg del sistema solo en Mint.
-  - **Preparación hecha en la fase 1:** la decodificación queda detrás de interfaces en `Lienzo.Media` (`IMediaBackend` → `IMediaSource`). Todo lo que depende de FFmpeg.AutoGen vive en `Lienzo.Media/FFmpeg/`, así que cambiar de estrategia cambia una sola implementación.
+- **Hallazgo:** las librerías de BtbN llaman a libva a través de trampolines (implib-gen). Si falta un símbolo, el proceso **aborta entero** (`Assertion in generated code`; no es una excepción capturable). Esta build necesita `vaMapBuffer2` (libva ≥ 2.21) y **Mint 22 trae libva 2.20**, así que VAAPI **no se puede usar** con las librerías incluidas en Mint 22.
+- **Decisión:**
+  - `FFmpegLibraries.IsVaapiUsable` comprueba con `NativeLibrary` que `libva.so.2` exporte `vaMapBuffer2`, que exista `/dev/dri` y que esté libva-drm; si no, se decodifica por software (sin error visible).
+  - La opción `PreviewHardwareDecoding` queda en `false` por defecto.
+  - El camino VAAPI (dispositivo, `get_format`, `av_hwframe_transfer_data`) está implementado, pero **no se pudo comprobar en ninguna máquina**.
+- **Descartado:** compilar FFmpeg propio contra libva 2.20 (mantener un build propio); intentar variantes hasta que arranque (la causa raíz ya está identificada).
+- **Impacto:** en el hardware de referencia la preview es por software; las métricas de la fase 4 lo reflejan. La **exportación** por VAAPI no se ve afectada (usa el `ffmpeg` del sistema).
+
+## D-021 — Tiempo exacto y timeline inmutable
+
+- **Fecha:** 2026-12-19
+- **Decisión:**
+  - Todo el modelo usa `MediaTime(long Ticks)` con **705 600 000 ticks por segundo**, divisible por 24/25/30/48/50/60, sus variantes 1000/1001 y por 44,1/48 kHz. Nunca `double` de segundos. `FrameRate(Num, Den)` es racional; las conversiones usan `Int128`.
+  - Cortar y recortar se ajustan a un cuadro exacto.
+  - Los `Clip` son `record` inmutables; cada edición reemplaza el `ImmutableArray<Clip>` de las pistas afectadas (`TimelineEdit`), y el undo intercambia el antes y el después.
+  - El visor sigue un `IPlaybackClock` abstracto (hoy el reloj del sistema; en la fase 5 el audio será el reloj maestro sin reescribir el visor).
+  - Decodificación fuera del hilo de UI, con caché de cuadros acotada por bytes (160 MB), cancelación del último seek pendiente y descarte de cuadros atrasados (contados).
+- **Por qué:** con `double`, cortes repetidos acumulan error; los ticks enteros lo evitan (test de 200 cortes aleatorios en 4 velocidades de cuadro, sin deriva).
+- **Seek preciso:** se retrocede al keyframe anterior y se decodifica hacia adelante (continúa en secuencia si el destino está a menos de 3 s). Tests con GOP largo y VFR generados con ffmpeg.
+- **Descartado:** segundos `double`, tiempo en cuadros enteros (no sirve para audio ni VFR).
 
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 

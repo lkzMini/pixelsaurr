@@ -1,4 +1,5 @@
 using FFmpeg.AutoGen;
+using Lienzo.Core.Timeline;
 
 namespace Lienzo.Media.FFmpeg;
 
@@ -82,7 +83,7 @@ internal sealed unsafe class FormatInput : IDisposable
 
         var containerName = System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)_context->iformat->name) ?? string.Empty;
         var duration = _context->duration > 0
-            ? TimeSpan.FromMicroseconds(_context->duration)
+            ? MediaTime.FromRational(_context->duration, 1, 1_000_000)
             : videos.Select(v => v.Duration).Concat(audios.Select(a => a.Duration)).DefaultIfEmpty().Max();
 
         return new MediaInfo(Path, containerName, duration, videos, audios);
@@ -92,15 +93,20 @@ internal sealed unsafe class FormatInput : IDisposable
     {
         var stream = _context->streams[index];
         var parameters = stream->codecpar;
-        var rate = ffmpeg.av_guess_frame_rate(_context, stream, null);
-        var fps = rate.den > 0 ? ffmpeg.av_q2d(rate) : 0;
+        var average = stream->avg_frame_rate;
+        var guessed = ffmpeg.av_guess_frame_rate(_context, stream, null);
+        var rate = average.num > 0 && average.den > 0 ? average : guessed;
+        var frameRate = rate.num > 0 && rate.den > 0 ? new FrameRate(rate.num, rate.den) : FrameRate.Fps30;
+        var variable = stream->r_frame_rate.den > 0 && average.den > 0
+            && Math.Abs(ffmpeg.av_q2d(stream->r_frame_rate) - ffmpeg.av_q2d(average)) > 0.01 * ffmpeg.av_q2d(average);
         return new VideoStreamInfo(
             index,
             ffmpeg.avcodec_get_name(parameters->codec_id),
             parameters->width,
             parameters->height,
-            fps,
-            StreamDuration(stream));
+            frameRate,
+            StreamDuration(stream),
+            variable);
     }
 
     public void Dispose()
@@ -113,11 +119,9 @@ internal sealed unsafe class FormatInput : IDisposable
         }
     }
 
-    internal static TimeSpan ToTime(long timestamp, AVRational timeBase) =>
-        timestamp == ffmpeg.AV_NOPTS_VALUE
-            ? TimeSpan.Zero
-            : TimeSpan.FromSeconds(timestamp * ffmpeg.av_q2d(timeBase));
+    internal static MediaTime ToTime(long timestamp, AVRational timeBase) =>
+        MediaTime.FromRational(timestamp, timeBase.num, timeBase.den);
 
-    private static TimeSpan StreamDuration(AVStream* stream) =>
-        stream->duration > 0 ? ToTime(stream->duration, stream->time_base) : TimeSpan.Zero;
+    private static MediaTime StreamDuration(AVStream* stream) =>
+        stream->duration > 0 ? ToTime(stream->duration, stream->time_base) : MediaTime.Zero;
 }

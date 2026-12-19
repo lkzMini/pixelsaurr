@@ -5,7 +5,7 @@ namespace Lienzo.Media.Tests;
 public class FFmpegLibrariesTests
 {
     [Fact]
-    public void Installed_ffmpeg_matches_binding_major_version()
+    public void Bundled_ffmpeg_libraries_match_binding_major_version()
     {
         var version = FFmpegLibraries.EnsureLoaded();
 

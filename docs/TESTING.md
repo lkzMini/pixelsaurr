@@ -112,27 +112,29 @@ XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./bu
 
 ---
 
+> **2026-12-19, prueba manual de Mini (sesión real, con GPU) de los builds de las fases 2 y 3:** funcionan pincel, zoom, fotos del celular, ajustes, pluma, lápiz, booleanas y exportaciones. Están marcados `[x]` los ítems de esas áreas; el resto de cada checklist sigue sin probar.
+
 ## Fase 2a — Lienzo raster, capas, abrir/exportar y operaciones de imagen
 
 Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 tests (incluyen los modos de fusión contra valores calculados a mano, el undo por tiles con 24 MP, abrir y exportar todos los formatos generables y rotar, voltear, lienzo y redimensionar). Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
 
 **Abrir**
 - [ ] ✔︎ Abrir un JPEG grande (Archivo → Abrir, o `lienzo foto.jpg`): aparece una superposición "Abriendo…" y después la imagen ajustada a la ventana.
-- [ ] Probar con fotos reales tuyas: JPG de celular (debe salir derecho, sin rotar), PNG con transparencia, WebP, GIF animado (avisa que abrió el primer cuadro), BMP, TIFF, ICO.
+- [x] Probar con fotos reales tuyas: JPG de celular (debe salir derecho, sin rotar), PNG con transparencia, WebP, GIF animado (avisa que abrió el primer cuadro), BMP, TIFF, ICO.
 - [ ] HEIC/HEIF y AVIF de un celular. Un RAW de cámara (DNG, CR2, NEF…), si tenés. Un PSD con capas: deberían verse las capas con sus nombres.
 - [ ] SVG: pide el tamaño (con proporción) y lo abre rasterizado.
 - [ ] Un archivo dañado (por ejemplo, un `.jpg` que en realidad es texto) muestra un mensaje claro, sin crash.
 - [ ] "Cancelar" en la superposición mientras abre una imagen muy grande: no se abre nada.
 
 **Lienzo**
-- [ ] ✔︎ Rueda del mouse: zoom centrado en el cursor; la barra de estado muestra el % y la posición en píxeles.
-- [ ] ✔︎ Botón del medio y arrastrar desplaza. También Espacio + arrastrar con el botón izquierdo.
+- [x] Rueda del mouse: zoom centrado en el cursor; la barra de estado muestra el % y la posición en píxeles.
+- [x] Botón del medio y arrastrar desplaza. También Espacio + arrastrar con el botón izquierdo.
 - [ ] Shift + rueda desplaza en horizontal y Ctrl + rueda en vertical.
 - [ ] Ctrl+0 ajusta a la pantalla, Ctrl+1 va al 100 %, Ctrl+= y Ctrl+- acercan y alejan.
 - [ ] ✔︎ Reglas arriba y a la izquierda, con los números del zoom actual; Ctrl+R las oculta.
 - [ ] Una imagen con transparencia muestra el fondo de cuadros.
 - [ ] Con zoom alto (800 % o más) se ven los píxeles nítidos; alejado, la imagen se ve suave, sin "dientes".
-- [ ] Con una foto de 24 MP, el zoom y el desplazamiento se sienten fluidos en tu notebook.
+- [x] Con una foto de 24 MP, el zoom y el desplazamiento se sienten fluidos en tu notebook.
 
 **Capas**
 - [ ] ✔︎ "+" agrega una capa arriba de la seleccionada; Ctrl+J la duplica ("… copia").
@@ -150,9 +152,9 @@ Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 
 - [ ] Tamaño de lienzo (Ctrl+Alt+C): agrandar con la posición en una esquina y relleno blanco; achicar recorta.
 
 **Exportar (Ctrl+Shift+E)**
-- [ ] Exportar a PNG, JPEG (con una calidad baja se nota la diferencia), WebP con y sin pérdida, AVIF, TIFF, BMP e ICO, y abrir cada archivo en otro visor.
-- [ ] JPEG de una imagen con transparencia: el diálogo avisa y el resultado tiene fondo blanco.
-- [ ] Foto de celular con "Conservar metadatos": el archivo exportado conserva fecha, cámara, etc. (por ejemplo con `exiftool` o las propiedades del archivo). Sin la opción, no tiene EXIF.
+- [x] Exportar a PNG, JPEG (con una calidad baja se nota la diferencia), WebP con y sin pérdida, AVIF, TIFF, BMP e ICO, y abrir cada archivo en otro visor.
+- [x] JPEG de una imagen con transparencia: el diálogo avisa y el resultado tiene fondo blanco.
+- [x] Foto de celular con "Conservar metadatos": el archivo exportado conserva fecha, cámara, etc. (por ejemplo con `exiftool` o las propiedades del archivo). Sin la opción, no tiene EXIF.
 - [ ] La barra de estado muestra "Exportado en …".
 
 **Guardar**
@@ -165,8 +167,8 @@ Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 
 Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 241 tests. Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
 
 **Herramientas** (barra de la izquierda; la tecla entre paréntesis las elige)
-- [ ] ✔︎ Pincel (B): pintar con el mouse; cambiar tamaño, dureza y opacidad arriba. `[` y `]` achican y agrandan. Con opacidad 50 %, repasar el mismo lugar en un mismo trazo no lo oscurece más. Shift+clic traza una recta desde el final del trazo anterior.
-- [ ] **Fluidez:** con una foto de 24 MP y un pincel de 50–300 px, el trazo sigue al mouse sin retraso visible.
+- [x] Pincel (B): pintar con el mouse; cambiar tamaño, dureza y opacidad arriba. `[` y `]` achican y agrandan. Con opacidad 50 %, repasar el mismo lugar en un mismo trazo no lo oscurece más. Shift+clic traza una recta desde el final del trazo anterior.
+- [x] **Fluidez:** con una foto de 24 MP y un pincel de 50–300 px, el trazo sigue al mouse sin retraso visible.
 - [ ] Borrador (E): deja transparente (se ve el fondo de cuadros).
 - [ ] ✔︎ Selección rectangular (M): aparece el contorno punteado. Probar también elíptica (O) y lazo (L). Shift al empezar suma, Alt resta.
 - [ ] Clic sin arrastrar con una herramienta de selección deselecciona. Ctrl+A, Ctrl+D y Ctrl+Shift+I (invertir) desde el teclado y desde el menú Editar.
@@ -182,11 +184,11 @@ Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 241 
 - [ ] Las letras de herramienta funcionan después de cerrar un diálogo o de hacer clic en el panel de capas, pero no mientras escribís el nombre de la capa.
 
 **Ajustes** (Imagen → Ajustes)
-- [ ] ✔︎ Tono y saturación: al mover un slider la imagen cambia en vivo; "Cancelar" la deja como estaba.
-- [ ] Brillo y contraste, Exposición, Niveles, Desenfoque gaussiano y Enfocar: vista previa en vivo, "Restablecer" y "Aceptar" (un solo Ctrl+Z lo deshace).
-- [ ] Escala de grises e Invertir se aplican directo.
-- [ ] Con una foto de 24 MP, mover los sliders no congela la ventana.
-- [ ] Desmarcar "Vista previa" muestra la imagen original; marcarla vuelve a mostrar el ajuste.
+- [x] Tono y saturación: al mover un slider la imagen cambia en vivo; "Cancelar" la deja como estaba.
+- [x] Brillo y contraste, Exposición, Niveles, Desenfoque gaussiano y Enfocar: vista previa en vivo, "Restablecer" y "Aceptar" (un solo Ctrl+Z lo deshace).
+- [x] Escala de grises e Invertir se aplican directo.
+- [x] Con una foto de 24 MP, mover los sliders no congela la ventana.
+- [x] Desmarcar "Vista previa" muestra la imagen original; marcarla vuelve a mostrar el ajuste.
 
 **Atajos**
 - [ ] F1 muestra el grupo nuevo "Herramientas de imagen" con las letras de cada herramienta.
@@ -227,32 +229,62 @@ Los ítems con ✔︎ ya los comprobó Code en el display aislado (Xvfb). Igual 
 Los ítems con ✔︎ ya los comprobó Code en Xvfb.
 
 **Pluma y nodos**
-- [ ] ✔︎ Pluma (P): clic agrega una esquina, arrastrar saca tiradores, Enter termina. Un clic sobre el primer nodo cierra la forma.
-- [ ] Retroceso borra el último nodo; Esc o doble clic terminan.
-- [ ] ✔︎ Selección directa (A): clic en una forma muestra los nodos; arrastrar un nodo lo mueve y un Ctrl+Z lo deshace.
-- [ ] Alt+clic en un nodo lo pasa de esquina a suave; Alt+arrastrar un tirador rompe la simetría.
-- [ ] Doble clic sobre un segmento agrega un nodo; "Borrar nodos" y Supr los quitan.
-- [ ] Un rectángulo rotado se puede editar por nodos (se convierte en trazado sin moverse).
+- [x] Pluma (P): clic agrega una esquina, arrastrar saca tiradores, Enter termina. Un clic sobre el primer nodo cierra la forma.
+- [x] Retroceso borra el último nodo; Esc o doble clic terminan.
+- [x] Selección directa (A): clic en una forma muestra los nodos; arrastrar un nodo lo mueve y un Ctrl+Z lo deshace.
+- [x] Alt+clic en un nodo lo pasa de esquina a suave; Alt+arrastrar un tirador rompe la simetría.
+- [x] Doble clic sobre un segmento agrega un nodo; "Borrar nodos" y Supr los quitan.
+- [x] Un rectángulo rotado se puede editar por nodos (se convierte en trazado sin moverse).
 
 **Lápiz y texto**
-- [ ] ✔︎ Lápiz (N): un trazo cerrado cerca del inicio queda cerrado. Con más suavizado salen menos nodos.
+- [x] Lápiz (N): un trazo cerrado cerca del inicio queda cerrado. Con más suavizado salen menos nodos.
 - [ ] ✔︎ Texto (T): clic, escribir y Aceptar. El tamaño está en pt.
 - [ ] Doble clic sobre un texto lo edita. Fuente, tamaño, negrita, cursiva y alineación desde el panel.
 
 **Booleanas**
-- [ ] ✔︎ Elipse + rectángulo → Restar el frente: la curva se conserva.
-- [ ] Unión, intersección y exclusión. Convertir en trazado una estrella rotada.
+- [x] Elipse + rectángulo → Restar el frente: la curva se conserva.
+- [x] Unión, intersección y exclusión. Convertir en trazado una estrella rotada.
 
 **Importar y exportar**
 - [ ] ✔︎ Abrir un `.svg`: se abre como ilustración editable, con nombres en español.
 - [ ] Un SVG con filtros o máscaras avisa qué se salteó.
 - [ ] Colocar archivo: un SVG entra como grupo; un PNG o JPG como imagen.
-- [ ] ✔︎ Exportar (Ctrl+Shift+E): el diálogo muestra opciones según el formato y el tamaño en px.
-- [ ] Exportar SVG y abrirlo en Firefox o Inkscape. Con "convertir texto en trazados" el texto queda como contorno.
-- [ ] Exportar PDF y ver en el visor que el texto se puede seleccionar (fuente incrustada).
-- [ ] Exportar PNG @2x y con fondo transparente. "Solo la selección" recorta al objeto.
+- [x] Exportar (Ctrl+Shift+E): el diálogo muestra opciones según el formato y el tamaño en px.
+- [x] Exportar SVG y abrirlo en Firefox o Inkscape. Con "convertir texto en trazados" el texto queda como contorno.
+- [x] Exportar PDF y ver en el visor que el texto se puede seleccionar (fuente incrustada).
+- [x] Exportar PNG @2x y con fondo transparente. "Solo la selección" recorta al objeto.
 
 **Escena grande**
 - [ ] ✔︎ Abrir la escena de 2000 objetos: la lista de capas responde; expandir un grupo, clic y Ctrl+clic.
-- [ ] Zoom y desplazamiento con el mouse real: se sienten fluidos.
+- [x] Zoom y desplazamiento con el mouse real: se sienten fluidos.
 
+
+## Fase 4a — Video: modelo, importación, biblioteca y visor
+
+Antes de probar: `tools/fetch-ffmpeg.sh` y compilar. Para comprobar con tus propios videos, ponelos en `samples/local/`.
+
+**Importar y biblioteca**
+- [ ] ✔︎ Archivo → Importar medios (Ctrl+I) con un mp4: aparece en la biblioteca con miniatura, duración y datos (resolución, códec, fps, audio).
+- [ ] Importar mkv, webm, mov, avi, mp3, wav, flac, ogg y m4a: todos entran (los de audio sin miniatura de video).
+- [ ] Importar una imagen: queda como clip fijo de 5 s.
+- [ ] Abrir un video desde el inicio, con Abrir o arrastrándolo a la ventana: crea un proyecto del tamaño y fps del video con el clip en la línea de tiempo.
+- [ ] Un archivo que no es medio, o corrupto, muestra un mensaje claro y no cierra la app.
+- [ ] La segunda vez que se importa el mismo archivo, la miniatura sale al instante (caché en `~/.cache/lienzo/library`).
+- [ ] Doble clic sobre un medio, o "Agregar a la línea de tiempo": entra con su audio vinculado en la pista de audio.
+
+**Visor**
+- [ ] ✔︎ Espacio reproduce y pausa; el cabezal avanza y el tiempo coincide con el video.
+- [ ] ✔︎ Clic y arrastre en la regla o en las pistas mueve el cabezal; la imagen sigue sin trabarse.
+- [ ] ←/→ avanza un cuadro; Shift+←/→, 10 cuadros; Inicio y Fin saltan a los extremos.
+- [ ] L reproduce; L varias veces sube a 2× y 4×. J reproduce hacia atrás (lento con GOP largo, esperado). K pausa.
+- [ ] Vista previa 1/2 y 1/4: la imagen baja de resolución y la reproducción sigue fluida. Con 1080p, ver "cuadros perdidos" en la línea de estado.
+- [ ] Un video con GOP largo o velocidad variable: arrastrar el cabezal cae siempre en el cuadro pedido.
+- [ ] El audio todavía **no suena** (fase 5).
+
+**Proyecto**
+- [ ] Guardar y reabrir el `.lienzo`: la línea de tiempo vuelve igual.
+- [ ] Renombrar o mover un video y reabrir el proyecto: aparece "Volver a vincular" con la lista de faltantes; "Buscar…" elige uno, "Buscar en carpeta…" resuelve varios.
+- [ ] Cancelar el diálogo deja los clips en la línea de tiempo, sin imagen, y avisa.
+
+**Pistas**
+- [ ] Agregar pista de video y de audio desde los botones.

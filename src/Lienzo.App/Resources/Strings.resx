@@ -51,9 +51,6 @@
   <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Agregar pista de audio</value></data>
   <data name="Doc_Layers" xml:space="preserve"><value>Capas</value></data>
   <data name="Doc_Tracks" xml:space="preserve"><value>Pistas</value></data>
-  <data name="Doc_PlaceholderRaster" xml:space="preserve"><value>El editor de imagen llega en la fase 2. Por ahora podés agregar capas, deshacer y rehacer, guardar y volver a abrir el documento.</value></data>
-  <data name="Doc_PlaceholderVector" xml:space="preserve"><value>El editor de ilustración llega en la fase 3. Por ahora podés agregar capas, deshacer y rehacer, guardar y volver a abrir el documento.</value></data>
-  <data name="Doc_PlaceholderVideo" xml:space="preserve"><value>El editor de video llega en la fase 4. Por ahora podés agregar pistas, deshacer y rehacer, guardar y volver a abrir el proyecto.</value></data>
   <data name="Doc_SizePx" xml:space="preserve"><value>{0} × {1} px</value></data>
   <data name="Doc_VideoFormat" xml:space="preserve"><value>{0} × {1} · {2} fps</value></data>
   <data name="Doc_ArtboardFormat" xml:space="preserve"><value>{0} · {1} × {2}</value></data>
@@ -131,7 +128,6 @@
   <data name="Error_AccessDenied" xml:space="preserve"><value>No hay permiso para acceder a «{0}».</value></data>
   <data name="Error_Io" xml:space="preserve"><value>Error de lectura o escritura con «{0}»: {1}</value></data>
   <data name="Error_UnknownFormat" xml:space="preserve"><value>No se reconoce el formato de «{0}».</value></data>
-  <data name="Error_NotYetMedia" xml:space="preserve"><value>Importar video y audio como «{0}» llega con el editor de video (fase 4).</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>Ocurrió un error inesperado. Quedó registrado en {0}.
 
 {1}</value></data>
@@ -468,4 +464,49 @@ Detalle: {1}</value></data>
   <data name="VecObj_Image" xml:space="preserve">
     <value>Imagen</value>
   </data>
+  <data name="Cmd_ImportMedia" xml:space="preserve"><value>Importar medios…</value></data>
+  <data name="Cmd_AddToTimeline" xml:space="preserve"><value>Agregar a la línea de tiempo</value></data>
+  <data name="Cmd_RemoveMedia" xml:space="preserve"><value>Quitar de la biblioteca</value></data>
+  <data name="Cmd_RelinkMedia" xml:space="preserve"><value>Volver a vincular medios</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
+  <data name="Library_Empty" xml:space="preserve"><value>Importá videos, audios o imágenes con «Importar medios» o arrastralos a la ventana.</value></data>
+  <data name="Library_Importing" xml:space="preserve"><value>Importando medios…</value></data>
+  <data name="Library_Imported" xml:space="preserve"><value>{0} archivo(s) importado(s).</value></data>
+  <data name="Library_InUse" xml:space="preserve"><value>«{0}» se usa en la línea de tiempo; borrá primero sus clips.</value></data>
+  <data name="Library_Missing" xml:space="preserve"><value>Archivo no encontrado</value></data>
+  <data name="Library_Mono" xml:space="preserve"><value>mono</value></data>
+  <data name="Library_Stereo" xml:space="preserve"><value>estéreo</value></data>
+  <data name="Viewer_GoStart" xml:space="preserve"><value>Ir al inicio (Inicio)</value></data>
+  <data name="Viewer_StepBack" xml:space="preserve"><value>Cuadro anterior (←)</value></data>
+  <data name="Viewer_Play" xml:space="preserve"><value>Reproducir / pausa (Espacio)</value></data>
+  <data name="Viewer_StepForward" xml:space="preserve"><value>Cuadro siguiente (→)</value></data>
+  <data name="Viewer_GoEnd" xml:space="preserve"><value>Ir al final (Fin)</value></data>
+  <data name="Viewer_Resolution" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Viewer_ResFull" xml:space="preserve"><value>Completa</value></data>
+  <data name="Viewer_ResHalf" xml:space="preserve"><value>1/2</value></data>
+  <data name="Viewer_ResQuarter" xml:space="preserve"><value>1/4</value></data>
+  <data name="Viewer_Stats" xml:space="preserve"><value>{0} cuadros · {1} perdidos · decodificación {2} ms (máx. {3}) · {4}</value></data>
+  <data name="Viewer_MissingFile" xml:space="preserve"><value>No se encuentra el archivo «{0}». Abrí el proyecto de nuevo para volver a vincularlo.</value></data>
+  <data name="Viewer_NoCodec" xml:space="preserve"><value>No se pudo abrir «{0}»: falta el códec en las librerías de FFmpeg incluidas.</value></data>
+  <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>Faltan las librerías de FFmpeg incluidas con la app. Corré tools/fetch-ffmpeg.sh (ver docs/SETUP.md).</value></data>
+  <data name="Viewer_CannotDecode" xml:space="preserve"><value>No se pudo decodificar «{0}».</value></data>
+  <data name="Error_ImportTitle" xml:space="preserve"><value>No se pudo importar</value></data>
+  <data name="Error_MediaUnsupported" xml:space="preserve"><value>«{0}» no es un archivo de audio, video o imagen que se pueda leer. Puede estar dañado o usar un formato que las librerías de FFmpeg incluidas no soportan.</value></data>
+  <data name="Error_MediaNoCodec" xml:space="preserve"><value>«{0}» usa un códec que las librerías de FFmpeg incluidas no pueden decodificar.</value></data>
+  <data name="Relink_Title" xml:space="preserve"><value>Volver a vincular medios</value></data>
+  <data name="Relink_Heading" xml:space="preserve"><value>Faltan archivos del proyecto</value></data>
+  <data name="Relink_Explain" xml:space="preserve"><value>Estos archivos ya no están donde el proyecto los dejó. Buscá cada uno, o elegí una carpeta y se buscan por nombre.</value></data>
+  <data name="Relink_Locate" xml:space="preserve"><value>Buscar…</value></data>
+  <data name="Relink_SearchFolder" xml:space="preserve"><value>Buscar en una carpeta…</value></data>
+  <data name="Relink_Apply" xml:space="preserve"><value>Vincular</value></data>
+  <data name="Relink_Skip" xml:space="preserve"><value>Más tarde</value></data>
+  <data name="Relink_NotFound" xml:space="preserve"><value>Sin encontrar</value></data>
+  <data name="Relink_PickTitle" xml:space="preserve"><value>Buscar «{0}»</value></data>
+  <data name="Shortcuts_GroupVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Shortcuts_GroupVideoKeys" xml:space="preserve"><value>Editor de video</value></data>
+  <data name="Key_VideoPlay" xml:space="preserve"><value>Reproducir / pausa</value></data>
+  <data name="Key_VideoJkl" xml:space="preserve"><value>Retroceder / pausa / avanzar (más veces = más rápido)</value></data>
+  <data name="Key_VideoStep" xml:space="preserve"><value>Cuadro a cuadro</value></data>
+  <data name="Key_VideoStep10" xml:space="preserve"><value>Diez cuadros</value></data>
+  <data name="Key_VideoHomeEnd" xml:space="preserve"><value>Ir al inicio / al final</value></data>
 </root>

@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Timeline;
 using Lienzo.Core.Vector;
 
 namespace Lienzo.Core.Projects;
@@ -64,7 +65,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
         Func<string?, ProjectManifest> CaptureVideo(VideoDocument video, Dictionary<string, string> files)
         {
-            var media = video.Media.Select(m => (m.Id, m.Kind, m.Path, m.IsEmbedded)).ToList();
+            var media = video.Media.Select(m => (m.Id, m.Kind, m.Path, m.IsEmbedded, m.Properties)).ToList();
             foreach (var item in media.Where(m => m.IsEmbedded))
             {
                 files[EmbeddedEntryName(item.Id, item.Path)] = item.Path;
@@ -72,14 +73,17 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
             var tracks = video.Tracks.Select(t => new TrackEntry(
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
-                t.Clips.Select(c => new ClipEntry(c.Id, c.MediaId, c.TimelineStart, c.SourceIn, c.Duration, c.Volume, c.FadeIn, c.FadeOut, c.LinkedClipId)).ToList())).ToList();
+                t.Clips.Select(c => new ClipEntry(
+                    c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId)).ToList())).ToList();
             var settings = video.Settings;
+            var settingsEntry = new VideoSettingsEntry(
+                settings.Width, settings.Height, new FrameRateEntry(settings.FrameRate.Numerator, settings.FrameRate.Denominator), null, settings.SampleRate);
 
             return projectFolder => Manifest(video: new VideoContent(
-                settings,
+                settingsEntry,
                 media.Select(m => m.IsEmbedded
-                    ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path))
-                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : Path.GetRelativePath(projectFolder, m.Path), null)).ToList(),
+                    ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
+                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : Path.GetRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
                 tracks));
         }
     }
@@ -294,13 +298,18 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
     private static VideoDocument LoadVideo(ZipArchive zip, ProjectManifest manifest, string? projectFolder, string embeddedMediaFolder)
     {
         var content = manifest.Video ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "video content missing");
-        var document = new VideoDocument(manifest.Title, content.Settings) { Id = manifest.Id };
+        var stored = content.Settings;
+        var frameRate = stored.FrameRate is { } rate && rate.Num > 0 && rate.Den > 0
+            ? new FrameRate(rate.Num, rate.Den)
+            : FrameRate.FromDouble(stored.FramesPerSecond is > 0 ? stored.FramesPerSecond.Value : 30);
+        var document = new VideoDocument(manifest.Title, new VideoSettings(stored.Width, stored.Height, frameRate, stored.SampleRate)) { Id = manifest.Id };
 
         foreach (var media in content.Media)
         {
+            var properties = FromEntry(media.Properties);
             document.Media.Add(media.Entry is { } entryName
-                ? new MediaReference(media.Kind, ExtractEmbedded(zip, entryName, embeddedMediaFolder), isEmbedded: true) { Id = media.Id }
-                : new MediaReference(media.Kind, ResolveExternalPath(media, projectFolder)) { Id = media.Id });
+                ? new MediaReference(media.Kind, ExtractEmbedded(zip, entryName, embeddedMediaFolder), isEmbedded: true, properties) { Id = media.Id }
+                : new MediaReference(media.Kind, ResolveExternalPath(media, projectFolder), properties: properties) { Id = media.Id });
         }
 
         foreach (var trackEntry in content.Tracks)
@@ -312,23 +321,39 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsSolo = trackEntry.Solo,
                 Volume = trackEntry.Volume,
             };
-            foreach (var c in trackEntry.Clips)
-            {
-                track.Clips.Add(new Clip(c.MediaId, c.TimelineStart, c.SourceIn, c.Duration)
+            track.Clips =
+            [
+                .. trackEntry.Clips.Where(c => c.DurationTicks > 0).OrderBy(c => c.StartTicks).Select(c => new Clip(
+                    c.Id, c.MediaId, new MediaTime(c.StartTicks), new MediaTime(c.SourceInTicks), new MediaTime(c.DurationTicks))
                 {
-                    Id = c.Id,
                     Volume = c.Volume,
-                    FadeIn = c.FadeIn,
-                    FadeOut = c.FadeOut,
+                    FadeIn = new MediaTime(c.FadeInTicks),
+                    FadeOut = new MediaTime(c.FadeOutTicks),
                     LinkedClipId = c.LinkedClipId,
-                });
-            }
+                }),
+            ];
 
             document.Tracks.Add(track);
         }
 
         return document;
     }
+
+    private static MediaPropertiesEntry? ToEntry(MediaProperties? p) => p is null
+        ? null
+        : new MediaPropertiesEntry(
+            p.Duration.Ticks,
+            p.Container,
+            p.Video is { } v ? new VideoPropertiesEntry(v.Codec, v.Width, v.Height, new FrameRateEntry(v.FrameRate.Numerator, v.FrameRate.Denominator)) : null,
+            p.Audio);
+
+    private static MediaProperties? FromEntry(MediaPropertiesEntry? e) => e is null
+        ? null
+        : new MediaProperties(
+            new MediaTime(e.DurationTicks),
+            e.Container,
+            e.Video is { } v ? new VideoStreamProperties(v.Codec, v.Width, v.Height, new FrameRate(v.FrameRate.Num, v.FrameRate.Den)) : null,
+            e.Audio);
 
     /// <summary>Prefers the absolute path; falls back to the relative one when the project and its media were moved together.</summary>
     private static string ResolveExternalPath(MediaEntry media, string? projectFolder)

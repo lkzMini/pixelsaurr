@@ -29,7 +29,7 @@ public sealed partial class NewDocumentViewModel : ObservableObject
         Background = Backgrounds[0];
         Artboards = [.. Artboard.Presets.Select(a => new Choice<Artboard?>(a, loc["Preset_" + a.Preset])), new Choice<Artboard?>(null, loc["New_Custom"])];
         SelectedArtboard = Artboards[0];
-        VideoPresets = [new(VideoSettings.Default, loc["Preset_Video1080"]), new(new VideoSettings(1280, 720, 30), loc["Preset_Video720"])];
+        VideoPresets = [new(VideoSettings.Default, loc["Preset_Video1080"]), new(new VideoSettings(1280, 720, Core.Timeline.FrameRate.Fps30), loc["Preset_Video720"])];
         VideoPreset = VideoPresets[0];
     }
 
@@ -92,7 +92,7 @@ public sealed partial class NewDocumentViewModel : ObservableObject
                 _ => null,
             }),
             DocumentKind.Vector => VectorDocument.CreateBlank(name, SelectedArtboard.Value ?? new Artboard("Custom", width, height), loc.Format("Doc_LayerN", 1)),
-            _ => VideoDocument.CreateBlank(name, VideoPreset.Value with { FramesPerSecond = FrameRate }, loc.Format("Doc_VideoTrackN", 1), loc.Format("Doc_AudioTrackN", 1)),
+            _ => VideoDocument.CreateBlank(name, VideoPreset.Value with { FrameRate = Core.Timeline.FrameRate.FromDouble(FrameRate) }, loc.Format("Doc_VideoTrackN", 1), loc.Format("Doc_AudioTrackN", 1)),
         };
     }
 
@@ -122,6 +122,9 @@ public sealed class ShortcutsViewModel
         .Append(new ShortcutGroup(
             Localizer.Instance["Shortcuts_GroupVectorTools"],
             [.. ShortcutCatalog.VectorCanvas.Select(k => new ShortcutRow(Localizer.Instance[k.DescriptionKey], k.Keys))]))
+        .Append(new ShortcutGroup(
+            Localizer.Instance["Shortcuts_GroupVideoKeys"],
+            [.. ShortcutCatalog.VideoEditor.Select(k => new ShortcutRow(Localizer.Instance[k.DescriptionKey], k.Keys))]))
         .ToList();
 }
 

@@ -15,8 +15,8 @@
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
     <PackageVersion Include="Svg.Skia" Version="5.1.1" />
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
-    <!-- Must match the FFmpeg major version installed on the system (see docs/DECISIONS.md D-002). -->
-    <PackageVersion Include="FFmpeg.AutoGen" Version="6.1.0.1" />
+    <!-- Must match the bundled FFmpeg libraries fetched by tools/fetch-ffmpeg.* (see docs/DECISIONS.md D-002). -->
+    <PackageVersion Include="FFmpeg.AutoGen" Version="8.1.0" />
     <PackageVersion Include="Silk.NET.OpenAL" Version="2.23.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

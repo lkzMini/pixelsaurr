@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 3 — Ilustración vectorial: cerrada** (commits `phase 3a: ...` y `phase 3: vector illustration`). **No empezar la fase 4 sin la confirmación de Mini.**
+**Fase 4a — Video: modelo, importación, biblioteca y visor: hecha** (commit `phase 4a: ...`). Sigue la **4b** (edición en la línea de tiempo). **No empezar la fase 5 sin la confirmación de Mini.**
 
 ## Hecho
 
@@ -85,7 +85,12 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-Esperar la confirmación de Mini. Después, **fase 4** (video, parte 1): antes de escribir código, decidir cómo se consiguen las librerías de FFmpeg en Windows y Fedora (D-002 sigue abierto), verificar la versión de FFmpeg.AutoGen que corresponde a FFmpeg 6.1 del sistema, y arrancar por la importación y la biblioteca de medios.
+**Fase 4b** (commit `phase 4: video timeline`): selección de clips, arrastrar entre pistas (`TimelineEditor.Move` con imanes `SnapPoints`/`SnapOffset`), recorte desde los bordes (`Trim`), dividir con S (`Split`), borrar con y sin ripple (`Delete`), "Separar audio" (`SeparateAudio`), zoom de la línea de tiempo y miniaturas en los clips. El motor ya está en Core y testeado; falta la interacción en `TimelineCanvas` y los comandos en `VideoDocumentViewModel`. Después: métricas de reproducción (1080p30 en completo, 1/2 y 1/4) y `publish/fase4/`.
+
+## Pendiente para la fase 7
+
+- **Arrastre y desplazamiento con escenas vectoriales grandes** (pedido por Mini tras probar a mano): cachear lo estático y redibujar solo la selección.
+- Recortar las librerías de FFmpeg (~140 MB) con una build propia.
 
 ## Build para probar a mano (fase 3)
 
@@ -156,7 +161,8 @@ _Ninguno._
 
 - **Memoria en reposo:** 121 MB de PSS (objetivo < 200 MB). El RSS de referencia es de 185 MB, pero ~40 MB son el `libLLVM` del driver de Mesa compartido con otras apps.
 - **Memoria con una foto grande:** ~250 MB de PSS con 24 MP y una capa, y ~545 MB con 3 capas (desglose en D-017). Con varias capas visibles, la caché de composición sigue costando una copia de la imagen; componer en la GPU queda para la fase 7. Mientras un diálogo de ajuste está abierto se suma una copia de la región (96 MB para 24 MP), que se libera al cerrarlo; un trazo de pincel suma una máscara de 1 byte por píxel (24 MB) mientras dura.
-- **FFmpeg en otras plataformas:** pendiente de decidir antes de la fase 4 (D-002).
+- **FFmpeg en otras plataformas:** decidido (D-002: librerías LGPL 8.1 incluidas). El script de Windows y Fedora no se probaron. Las librerías suman ~140 MB al paquete.
+- **VAAPI en la preview:** no usable en Mint 22 con las librerías incluidas (necesita libva ≥ 2.21, hay 2.20; D-020). El camino de código existe pero no está verificado.
 - **Copia de buffers al guardar** imágenes grandes (D-011).
 
 ## Sin verificar
@@ -186,6 +192,8 @@ _Ninguno._
 
   **Sin verificar visualmente** (tienen tests): convertir nodos con Alt, insertar nodos con doble clic, Retroceso en la pluma, editar un texto con doble clic, las otras tres booleanas, Convertir en trazado, Colocar archivo, el selector de archivos al exportar y abrir los archivos exportados en Inkscape o un navegador. Los tiempos con GPU son del benchmark; con el mouse real en la app no se midieron (gamescope no acepta entrada de xdotool).
 
+- **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
+
 ## Historial de fases
 
 | Fase | Estado | Commit | Notas |
@@ -194,7 +202,8 @@ _Ninguno._
 | 1 — Base | hecha (2026-12-19) | ver `git log --grep "phase 1"` | 127 tests; ventana en ~0,83 s; ~181 MB de RSS |
 | 2 — Editor de imagen | hecha (2026-12-19) | ver `git log --grep "phase 2"` | 241 tests; pincel de 3 ms por movimiento con 24 MP; 123 MB de PSS en reposo |
 | 3 — Ilustración vectorial | hecha (2026-12-19) | ver `git log --grep "phase 3"` | 323 tests; 2000 objetos a ~35 ms por cuadro en la GPU; 120 MB de PSS en reposo |
-| 4 — Video, parte 1 | pendiente | — | |
+| 4a — Video: modelo, importación, biblioteca y visor | hecha (2026-12-19) | ver `git log --grep "phase 4a"` | 384 tests; FFmpeg 8.1 LGPL incluido (D-002); VAAPI no usable en Mint 22 (D-020) |
+| 4b — Video: edición en la línea de tiempo | pendiente | — | |
 | 5 — Video, parte 2 (audio y voz en off) | pendiente | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

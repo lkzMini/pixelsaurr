@@ -28,9 +28,19 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
     {
-        if (!e.Handled && KeyRouting.ShouldForwardToTool(e.Source, e.KeyModifiers) && ViewModel?.ActiveDocument is ICanvasInputHandler handler)
+        if (e.Handled || !KeyRouting.ShouldForwardToTool(e.Source, e.KeyModifiers))
         {
-            handler.KeyDown(e);
+            return;
+        }
+
+        switch (ViewModel?.ActiveDocument)
+        {
+            case ICanvasInputHandler canvasHandler:
+                canvasHandler.KeyDown(e);
+                break;
+            case IKeyInputHandler keyHandler:
+                keyHandler.KeyDown(e);
+                break;
         }
     }
 
@@ -118,6 +128,7 @@ public partial class MainWindow : Window
             [ShortcutCommand.SendBackward] = Vector(v => v.SendBackwardCommand),
             [ShortcutCommand.BringToFront] = Vector(v => v.BringToFrontCommand),
             [ShortcutCommand.SendToBack] = Vector(v => v.SendToBackCommand),
+            [ShortcutCommand.ImportMedia] = new ForwardCommand(() => viewModel.ActiveDocument is VideoDocumentViewModel v ? v.ImportCommand : null),
         };
 
         ICommand Canvas(Func<ICanvasDocument, ICommand> pick) =>

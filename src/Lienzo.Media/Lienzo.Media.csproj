@@ -5,8 +5,19 @@
   <ItemGroup>
     <ProjectReference Include="..\Lienzo.Core\Lienzo.Core.csproj" />
   </ItemGroup>
+  <PropertyGroup>
+    <FFmpegLibsDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(MSBuildThisFileDirectory)..\..\third_party\ffmpeg\win-x64\</FFmpegLibsDir>
+    <FFmpegLibsDir Condition="'$(FFmpegLibsDir)' == ''">$(MSBuildThisFileDirectory)../../third_party/ffmpeg/linux-x64/</FFmpegLibsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Bundled LGPL FFmpeg libraries (tools/fetch-ffmpeg.*); copied next to the app in an "ffmpeg" folder. -->
+    <None Include="$(FFmpegLibsDir)*.so.*;$(FFmpegLibsDir)*.dll;$(FFmpegLibsDir)LICENSE.txt"
+          Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FFmpeg.AutoGen" />
     <PackageReference Include="Silk.NET.OpenAL" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
   </ItemGroup>
 </Project>

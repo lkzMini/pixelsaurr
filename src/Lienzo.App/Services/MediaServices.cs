@@ -1,0 +1,65 @@
+using Lienzo.Core.Documents;
+using Lienzo.Core.Timeline;
+using Lienzo.Imaging;
+using Lienzo.Media;
+using Lienzo.Media.FFmpeg;
+using Lienzo.Media.Library;
+using Lienzo.Media.Playback;
+using SkiaSharp;
+
+namespace Lienzo.App.Services;
+
+/// <summary>Video and audio services of the app. Creating them loads nothing: FFmpeg is loaded on first use.</summary>
+public sealed class MediaServices(Func<string> cacheDirectory)
+{
+    public IMediaBackend Backend { get; } = new FFmpegMediaBackend();
+
+    public IStillImageLoader Stills { get; } = new ImagingStillLoader();
+
+    public MediaAnalyzer CreateAnalyzer() => new(Backend, Stills, cacheDirectory());
+
+    public PreviewPlayer CreatePlayer() => new(Backend, Stills);
+}
+
+/// <summary>Reads still images with the imaging module (Skia, then Magick) and scales them for the preview.</summary>
+internal sealed class ImagingStillLoader : IStillImageLoader
+{
+    public StillImage Load(string path, int maxWidth, int maxHeight)
+    {
+        ImportResult imported;
+        try
+        {
+            imported = ImageImporter.Import(path);
+        }
+        catch (ImageException ex)
+        {
+            throw new MediaException(MediaError.UnsupportedFormat, $"{path}: {ex.Message}", ex);
+        }
+
+        using var flat = Flatten(imported);
+        var scale = Math.Min(1.0, Math.Min(maxWidth / (double)flat.Width, maxHeight / (double)flat.Height));
+        var width = Math.Max(2, (int)Math.Round(flat.Width * scale / 2) * 2);
+        var height = Math.Max(2, (int)Math.Round(flat.Height * scale / 2) * 2);
+        using var scaled = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque));
+        using (var canvas = new SKCanvas(scaled))
+        {
+            canvas.Clear(SKColors.Black);
+            using var image = SKImage.FromBitmap(flat);
+            canvas.DrawImage(image, new SKRect(0, 0, width, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        }
+
+        var frame = new VideoFrame(width, height, width * 4, scaled.Bytes, MediaTime.Zero);
+        return new StillImage(frame, imported.Width, imported.Height);
+    }
+
+    private static SKBitmap Flatten(ImportResult imported)
+    {
+        var layers = imported.Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode)).ToList();
+        var buffer = layers.Count == 1 && layers[0].IsVisible && layers[0].Opacity >= 1
+            ? layers[0].Pixels
+            : Compositor.Flatten(layers, imported.Width, imported.Height);
+        var bitmap = new SKBitmap(new SKImageInfo(buffer.Width, buffer.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        System.Runtime.InteropServices.Marshal.Copy(buffer.Pixels, 0, bitmap.GetPixels(), buffer.Pixels.Length);
+        return bitmap;
+    }
+}

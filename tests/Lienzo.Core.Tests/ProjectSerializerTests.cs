@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Projects;
+using Lienzo.Core.Timeline;
 
 namespace Lienzo.Core.Tests;
 
@@ -104,39 +105,69 @@ public sealed class ProjectSerializerTests : IDisposable
         var recording = _temp.File("voz.wav");
         await File.WriteAllTextAsync(recording, "RIFF-voice", TestContext.Current.CancellationToken);
 
-        var document = VideoDocument.CreateBlank("Video", new VideoSettings(1280, 720, 29.97), "V1", "A1");
-        var clipMedia = new MediaReference(MediaKind.Video, external);
+        var document = VideoDocument.CreateBlank("Video", new VideoSettings(1280, 720, FrameRate.Fps2997), "V1", "A1");
+        var properties = new MediaProperties(
+            MediaTime.FromRational(300, 1, 30),
+            "mov,mp4",
+            new VideoStreamProperties("h264", 1920, 1080, FrameRate.Fps2997),
+            new AudioStreamProperties("aac", 48000, 2));
+        var clipMedia = new MediaReference(MediaKind.Video, external, properties: properties);
         var voiceMedia = new MediaReference(MediaKind.Audio, recording, isEmbedded: true);
         document.Media.Add(clipMedia);
         document.Media.Add(voiceMedia);
-        var videoClip = new Clip(clipMedia.Id, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3));
-        var audioClip = new Clip(clipMedia.Id, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3))
+        var frame = FrameRate.Fps2997.FrameDuration;
+        var videoId = Guid.NewGuid();
+        var audioId = Guid.NewGuid();
+        var videoClip = new Clip(videoId, clipMedia.Id, frame * 30, frame * 60, frame * 90) { LinkedClipId = audioId };
+        var audioClip = new Clip(audioId, clipMedia.Id, frame * 30, frame * 60, frame * 90)
         {
-            LinkedClipId = videoClip.Id,
+            LinkedClipId = videoId,
             Volume = 0.7,
-            FadeIn = TimeSpan.FromMilliseconds(250),
-            FadeOut = TimeSpan.FromMilliseconds(500),
+            FadeIn = MediaTime.FromSeconds(0.25),
+            FadeOut = MediaTime.FromSeconds(0.5),
         };
-        videoClip.LinkedClipId = audioClip.Id;
-        document.Tracks[0].Clips.Add(videoClip);
-        document.Tracks[1].Clips.Add(audioClip);
+        document.Tracks[0].Clips = [videoClip];
+        document.Tracks[1].Clips = [audioClip];
         document.Tracks[1].IsMuted = true;
         document.Tracks[1].Volume = 0.5;
 
         var loaded = await RoundTrip(document);
 
-        Assert.Equal(new VideoSettings(1280, 720, 29.97), loaded.Settings);
+        Assert.Equal(new VideoSettings(1280, 720, FrameRate.Fps2997), loaded.Settings);
         Assert.Equal(external, loaded.Media[0].Path);
+        Assert.Equal(properties, loaded.Media[0].Properties);
         Assert.False(loaded.Media[0].IsEmbedded);
         Assert.True(loaded.Media[1].IsEmbedded);
         Assert.StartsWith(_temp.File("embedded"), loaded.Media[1].Path, StringComparison.Ordinal);
         Assert.Equal("RIFF-voice", await File.ReadAllTextAsync(loaded.Media[1].Path, TestContext.Current.CancellationToken));
-        var loadedAudio = Assert.Single(loaded.Tracks[1].Clips);
-        Assert.Equal(videoClip.Id, loadedAudio.LinkedClipId);
-        Assert.Equal((0.7, TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500)), (loadedAudio.Volume, loadedAudio.FadeIn, loadedAudio.FadeOut));
-        Assert.Equal(TimeSpan.FromSeconds(4), loadedAudio.TimelineEnd);
+        Assert.Equal(videoClip, Assert.Single(loaded.Tracks[0].Clips));
+        Assert.Equal(audioClip, Assert.Single(loaded.Tracks[1].Clips));
         Assert.True(loaded.Tracks[1].IsMuted);
         Assert.Equal(0.5, loaded.Tracks[1].Volume);
+    }
+
+    [Fact]
+    public async Task Video_format_2_files_still_open_and_old_clips_are_dropped()
+    {
+        var path = _temp.File("old.lienzo");
+        await using (var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create))
+        {
+            var entry = zip.CreateEntry("manifest.json");
+            await using var writer = new StreamWriter(entry.Open());
+            await writer.WriteAsync("""
+                {"format":"lienzo","formatVersion":2,"appVersion":"0","savedAt":"2026-12-19T00:00:00Z","kind":"Video",
+                 "id":"11111111-1111-1111-1111-111111111111","title":"Viejo",
+                 "video":{"settings":{"width":1280,"height":720,"framesPerSecond":29.97,"sampleRate":48000},"media":[],
+                  "tracks":[{"id":"22222222-2222-2222-2222-222222222222","kind":"Video","name":"V1","muted":false,"solo":false,"volume":1,
+                   "clips":[{"id":"33333333-3333-3333-3333-333333333333","mediaId":"44444444-4444-4444-4444-444444444444",
+                    "timelineStart":"00:00:01","sourceIn":"00:00:00","duration":"00:00:03","volume":1,"fadeIn":"00:00:00","fadeOut":"00:00:00"}]}]}}
+                """);
+        }
+
+        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(path, _temp.File("embedded")));
+
+        Assert.Equal(FrameRate.Fps2997, loaded.Settings.FrameRate);
+        Assert.Empty(Assert.Single(loaded.Tracks).Clips);
     }
 
     [Fact]
