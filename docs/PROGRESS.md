@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 3 — Ilustración vectorial: en curso.** La parte 3a está cerrada (commit `phase 3a: ...`); sigue la 3b. Al cerrar la 3b, frenar con un resumen y **no empezar la fase 4 sin la confirmación de Mini**.
+**Fase 3 — Ilustración vectorial: cerrada** (commits `phase 3a: ...` y `phase 3: vector illustration`). **No empezar la fase 4 sin la confirmación de Mini.**
 
 ## Hecho
 
@@ -68,16 +68,34 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - Corrección: `KeyRouting.IsEditable` entraba en un bucle infinito al escribir en ciertos campos de texto, porque mezclaba la cadena visual con la lógica. Ahora Ctrl+A, Ctrl+Z, Ctrl+Y y Supr también quedan en el campo de texto.
 - Tests: 278 en total, todos en verde.
 
+### Fase 3b — Pluma, lápiz, texto, booleanas, importar y exportar
+- Core: `PathEditing` (mover anclas y tiradores, suave/esquina, insertar con de Casteljau, borrar, nodo más cercano) y `CurveFitting` (Schneider) para el lápiz.
+- Vector:
+  - `BooleanOps`: unión, resta, intersección y exclusión con `SKPath.Op`, conservando las curvas.
+  - `SvgImporter` y `SvgExporter` propios (D-019).
+  - `VectorExport`: SVG, PDF (fuentes incrustadas) y PNG (@1x, @2x o escala libre, fondo transparente), todo con la opción de solo la selección. Opción "convertir texto en trazados".
+- App:
+  - Herramientas: pluma (P), selección directa (A), lápiz (N) con suavizado y texto (T, doble clic edita).
+  - Menú Objeto → Operaciones booleanas y Convertir en trazado.
+  - Archivo → Colocar archivo (SVG o imagen), Abrir SVG como imagen y Exportar con su diálogo. Abrir un `.svg` lo abre como ilustración editable.
+  - La barra de opciones pasa a una segunda fila cuando no entra.
+  - La lista de capas y objetos ahora es virtualizada: con 2000 objetos, 166 MB de PSS en lugar de 535 MB (D-019).
+  - Los objetos importados reciben nombres localizados ("Rectángulo 1"), y el diálogo de texto muestra pt en ilustración.
+- Tests: 323 en total, todos en verde.
+
 ## Siguiente paso exacto
 
-**Fase 3b**, en este orden:
-1. Pluma Bézier (P) y selección directa (A): agregar, mover y convertir nodos, y tiradores. Cada arrastre es un solo paso de undo.
-2. Lápiz (N) con suavizado.
-3. Texto (T). `TextGeometry` ya existe en el modelo y en el renderer.
-4. Booleanas con `SKPath.Op` a través de `PathConversion`, con tests sobre curvas.
-5. Importar SVG, abrir un `.svg` en el editor vectorial y colocar imágenes raster.
-6. Exportar SVG, PDF y PNG, reemplazando el comando de exportar provisorio de `VectorDocumentViewModel`. Agregar los tests de ida y vuelta de SVG.
-7. Benchmark con 2000 objetos, verificación de UI en el display aislado, documentación, commit `phase 3: vector illustration` y resumen.
+Esperar la confirmación de Mini. Después, **fase 4** (video, parte 1): antes de escribir código, decidir cómo se consiguen las librerías de FFmpeg en Windows y Fedora (D-002 sigue abierto), verificar la versión de FFmpeg.AutoGen que corresponde a FFmpeg 6.1 del sistema, y arrancar por la importación y la biblioteca de medios.
+
+## Build para probar a mano (fase 3)
+
+Publish Release self-contained de la fase 3 en `publish/fase3/` (la de la fase 2 sigue en `publish/fase2/`). Code no usa esas carpetas para sus builds.
+
+```bash
+/home/notminis/proyectos/lienzo/publish/fase3/lienzo
+```
+
+Se le puede pasar un `.svg` o un `.lienzo` como argumento.
 
 ## Build para probar a mano (fase 2)
 
@@ -110,6 +128,23 @@ Medidas con `tools/measure.sh` (Release publicado, 5 s en reposo, mediana de 3 c
 Tiempos de la fase 2 con 24 MP, en el hardware de referencia (mediana): pincel de 64 px, **3,1 ms por movimiento del puntero** incluyendo pintar y recomponer los tiles (p95 3,4 ms, máximo 11 ms); pincel suave de 300 px, 3,8 ms por movimiento; ajustes sobre toda la capa de 24 MP: brillo/contraste 142 ms, tono/saturación 202 ms, niveles 126 ms, desenfoque gaussiano (radio 8) 114 ms y enfoque 100 ms. La vista previa en vivo cancela el cálculo anterior cuando el slider se mueve, así que la UI no espera esos tiempos.
 
 Tiempos con 24 MP en la fase 2a (`dotnet run -c Release --project tools/Lienzo.Bench`, mediana): abrir un JPEG en 257 ms; componer todos los tiles en 22 ms; recomponer el área de un dab de 64 px en 2,3 ms; rotar 90° en 164 ms; redimensionar al 50 % con Lanczos en 2,5 s; exportar JPEG con q90 en 1,2 s.
+
+Fase 3, mismas condiciones: **120 MB de PSS en reposo** (RSS 187 MB, ventana en ~0,74 s). Con la escena de 2000 objetos abierta (`Lienzo.Bench --vector archivo.lienzo`), **166 MB de PSS** (RSS 236 MB); antes de virtualizar la lista de objetos eran 535 MB.
+
+Escena de 2000 objetos (`dotnet run -c Release --project tools/Lienzo.Bench -- --vector`; 1366 × 768; medianas):
+
+| Operación | GPU (UHD 620, OpenGL) | CPU (software) |
+|-----------|----------------------|----------------|
+| Grabar la escena después de una edición | 5 ms | 5 ms |
+| Cuadro de zoom/desplazamiento al 60 % | 26 ms | 40 ms |
+| Ídem al 100 % | 25 ms | 56 ms |
+| Ídem al 400 % | 7 ms | 21 ms |
+| Arrastrar 1 objeto, por movimiento | 35 ms | 53 ms |
+| Arrastrar 200 objetos, por movimiento | 35 ms | 53 ms |
+| Clic de selección | 0,6 ms | — |
+| Marco sobre un cuarto de la mesa | 17 ms | — |
+
+Con toda la escena a la vista se llega a ~30-40 cuadros por segundo; al acercar el zoom (menos objetos visibles), a más de 100.
 
 Nota: desde la fase 2 `tools/measure.sh` mide en un display aislado (gamescope con la GPU real), no en la sesión de Mini. Las filas anteriores se midieron en la sesión real.
 
@@ -147,6 +182,10 @@ _Ninguno._
 
   **Sin verificar visualmente** (tienen tests de ViewModel): marco de selección, ajuste a objetos con guías, degradados en el panel, alinear y distribuir desde la barra, candado y ojo del árbol.
 
+- **Fase 3b, comprobado por Code en Xvfb:** pluma con curva y Enter; lápiz que cierra un círculo; resta booleana (conserva la curva, un paso de undo); selección directa que mueve un nodo; texto con su diálogo (las teclas no cambian de herramienta); diálogo de exportar SVG/PNG; abrir un SVG con CSS, degradado y texto; recuperar tras un cierre forzado; la lista de 2000 objetos (expandir grupos, clic y Ctrl+clic, seguir la selección del lienzo).
+
+  **Sin verificar visualmente** (tienen tests): convertir nodos con Alt, insertar nodos con doble clic, Retroceso en la pluma, editar un texto con doble clic, las otras tres booleanas, Convertir en trazado, Colocar archivo, el selector de archivos al exportar y abrir los archivos exportados en Inkscape o un navegador. Los tiempos con GPU son del benchmark; con el mouse real en la app no se midieron (gamescope no acepta entrada de xdotool).
+
 ## Historial de fases
 
 | Fase | Estado | Commit | Notas |
@@ -154,7 +193,7 @@ _Ninguno._
 | 0 — Entorno y esqueleto | hecha (2026-12-19) | ver `git log --grep "phase 0"` | 29 tests; ventana vacía en 1,55 s y unos 180 MB |
 | 1 — Base | hecha (2026-12-19) | ver `git log --grep "phase 1"` | 127 tests; ventana en ~0,83 s; ~181 MB de RSS |
 | 2 — Editor de imagen | hecha (2026-12-19) | ver `git log --grep "phase 2"` | 241 tests; pincel de 3 ms por movimiento con 24 MP; 123 MB de PSS en reposo |
-| 3 — Ilustración vectorial | 3a hecha (2026-12-19) | ver `git log --grep "phase 3a"` | 278 tests |
+| 3 — Ilustración vectorial | hecha (2026-12-19) | ver `git log --grep "phase 3"` | 323 tests; 2000 objetos a ~35 ms por cuadro en la GPU; 120 MB de PSS en reposo |
 | 4 — Video, parte 1 | pendiente | — | |
 | 5 — Video, parte 2 (audio y voz en off) | pendiente | — | |
 | 6 — Exportación de video | pendiente | — | |

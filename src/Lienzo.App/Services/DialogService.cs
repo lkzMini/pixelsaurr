@@ -112,6 +112,7 @@ public sealed class DialogService(Window owner) : IDialogService
             ExportImageViewModel => new ExportImageWindow(),
             AdjustmentViewModel => new AdjustmentWindow(),
             TextToolViewModel => new TextToolWindow(),
+            VectorExportViewModel => new VectorExportWindow(),
             _ => throw new NotSupportedException(viewModel.GetType().Name),
         };
         window.DataContext = viewModel;
@@ -136,6 +137,24 @@ public sealed class DialogService(Window owner) : IDialogService
             DefaultExtension = extension.TrimStart('.'),
             ShowOverwritePrompt = true,
             FileTypeChoices = [new FilePickerFileType(Localizer.Instance["Export_Format" + format]) { Patterns = ["*" + extension] }],
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return null;
+        }
+
+        return Path.HasExtension(path) ? path : path + extension;
+    }
+
+    public async Task<string?> PickSaveFileAsync(string suggestedName, string extension, string typeLabel)
+    {
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Localizer.Instance["Cmd_Export"].TrimEnd('…'),
+            SuggestedFileName = suggestedName + extension,
+            DefaultExtension = extension.TrimStart('.'),
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(typeLabel) { Patterns = ["*" + extension] }],
         });
         if (file?.TryGetLocalPath() is not { } path)
         {

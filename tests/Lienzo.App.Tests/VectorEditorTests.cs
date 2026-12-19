@@ -252,6 +252,14 @@ public sealed class VectorEditorTests
         Assert.Equal(2, _viewModel.Tree.Count);
         Assert.Same(_viewModel.ActiveLayer, _viewModel.Tree[0].Node);
 
+        Assert.Equal([_viewModel.Tree[0], layer, groupRow], _viewModel.Rows);
+        Assert.Equal([0, 0, 1], _viewModel.Rows.Select(r => r.Depth));
+        groupRow.IsExpanded = true;
+        Assert.Equal([_viewModel.Tree[0], layer, groupRow, groupRow.Children[0], groupRow.Children[1]], _viewModel.Rows);
+        Assert.Equal(2, _viewModel.Rows[3].Depth);
+        layer.IsExpanded = false;
+        Assert.Equal([_viewModel.Tree[0], layer], _viewModel.Rows);
+
         _viewModel.SelectFromTree([layer]);
         Assert.Same(_document.LayerAt(0), _viewModel.ActiveLayer);
         _viewModel.RenameText = "Fondo";

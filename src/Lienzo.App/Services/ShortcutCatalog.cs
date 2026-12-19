@@ -112,7 +112,7 @@ public static class ShortcutCatalog
         new("V", "VecTool_Select"), new("A", "VecTool_DirectSelect"), new("M", "VecTool_Rectangle"), new("L", "VecTool_Ellipse"),
         new("U", "VecTool_Line"), new("Y", "VecTool_Polygon"), new("P", "VecTool_Pen"), new("N", "VecTool_Pencil"), new("T", "VecTool_Text"),
         new("Shift", "Key_VecConstrain"), new("Alt", "Key_VecFromCenter"), new("← ↑ → ↓", "Key_Nudge"), new("Esc", "Key_VecEscape"),
-        new("Space", "Key_Pan"),
+        new("Enter", "Key_PenEnter"), new("Space", "Key_Pan"),
     ];
 
     public static KeyGesture? GestureFor(ShortcutCommand command) =>

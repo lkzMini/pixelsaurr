@@ -267,6 +267,9 @@ public sealed partial class TextToolViewModel : DialogViewModel<TextRequest>
 
     public IReadOnlyList<string> Fonts { get; }
 
+    /// <summary>Format of the size field: pixels in the image editor, points in an illustration.</summary>
+    public string SizeFormat { get; init; } = "0 'px'";
+
     [ObservableProperty]
     public partial string Text { get; set; } = string.Empty;
 
@@ -287,4 +290,75 @@ public sealed partial class TextToolViewModel : DialogViewModel<TextRequest>
 
     protected override TextRequest? BuildResult() =>
         string.IsNullOrWhiteSpace(Text) ? null : new TextRequest(Text.Replace("\r\n", "\n", StringComparison.Ordinal), FontFamily, Math.Clamp(Size, 1, 2000), Bold, Italic, Color);
+}
+
+public sealed record VectorExportRequest(Vector.VectorExportFormat Format, Vector.VectorExportOptions Options, bool SelectionOnly);
+
+/// <summary>Illustration → Export: SVG, PDF or PNG (@1x, @2x or a free scale), whole artboard or only the selection.</summary>
+public sealed partial class VectorExportViewModel : DialogViewModel<VectorExportRequest>
+{
+    private readonly Core.Documents.Artboard _artboard;
+    private readonly Core.Vector.Rect2? _selectionBounds;
+
+    public VectorExportViewModel(bool hasSelection, Core.Documents.Artboard artboard, Core.Vector.Rect2? selectionBounds)
+    {
+        HasSelection = hasSelection;
+        _artboard = artboard;
+        _selectionBounds = selectionBounds;
+        Formats = [.. Enum.GetValues<Vector.VectorExportFormat>().Select(f => new Choice<Vector.VectorExportFormat>(f, Loc["VecExportFormat_" + f]))];
+        Format = Formats[0];
+        Scales = [new(1, "@1x"), new(2, "@2x"), new(0, Loc["VecExport_CustomScale"])];
+        Scale = Scales[0];
+    }
+
+    public bool HasSelection { get; }
+
+    public IReadOnlyList<Choice<Vector.VectorExportFormat>> Formats { get; }
+
+    public IReadOnlyList<Choice<double>> Scales { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPng), nameof(ShowTextAsPaths), nameof(PixelSizeText))]
+    public partial Choice<Vector.VectorExportFormat> Format { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCustomScale), nameof(PixelSizeText))]
+    public partial Choice<double> Scale { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PixelSizeText))]
+    public partial double CustomScale { get; set; } = 3;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PixelSizeText))]
+    public partial bool SelectionOnly { get; set; }
+
+    [ObservableProperty]
+    public partial bool TextAsPaths { get; set; }
+
+    [ObservableProperty]
+    public partial bool TransparentBackground { get; set; }
+
+    public bool IsPng => Format.Value == Vector.VectorExportFormat.Png;
+
+    public bool ShowTextAsPaths => !IsPng;
+
+    public bool IsCustomScale => Scale.Value == 0;
+
+    public double EffectiveScale => IsCustomScale ? Math.Clamp(CustomScale, 0.01, 64) : Scale.Value;
+
+    /// <summary>Resulting PNG size in pixels (only meaningful for PNG).</summary>
+    public string PixelSizeText
+    {
+        get
+        {
+            var bounds = SelectionOnly && _selectionBounds is { } b ? b : new Core.Vector.Rect2(0, 0, _artboard.Width, _artboard.Height);
+            var w = Math.Max(1, (int)Math.Ceiling(bounds.Width * EffectiveScale));
+            var h = Math.Max(1, (int)Math.Ceiling(bounds.Height * EffectiveScale));
+            return Loc.Format("VecExport_PixelSize", w, h);
+        }
+    }
+
+    protected override VectorExportRequest BuildResult() =>
+        new(Format.Value, new Vector.VectorExportOptions(TextAsPaths: TextAsPaths && !IsPng, Scale: EffectiveScale, TransparentBackground: TransparentBackground && IsPng), SelectionOnly && HasSelection);
 }

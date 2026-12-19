@@ -16,7 +16,7 @@ public static class MemoryProbe
     private static long _tileBytes;
     private static Timer? _timer;
 
-    public static void Observe(GRRecordingContext? context, CompositeTileCache cache)
+    public static void Observe(GRRecordingContext? context, CompositeTileCache? cache)
     {
         if (!Enabled)
         {
@@ -29,7 +29,7 @@ public static class MemoryProbe
             _gpuBytes = bytes;
         }
 
-        _tileBytes = cache.CachedBytes;
+        _tileBytes = cache?.CachedBytes ?? 0;
         _timer ??= new Timer(_ => Report(), null, 0, 2000);
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Lienzo.Core.Vector;
 using SkiaSharp;
 
@@ -6,12 +7,18 @@ namespace Lienzo.Vector;
 /// <summary>Lays out <see cref="TextGeometry"/>: one line per '\n', the first baseline at y = 0.</summary>
 public static class TextLayout
 {
+    private static readonly ConcurrentDictionary<(string Family, bool Bold, bool Italic), SKTypeface> Typefaces = new();
+
+    /// <summary>
+    /// Matched once per family and style: a fontconfig match costs milliseconds, which on a scene with a hundred
+    /// texts made every re-record take hundreds of milliseconds. Typefaces are shared and never disposed.
+    /// </summary>
     public static SKTypeface Typeface(TextGeometry text) =>
-        SKTypeface.FromFamilyName(
-            text.FontFamily,
-            text.Bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
+        Typefaces.GetOrAdd((text.FontFamily, text.Bold, text.Italic), key => SKTypeface.FromFamilyName(
+            key.Family,
+            key.Bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
             SKFontStyleWidth.Normal,
-            text.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright) ?? SKTypeface.Default;
+            key.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright) ?? SKTypeface.Default);
 
     public static SKFont Font(TextGeometry text) => new(Typeface(text), (float)text.FontSize) { Subpixel = true };
 

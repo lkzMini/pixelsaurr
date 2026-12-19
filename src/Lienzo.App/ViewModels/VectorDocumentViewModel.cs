@@ -36,6 +36,10 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         Tools =
         [
             new(VectorToolKind.Select, "➤", Loc["VecTool_Select"] + " (V)", Key.V),
+            new(VectorToolKind.DirectSelect, "⌖", Loc["VecTool_DirectSelect"] + " (A)", Key.A),
+            new(VectorToolKind.Pen, "✒", Loc["VecTool_Pen"] + " (P)", Key.P),
+            new(VectorToolKind.Pencil, "✎", Loc["VecTool_Pencil"] + " (N)", Key.N),
+            new(VectorToolKind.Text, "T", Loc["VecTool_Text"] + " (T)", Key.T),
             new(VectorToolKind.Rectangle, "▭", Loc["VecTool_Rectangle"] + " (M)", Key.M),
             new(VectorToolKind.Ellipse, "◯", Loc["VecTool_Ellipse"] + " (L)", Key.L),
             new(VectorToolKind.Line, "╱", Loc["VecTool_Line"] + " (U)", Key.U),
@@ -76,6 +80,13 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     public ObservableCollection<VectorNodeItem> Tree { get; } = [];
 
+    /// <summary>
+    /// The tree rows that are showing (every ancestor expanded), in order, for the panel's virtualized list: a
+    /// non-virtualized tree view built the controls of every row, ~170 KB each, 350 MB with 2000 objects.
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<VectorNodeItem> Rows { get; private set; } = [];
+
     /// <summary>Layer that receives new objects.</summary>
     [ObservableProperty]
     public partial VectorGroup? ActiveLayer { get; set; }
@@ -106,6 +117,10 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
             tool = kind switch
             {
                 VectorToolKind.Select => new SelectTool(this),
+                VectorToolKind.DirectSelect => new DirectSelectTool(this),
+                VectorToolKind.Pen => new PenTool(this),
+                VectorToolKind.Pencil => new PencilTool(this),
+                VectorToolKind.Text => new VectorTextTool(this),
                 _ => new VectorShapeTool(this, kind),
             };
             _tools[kind] = tool;
@@ -123,6 +138,8 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
         OnPropertyChanged(nameof(ActiveTool));
         OnPropertyChanged(nameof(ShowShapeOptions));
+        OnPropertyChanged(nameof(ShowPencilOptions));
+        OnPropertyChanged(nameof(ShowNodeOptions));
         RedrawOverlay();
     }
 
@@ -165,8 +182,14 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(HasSelection));
+        if (_tools.GetValueOrDefault(VectorToolKind.DirectSelect) is DirectSelectTool direct)
+        {
+            direct.ClearNodes();
+        }
+
         foreach (var command in new IRelayCommand[] { DeselectCommand, ClearSelectionCommand, DuplicateCommand, GroupCommand, UngroupCommand,
-            BringForwardCommand, SendBackwardCommand, BringToFrontCommand, SendToBackCommand, AlignCommand, DistributeCommand })
+            BringForwardCommand, SendBackwardCommand, BringToFrontCommand, SendToBackCommand, AlignCommand, DistributeCommand,
+            CombineCommand, ConvertToPathCommand })
         {
             command.NotifyCanExecuteChanged();
         }
@@ -246,6 +269,18 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     public string NewName(VectorToolKind kind) => $"{Loc["VecObj_" + kind]} {_created + 1}";
 
+    /// <summary>Localized, numbered names for imported SVG objects that have no id ("Rectángulo 3").</summary>
+    public static Func<string, string> ImportedNames()
+    {
+        var counts = new Dictionary<string, int>();
+        return kind =>
+        {
+            var key = kind == "Path" ? "Pen" : kind;
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+            return $"{Localizer.Instance["VecObj_" + key]} {counts[key]}";
+        };
+    }
+
     public void AddShape(VectorNode node)
     {
         if (TargetLayer() is not { } layer)
@@ -260,7 +295,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         StatusMessage = string.Empty;
     }
 
-    private VectorGroup? TargetLayer()
+    public VectorGroup? TargetLayer()
     {
         if (ActiveLayer is { IsVisible: true, IsLocked: false } active && active.Parent == _document.Root)
         {
@@ -292,6 +327,8 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
         SyncTree();
         DeleteLayerCommand.NotifyCanExecuteChanged();
+        CombineCommand.NotifyCanExecuteChanged();
+        ConvertToPathCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Brings the tree rows in line with the scene, reusing rows of nodes that still exist.</summary>
@@ -305,6 +342,8 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
             _items.Remove(stale);
         }
 
+        RebuildRows();
+
         void Sync(ObservableCollection<VectorNodeItem> rows, VectorGroup group, HashSet<VectorNode> seen)
         {
             var wanted = group.Children.Reverse().Select(child =>
@@ -313,6 +352,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
                 if (!_items.TryGetValue(child, out var item))
                 {
                     item = new VectorNodeItem(child, group == _document.Root);
+                    item.ExpandedChanged += (_, _) => RebuildRows();
                     _items[child] = item;
                 }
 
@@ -329,6 +369,30 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
                 foreach (var row in wanted)
                 {
                     rows.Add(row);
+                }
+            }
+        }
+    }
+
+    private void RebuildRows()
+    {
+        var rows = new List<VectorNodeItem>(_items.Count);
+        Add(Tree, 0);
+        if (!rows.SequenceEqual(Rows))
+        {
+            Rows = rows;
+        }
+
+        void Add(IEnumerable<VectorNodeItem> items, int depth)
+        {
+            foreach (var item in items)
+            {
+                item.Depth = depth;
+                item.HasChildren = item.Children.Count > 0;
+                rows.Add(item);
+                if (item.IsExpanded)
+                {
+                    Add(item.Children, depth + 1);
                 }
             }
         }
@@ -392,6 +456,11 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
     private void ClearSelection()
     {
+        if (ActiveTool == VectorToolKind.DirectSelect && DirectTool.DeleteSelectedNodes())
+        {
+            return;
+        }
+
         SceneOperations.Delete(_document, _selection.Where(n => !n.IsEffectivelyLocked), "Vec_Delete");
         SetSelection([]);
     }
@@ -544,11 +613,6 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     ICommand ICanvasDocument.DuplicateCommand => DuplicateCommand;
 
-    private static bool CanExport() => false;
-
-    [RelayCommand(CanExecute = nameof(CanExport))]
-    private static Task Export() => Task.CompletedTask;
-
     // ---- Canvas input ----------------------------------------------------------------------------------------
 
     private static readonly Dictionary<StandardCursorType, Cursor> Cursors = [];
@@ -632,7 +696,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
             }
         }
 
-        if (Frame() is { } frame)
+        if (ActiveTool != VectorToolKind.DirectSelect && Frame() is { } frame)
         {
             overlay.Frame(frame, ActiveTool == VectorToolKind.Select && _selection.Any(n => !n.IsEffectivelyLocked));
         }

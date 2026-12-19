@@ -114,6 +114,13 @@ public sealed class SelectTool(VectorDocumentViewModel host) : VectorTool(host)
             return;
         }
 
+        if (input.ClickCount >= 2 && SceneQuery.HitTest(Document, _start, VectorDocumentViewModel.HitTolerancePixels / Host.Display.Viewport.Zoom) is { Geometry: TextGeometry } text)
+        {
+            _mode = Mode.None;
+            _ = Host.EditTextAsync(text);
+            return;
+        }
+
         if (Host.HitSelectable(_start) is { } hit)
         {
             if (input.Modifiers.HasFlag(KeyModifiers.Shift))

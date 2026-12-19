@@ -422,4 +422,50 @@ Detalle: {1}</value></data>
   <data name="Vec_ShowGrid" xml:space="preserve"><value>Grilla</value></data>
   <data name="Vec_SnapGrid" xml:space="preserve"><value>Ajustar a la grilla</value></data>
   <data name="Vec_SnapObjects" xml:space="preserve"><value>Ajustar a objetos</value></data>
+  <data name="TextAlign_Left" xml:space="preserve"><value>Izquierda</value></data>
+  <data name="TextAlign_Center" xml:space="preserve"><value>Centro</value></data>
+  <data name="TextAlign_Right" xml:space="preserve"><value>Derecha</value></data>
+  <data name="Status_BooleanEmpty" xml:space="preserve"><value>La operación no dejó nada: los objetos no se superponen así.</value></data>
+  <data name="Status_SvgSkipped" xml:space="preserve"><value>Se omitió lo que no se puede editar: {0}</value></data>
+  <data name="Warning_SvgSkipped" xml:space="preserve"><value>«{0}» se abrió, pero estas partes no se pueden editar y se omitieron: {1}</value></data>
+  <data name="Error_ExportTitle" xml:space="preserve"><value>No se pudo exportar</value></data>
+  <data name="Vec_Smoothing" xml:space="preserve"><value>Suavizado</value></data>
+  <data name="Vec_ToggleNodes" xml:space="preserve"><value>Esquina ↔ suave</value></data>
+  <data name="Vec_ToggleNodesHint" xml:space="preserve"><value>Convierte los nodos seleccionados entre esquina y suave (también Alt+clic en un nodo)</value></data>
+  <data name="Vec_DeleteNodes" xml:space="preserve"><value>Borrar nodos</value></data>
+  <data name="Vec_AddNode" xml:space="preserve"><value>Agregar nodo</value></data>
+  <data name="Vec_EditNodes" xml:space="preserve"><value>Editar nodos</value></data>
+  <data name="Vec_ConvertNode" xml:space="preserve"><value>Convertir nodo</value></data>
+  <data name="Vec_EditText" xml:space="preserve"><value>Editar texto</value></data>
+  <data name="Vec_ConvertToPath" xml:space="preserve"><value>Convertir en trazado</value></data>
+  <data name="Vec_Boolean_Union" xml:space="preserve"><value>Unión</value></data>
+  <data name="Vec_Boolean_Subtract" xml:space="preserve"><value>Resta</value></data>
+  <data name="Vec_Boolean_Intersect" xml:space="preserve"><value>Intersección</value></data>
+  <data name="Vec_Boolean_Exclude" xml:space="preserve"><value>Exclusión</value></data>
+  <data name="Vec_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Vec_TextAlign" xml:space="preserve"><value>Alineación</value></data>
+  <data name="Text_Font" xml:space="preserve"><value>Fuente</value></data>
+  <data name="Text_Size" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Abrir SVG como imagen…</value></data>
+  <data name="Cmd_Place" xml:space="preserve"><value>Colocar archivo…</value></data>
+  <data name="Menu_Boolean" xml:space="preserve"><value>Operaciones booleanas</value></data>
+  <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Unión</value></data>
+  <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Restar el frente</value></data>
+  <data name="Cmd_BooleanIntersect" xml:space="preserve"><value>Intersección</value></data>
+  <data name="Cmd_BooleanExclude" xml:space="preserve"><value>Exclusión</value></data>
+  <data name="Cmd_ConvertToPath" xml:space="preserve"><value>Convertir en trazado</value></data>
+  <data name="VecExport_Title" xml:space="preserve"><value>Exportar ilustración</value></data>
+  <data name="VecExportFormat_Svg" xml:space="preserve"><value>SVG (vectorial, editable)</value></data>
+  <data name="VecExportFormat_Pdf" xml:space="preserve"><value>PDF (vectorial, fuentes incrustadas)</value></data>
+  <data name="VecExportFormat_Png" xml:space="preserve"><value>PNG (imagen)</value></data>
+  <data name="VecExport_Scale" xml:space="preserve"><value>Escala</value></data>
+  <data name="VecExport_CustomScale" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="VecExport_PixelSize" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="VecExport_Transparent" xml:space="preserve"><value>Fondo transparente</value></data>
+  <data name="VecExport_TextAsPaths" xml:space="preserve"><value>Convertir texto en trazados</value></data>
+  <data name="VecExport_SelectionOnly" xml:space="preserve"><value>Exportar solo la selección</value></data>
+  <data name="Key_PenEnter" xml:space="preserve"><value>Pluma: terminar el trazado (o doble clic); Retroceso borra el último nodo</value></data>
+  <data name="VecObj_Image" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
 </root>

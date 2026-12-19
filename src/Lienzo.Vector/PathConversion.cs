@@ -54,9 +54,13 @@ public static class PathConversion
         }
     }
 
+    /// <summary>Conic weight of a 90° circular arc; arcs up to that wide become one cubic (error ≈ 0.03 % of the radius).</summary>
+    private const float ArcWeight = 0.7071f;
+
     /// <summary>
     /// Reads any Skia path as cubic nodes: lines stay corners, quadratics are raised to cubics exactly and conics
-    /// (arcs) become quadratics first, so curves survive booleans and SVG import as curves.
+    /// (arcs) become one cubic each when they span up to 90° (wider ones go through quadratics), so curves survive
+    /// booleans and SVG import as curves, with few nodes.
     /// </summary>
     public static PathGeometry FromSkia(SKPath path)
     {
@@ -105,7 +109,17 @@ public static class PathConversion
                     break;
                 case SKPathVerb.Conic:
                     nodes ??= [PathNode.Corner(points[0].ToPoint())];
-                    var quads = SKPath.ConvertConicToQuads(points[0], points[1], points[2], iterator.ConicWeight(), 2);
+                    var weight = iterator.ConicWeight();
+                    if (weight >= ArcWeight)
+                    {
+                        var k = 4 * weight / (3 * (1 + weight));
+                        var (c0, c1, c2) = (points[0].ToPoint(), points[1].ToPoint(), points[2].ToPoint());
+                        SetOut(c0 + ((c1 - c0) * k));
+                        nodes.Add(new PathNode(c2, c2 + ((c1 - c2) * k), c2));
+                        break;
+                    }
+
+                    var quads = SKPath.ConvertConicToQuads(points[0], points[1], points[2], weight, 2);
                     for (var i = 0; i + 2 < quads.Length; i += 2)
                     {
                         AddQuad(quads[i].ToPoint(), quads[i + 1].ToPoint(), quads[i + 2].ToPoint());

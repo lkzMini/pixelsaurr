@@ -1,5 +1,6 @@
 using ImageMagick;
 using SkiaSharp;
+using Svg.Skia;
 
 namespace Lienzo.Imaging.Tests;
 
@@ -55,5 +56,23 @@ public class EnvironmentTests
         Assert.Equal(4, bitmap.Width);
         Assert.Equal(3, bitmap.Height);
         Assert.Equal(new SKColor(0xFF, 0x80, 0x00), bitmap.GetPixel(1, 1));
+    }
+
+    [Fact]
+    public void SvgSkia_renders_with_the_pinned_skiasharp()
+    {
+        const string svgText = """<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#00ff00"/></svg>""";
+        using var svg = new SKSvg();
+        using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svgText));
+        var picture = svg.Load(stream);
+        Assert.NotNull(picture);
+
+        using var bitmap = new SKBitmap(10, 10);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.DrawPicture(picture);
+        }
+
+        Assert.Equal(SKColors.Lime, bitmap.GetPixel(5, 5));
     }
 }

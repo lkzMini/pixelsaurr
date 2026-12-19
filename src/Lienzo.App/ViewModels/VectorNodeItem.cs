@@ -1,11 +1,16 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Lienzo.Core.Vector;
 
 namespace Lienzo.App.ViewModels;
 
-/// <summary>Row of the layers and objects tree: wraps a node and lists its children top first, like the stacking order.</summary>
+/// <summary>
+/// Node of the layers and objects tree: wraps a node and lists its children top first, like the stacking order.
+/// The panel shows it as one row of a flat, virtualized list (<see cref="VectorDocumentViewModel.Rows"/>), indented
+/// by <see cref="Depth"/>.
+/// </summary>
 public sealed partial class VectorNodeItem : ObservableObject
 {
     public VectorNodeItem(VectorNode node, bool isLayer)
@@ -24,6 +29,20 @@ public sealed partial class VectorNodeItem : ObservableObject
 
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
+
+    /// <summary>Raised when the row is expanded or collapsed, so the visible rows are rebuilt.</summary>
+    public event EventHandler? ExpandedChanged;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Indent))]
+    public partial int Depth { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasChildren { get; set; }
+
+    public Thickness Indent => new(Depth * 14, 0, 0, 0);
+
+    public string Arrow => IsExpanded ? "▾" : "▸";
 
     public string Name => Node.Name;
 
@@ -44,6 +63,12 @@ public sealed partial class VectorNodeItem : ObservableObject
         VectorShape { Geometry: ImageGeometry } => "▣",
         _ => "✎",
     };
+
+    partial void OnIsExpandedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(Arrow));
+        ExpandedChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
     {

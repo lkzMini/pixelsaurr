@@ -241,4 +241,23 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
 **Alternativas descartadas:**
 - **Guardar `SKPath` directamente en el modelo:** ata Core a Skia y no se puede serializar de forma estable.
 - **Hornear las transformaciones en la geometría:** pierde el rectángulo redondeado editable y acumula error con cada rotación.
-- **Redibujar todo en cada movimiento sin pictures:** con 2000 objetos cuesta más. Se mide en la 3b.
+- **Redibujar todo en cada movimiento sin pictures:** con 2000 objetos cuesta más. Medido en la 3b: grabar la escena completa tarda ~5 ms (después de cachear las fuentes, ver D-019) y cada cuadro solo reproduce los pictures.
+
+## D-019 — Ilustración 3b: SVG propio, booleanas, cachés y lista de objetos virtualizada
+
+**Qué se decidió:**
+- **Importador SVG propio** (`SvgImporter`, sobre `System.Xml` y `SKPath.ParseSvgPathData`) en lugar de Svg.Skia. Svg.Skia convierte el SVG en un `SKPicture` (dibujo), no en objetos: no hay rectángulos, textos ni degradados editables. El importador propio crea objetos de la escena: rect, circle/ellipse, line, polyline/polygon, path, text/tspan, image, g/svg/use/symbol, degradados (con `href` y `userSpaceOnUse` pasado a unidades de caja), CSS simple (etiqueta, `.clase`, `#id`) y transformaciones. Lo que no entiende (filtros, máscaras, recortes, selectores CSS complejos) lo saltea con un aviso, nunca falla. El XML se lee sin DTD y sin resolver entidades externas. Svg.Skia sigue en uso para "Abrir SVG como imagen" en el editor raster.
+- **Exportador SVG propio** que escribe XML a mano en lugar de `SKSvgCanvas`. `SKSvgCanvas` escribe lo que se dibuja: el texto sale como glifos o con atributos que se pierden, los degradados se repiten por objeto y no hay grupos. El propio escribe `<rect>`, `<ellipse>`, `<path>`, `<text>` (con `xml:space` y `text-anchor`), `<g>` con su `transform` y degradados en `objectBoundingBox`, así que el archivo se vuelve a abrir editable en Lienzo, Inkscape o un navegador. Las imágenes van embebidas como data URI.
+- **PDF con `SKDocument.CreatePdf`:** Skia incrusta un subconjunto de cada fuente usada (`/FontFile2`). "Convertir texto en trazados" dibuja el contorno de los glifos en SVG y PDF.
+- **Unidades:** 1 unidad del documento = 1 pt = 1 px de SVG. Al importar, mm/cm/in se pasan a pt, y si el `viewBox` no coincide con el tamaño se escala con "meet" uniforme.
+- **Booleanas** con `SKPath.Op` en coordenadas del mundo; el resultado se lleva al espacio local del padre de la forma de más abajo. El estilo es el de la forma de abajo en la resta (como en Illustrator: lo que queda es esa forma) y el de la de arriba en el resto. Las cónicas de 90° o menos que devuelve Skia se pasan a **una** cúbica (k = 4w/(3(1+w))), no a varias cuadráticas; si no, una exclusión de dos elipses daba ~100 nodos.
+- **Lápiz:** los puntos se ajustan con el algoritmo de Schneider (cúbicas con reparametrización de Newton). La tolerancia va de 0,5 a 8,5 px de pantalla según el suavizado, y se divide por el zoom.
+- **Cachés para la escena grande:** `TextLayout` cachea las `SKTypeface` por familia y estilo (buscar una fuente con fontconfig cuesta milisegundos; con 100 textos, grabar la escena pasaba de 5 a 415 ms). `GeometryBuilder.LocalBounds` cachea la caja de cada geometría inmutable con una `ConditionalWeakTable`.
+- **Lista de objetos virtualizada:** el árbol de capas y objetos ahora es un `ListBox` virtualizado con filas planas (sangría por profundidad y flecha de expandir), armado desde el mismo modelo jerárquico. El `TreeView` de Avalonia no virtualiza: con 2000 objetos creaba los controles de las 2000 filas (~170 KB cada una), y la escena de prueba ocupaba 535 MB de PSS. Con la lista, ocupa 166 MB, y el heap administrado bajó de 354 a 17 MB.
+
+**Alternativas descartadas:**
+- **Svg.Skia para importar:** sin objetos editables (ver arriba).
+- **`SKSvgCanvas` para exportar:** sin texto editable ni estructura.
+- **Booleanas con una librería de clipping (Clipper2):** trabaja con polígonos, así que pierde las curvas. `SKPath.Op` las conserva.
+- **Hornear un degradado al convertir una forma rotada en trazado:** el degradado queda en unidades de la caja nueva (alineada a los ejes), así que en una forma rotada y convertida el degradado puede verse distinto. Se acepta, como en otros editores; los colores se conservan.
+

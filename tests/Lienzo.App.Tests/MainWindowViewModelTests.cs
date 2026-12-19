@@ -4,6 +4,7 @@ using Lienzo.Core;
 using Lienzo.Core.Autosave;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Projects;
+using Lienzo.Core.Vector;
 using Lienzo.Imaging;
 
 namespace Lienzo.App.Tests;
@@ -194,6 +195,24 @@ public sealed class MainWindowViewModelTests : IDisposable
 
         await _viewModel.OpenPathAsync(path);
         Assert.Equal(2, _viewModel.Tabs.Count);
+    }
+
+    [Fact]
+    public async Task Opening_an_svg_creates_an_editable_illustration()
+    {
+        var path = PathIn("dibujo.svg");
+        Directory.CreateDirectory(_root);
+        await File.WriteAllTextAsync(path, """<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect x="10" y="10" width="50" height="30" fill="#ff0000"/><filter id="f"/></svg>""");
+
+        await _viewModel.OpenPathAsync(path);
+
+        var document = Assert.IsType<VectorDocumentViewModel>(_viewModel.ActiveDocument);
+        Assert.Equal((200.0, 100.0), (document.VectorDocument.Artboard.Width, document.VectorDocument.Artboard.Height));
+        var shape = Assert.IsType<VectorShape>(Assert.Single(document.VectorDocument.LayerAt(0).Children));
+        Assert.IsType<RectangleGeometry>(shape.Geometry);
+        Assert.Equal("Rectángulo 1", shape.Name);
+        Assert.Empty(_dialogs.Messages);
+        Assert.Equal(path, _viewModel.RecentFiles[0].Path);
     }
 
     [Fact]

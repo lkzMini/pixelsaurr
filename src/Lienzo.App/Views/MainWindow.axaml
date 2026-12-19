@@ -51,6 +51,8 @@
         <Separator />
         <MenuItem x:Name="MenuOpen" Header="{l:Tr Cmd_Open}" Command="{Binding OpenCommand}" />
         <MenuItem x:Name="RecentMenu" Header="{l:Tr Cmd_OpenRecent}" />
+        <MenuItem Header="{l:Tr Cmd_OpenSvgAsImage}" Command="{Binding OpenSvgAsImageCommand}" />
+        <MenuItem Header="{l:Tr Cmd_Place}" Command="{Binding ActiveVector.PlaceCommand}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Separator />
         <MenuItem x:Name="MenuSave" Header="{l:Tr Cmd_Save}" Command="{Binding SaveCommand}" />
         <MenuItem x:Name="MenuSaveAs" Header="{l:Tr Cmd_SaveAs}" Command="{Binding SaveAsCommand}" />
@@ -127,6 +129,14 @@
         <MenuItem x:Name="MenuGroup" Header="{l:Tr Cmd_Group}" Command="{Binding ActiveVector.GroupCommand}" />
         <MenuItem x:Name="MenuUngroup" Header="{l:Tr Cmd_Ungroup}" Command="{Binding ActiveVector.UngroupCommand}" />
         <MenuItem Header="{l:Tr Cmd_DuplicateObjects}" Command="{Binding ActiveVector.DuplicateCommand}" InputGesture="Ctrl+J" />
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Boolean}">
+          <MenuItem Header="{l:Tr Cmd_BooleanUnion}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Union}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanSubtract}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Subtract}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanIntersect}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Intersect}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanExclude}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Exclude}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_ConvertToPath}" Command="{Binding ActiveVector.ConvertToPathCommand}" />
         <Separator />
         <MenuItem Header="{l:Tr Menu_Arrange}">
           <MenuItem x:Name="MenuBringToFront" Header="{l:Tr Cmd_BringToFront}" Command="{Binding ActiveVector.BringToFrontCommand}" />

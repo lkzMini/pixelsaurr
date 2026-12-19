@@ -106,8 +106,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             case FileCategory.Project:
                 await OpenProjectAsync(fullPath);
                 break;
-            case FileCategory.RasterImage or FileCategory.VectorImage:
+            case FileCategory.RasterImage:
                 await OpenImageAsync(fullPath);
+                break;
+            case FileCategory.VectorImage:
+                await OpenSvgAsync(fullPath);
                 break;
             case FileCategory.Video or FileCategory.Audio:
                 await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetMedia", name));
@@ -354,6 +357,51 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void CancelBusy() => _busy?.Cancel();
+
+    /// <summary>SVG opens as an editable illustration whose artboard is the SVG page.</summary>
+    private async Task OpenSvgAsync(string path)
+    {
+        var loc = Localizer.Instance;
+        Vector.SvgImport import;
+        try
+        {
+            import = await Task.Run(() => Vector.SvgImporter.Load(path, VectorDocumentViewModel.ImportedNames()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Log.Error($"Opening {path}", ex);
+            await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], ErrorMessages.ForFile(ex, path));
+            return;
+        }
+
+        var document = VectorDocument.CreateBlank(Path.GetFileNameWithoutExtension(path), new Artboard("Custom", import.Width, import.Height), loc.Format("Doc_LayerN", 1));
+        foreach (var node in import.Nodes)
+        {
+            document.LayerAt(0).Children.Add(node);
+        }
+
+        foreach (var (id, bytes) in import.Images)
+        {
+            document.Images[id] = bytes;
+        }
+
+        AddDocument(document);
+        RememberRecent(path);
+        if (import.Warnings.Count > 0)
+        {
+            await _dialogs.ShowMessageAsync(loc["Warning_Title"], loc.Format("Warning_SvgSkipped", Path.GetFileName(path), string.Join(", ", import.Warnings)));
+        }
+    }
+
+    /// <summary>File → Open SVG as image: rasterizes an SVG at a chosen size into the image editor.</summary>
+    [RelayCommand]
+    private async Task OpenSvgAsImage()
+    {
+        foreach (var path in (await _dialogs.PickFilesToOpenAsync()).Where(Imaging.ImageFormats.IsSvg))
+        {
+            await OpenImageAsync(Path.GetFullPath(path));
+        }
+    }
 
     private async Task OpenImageAsync(string path)
     {

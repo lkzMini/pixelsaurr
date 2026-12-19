@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Lienzo.Imaging\Lienzo.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\Lienzo.Vector\Lienzo.Vector.csproj" />
   </ItemGroup>
 </Project>

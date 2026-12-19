@@ -34,6 +34,9 @@ public interface IDialogService
 
     Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format);
 
+    /// <summary>Save picker for one file type; the extension is added when the user leaves it out.</summary>
+    Task<string?> PickSaveFileAsync(string suggestedName, string extension, string typeLabel);
+
     /// <summary>
     /// Returns the documents the user chose to recover (the rest are discarded), or null if the dialog was
     /// dismissed without a decision, in which case everything is kept for the next start.

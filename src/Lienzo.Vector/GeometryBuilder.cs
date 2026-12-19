@@ -22,8 +22,10 @@ public static class GeometryBuilder
         RectangleGeometry r => new Rect2(0, 0, r.Width, r.Height),
         EllipseGeometry e => new Rect2(0, 0, e.Width, e.Height),
         ImageGeometry i => new Rect2(0, 0, i.Width, i.Height),
-        _ => Path(geometry).TightBounds.ToRect(),
+        _ => Bounds.GetValue(geometry, g => new StrongBox<Rect2>(Path(g).TightBounds.ToRect())).Value,
     };
+
+    private static readonly ConditionalWeakTable<ShapeGeometry, StrongBox<Rect2>> Bounds = new();
 
     private static SKPath Build(ShapeGeometry geometry)
     {

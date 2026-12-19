@@ -184,6 +184,8 @@ public sealed partial class VectorDocumentViewModel
             {
                 RenameText = Selection[0].Name;
             }
+
+            RefreshTextProperties();
         }
         finally
         {

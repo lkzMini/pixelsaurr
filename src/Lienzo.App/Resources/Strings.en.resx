@@ -422,4 +422,50 @@ Detail: {1}</value></data>
   <data name="Vec_ShowGrid" xml:space="preserve"><value>Grid</value></data>
   <data name="Vec_SnapGrid" xml:space="preserve"><value>Snap to grid</value></data>
   <data name="Vec_SnapObjects" xml:space="preserve"><value>Snap to objects</value></data>
+  <data name="TextAlign_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="TextAlign_Center" xml:space="preserve"><value>Center</value></data>
+  <data name="TextAlign_Right" xml:space="preserve"><value>Right</value></data>
+  <data name="Status_BooleanEmpty" xml:space="preserve"><value>The operation left nothing: the objects do not overlap that way.</value></data>
+  <data name="Status_SvgSkipped" xml:space="preserve"><value>Skipped what cannot be edited: {0}</value></data>
+  <data name="Warning_SvgSkipped" xml:space="preserve"><value>“{0}” was opened, but these parts cannot be edited and were skipped: {1}</value></data>
+  <data name="Error_ExportTitle" xml:space="preserve"><value>Could not export</value></data>
+  <data name="Vec_Smoothing" xml:space="preserve"><value>Smoothing</value></data>
+  <data name="Vec_ToggleNodes" xml:space="preserve"><value>Corner ↔ smooth</value></data>
+  <data name="Vec_ToggleNodesHint" xml:space="preserve"><value>Converts the selected nodes between corner and smooth (also Alt+click on a node)</value></data>
+  <data name="Vec_DeleteNodes" xml:space="preserve"><value>Delete nodes</value></data>
+  <data name="Vec_AddNode" xml:space="preserve"><value>Add node</value></data>
+  <data name="Vec_EditNodes" xml:space="preserve"><value>Edit nodes</value></data>
+  <data name="Vec_ConvertNode" xml:space="preserve"><value>Convert node</value></data>
+  <data name="Vec_EditText" xml:space="preserve"><value>Edit text</value></data>
+  <data name="Vec_ConvertToPath" xml:space="preserve"><value>Convert to path</value></data>
+  <data name="Vec_Boolean_Union" xml:space="preserve"><value>Union</value></data>
+  <data name="Vec_Boolean_Subtract" xml:space="preserve"><value>Subtract</value></data>
+  <data name="Vec_Boolean_Intersect" xml:space="preserve"><value>Intersect</value></data>
+  <data name="Vec_Boolean_Exclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Vec_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Vec_TextAlign" xml:space="preserve"><value>Alignment</value></data>
+  <data name="Text_Font" xml:space="preserve"><value>Font</value></data>
+  <data name="Text_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Open SVG as image…</value></data>
+  <data name="Cmd_Place" xml:space="preserve"><value>Place file…</value></data>
+  <data name="Menu_Boolean" xml:space="preserve"><value>Boolean operations</value></data>
+  <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Union</value></data>
+  <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Subtract front</value></data>
+  <data name="Cmd_BooleanIntersect" xml:space="preserve"><value>Intersect</value></data>
+  <data name="Cmd_BooleanExclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Cmd_ConvertToPath" xml:space="preserve"><value>Convert to path</value></data>
+  <data name="VecExport_Title" xml:space="preserve"><value>Export illustration</value></data>
+  <data name="VecExportFormat_Svg" xml:space="preserve"><value>SVG (vector, editable)</value></data>
+  <data name="VecExportFormat_Pdf" xml:space="preserve"><value>PDF (vector, embedded fonts)</value></data>
+  <data name="VecExportFormat_Png" xml:space="preserve"><value>PNG (image)</value></data>
+  <data name="VecExport_Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="VecExport_CustomScale" xml:space="preserve"><value>Custom</value></data>
+  <data name="VecExport_PixelSize" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="VecExport_Transparent" xml:space="preserve"><value>Transparent background</value></data>
+  <data name="VecExport_TextAsPaths" xml:space="preserve"><value>Convert text to paths</value></data>
+  <data name="VecExport_SelectionOnly" xml:space="preserve"><value>Export the selection only</value></data>
+  <data name="Key_PenEnter" xml:space="preserve"><value>Pen: finish the path (or double-click); Backspace removes the last node</value></data>
+  <data name="VecObj_Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
 </root>

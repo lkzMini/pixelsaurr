@@ -221,3 +221,38 @@ Los ítems con ✔︎ ya los comprobó Code en el display aislado (Xvfb). Igual 
 **Archivo**
 - [ ] Guardar como `.lienzo`, cerrar y abrir: la escena vuelve editable (grupos, degradados, rotaciones).
 - [ ] ✔︎ Cierre forzado: la recuperación restaura la ilustración.
+
+## Fase 3b — Pluma, lápiz, texto, booleanas, importar y exportar
+
+Los ítems con ✔︎ ya los comprobó Code en Xvfb.
+
+**Pluma y nodos**
+- [ ] ✔︎ Pluma (P): clic agrega una esquina, arrastrar saca tiradores, Enter termina. Un clic sobre el primer nodo cierra la forma.
+- [ ] Retroceso borra el último nodo; Esc o doble clic terminan.
+- [ ] ✔︎ Selección directa (A): clic en una forma muestra los nodos; arrastrar un nodo lo mueve y un Ctrl+Z lo deshace.
+- [ ] Alt+clic en un nodo lo pasa de esquina a suave; Alt+arrastrar un tirador rompe la simetría.
+- [ ] Doble clic sobre un segmento agrega un nodo; "Borrar nodos" y Supr los quitan.
+- [ ] Un rectángulo rotado se puede editar por nodos (se convierte en trazado sin moverse).
+
+**Lápiz y texto**
+- [ ] ✔︎ Lápiz (N): un trazo cerrado cerca del inicio queda cerrado. Con más suavizado salen menos nodos.
+- [ ] ✔︎ Texto (T): clic, escribir y Aceptar. El tamaño está en pt.
+- [ ] Doble clic sobre un texto lo edita. Fuente, tamaño, negrita, cursiva y alineación desde el panel.
+
+**Booleanas**
+- [ ] ✔︎ Elipse + rectángulo → Restar el frente: la curva se conserva.
+- [ ] Unión, intersección y exclusión. Convertir en trazado una estrella rotada.
+
+**Importar y exportar**
+- [ ] ✔︎ Abrir un `.svg`: se abre como ilustración editable, con nombres en español.
+- [ ] Un SVG con filtros o máscaras avisa qué se salteó.
+- [ ] Colocar archivo: un SVG entra como grupo; un PNG o JPG como imagen.
+- [ ] ✔︎ Exportar (Ctrl+Shift+E): el diálogo muestra opciones según el formato y el tamaño en px.
+- [ ] Exportar SVG y abrirlo en Firefox o Inkscape. Con "convertir texto en trazados" el texto queda como contorno.
+- [ ] Exportar PDF y ver en el visor que el texto se puede seleccionar (fuente incrustada).
+- [ ] Exportar PNG @2x y con fondo transparente. "Solo la selección" recorta al objeto.
+
+**Escena grande**
+- [ ] ✔︎ Abrir la escena de 2000 objetos: la lista de capas responde; expandir un grupo, clic y Ctrl+clic.
+- [ ] Zoom y desplazamiento con el mouse real: se sienten fluidos.
+

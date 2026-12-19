@@ -19,7 +19,7 @@ internal sealed class FakeDialogs : IDialogService
 
     public int SaveChangesQuestions { get; private set; }
 
-    public Task<IReadOnlyList<string>> PickFilesToOpenAsync() => Task.FromResult<IReadOnlyList<string>>([]);
+    public Task<IReadOnlyList<string>> PickFilesToOpenAsync() => Task.FromResult(FilesToOpen);
 
     public Task<string?> PickSavePathAsync(string suggestedName) => Task.FromResult(SavePath);
 
@@ -51,6 +51,10 @@ internal sealed class FakeDialogs : IDialogService
         Task.FromResult(DialogAnswers.TryGetValue(viewModel.GetType(), out var answer) ? (TResult?)answer(viewModel) : null);
 
     public Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format) => Task.FromResult(ExportPath);
+
+    public Task<string?> PickSaveFileAsync(string suggestedName, string extension, string typeLabel) => Task.FromResult(ExportPath);
+
+    public IReadOnlyList<string> FilesToOpen { get; set; } = [];
 
     public Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents) =>
         Task.FromResult(Recovery(documents));

@@ -99,6 +99,7 @@ public sealed class VectorCanvas : ZoomPanCanvas
             }
 
             using var lease = feature.Lease();
+            var probe = FrameProbe.Start();
             var canvas = lease.SkCanvas;
             canvas.Save();
             canvas.ClipRect(SKRect.Create(0, 0, (float)bounds.Width, (float)bounds.Height));
@@ -130,6 +131,8 @@ public sealed class VectorCanvas : ZoomPanCanvas
             canvas.Restore();
             overlay?.Draw(canvas);
             canvas.Restore();
+            FrameProbe.Stop(probe, lease.GrContext, "vector");
+            MemoryProbe.Observe(lease.GrContext, null);
         }
 
         private static void DrawGrid(SKCanvas canvas, SKRect page, double step)
