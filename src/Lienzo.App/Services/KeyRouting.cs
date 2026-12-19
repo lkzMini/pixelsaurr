@@ -11,23 +11,20 @@ namespace Lienzo.App.Services;
 public static class KeyRouting
 {
     /// <summary>True when the element, or any of its ancestors, is a control that accepts typed text.</summary>
-    public static bool IsEditable(object? element)
-    {
-        for (var current = element as StyledElement; current is not null; current = Parent(current))
-        {
-            switch (current)
-            {
-                case TextBox { IsReadOnly: false }:
-                case NumericUpDown:
-                case AutoCompleteBox:
-                case ComboBox { IsEditable: true }:
-                case MaskedTextBox:
-                    return true;
-            }
-        }
+    /// <remarks>
+    /// The visual and logical chains are walked separately: mixing them (visual parent, else logical parent)
+    /// can loop forever through popups and templated parts.
+    /// </remarks>
+    public static bool IsEditable(object? element) =>
+        (element as Visual)?.GetSelfAndVisualAncestors().Any(IsEditableControl) == true
+        || (element as ILogical)?.GetSelfAndLogicalAncestors().Any(IsEditableControl) == true;
 
-        return false;
-    }
+    private static bool IsEditableControl(object control) => control switch
+    {
+        TextBox { IsReadOnly: false } => true,
+        NumericUpDown or AutoCompleteBox or ComboBox { IsEditable: true } => true,
+        _ => false,
+    };
 
     /// <summary>A gesture without Ctrl, Alt or Meta is something a user could be typing.</summary>
     public static bool IsPlainKey(KeyModifiers modifiers) =>
@@ -36,11 +33,16 @@ public static class KeyRouting
     public static bool ShouldForwardToTool(object? source, KeyModifiers modifiers) =>
         !(IsPlainKey(modifiers) && IsEditable(source));
 
-    /// <summary>Wraps a plain-key shortcut so it does nothing while the focused element accepts text.</summary>
-    public static ICommand GuardPlainKey(ICommand command, Func<object?> focused) => new GuardedCommand(command, focused);
+    /// <summary>
+    /// Window shortcuts that a text field needs for itself: plain keys (typing, Delete) and the editing gestures
+    /// Ctrl+A, Ctrl+Z and Ctrl+Y. Window key bindings run before the focused field sees the key.
+    /// </summary>
+    public static bool BelongsToTextFields(KeyGesture gesture) =>
+        IsPlainKey(gesture.KeyModifiers)
+        || ((gesture.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.Control && gesture.Key is Key.A or Key.Z or Key.Y);
 
-    private static StyledElement? Parent(StyledElement element) =>
-        (element as Visual)?.GetVisualParent() as StyledElement ?? (element as ILogical)?.GetLogicalParent() as StyledElement;
+    /// <summary>Wraps a shortcut so it does nothing (and leaves the key to the field) while the focused element accepts text.</summary>
+    public static ICommand GuardForTextFields(ICommand command, Func<object?> focused) => new GuardedCommand(command, focused);
 
     private sealed class GuardedCommand(ICommand inner, Func<object?> focused) : ICommand
     {

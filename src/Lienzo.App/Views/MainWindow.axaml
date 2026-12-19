@@ -4,6 +4,7 @@
         xmlns:v="using:Lienzo.App.Views"
         xmlns:l="using:Lienzo.App.Services"
         xmlns:img="using:Lienzo.Imaging"
+        xmlns:vec="using:Lienzo.Vector"
         x:Class="Lienzo.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle}"
@@ -17,6 +18,9 @@
     </DataTemplate>
     <DataTemplate DataType="vm:RasterDocumentViewModel">
       <v:RasterEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VectorDocumentViewModel">
+      <v:VectorEditorView />
     </DataTemplate>
     <DataTemplate DataType="vm:DocumentViewModel">
       <v:PlaceholderDocumentView />
@@ -50,8 +54,8 @@
         <Separator />
         <MenuItem x:Name="MenuSave" Header="{l:Tr Cmd_Save}" Command="{Binding SaveCommand}" />
         <MenuItem x:Name="MenuSaveAs" Header="{l:Tr Cmd_SaveAs}" Command="{Binding SaveAsCommand}" />
-        <MenuItem x:Name="MenuExport" Header="{l:Tr Cmd_Export}" Command="{Binding ActiveRaster.ExportCommand}"
-                  IsEnabled="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuExport" Header="{l:Tr Cmd_Export}" Command="{Binding ActiveCanvas.ExportCommand}"
+                  IsEnabled="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Separator />
         <MenuItem x:Name="MenuCloseTab" Header="{l:Tr Cmd_CloseTab}" Command="{Binding CloseTabCommand}" />
         <MenuItem x:Name="MenuExit" Header="{l:Tr Cmd_Exit}" Command="{Binding ExitCommand}" />
@@ -60,11 +64,11 @@
         <MenuItem x:Name="MenuUndo" Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" />
         <MenuItem x:Name="MenuRedo" Header="{Binding RedoHeader}" Command="{Binding RedoCommand}" />
         <Separator />
-        <Separator IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuSelectAll" Header="{l:Tr Cmd_SelectAll}" Command="{Binding ActiveRaster.SelectAllCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuDeselect" Header="{l:Tr Cmd_Deselect}" Command="{Binding ActiveRaster.DeselectCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Separator IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuSelectAll" Header="{l:Tr Cmd_SelectAll}" Command="{Binding ActiveCanvas.SelectAllCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuDeselect" Header="{l:Tr Cmd_Deselect}" Command="{Binding ActiveCanvas.DeselectCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <MenuItem x:Name="MenuInvertSelection" Header="{l:Tr Cmd_InvertSelection}" Command="{Binding ActiveRaster.InvertSelectionCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuClearSelection" Header="{l:Tr Cmd_ClearSelection}" Command="{Binding ActiveRaster.ClearSelectionCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuClearSelection" Header="{l:Tr Cmd_ClearSelection}" Command="{Binding ActiveCanvas.ClearSelectionCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Separator />
         <MenuItem x:Name="MenuSettings" Header="{l:Tr Cmd_Settings}" Command="{Binding ShowSettingsCommand}" />
       </MenuItem>
@@ -73,10 +77,10 @@
         <MenuItem x:Name="MenuNextTab" Header="{l:Tr Cmd_NextTab}" Command="{Binding NextTabCommand}" />
         <MenuItem x:Name="MenuPreviousTab" Header="{l:Tr Cmd_PreviousTab}" Command="{Binding PreviousTabCommand}" />
         <Separator />
-        <MenuItem x:Name="MenuZoomIn" Header="{l:Tr Cmd_ZoomIn}" Command="{Binding ActiveRaster.ZoomInCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuZoomOut" Header="{l:Tr Cmd_ZoomOut}" Command="{Binding ActiveRaster.ZoomOutCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuFitToScreen" Header="{l:Tr Cmd_FitToScreen}" Command="{Binding ActiveRaster.FitToScreenCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <MenuItem x:Name="MenuActualSize" Header="{l:Tr Cmd_ActualSize}" Command="{Binding ActiveRaster.ActualSizeCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuZoomIn" Header="{l:Tr Cmd_ZoomIn}" Command="{Binding ActiveCanvas.ZoomInCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuZoomOut" Header="{l:Tr Cmd_ZoomOut}" Command="{Binding ActiveCanvas.ZoomOutCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuFitToScreen" Header="{l:Tr Cmd_FitToScreen}" Command="{Binding ActiveCanvas.FitToScreenCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuActualSize" Header="{l:Tr Cmd_ActualSize}" Command="{Binding ActiveCanvas.ActualSizeCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <MenuItem x:Name="MenuToggleRulers" Header="{l:Tr Cmd_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ActiveRaster.ShowRulers, Mode=OneWay}" Command="{Binding ActiveRaster.ToggleRulersCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Separator />
         <MenuItem Header="{l:Tr Cmd_ThemeDark}" ToggleType="Radio" IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
@@ -118,6 +122,33 @@
         <Separator />
         <MenuItem x:Name="MenuMergeDown" Header="{l:Tr Cmd_MergeDown}" Command="{Binding ActiveRaster.MergeDownCommand}" />
         <MenuItem Header="{l:Tr Cmd_Flatten}" Command="{Binding ActiveRaster.FlattenCommand}" />
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Object}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <MenuItem x:Name="MenuGroup" Header="{l:Tr Cmd_Group}" Command="{Binding ActiveVector.GroupCommand}" />
+        <MenuItem x:Name="MenuUngroup" Header="{l:Tr Cmd_Ungroup}" Command="{Binding ActiveVector.UngroupCommand}" />
+        <MenuItem Header="{l:Tr Cmd_DuplicateObjects}" Command="{Binding ActiveVector.DuplicateCommand}" InputGesture="Ctrl+J" />
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Arrange}">
+          <MenuItem x:Name="MenuBringToFront" Header="{l:Tr Cmd_BringToFront}" Command="{Binding ActiveVector.BringToFrontCommand}" />
+          <MenuItem x:Name="MenuBringForward" Header="{l:Tr Cmd_BringForward}" Command="{Binding ActiveVector.BringForwardCommand}" />
+          <MenuItem x:Name="MenuSendBackward" Header="{l:Tr Cmd_SendBackward}" Command="{Binding ActiveVector.SendBackwardCommand}" />
+          <MenuItem x:Name="MenuSendToBack" Header="{l:Tr Cmd_SendToBack}" Command="{Binding ActiveVector.SendToBackCommand}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Menu_Align}">
+          <MenuItem Header="{l:Tr Align_Left}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Left}" />
+          <MenuItem Header="{l:Tr Align_CenterHorizontal}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterHorizontal}" />
+          <MenuItem Header="{l:Tr Align_Right}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Right}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Align_Top}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Top}" />
+          <MenuItem Header="{l:Tr Align_CenterVertical}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterVertical}" />
+          <MenuItem Header="{l:Tr Align_Bottom}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Bottom}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Distribute_Horizontal}" Command="{Binding ActiveVector.DistributeCommand}" CommandParameter="H" />
+          <MenuItem Header="{l:Tr Distribute_Vertical}" Command="{Binding ActiveVector.DistributeCommand}" CommandParameter="V" />
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_NewLayer}" Command="{Binding ActiveVector.AddLayerCommand}" />
+        <MenuItem Header="{l:Tr Cmd_DeleteLayer}" Command="{Binding ActiveVector.DeleteLayerCommand}" />
       </MenuItem>
       <MenuItem Header="{l:Tr Menu_Help}">
         <MenuItem x:Name="MenuShortcuts" Header="{l:Tr Cmd_Shortcuts}" Command="{Binding ShowShortcutsCommand}" />

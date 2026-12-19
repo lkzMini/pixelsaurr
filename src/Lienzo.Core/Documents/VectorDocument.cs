@@ -1,9 +1,10 @@
-using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
+using System.Text.Json.Serialization;
+using Lienzo.Core.Vector;
 
 namespace Lienzo.Core.Documents;
 
 /// <summary>Straight (non-premultiplied) RGBA color.</summary>
+[JsonConverter(typeof(RgbaColorJsonConverter))]
 public readonly record struct RgbaColor(byte R, byte G, byte B, byte A = 255)
 {
     public static RgbaColor Black => new(0, 0, 0);
@@ -39,54 +40,6 @@ public sealed record Artboard(string Preset, double Width, double Height)
     ];
 }
 
-/// <summary>Base for objects in the vector scene tree.</summary>
-public abstract partial class VectorNode : ObservableObject
-{
-    protected VectorNode(string name)
-    {
-        Name = name;
-    }
-
-    public Guid Id { get; init; } = Guid.NewGuid();
-
-    [ObservableProperty]
-    public partial string Name { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsVisible { get; set; } = true;
-
-    [ObservableProperty]
-    public partial bool IsLocked { get; set; }
-
-    [ObservableProperty]
-    public partial double Opacity { get; set; } = 1;
-}
-
-/// <summary>A group or a top-level layer of the illustration.</summary>
-public sealed class VectorGroup(string name) : VectorNode(name)
-{
-    public ObservableCollection<VectorNode> Children { get; } = [];
-}
-
-/// <summary>
-/// A filled and/or stroked path. Geometry is kept as SVG path data so Core stays independent of Skia;
-/// Lienzo.Vector parses it into SKPath.
-/// </summary>
-public sealed partial class VectorShape(string name, string pathData) : VectorNode(name)
-{
-    [ObservableProperty]
-    public partial string PathData { get; set; } = pathData;
-
-    [ObservableProperty]
-    public partial RgbaColor? Fill { get; set; }
-
-    [ObservableProperty]
-    public partial RgbaColor? Stroke { get; set; }
-
-    [ObservableProperty]
-    public partial double StrokeWidth { get; set; } = 1;
-}
-
 public sealed class VectorDocument : Document
 {
     public VectorDocument(string title, Artboard artboard)
@@ -99,8 +52,20 @@ public sealed class VectorDocument : Document
 
     public Artboard Artboard { get; }
 
-    /// <summary>Top-level layers, bottom to top.</summary>
-    public ObservableCollection<VectorGroup> Layers { get; } = [];
+    /// <summary>Invisible root whose children are the layers, bottom to top.</summary>
+    public VectorGroup Root { get; } = new("root");
+
+    public IList<VectorNode> Layers => Root.Children;
+
+    public VectorGroup LayerAt(int index) => (VectorGroup)Layers[index];
+
+    /// <summary>Encoded images (PNG/JPEG…) placed in the illustration, by <see cref="ImageGeometry.ImageId"/>.</summary>
+    public Dictionary<string, byte[]> Images { get; } = [];
+
+    /// <summary>Raised after any node's state or the tree changes (render caches listen to it).</summary>
+    public event EventHandler? SceneChanged;
+
+    public void NotifySceneChanged() => SceneChanged?.Invoke(this, EventArgs.Empty);
 
     public static VectorDocument CreateBlank(string title, Artboard artboard, string firstLayerName)
     {
@@ -108,4 +73,6 @@ public sealed class VectorDocument : Document
         document.Layers.Add(new VectorGroup(firstLayerName));
         return document;
     }
+
+    public IEnumerable<VectorNode> AllNodes() => Root.Descendants();
 }

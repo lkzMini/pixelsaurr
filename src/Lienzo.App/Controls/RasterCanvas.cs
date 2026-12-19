@@ -16,42 +16,16 @@ namespace Lienzo.App.Controls;
 /// Raster editing surface: draws the composite through <see cref="CompositeTileCache"/> on Skia
 /// (GPU when available), handles zoom and pan, and forwards tool input in image coordinates.
 /// </summary>
-public sealed class RasterCanvas : Control, IDocumentCanvas
+public sealed class RasterCanvas : ZoomPanCanvas
 {
     public static readonly StyledProperty<RasterDisplay?> DisplayProperty =
         AvaloniaProperty.Register<RasterCanvas, RasterDisplay?>(nameof(Display));
 
-    public static readonly StyledProperty<Viewport?> ViewportProperty =
-        AvaloniaProperty.Register<RasterCanvas, Viewport?>(nameof(Viewport));
-
-    public static readonly StyledProperty<IRasterInputHandler?> InputHandlerProperty =
-        AvaloniaProperty.Register<RasterCanvas, IRasterInputHandler?>(nameof(InputHandler));
-
-    private bool _spaceDown;
-    private Point? _panFrom;
-
-    public RasterCanvas()
-    {
-        Focusable = true;
-        ClipToBounds = true;
-    }
 
     public RasterDisplay? Display
     {
         get => GetValue(DisplayProperty);
         set => SetValue(DisplayProperty, value);
-    }
-
-    public Viewport? Viewport
-    {
-        get => GetValue(ViewportProperty);
-        set => SetValue(ViewportProperty, value);
-    }
-
-    public IRasterInputHandler? InputHandler
-    {
-        get => GetValue(InputHandlerProperty);
-        set => SetValue(InputHandlerProperty, value);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -71,43 +45,24 @@ public sealed class RasterCanvas : Control, IDocumentCanvas
 
             Placed();
         }
-        else if (change.Property == ViewportProperty)
-        {
-            if (change.GetOldValue<Viewport?>() is { } old)
-            {
-                old.Changed -= OnViewportChanged;
-            }
-
-            if (change.GetNewValue<Viewport?>() is { } viewport)
-            {
-                viewport.Changed += OnViewportChanged;
-            }
-
-            Placed();
-        }
-        else if (change.Property == BoundsProperty)
-        {
-            Placed();
-        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         Display = null;
-        Viewport = null;
     }
 
     private void OnDisplayChanged(object? sender, EventArgs e) => InvalidateVisual();
 
-    private void OnViewportChanged(object? sender, EventArgs e)
+    protected override void OnViewportChanged()
     {
         UpdateVisible();
         InvalidateVisual();
     }
 
     /// <summary>Tells the display/viewport about the view size; fits the image the first time it is shown.</summary>
-    private void Placed()
+    protected override void Placed()
     {
         if (Display is not { } display || Viewport is not { } viewport || Bounds.Width < 2 || Bounds.Height < 2)
         {
@@ -146,128 +101,6 @@ public sealed class RasterCanvas : Control, IDocumentCanvas
         var overlay = InputHandler?.CreateOverlay(viewport);
         context.Custom(new DrawOperation(new Rect(Bounds.Size), display.Cache, viewport.Zoom, viewport.OffsetX, viewport.OffsetY,
             document.Width, document.Height, overlay));
-    }
-
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
-    {
-        base.OnPointerWheelChanged(e);
-        if (Viewport is not { } viewport)
-        {
-            return;
-        }
-
-        var p = e.GetPosition(this);
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
-        {
-            viewport.PanBy(e.Delta.Y * 60, 0);
-        }
-        else if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
-        {
-            viewport.PanBy(e.Delta.X * 60, e.Delta.Y * 60);
-        }
-        else if (e.Delta.Y != 0)
-        {
-            var factor = Math.Pow(1.25, e.Delta.Y);
-            viewport.ZoomAt(viewport.Zoom * factor, p.X, p.Y);
-        }
-
-        e.Handled = true;
-    }
-
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Key == Key.Space && !_spaceDown)
-        {
-            _spaceDown = true;
-            Cursor = new Cursor(StandardCursorType.Hand);
-            e.Handled = true;
-        }
-        else
-        {
-            InputHandler?.KeyDown(e);
-        }
-    }
-
-    protected override void OnKeyUp(KeyEventArgs e)
-    {
-        base.OnKeyUp(e);
-        if (e.Key == Key.Space)
-        {
-            _spaceDown = false;
-            Cursor = InputHandler?.Cursor;
-            e.Handled = true;
-        }
-    }
-
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        Focus();
-        var point = e.GetCurrentPoint(this);
-        if (point.Properties.IsMiddleButtonPressed || (_spaceDown && point.Properties.IsLeftButtonPressed))
-        {
-            _panFrom = point.Position;
-            e.Pointer.Capture(this);
-            e.Handled = true;
-            return;
-        }
-
-        if (Viewport is { } viewport && InputHandler is { } handler)
-        {
-            var (x, y) = viewport.ToImage(point.Position.X, point.Position.Y);
-            e.Pointer.Capture(this);
-            handler.PointerPressed(new CanvasPointer(x, y, point.Properties.IsRightButtonPressed, e.KeyModifiers, e.ClickCount));
-            e.Handled = true;
-        }
-    }
-
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        var position = e.GetPosition(this);
-        if (_panFrom is { } from && Viewport is { } panned)
-        {
-            panned.PanBy(position.X - from.X, position.Y - from.Y);
-            _panFrom = position;
-            return;
-        }
-
-        if (Viewport is { } viewport && InputHandler is { } handler)
-        {
-            if (!_spaceDown && Cursor != handler.Cursor)
-            {
-                Cursor = handler.Cursor;
-            }
-
-            var (x, y) = viewport.ToImage(position.X, position.Y);
-            handler.PointerMoved(new CanvasPointer(x, y, false, e.KeyModifiers, 0), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed);
-        }
-    }
-
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        base.OnPointerReleased(e);
-        if (_panFrom is not null)
-        {
-            _panFrom = null;
-            e.Pointer.Capture(null);
-            return;
-        }
-
-        if (Viewport is { } viewport && InputHandler is { } handler)
-        {
-            var position = e.GetPosition(this);
-            var (x, y) = viewport.ToImage(position.X, position.Y);
-            e.Pointer.Capture(null);
-            handler.PointerReleased(new CanvasPointer(x, y, e.InitialPressMouseButton == MouseButton.Right, e.KeyModifiers, 0));
-        }
-    }
-
-    protected override void OnPointerExited(PointerEventArgs e)
-    {
-        base.OnPointerExited(e);
-        InputHandler?.PointerLeft();
     }
 
     private sealed class DrawOperation(Rect bounds, CompositeTileCache cache, double zoom, double offsetX, double offsetY,
@@ -347,7 +180,7 @@ public interface ICanvasOverlay
 }
 
 /// <summary>Receives canvas input in image coordinates (implemented by the active tool host).</summary>
-public interface IRasterInputHandler
+public interface ICanvasInputHandler
 {
     Cursor? Cursor { get; }
 

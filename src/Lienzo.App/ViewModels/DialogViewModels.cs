@@ -119,6 +119,9 @@ public sealed class ShortcutsViewModel
         .Append(new ShortcutGroup(
             Localizer.Instance["Shortcuts_GroupTools"],
             [.. ShortcutCatalog.ImageCanvas.Select(k => new ShortcutRow(Localizer.Instance[k.DescriptionKey], k.Keys))]))
+        .Append(new ShortcutGroup(
+            Localizer.Instance["Shortcuts_GroupVectorTools"],
+            [.. ShortcutCatalog.VectorCanvas.Select(k => new ShortcutRow(Localizer.Instance[k.DescriptionKey], k.Keys))]))
         .ToList();
 }
 

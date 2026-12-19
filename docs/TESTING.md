@@ -190,3 +190,34 @@ Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 241 
 
 **Atajos**
 - [ ] F1 muestra el grupo nuevo "Herramientas de imagen" con las letras de cada herramienta.
+
+## Fase 3a — Ilustración: formas, selección y organización
+
+Los ítems con ✔︎ ya los comprobó Code en el display aislado (Xvfb). Igual conviene repetirlos con el mouse real.
+
+**Dibujar y seleccionar**
+- [ ] ✔︎ Nueva ilustración → A4: se ve la mesa de trabajo con sombra.
+- [ ] ✔︎ Rectángulo (M), elipse (L), línea (U) y polígono/estrella (Y): arrastrar crea la forma y queda seleccionada. Shift hace proporciones iguales.
+- [ ] ✔︎ Con la flecha (V): un clic selecciona y arrastrar mueve. Un solo Ctrl+Z deshace todo el arrastre.
+- [ ] ✔︎ Un tirador de esquina escala; afuera de una esquina, rota. La forma no se deforma al rotar y escalar.
+- [ ] Un marco desde un lugar vacío selecciona lo que toca. Shift suma o quita.
+- [ ] La línea fina se puede elegir haciendo clic cerca, también con zoom de 10 % y de 800 %.
+- [ ] Una elipse sin relleno solo se elige por su borde.
+- [ ] Esc durante un arrastre lo cancela. Las flechas mueven 1 pt y con Shift 10 pt. Alt+arrastrar duplica.
+
+**Organizar**
+- [ ] ✔︎ Ctrl+A y Ctrl+G agrupan. Ctrl+Shift+G desagrupa.
+- [ ] Ctrl+] y Ctrl+[ cambian el orden; con Shift va al frente o al fondo.
+- [ ] Los botones de alinear y distribuir de la barra funcionan con 3 objetos.
+- [ ] Ajustar a objetos muestra guías al mover. Ajustar a la grilla con 10 pt se engancha.
+
+**Propiedades y árbol**
+- [ ] Relleno sólido, degradado lineal y radial (cambiar el ángulo y los colores). Sin relleno.
+- [ ] Trazo: color, grosor, guiones ("4 2"), extremo, unión y opacidad.
+- [ ] X, Y, ancho, alto y rotación desde el panel. Radio de esquinas y número de puntas de la estrella.
+- [ ] ✔︎ Renombrar en el árbol: Ctrl+A y Supr borran el texto del campo, no la selección.
+- [ ] El ojo oculta y el candado impide seleccionar. Las capas se agregan y se borran.
+
+**Archivo**
+- [ ] Guardar como `.lienzo`, cerrar y abrir: la escena vuelve editable (grupos, degradados, rotaciones).
+- [ ] ✔︎ Cierre forzado: la recuperación restaura la ilustración.

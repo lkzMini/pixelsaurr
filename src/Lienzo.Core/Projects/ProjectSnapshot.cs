@@ -8,7 +8,7 @@ namespace Lienzo.Core.Projects;
 /// </summary>
 public sealed class ProjectSnapshot
 {
-    internal ProjectSnapshot(Guid documentId, DocumentKind kind, string title, long historyVersion, Func<string?, ProjectManifest> buildManifest, IReadOnlyDictionary<string, PixelBuffer> layerImages, IReadOnlyDictionary<string, string> embeddedFiles)
+    internal ProjectSnapshot(Guid documentId, DocumentKind kind, string title, long historyVersion, Func<string?, ProjectManifest> buildManifest, IReadOnlyDictionary<string, PixelBuffer> layerImages, IReadOnlyDictionary<string, string> embeddedFiles, IReadOnlyDictionary<string, byte[]>? rawFiles = null)
     {
         DocumentId = documentId;
         Kind = kind;
@@ -17,6 +17,7 @@ public sealed class ProjectSnapshot
         BuildManifest = buildManifest;
         LayerImages = layerImages;
         EmbeddedFiles = embeddedFiles;
+        RawFiles = rawFiles ?? new Dictionary<string, byte[]>();
     }
 
     public Guid DocumentId { get; }
@@ -36,4 +37,7 @@ public sealed class ProjectSnapshot
 
     /// <summary>Zip entry name → file on disk to copy in.</summary>
     internal IReadOnlyDictionary<string, string> EmbeddedFiles { get; }
+
+    /// <summary>Zip entry name → bytes stored as they are (placed images of an illustration).</summary>
+    internal IReadOnlyDictionary<string, byte[]> RawFiles { get; }
 }

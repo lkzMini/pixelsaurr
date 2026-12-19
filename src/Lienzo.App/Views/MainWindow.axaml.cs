@@ -28,7 +28,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
     {
-        if (!e.Handled && KeyRouting.ShouldForwardToTool(e.Source, e.KeyModifiers) && ViewModel?.ActiveDocument is IRasterInputHandler handler)
+        if (!e.Handled && KeyRouting.ShouldForwardToTool(e.Source, e.KeyModifiers) && ViewModel?.ActiveDocument is ICanvasInputHandler handler)
         {
             handler.KeyDown(e);
         }
@@ -98,21 +98,33 @@ public partial class MainWindow : Window
             [ShortcutCommand.NextTab] = viewModel.NextTabCommand,
             [ShortcutCommand.PreviousTab] = viewModel.PreviousTabCommand,
             [ShortcutCommand.Shortcuts] = viewModel.ShowShortcutsCommand,
-            [ShortcutCommand.Export] = Raster(r => r.ExportCommand),
-            [ShortcutCommand.ZoomIn] = Raster(r => r.ZoomInCommand),
-            [ShortcutCommand.ZoomOut] = Raster(r => r.ZoomOutCommand),
-            [ShortcutCommand.FitToScreen] = Raster(r => r.FitToScreenCommand),
-            [ShortcutCommand.ActualSize] = Raster(r => r.ActualSizeCommand),
+            [ShortcutCommand.Export] = Canvas(c => c.ExportCommand),
+            [ShortcutCommand.ZoomIn] = Canvas(c => c.ZoomInCommand),
+            [ShortcutCommand.ZoomOut] = Canvas(c => c.ZoomOutCommand),
+            [ShortcutCommand.FitToScreen] = Canvas(c => c.FitToScreenCommand),
+            [ShortcutCommand.ActualSize] = Canvas(c => c.ActualSizeCommand),
             [ShortcutCommand.ToggleRulers] = Raster(r => r.ToggleRulersCommand),
-            [ShortcutCommand.DuplicateLayer] = Raster(r => r.DuplicateLayerCommand),
+            [ShortcutCommand.DuplicateLayer] = Canvas(c => c.DuplicateCommand),
             [ShortcutCommand.MergeDown] = Raster(r => r.MergeDownCommand),
             [ShortcutCommand.ResizeImage] = Raster(r => r.ResizeImageCommand),
             [ShortcutCommand.CanvasSize] = Raster(r => r.CanvasSizeCommand),
-            [ShortcutCommand.SelectAll] = Raster(r => r.SelectAllCommand),
-            [ShortcutCommand.Deselect] = Raster(r => r.DeselectCommand),
+            [ShortcutCommand.SelectAll] = Canvas(c => c.SelectAllCommand),
+            [ShortcutCommand.Deselect] = Canvas(c => c.DeselectCommand),
             [ShortcutCommand.InvertSelection] = Raster(r => r.InvertSelectionCommand),
-            [ShortcutCommand.ClearSelection] = Raster(r => r.ClearSelectionCommand),
+            [ShortcutCommand.ClearSelection] = Canvas(c => c.ClearSelectionCommand),
+            [ShortcutCommand.Group] = Vector(v => v.GroupCommand),
+            [ShortcutCommand.Ungroup] = Vector(v => v.UngroupCommand),
+            [ShortcutCommand.BringForward] = Vector(v => v.BringForwardCommand),
+            [ShortcutCommand.SendBackward] = Vector(v => v.SendBackwardCommand),
+            [ShortcutCommand.BringToFront] = Vector(v => v.BringToFrontCommand),
+            [ShortcutCommand.SendToBack] = Vector(v => v.SendToBackCommand),
         };
+
+        ICommand Canvas(Func<ICanvasDocument, ICommand> pick) =>
+            new ForwardCommand(() => viewModel.ActiveDocument is ICanvasDocument c ? pick(c) : null);
+
+        ICommand Vector(Func<VectorDocumentViewModel, ICommand> pick) =>
+            new ForwardCommand(() => viewModel.ActiveDocument is VectorDocumentViewModel v ? pick(v) : null);
 
         ICommand Raster(Func<RasterDocumentViewModel, ICommand> pick) =>
             new ForwardCommand(() => viewModel.ActiveDocument is RasterDocumentViewModel r ? pick(r) : null);
@@ -121,9 +133,9 @@ public partial class MainWindow : Window
         foreach (var shortcut in ShortcutCatalog.All)
         {
             var command = commands[shortcut.Command];
-            if (KeyRouting.IsPlainKey(shortcut.Gesture.KeyModifiers))
+            if (KeyRouting.BelongsToTextFields(shortcut.Gesture))
             {
-                command = KeyRouting.GuardPlainKey(command, () => FocusManager?.GetFocusedElement());
+                command = KeyRouting.GuardForTextFields(command, () => FocusManager?.GetFocusedElement());
             }
 
             KeyBindings.Add(new KeyBinding { Gesture = shortcut.Gesture, Command = command });

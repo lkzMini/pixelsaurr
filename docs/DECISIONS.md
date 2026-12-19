@@ -226,3 +226,19 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
 **Alternativas descartadas por ahora:**
 - **Componer en la GPU** (una textura por capa): ahorraría la caché también con varias capas, pero cambia todo el camino de render y depende del driver. Se revisa en la fase 7 si hace falta.
 - **Comprimir los tiles que están fuera de pantalla:** más CPU en cada desplazamiento.
+
+## D-018 — Ilustración: escena propia con matriz por nodo, geometría inmutable y `SKPicture`
+
+**Qué se decidió:**
+- **Modelo en `Lienzo.Core.Vector`, sin Skia.** Es un árbol de grupos y formas. Cada nodo guarda su `Matrix2D` (convención SVG `a b c d e f`).
+- **La geometría es un record inmutable** (rectángulo, elipse, línea, polígono, trazado Bézier cúbico, texto, imagen) en coordenadas locales. Mover, escalar y rotar cambian solo la matriz; las booleanas y "convertir en trazado" sí hornean la matriz en la geometría.
+- **Los degradados usan unidades relativas a la caja (0..1)**, igual que `objectBoundingBox` en SVG. Así sobreviven a cambios de tamaño y exportan directo.
+- **Undo:** `SceneEdit` captura el estado previo de los nodos tocados (y los hijos de los grupos que cambian). Al soltar el mouse confirma un solo `CompositeCommand`, así que un arrastre es un paso. Esc revierte sin dejar nada en el historial.
+- **Render:** la escena se graba en un `SKPicture` en el hilo de UI. Mientras se arrastra, los nodos en movimiento se graban en un segundo picture "vivo", y el resto no se vuelve a grabar. El `SKPath` de cada geometría se cachea con una `ConditionalWeakTable`.
+- **Selección por clic:** el relleno contiene el punto, o lo contiene el contorno real del trazo (`GetFillPath`) más una banda de 4 px de pantalla dividida por el zoom. Un objeto sin relleno solo se elige por su trazo.
+- **Formato:** versión 2 del manifest, con la escena completa y las imágenes colocadas en `images/`. Las entradas "shape" de la v1 (un esqueleto que nunca tuvo editor) se dejaron de leer.
+
+**Alternativas descartadas:**
+- **Guardar `SKPath` directamente en el modelo:** ata Core a Skia y no se puede serializar de forma estable.
+- **Hornear las transformaciones en la geometría:** pierde el rectángulo redondeado editable y acumula error con cada rotación.
+- **Redibujar todo en cada movimiento sin pictures:** con 2000 objetos cuesta más. Se mide en la 3b.

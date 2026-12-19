@@ -12,7 +12,7 @@ using Lienzo.Imaging;
 
 namespace Lienzo.App.ViewModels;
 
-public sealed partial class RasterDocumentViewModel : DocumentViewModel
+public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvasDocument
 {
     private readonly RasterDocument _document;
     private bool _syncingLayer;
@@ -425,4 +425,22 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel
         var y = (int)Math.Floor(input.Y);
         CursorText = x >= 0 && y >= 0 && x < _document.Width && y < _document.Height ? $"{x}, {y} px" : string.Empty;
     }
+
+    System.Windows.Input.ICommand ICanvasDocument.ZoomInCommand => ZoomInCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.ZoomOutCommand => ZoomOutCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.FitToScreenCommand => FitToScreenCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.ActualSizeCommand => ActualSizeCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.SelectAllCommand => SelectAllCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.DeselectCommand => DeselectCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.ClearSelectionCommand => ClearSelectionCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.ExportCommand => ExportCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.DuplicateCommand => DuplicateLayerCommand;
 }

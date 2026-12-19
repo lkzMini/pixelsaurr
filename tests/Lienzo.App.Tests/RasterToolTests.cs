@@ -13,7 +13,7 @@ public sealed class RasterToolTests : IDisposable
     private readonly FakeDialogs _dialogs = new();
     private readonly RasterDocument _document = RasterDocument.CreateBlank("Prueba", 200, 100, "Fondo", (255, 255, 255, 255));
     private readonly RasterDocumentViewModel _viewModel;
-    private readonly IRasterInputHandler _input;
+    private readonly ICanvasInputHandler _input;
     private readonly string _dir = Directory.CreateTempSubdirectory("lienzo-tools-").FullName;
 
     public RasterToolTests()

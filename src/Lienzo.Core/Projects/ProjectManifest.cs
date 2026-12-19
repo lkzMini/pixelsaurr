@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Vector;
 
 namespace Lienzo.Core.Projects;
 
@@ -24,20 +25,20 @@ internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntr
 
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image);
 
-internal sealed record VectorContent(Artboard Artboard, List<VectorGroupEntry> Layers);
+/// <param name="Images">Image id → zip entry of placed raster images (format 2).</param>
+internal sealed record VectorContent(Artboard Artboard, List<VectorNodeEntry> Layers, Dictionary<string, string>? Images = null);
 
+/// <summary>Format 2 added <c>transform</c> (absent = identity) and the "object" entry with geometry and style.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(VectorGroupEntry), "group")]
-[JsonDerivedType(typeof(VectorShapeEntry), "shape")]
-internal abstract record VectorNodeEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity);
+[JsonDerivedType(typeof(VectorObjectEntry), "object")]
+internal abstract record VectorNodeEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, Matrix2D? Transform);
 
-internal sealed record VectorGroupEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, List<VectorNodeEntry> Children)
-    : VectorNodeEntry(Id, Name, Visible, Locked, Opacity);
+internal sealed record VectorGroupEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, Matrix2D? Transform, List<VectorNodeEntry> Children)
+    : VectorNodeEntry(Id, Name, Visible, Locked, Opacity, Transform);
 
-internal sealed record VectorShapeEntry(
-    Guid Id, string Name, bool Visible, bool Locked, double Opacity,
-    string PathData, string? Fill, string? Stroke, double StrokeWidth)
-    : VectorNodeEntry(Id, Name, Visible, Locked, Opacity);
+internal sealed record VectorObjectEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, Matrix2D? Transform, ShapeGeometry Geometry, ShapeStyle Style)
+    : VectorNodeEntry(Id, Name, Visible, Locked, Opacity, Transform);
 
 internal sealed record VideoContent(VideoSettings Settings, List<MediaEntry> Media, List<TrackEntry> Tracks);
 

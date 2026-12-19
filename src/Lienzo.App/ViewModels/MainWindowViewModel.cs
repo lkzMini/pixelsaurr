@@ -44,13 +44,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool HasRecentFiles => RecentFiles.Count > 0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
+    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(ActiveCanvas), nameof(ActiveVector), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(CloseTabCommand), nameof(UndoCommand), nameof(RedoCommand))]
     public partial TabViewModel? SelectedTab { get; set; }
 
     public DocumentViewModel? ActiveDocument => SelectedTab as DocumentViewModel;
 
     public RasterDocumentViewModel? ActiveRaster => SelectedTab as RasterDocumentViewModel;
+
+    public VectorDocumentViewModel? ActiveVector => SelectedTab as VectorDocumentViewModel;
+
+    public ICanvasDocument? ActiveCanvas => SelectedTab as ICanvasDocument;
 
     public string WindowTitle => ActiveDocument is { } document ? $"{document.Header} — Lienzo" : "Lienzo";
 

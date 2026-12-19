@@ -145,25 +145,6 @@ public abstract partial class DocumentViewModel : TabViewModel
     };
 }
 
-public sealed partial class VectorDocumentViewModel(VectorDocument document, string embeddedMediaDirectory, IDialogService dialogs)
-    : DocumentViewModel(document, embeddedMediaDirectory, dialogs)
-{
-    public ObservableCollection<VectorGroup> Layers => document.Layers;
-
-    public override string KindLabel => Loc["Doc_KindVector"];
-
-    public override string Summary => Loc.Format("Doc_ArtboardFormat", PresetLabel(document.Artboard), document.Artboard.Width, document.Artboard.Height);
-
-    public override string PlaceholderText => Loc["Doc_PlaceholderVector"];
-
-    public static string PresetLabel(Artboard artboard) =>
-        Artboard.Presets.Any(p => p.Preset == artboard.Preset) ? Loc["Preset_" + artboard.Preset] : Loc["New_Custom"];
-
-    [RelayCommand]
-    private void AddLayer() =>
-        Execute(new InsertItemCommand<VectorGroup>(Layers, Layers.Count, new VectorGroup(Loc.Format("Doc_LayerN", Layers.Count + 1)), "Doc_AddLayer"));
-}
-
 public sealed partial class VideoDocumentViewModel(VideoDocument document, string embeddedMediaDirectory, IDialogService dialogs)
     : DocumentViewModel(document, embeddedMediaDirectory, dialogs)
 {

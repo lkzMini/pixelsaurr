@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 2 — Editor de imagen: cerrada** (commits `phase 2a: ...` y `phase 2: image editor`). **Esperando la confirmación de Mini para empezar la fase 3** (ilustración vectorial). No empezarla sin esa confirmación.
+**Fase 3 — Ilustración vectorial: en curso.** La parte 3a está cerrada (commit `phase 3a: ...`); sigue la 3b. Al cerrar la 3b, frenar con un resumen y **no empezar la fase 4 sin la confirmación de Mini**.
 
 ## Hecho
 
@@ -47,14 +47,37 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
   - Panel de atajos (F1) con un grupo nuevo de teclas del lienzo.
 - Tests: 241 en total, todos en verde.
 
+### Fase 3a — Escena vectorial, formas, selección y organización
+- Core (`Lienzo.Core/Vector`):
+  - `Matrix2D`, `Point2` y `Rect2`.
+  - Geometrías inmutables: rectángulo con esquinas redondeadas, elipse, línea, polígono/estrella, trazado Bézier, texto e imagen.
+  - Pinturas (sólida, degradado lineal y radial), trazo (color, grosor, guiones, extremo, unión) y opacidad.
+  - Nodos con su propia matriz: mover, escalar y rotar nunca tocan la geometría. Hay grupos y capas.
+  - Comandos de escena: cada arrastre es un solo paso de undo.
+  - Formato `.lienzo` v2: guarda la escena editable completa y las imágenes en `images/`.
+- Vector:
+  - Conversión a `SKPath` y desde él, con las curvas conservadas.
+  - Renderer a `SKPicture` y consultas de selección: la tolerancia en píxeles de pantalla no cambia con el zoom, y se respetan el trazo y los objetos sin relleno.
+  - Ajuste a la grilla y a objetos, alinear y distribuir.
+- App:
+  - `VectorCanvas` comparte con el raster la base de zoom y desplazamiento (`ZoomPanCanvas`).
+  - Herramientas V, M, L, U, Y.
+  - Selección por clic, por marco y con Shift; tiradores de escalar y rotar; Alt+arrastrar duplica; flechas mueven; Esc cancela el arrastre.
+  - Menú Objeto: agrupar (Ctrl+G), desagrupar, orden en Z con Ctrl+[ y Ctrl+], alinear/distribuir y capas.
+  - Panel de propiedades y árbol de capas y objetos (renombrar, ojo, candado).
+- Corrección: `KeyRouting.IsEditable` entraba en un bucle infinito al escribir en ciertos campos de texto, porque mezclaba la cadena visual con la lógica. Ahora Ctrl+A, Ctrl+Z, Ctrl+Y y Supr también quedan en el campo de texto.
+- Tests: 278 en total, todos en verde.
+
 ## Siguiente paso exacto
 
-**Esperar la confirmación de Mini.** Cuando confirme, empezar la **fase 3 (ilustración vectorial)** en este orden:
-1. Modelo de escena en `Lienzo.Vector` (ya existe un esqueleto en Core: `VectorDocument`/`VectorGroup`): objetos con `SKPath`, transformación, relleno (sólido o degradado) y trazo; mesa de trabajo con presets.
-2. Lienzo vectorial reutilizando `Viewport`, reglas y el patrón de overlay del editor raster (`RasterCanvas`/`RasterOverlay`).
-3. Selección y transformación con tiradores, después las herramientas de creación (rectángulo, elipse, línea, polígono/estrella, pluma Bézier, lápiz con suavizado y texto).
-4. Booleanas, alinear/distribuir, ajuste a la grilla, panel de árbol, importar SVG (Svg.Skia) y exportar SVG/PDF/PNG.
-5. Hacer que abrir un SVG vaya al editor vectorial y dejar "abrir como imagen" para la rasterización actual.
+**Fase 3b**, en este orden:
+1. Pluma Bézier (P) y selección directa (A): agregar, mover y convertir nodos, y tiradores. Cada arrastre es un solo paso de undo.
+2. Lápiz (N) con suavizado.
+3. Texto (T). `TextGeometry` ya existe en el modelo y en el renderer.
+4. Booleanas con `SKPath.Op` a través de `PathConversion`, con tests sobre curvas.
+5. Importar SVG, abrir un `.svg` en el editor vectorial y colocar imágenes raster.
+6. Exportar SVG, PDF y PNG, reemplazando el comando de exportar provisorio de `VectorDocumentViewModel`. Agregar los tests de ida y vuelta de SVG.
+7. Benchmark con 2000 objetos, verificación de UI en el display aislado, documentación, commit `phase 3: vector illustration` y resumen.
 
 ## Build para probar a mano (fase 2)
 
@@ -115,6 +138,15 @@ _Ninguno._
 - La lectura real de RAW (DNG/CR2/NEF) y HEIC/AVIF con archivos reales (fase 2).
 - La captura del micrófono con OpenAL (solo se listan los dispositivos; la grabación es de la fase 5).
 
+- **Fase 3a, comprobado por Code en Xvfb:**
+  - Crear una ilustración.
+  - Dibujar un rectángulo, una línea, una estrella y una elipse.
+  - Seleccionar, mover, escalar desde una esquina y rotar.
+  - Ctrl+A y Ctrl+G, y renombrar el grupo en el árbol.
+  - Recuperar la ilustración después de un cierre forzado.
+
+  **Sin verificar visualmente** (tienen tests de ViewModel): marco de selección, ajuste a objetos con guías, degradados en el panel, alinear y distribuir desde la barra, candado y ojo del árbol.
+
 ## Historial de fases
 
 | Fase | Estado | Commit | Notas |
@@ -122,7 +154,7 @@ _Ninguno._
 | 0 — Entorno y esqueleto | hecha (2026-12-19) | ver `git log --grep "phase 0"` | 29 tests; ventana vacía en 1,55 s y unos 180 MB |
 | 1 — Base | hecha (2026-12-19) | ver `git log --grep "phase 1"` | 127 tests; ventana en ~0,83 s; ~181 MB de RSS |
 | 2 — Editor de imagen | hecha (2026-12-19) | ver `git log --grep "phase 2"` | 241 tests; pincel de 3 ms por movimiento con 24 MP; 123 MB de PSS en reposo |
-| 3 — Ilustración vectorial | pendiente | — | |
+| 3 — Ilustración vectorial | 3a hecha (2026-12-19) | ver `git log --grep "phase 3a"` | 278 tests |
 | 4 — Video, parte 1 | pendiente | — | |
 | 5 — Video, parte 2 (audio y voz en off) | pendiente | — | |
 | 6 — Exportación de video | pendiente | — | |

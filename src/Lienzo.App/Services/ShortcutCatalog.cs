@@ -32,6 +32,12 @@ public enum ShortcutCommand
     Deselect,
     InvertSelection,
     ClearSelection,
+    Group,
+    Ungroup,
+    BringForward,
+    SendBackward,
+    BringToFront,
+    SendToBack,
 }
 
 public sealed record Shortcut(ShortcutCommand Command, KeyGesture Gesture, string DescriptionKey, string GroupKey);
@@ -46,6 +52,7 @@ public static class ShortcutCatalog
     private const string Edit = "Shortcuts_GroupEdit";
     private const string Window = "Shortcuts_GroupWindow";
     private const string Image = "Shortcuts_GroupImage";
+    private const string Illustration = "Shortcuts_GroupIllustration";
 
     public static IReadOnlyList<Shortcut> All { get; } =
     [
@@ -80,6 +87,12 @@ public static class ShortcutCatalog
         new(ShortcutCommand.Deselect, KeyGesture.Parse("Ctrl+D"), "Cmd_Deselect", Image),
         new(ShortcutCommand.InvertSelection, KeyGesture.Parse("Ctrl+Shift+I"), "Cmd_InvertSelection", Image),
         new(ShortcutCommand.ClearSelection, KeyGesture.Parse("Delete"), "Cmd_ClearSelection", Image),
+        new(ShortcutCommand.Group, KeyGesture.Parse("Ctrl+G"), "Cmd_Group", Illustration),
+        new(ShortcutCommand.Ungroup, KeyGesture.Parse("Ctrl+Shift+G"), "Cmd_Ungroup", Illustration),
+        new(ShortcutCommand.BringForward, KeyGesture.Parse("Ctrl+OemCloseBrackets"), "Cmd_BringForward", Illustration),
+        new(ShortcutCommand.SendBackward, KeyGesture.Parse("Ctrl+OemOpenBrackets"), "Cmd_SendBackward", Illustration),
+        new(ShortcutCommand.BringToFront, KeyGesture.Parse("Ctrl+Shift+OemCloseBrackets"), "Cmd_BringToFront", Illustration),
+        new(ShortcutCommand.SendToBack, KeyGesture.Parse("Ctrl+Shift+OemOpenBrackets"), "Cmd_SendToBack", Illustration),
     ];
 
     /// <summary>Tool keys of the image canvas (listed in the shortcuts panel).</summary>
@@ -90,6 +103,15 @@ public static class ShortcutCatalog
         new("T", "Tool_Text"), new("C", "Tool_Crop"), new("U", "Tool_Shape"),
         new("[  /  ]", "Key_BrushSize"), new("X", "Cmd_SwapColors"), new("D", "Cmd_ResetColors"),
         new("Shift / Alt", "Key_SelectionModes"), new("Enter  /  Esc", "Key_CropApply"), new("← ↑ → ↓", "Key_Nudge"),
+        new("Space", "Key_Pan"),
+    ];
+
+    /// <summary>Tool keys of the illustration canvas (listed in the shortcuts panel).</summary>
+    public static IReadOnlyList<CanvasKey> VectorCanvas { get; } =
+    [
+        new("V", "VecTool_Select"), new("A", "VecTool_DirectSelect"), new("M", "VecTool_Rectangle"), new("L", "VecTool_Ellipse"),
+        new("U", "VecTool_Line"), new("Y", "VecTool_Polygon"), new("P", "VecTool_Pen"), new("N", "VecTool_Pencil"), new("T", "VecTool_Text"),
+        new("Shift", "Key_VecConstrain"), new("Alt", "Key_VecFromCenter"), new("← ↑ → ↓", "Key_Nudge"), new("Esc", "Key_VecEscape"),
         new("Space", "Key_Pan"),
     ];
 

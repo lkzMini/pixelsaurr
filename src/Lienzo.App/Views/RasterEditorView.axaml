@@ -55,7 +55,7 @@
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="0,0,0,6" Text="{l:Tr Doc_Layers}" />
         <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedLayer}">
-          <TextBox Text="{Binding SelectedName}" />
+          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" />
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
             <TextBlock VerticalAlignment="Center" FontSize="12" Text="{l:Tr Layer_Opacity}" />
             <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" />

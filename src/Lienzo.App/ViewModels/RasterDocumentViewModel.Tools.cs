@@ -17,7 +17,7 @@ namespace Lienzo.App.ViewModels;
 public sealed record ToolChoice(RasterToolKind Kind, string Glyph, string Tooltip, Key Shortcut);
 
 /// <summary>Tools, colors, selection and adjustments of the raster editor.</summary>
-public sealed partial class RasterDocumentViewModel : IRasterInputHandler
+public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 {
     private static readonly Dictionary<StandardCursorType, Cursor> Cursors = [];
     private readonly Dictionary<RasterToolKind, RasterTool> _tools = [];
@@ -451,32 +451,32 @@ public sealed partial class RasterDocumentViewModel : IRasterInputHandler
         }
     }
 
-    void IRasterInputHandler.PointerPressed(CanvasPointer input)
+    void ICanvasInputHandler.PointerPressed(CanvasPointer input)
     {
         UpdateCursor(input);
         Tool.Pressed(input);
     }
 
-    void IRasterInputHandler.PointerMoved(CanvasPointer input, bool isPressed)
+    void ICanvasInputHandler.PointerMoved(CanvasPointer input, bool isPressed)
     {
         UpdateCursor(input);
         Tool.Moved(input, isPressed);
     }
 
-    void IRasterInputHandler.PointerReleased(CanvasPointer input)
+    void ICanvasInputHandler.PointerReleased(CanvasPointer input)
     {
         UpdateCursor(input);
         Tool.Released(input);
     }
 
-    void IRasterInputHandler.PointerLeft()
+    void ICanvasInputHandler.PointerLeft()
     {
         CursorText = string.Empty;
         (Tool as BrushTool)?.PointerLeft();
         RedrawOverlay();
     }
 
-    void IRasterInputHandler.KeyDown(KeyEventArgs e)
+    void ICanvasInputHandler.KeyDown(KeyEventArgs e)
     {
         if (Tool.Key(e.Key, e.KeyModifiers))
         {
@@ -517,7 +517,7 @@ public sealed partial class RasterDocumentViewModel : IRasterInputHandler
         }
     }
 
-    ICanvasOverlay? IRasterInputHandler.CreateOverlay(Viewport viewport)
+    ICanvasOverlay? ICanvasInputHandler.CreateOverlay(Viewport viewport)
     {
         var overlay = new RasterOverlay(viewport);
         if (SelectionPath is { } path && !(ActiveTool == RasterToolKind.Move && Display.HasPreview))

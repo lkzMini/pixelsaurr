@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Vector;
 
 namespace Lienzo.Core.Projects;
 
@@ -16,6 +17,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         ArgumentNullException.ThrowIfNull(document);
         var layerImages = new Dictionary<string, PixelBuffer>();
         var embedded = new Dictionary<string, string>();
+        var raw = new Dictionary<string, byte[]>();
         var id = document.Id;
         var kind = document.Kind;
         var title = document.Title;
@@ -23,12 +25,12 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         Func<string?, ProjectManifest> build = document switch
         {
             RasterDocument raster => CaptureRaster(raster, layerImages),
-            VectorDocument vector => CaptureVector(vector),
+            VectorDocument vector => CaptureVector(vector, raw),
             VideoDocument video => CaptureVideo(video, embedded),
             _ => throw new NotSupportedException(document.GetType().Name),
         };
 
-        return new ProjectSnapshot(id, kind, title, document.History.Version, build, layerImages, embedded);
+        return new ProjectSnapshot(id, kind, title, document.History.Version, build, layerImages, embedded, raw);
 
         ProjectManifest Manifest(RasterContent? r = null, VectorContent? v = null, VideoContent? video = null) =>
             new(ProjectFormat.FormatName, ProjectFormat.CurrentVersion, string.Empty, DateTimeOffset.UtcNow, kind, id, title, r, v, video);
@@ -45,9 +47,18 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             return _ => Manifest(r: content);
         }
 
-        Func<string?, ProjectManifest> CaptureVector(VectorDocument vector)
+        Func<string?, ProjectManifest> CaptureVector(VectorDocument vector, Dictionary<string, byte[]> files)
         {
-            var content = new VectorContent(vector.Artboard, vector.Layers.Select(g => (VectorGroupEntry)ToEntry(g)).ToList());
+            var used = vector.AllNodes().OfType<VectorShape>().Select(s => s.Geometry).OfType<ImageGeometry>().Select(g => g.ImageId).ToHashSet();
+            var images = new Dictionary<string, string>();
+            foreach (var (imageId, bytes) in vector.Images.Where(i => used.Contains(i.Key)))
+            {
+                var entry = ProjectFormat.ImagesFolder + imageId;
+                images[imageId] = entry;
+                files[entry] = bytes;
+            }
+
+            var content = new VectorContent(vector.Artboard, vector.Layers.Select(ToEntry).ToList(), images.Count > 0 ? images : null);
             return _ => Manifest(v: content);
         }
 
@@ -123,6 +134,13 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             stream.Write(png);
         }
 
+        foreach (var (name, bytes) in snapshot.RawFiles)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            using var stream = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
+            stream.Write(bytes);
+        }
+
         foreach (var (name, sourcePath) in snapshot.EmbeddedFiles)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -159,7 +177,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             return manifest.Kind switch
             {
                 DocumentKind.Raster => LoadRaster(zip, manifest),
-                DocumentKind.Vector => LoadVector(manifest),
+                DocumentKind.Vector => LoadVector(zip, manifest),
                 DocumentKind.Video => LoadVideo(zip, manifest, projectFolder, embeddedMediaFolder),
                 _ => throw new ProjectFormatException(ProjectError.CorruptManifest, $"unknown kind {manifest.Kind}"),
             };
@@ -244,7 +262,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         }
     }
 
-    private static VectorDocument LoadVector(ProjectManifest manifest)
+    private static VectorDocument LoadVector(ZipArchive zip, ProjectManifest manifest)
     {
         var content = manifest.Vector ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "vector content missing");
         var document = new VectorDocument(manifest.Title, content.Artboard) { Id = manifest.Id };
@@ -252,7 +270,17 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         {
             foreach (var layer in content.Layers)
             {
-                document.Layers.Add((VectorGroup)FromEntry(layer));
+                document.Layers.Add(FromEntry(layer) as VectorGroup
+                    ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "a top-level vector node is not a layer"));
+            }
+
+            foreach (var (imageId, entryName) in content.Images ?? [])
+            {
+                var entry = zip.GetEntry(entryName) ?? throw new ProjectFormatException(ProjectError.CorruptResource, entryName);
+                using var stream = entry.Open();
+                using var memory = new MemoryStream();
+                stream.CopyTo(memory);
+                document.Images[imageId] = memory.ToArray();
             }
         }
         catch (FormatException ex)
@@ -327,12 +355,16 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
     private static string EmbeddedEntryName(Guid id, string sourcePath) =>
         $"{ProjectFormat.MediaFolder}{id:N}{Path.GetExtension(sourcePath)}";
 
-    private static VectorNodeEntry ToEntry(VectorNode node) => node switch
+    private static VectorNodeEntry ToEntry(VectorNode node)
     {
-        VectorGroup g => new VectorGroupEntry(g.Id, g.Name, g.IsVisible, g.IsLocked, g.Opacity, g.Children.Select(ToEntry).ToList()),
-        VectorShape s => new VectorShapeEntry(s.Id, s.Name, s.IsVisible, s.IsLocked, s.Opacity, s.PathData, s.Fill?.ToHex(), s.Stroke?.ToHex(), s.StrokeWidth),
-        _ => throw new NotSupportedException(node.GetType().Name),
-    };
+        Matrix2D? transform = node.Transform.IsIdentity ? null : node.Transform;
+        return node switch
+        {
+            VectorGroup g => new VectorGroupEntry(g.Id, g.Name, g.IsVisible, g.IsLocked, g.Opacity, transform, g.Children.Select(ToEntry).ToList()),
+            VectorShape s => new VectorObjectEntry(s.Id, s.Name, s.IsVisible, s.IsLocked, s.Opacity, transform, s.Geometry, s.Style),
+            _ => throw new NotSupportedException(node.GetType().Name),
+        };
+    }
 
     private static VectorNode FromEntry(VectorNodeEntry entry)
     {
@@ -341,21 +373,15 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         {
             case VectorGroupEntry g:
                 var group = new VectorGroup(g.Name) { Id = g.Id };
-                foreach (var child in g.Children)
+                foreach (var child in g.Children ?? [])
                 {
                     group.Children.Add(FromEntry(child));
                 }
 
                 node = group;
                 break;
-            case VectorShapeEntry s:
-                node = new VectorShape(s.Name, s.PathData)
-                {
-                    Id = s.Id,
-                    Fill = s.Fill is null ? null : RgbaColor.FromHex(s.Fill),
-                    Stroke = s.Stroke is null ? null : RgbaColor.FromHex(s.Stroke),
-                    StrokeWidth = s.StrokeWidth,
-                };
+            case VectorObjectEntry o when o.Geometry is not null && o.Style is not null:
+                node = new VectorShape(o.Name, o.Geometry, o.Style) { Id = o.Id };
                 break;
             default:
                 throw new ProjectFormatException(ProjectError.CorruptManifest, $"unknown vector node {entry.GetType().Name}");
@@ -364,6 +390,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         node.IsVisible = entry.Visible;
         node.IsLocked = entry.Locked;
         node.Opacity = entry.Opacity;
+        node.Transform = entry.Transform ?? Matrix2D.Identity;
         return node;
     }
 }

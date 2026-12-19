@@ -48,7 +48,7 @@ public sealed class KeyRoutingTests
     {
         var runs = 0;
         object? focused = new TextBox();
-        ICommand command = KeyRouting.GuardPlainKey(new RelayCommand(() => runs++), () => focused);
+        ICommand command = KeyRouting.GuardForTextFields(new RelayCommand(() => runs++), () => focused);
 
         command.Execute(null);
         Assert.Equal(0, runs);
@@ -56,6 +56,16 @@ public sealed class KeyRoutingTests
         focused = new Button();
         command.Execute(null);
         Assert.Equal(1, runs);
+    }
+
+    [Fact]
+    public void Text_editing_gestures_are_left_to_text_fields()
+    {
+        Assert.True(KeyRouting.BelongsToTextFields(KeyGesture.Parse("Ctrl+A")));
+        Assert.True(KeyRouting.BelongsToTextFields(KeyGesture.Parse("Ctrl+Shift+Z")));
+        Assert.True(KeyRouting.BelongsToTextFields(KeyGesture.Parse("Delete")));
+        Assert.False(KeyRouting.BelongsToTextFields(KeyGesture.Parse("Ctrl+S")));
+        Assert.False(KeyRouting.BelongsToTextFields(KeyGesture.Parse("Ctrl+G")));
     }
 
     private sealed class FieldWithPart : NumericUpDown

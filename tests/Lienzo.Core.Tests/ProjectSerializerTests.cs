@@ -1,3 +1,4 @@
+using Lienzo.Core.Vector;
 using System.IO.Compression;
 using System.Text;
 using Lienzo.Core.Documents;
@@ -49,31 +50,50 @@ public sealed class ProjectSerializerTests : IDisposable
     }
 
     [Fact]
-    public async Task Vector_round_trip_keeps_tree_and_styles()
+    public async Task Vector_round_trip_keeps_the_whole_editable_scene()
     {
         var document = VectorDocument.CreateBlank("Logo", Artboard.Presets[0], "Capa 1");
-        var group = new VectorGroup("Grupo") { Opacity = 0.8 };
-        group.Children.Add(new VectorShape("Círculo", "M0,0 L10,0 L10,10 Z")
+        var group = new VectorGroup("Grupo") { Opacity = 0.8, Transform = Matrix2D.Rotation(30) };
+        var gradient = new ShapeStyle(
+            LinearGradientPaint.Between(new RgbaColor(255, 0, 0, 128), RgbaColor.White, 45),
+            new StrokeStyle(new SolidPaint(RgbaColor.Black), 2.5, [4, 2], StrokeCap.Round, StrokeJoin.Bevel));
+        group.Children.Add(new VectorShape("Rect", new RectangleGeometry(100, 50, 8), gradient)
         {
-            Fill = new RgbaColor(255, 0, 0, 128),
-            Stroke = RgbaColor.Black,
-            StrokeWidth = 2.5,
             IsLocked = true,
+            Transform = Matrix2D.Translation(10, 20) * Matrix2D.Scale(2, 1),
         });
-        document.Layers[0].Children.Add(group);
+        group.Children.Add(new VectorShape("Estrella", new PolygonGeometry(5, 40, IsStar: true, InnerRatio: 0.4),
+            new ShapeStyle(RadialGradientPaint.Between(RgbaColor.White, RgbaColor.Black), null)));
+        var path = new PathGeometry([new PathFigure([
+            PathNode.Corner(0, 0),
+            new PathNode(new Point2(50, 0), new Point2(40, -10), new Point2(60, 10), NodeKind.Smooth),
+            PathNode.Corner(50, 50)], IsClosed: true)], FillRule.EvenOdd);
+        document.LayerAt(0).Children.Add(group);
+        document.LayerAt(0).Children.Add(new VectorShape("Trazado", path));
+        document.LayerAt(0).Children.Add(new VectorShape("Texto", new TextGeometry("Hola\nmundo", "DejaVu Sans", 24, Bold: true)));
+        document.Images["img1"] = [1, 2, 3, 4];
+        document.LayerAt(0).Children.Add(new VectorShape("Foto", new ImageGeometry("img1", 30, 20)));
+        document.Images["unused"] = [9];
 
         var loaded = await RoundTrip(document);
 
         Assert.Equal(Artboard.Presets[0], loaded.Artboard);
-        var loadedGroup = Assert.IsType<VectorGroup>(Assert.Single(loaded.Layers[0].Children));
+        var layer = Assert.IsType<VectorGroup>(Assert.Single(loaded.Layers));
+        var loadedGroup = Assert.IsType<VectorGroup>(layer.Children[0]);
         Assert.Equal(0.8, loadedGroup.Opacity);
-        var shape = Assert.IsType<VectorShape>(Assert.Single(loadedGroup.Children));
-        Assert.Equal("Círculo", shape.Name);
-        Assert.Equal("M0,0 L10,0 L10,10 Z", shape.PathData);
-        Assert.Equal(new RgbaColor(255, 0, 0, 128), shape.Fill);
-        Assert.Equal(RgbaColor.Black, shape.Stroke);
-        Assert.Equal(2.5, shape.StrokeWidth);
-        Assert.True(shape.IsLocked);
+        Assert.True(loadedGroup.Transform.NearlyEquals(Matrix2D.Rotation(30)));
+        var rect = Assert.IsType<VectorShape>(loadedGroup.Children[0]);
+        Assert.Equal(("Rect", true), (rect.Name, rect.IsLocked));
+        Assert.Equal(new RectangleGeometry(100, 50, 8), rect.Geometry);
+        Assert.Equal(gradient, rect.Style);
+        Assert.Equal(Matrix2D.Translation(10, 20) * Matrix2D.Scale(2, 1), rect.Transform);
+        Assert.Same(loadedGroup, rect.Parent);
+        Assert.Equal(new PolygonGeometry(5, 40, true, 0.4), ((VectorShape)loadedGroup.Children[1]).Geometry);
+        Assert.IsType<RadialGradientPaint>(((VectorShape)loadedGroup.Children[1]).Style.Fill);
+        Assert.Equal(path, ((VectorShape)layer.Children[1]).Geometry);
+        Assert.Equal(new TextGeometry("Hola\nmundo", "DejaVu Sans", 24, Bold: true), ((VectorShape)layer.Children[2]).Geometry);
+        Assert.Equal([1, 2, 3, 4], loaded.Images["img1"]);
+        Assert.False(loaded.Images.ContainsKey("unused"));
     }
 
     [Fact]

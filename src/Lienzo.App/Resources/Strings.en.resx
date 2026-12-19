@@ -328,4 +328,98 @@ Detail: {1}</value></data>
   <data name="Key_CropApply" xml:space="preserve"><value>Apply / cancel the crop</value></data>
   <data name="Key_Nudge" xml:space="preserve"><value>Nudge 1 px with the Move tool (Shift: 10 px)</value></data>
   <data name="Key_Pan" xml:space="preserve"><value>Hold and drag to pan</value></data>
+  <data name="Align_Left" xml:space="preserve"><value>Align left</value></data>
+  <data name="Align_CenterHorizontal" xml:space="preserve"><value>Center horizontally</value></data>
+  <data name="Align_Right" xml:space="preserve"><value>Align right</value></data>
+  <data name="Align_Top" xml:space="preserve"><value>Align top</value></data>
+  <data name="Align_CenterVertical" xml:space="preserve"><value>Center vertically</value></data>
+  <data name="Align_Bottom" xml:space="preserve"><value>Align bottom</value></data>
+  <data name="Distribute_Horizontal" xml:space="preserve"><value>Distribute horizontally</value></data>
+  <data name="Distribute_Vertical" xml:space="preserve"><value>Distribute vertically</value></data>
+  <data name="Cap_Butt" xml:space="preserve"><value>Butt</value></data>
+  <data name="Cap_Round" xml:space="preserve"><value>Round</value></data>
+  <data name="Cap_Square" xml:space="preserve"><value>Square</value></data>
+  <data name="Join_Miter" xml:space="preserve"><value>Miter</value></data>
+  <data name="Join_Round" xml:space="preserve"><value>Round</value></data>
+  <data name="Join_Bevel" xml:space="preserve"><value>Bevel</value></data>
+  <data name="Fill_None" xml:space="preserve"><value>No fill</value></data>
+  <data name="Fill_Solid" xml:space="preserve"><value>Solid color</value></data>
+  <data name="Fill_Linear" xml:space="preserve"><value>Linear gradient</value></data>
+  <data name="Fill_Radial" xml:space="preserve"><value>Radial gradient</value></data>
+  <data name="Cmd_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Cmd_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Cmd_BringForward" xml:space="preserve"><value>Bring forward</value></data>
+  <data name="Cmd_SendBackward" xml:space="preserve"><value>Send backward</value></data>
+  <data name="Cmd_BringToFront" xml:space="preserve"><value>Bring to front</value></data>
+  <data name="Cmd_SendToBack" xml:space="preserve"><value>Send to back</value></data>
+  <data name="Cmd_DuplicateObjects" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Menu_Object" xml:space="preserve"><value>_Object</value></data>
+  <data name="Menu_Arrange" xml:space="preserve"><value>Arrange</value></data>
+  <data name="Menu_Align" xml:space="preserve"><value>Align and distribute</value></data>
+  <data name="Key_VecConstrain" xml:space="preserve"><value>Constrain: square, circle, 45°, proportions, axis or 15° steps</value></data>
+  <data name="Key_VecFromCenter" xml:space="preserve"><value>From the center when drawing or scaling; duplicate when dragging</value></data>
+  <data name="Key_VecEscape" xml:space="preserve"><value>Cancel the drag or deselect</value></data>
+  <data name="Shortcuts_GroupIllustration" xml:space="preserve"><value>Illustration</value></data>
+  <data name="Shortcuts_GroupVectorTools" xml:space="preserve"><value>Illustration tools</value></data>
+  <data name="Status_NoVectorLayer" xml:space="preserve"><value>There is no visible, unlocked layer to draw on</value></data>
+  <data name="VecObj_Select" xml:space="preserve"><value>Object</value></data>
+  <data name="VecObj_DirectSelect" xml:space="preserve"><value>Object</value></data>
+  <data name="VecObj_Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="VecObj_Ellipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="VecObj_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="VecObj_Polygon" xml:space="preserve"><value>Polygon</value></data>
+  <data name="VecObj_Pen" xml:space="preserve"><value>Path</value></data>
+  <data name="VecObj_Pencil" xml:space="preserve"><value>Freehand path</value></data>
+  <data name="VecObj_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="VecObj_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="VecTool_Select" xml:space="preserve"><value>Selection</value></data>
+  <data name="VecTool_DirectSelect" xml:space="preserve"><value>Direct selection (nodes)</value></data>
+  <data name="VecTool_Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="VecTool_Ellipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="VecTool_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="VecTool_Polygon" xml:space="preserve"><value>Polygon and star</value></data>
+  <data name="VecTool_Pen" xml:space="preserve"><value>Pen</value></data>
+  <data name="VecTool_Pencil" xml:space="preserve"><value>Pencil</value></data>
+  <data name="VecTool_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Vec_Add" xml:space="preserve"><value>Add object</value></data>
+  <data name="Vec_Align" xml:space="preserve"><value>Align</value></data>
+  <data name="Vec_Arrange" xml:space="preserve"><value>Stacking order</value></data>
+  <data name="Vec_Delete" xml:space="preserve"><value>Delete objects</value></data>
+  <data name="Vec_Distribute" xml:space="preserve"><value>Distribute</value></data>
+  <data name="Vec_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Vec_Geometry" xml:space="preserve"><value>Change shape</value></data>
+  <data name="Vec_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Vec_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Vec_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Vec_Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="Vec_Rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="Vec_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Vec_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Vec_Style" xml:space="preserve"><value>Change style</value></data>
+  <data name="Vec_Transform" xml:space="preserve"><value>Transform</value></data>
+  <data name="Vec_Angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Vec_Cap" xml:space="preserve"><value>Cap</value></data>
+  <data name="Vec_Join" xml:space="preserve"><value>Join</value></data>
+  <data name="Vec_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Vec_Color2" xml:space="preserve"><value>End color</value></data>
+  <data name="Vec_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
+  <data name="Vec_Dash" xml:space="preserve"><value>Dashes</value></data>
+  <data name="Vec_DashHint" xml:space="preserve"><value>Dash and gap lengths separated by spaces, e.g. "4 2". Empty: solid line.</value></data>
+  <data name="Vec_Fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="Vec_Stroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="Vec_HasStroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="Vec_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Vec_GridSize" xml:space="preserve"><value>Grid size</value></data>
+  <data name="Vec_W" xml:space="preserve"><value>W</value></data>
+  <data name="Vec_H" xml:space="preserve"><value>H</value></data>
+  <data name="Vec_InnerRatio" xml:space="preserve"><value>Inner radius</value></data>
+  <data name="Vec_Points" xml:space="preserve"><value>Points</value></data>
+  <data name="Vec_Star" xml:space="preserve"><value>Star</value></data>
+  <data name="Vec_LayersAndObjects" xml:space="preserve"><value>Layers and objects</value></data>
+  <data name="Vec_Properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="Vec_RenameHint" xml:space="preserve"><value>Name of the selected object or layer</value></data>
+  <data name="Vec_Shape" xml:space="preserve"><value>Shape</value></data>
+  <data name="Vec_ShowGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Vec_SnapGrid" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="Vec_SnapObjects" xml:space="preserve"><value>Snap to objects</value></data>
 </root>
