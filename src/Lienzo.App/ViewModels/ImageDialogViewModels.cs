@@ -190,3 +190,101 @@ public sealed partial class ExportImageViewModel : DialogViewModel<ExportOptions
 
     protected override ExportOptions BuildResult() => new(Format.Value, (int)Quality, Lossless, KeepMetadata && ShowMetadata);
 }
+
+/// <summary>One slider of an adjustment dialog.</summary>
+public sealed partial class AdjustmentParameterViewModel(AdjustmentParameter parameter, string label) : ObservableObject
+{
+    public AdjustmentParameter Parameter { get; } = parameter;
+
+    public string Label { get; } = label;
+
+    public double Minimum => Parameter.Minimum;
+
+    public double Maximum => Parameter.Maximum;
+
+    public double Step => Parameter.Step;
+
+    public string Format => Parameter.Step < 1 ? "0.00" : "0";
+
+    [ObservableProperty]
+    public partial double Value { get; set; } = parameter.Default;
+}
+
+/// <summary>Image → Adjustments: sliders with live preview. The result is the parameter values.</summary>
+public sealed partial class AdjustmentViewModel : DialogViewModel<double[]>
+{
+    public AdjustmentViewModel(AdjustmentKind kind)
+    {
+        Kind = kind;
+        Title = Loc["Adjust_" + kind].TrimEnd('…');
+        Parameters = [.. Adjustments.Parameters(kind).Select(p => new AdjustmentParameterViewModel(p, Loc[p.Key]))];
+        foreach (var parameter in Parameters)
+        {
+            parameter.PropertyChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>A slider moved or the preview was toggled.</summary>
+    public event EventHandler? Changed;
+
+    public AdjustmentKind Kind { get; }
+
+    public string Title { get; }
+
+    public IReadOnlyList<AdjustmentParameterViewModel> Parameters { get; }
+
+    public double[] Values => [.. Parameters.Select(p => p.Value)];
+
+    [ObservableProperty]
+    public partial bool Preview { get; set; } = true;
+
+    partial void OnPreviewChanged(bool value) => Changed?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void Reset()
+    {
+        foreach (var parameter in Parameters)
+        {
+            parameter.Value = parameter.Parameter.Default;
+        }
+    }
+
+    protected override double[] BuildResult() => Values;
+}
+
+public sealed record TextRequest(string Text, string FontFamily, double Size, bool Bold, bool Italic, Avalonia.Media.Color Color);
+
+/// <summary>Text tool prompt: content, font, size, style and color.</summary>
+public sealed partial class TextToolViewModel : DialogViewModel<TextRequest>
+{
+    public TextToolViewModel(IReadOnlyList<string> fonts, string fontFamily, double size, Avalonia.Media.Color color)
+    {
+        Fonts = fonts;
+        FontFamily = fonts.Contains(fontFamily) ? fontFamily : fonts.Count > 0 ? fonts[0] : fontFamily;
+        Size = size;
+        Color = color;
+    }
+
+    public IReadOnlyList<string> Fonts { get; }
+
+    [ObservableProperty]
+    public partial string Text { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string FontFamily { get; set; }
+
+    [ObservableProperty]
+    public partial double Size { get; set; }
+
+    [ObservableProperty]
+    public partial bool Bold { get; set; }
+
+    [ObservableProperty]
+    public partial bool Italic { get; set; }
+
+    [ObservableProperty]
+    public partial Avalonia.Media.Color Color { get; set; }
+
+    protected override TextRequest? BuildResult() =>
+        string.IsNullOrWhiteSpace(Text) ? null : new TextRequest(Text.Replace("\r\n", "\n", StringComparison.Ordinal), FontFamily, Math.Clamp(Size, 1, 2000), Bold, Italic, Color);
+}

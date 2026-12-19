@@ -93,6 +93,8 @@ public sealed class DialogService(Window owner) : IDialogService
             ResizeViewModel => new ResizeWindow(),
             CanvasSizeViewModel => new CanvasSizeWindow(),
             ExportImageViewModel => new ExportImageWindow(),
+            AdjustmentViewModel => new AdjustmentWindow(),
+            TextToolViewModel => new TextToolWindow(),
             _ => throw new NotSupportedException(viewModel.GetType().Name),
         };
         window.DataContext = viewModel;

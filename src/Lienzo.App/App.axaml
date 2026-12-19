@@ -4,6 +4,7 @@
              RequestedThemeVariant="Dark">
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     <Style Selector="TextBlock.h1">
       <Setter Property="FontSize" Value="32" />
       <Setter Property="FontWeight" Value="SemiBold" />

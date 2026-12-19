@@ -191,3 +191,17 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
   - Mezclar los modos en C# propio: más lento que Skia y sin ventaja de exactitud.
   - Componer en el hilo de UI: congelaba al mover sliders con 24 MP.
 - **Costo conocido:** con una foto de 24 MP abierta, la caché de pantalla duplica la capa en CPU (96 MB). Para la fase 7 queda pendiente evaluar subir los tiles a texturas y liberar la copia en CPU (exige liberar las texturas en el hilo de render).
+
+## D-016 — Herramientas raster: máscara de trazo, selección como contorno + máscara, ajustes con filtros de Skia
+
+- **Fecha:** 2026-12-19 (fase 2b)
+- **Pintura (`PaintStroke`):** pincel, borrador, formas, texto y bote acumulan cobertura en una máscara de 8 bits del tamaño de la imagen (cada dab escribe el **máximo**, no se suma). Después se recompone solo el rectángulo tocado: `antes ⊕ color × cobertura × opacidad × selección`. Así la opacidad del trazo es un tope y no se "carga" al repasar, igual que en los editores conocidos. El "antes" son los tiles que ya guarda el `PixelEditRecorder` para el undo: no hay segunda copia. Los dabs del pincel se calculan en C# (círculo con caída suave según la dureza, espaciado de 12 % del diámetro); las formas y el texto se dibujan con Skia sobre la máscara. Medido: 3 ms por movimiento del puntero con 24 MP.
+- **Selección (`RasterSelection`):** se guarda el contorno (path SVG) y una máscara de 8 bits con bordes suavizados rasterizada por Skia. Sumar, restar, intersecar, invertir y mover son booleanas de `SKPath` sobre el contorno, y la máscara se vuelve a rasterizar. Es inmutable: el undo (`SetSelectionCommand`) solo intercambia referencias. La máscara limita pintura, relleno, borrado y ajustes.
+- **Mover:** la capa entera se previsualiza con un desplazamiento en `LayerState` (el compositor dibuja la capa corrida, sin copiar píxeles) y al soltar se crea la capa nueva con `ReplaceLayersCommand`. Con selección, al soltar se recorta y se pega lo seleccionado; durante el arrastre solo se mueve el contorno.
+- **Ajustes:** los de tono son filtros de color de Skia (tablas por canal o matriz de color, que Skia aplica sobre color sin premultiplicar); desenfoque y enfoque usan el desenfoque gaussiano de Skia (con los bordes extendidos, no transparentes). Se procesan por franjas de 128 filas en paralelo y se revisa la cancelación entre franjas. La vista previa en vivo escribe en la capa desde una copia de la región; si el slider se mueve, se cancela la pasada en curso y se recalcula con el último valor. Cancelar restaura la copia y Aceptar arma el undo con `PixelEditCommand.FromRegion` a partir de esa misma copia.
+- **Dependencia nueva: `Avalonia.Controls.ColorPicker` 12.2.2** (MIT, paquete oficial de Avalonia, misma versión que el resto). Evita escribir un selector de color propio.
+- **Teclas de herramienta:** el lienzo las recibe cuando tiene el foco y, si no, la ventana se las reenvía al documento raster activo, salvo que el foco esté en un campo de texto. No son `KeyBinding` de ventana porque son letras sueltas.
+- **Descartado:**
+  - Pintar directamente sobre la capa con `SrcOver` por dab: la opacidad se acumula y los bordes suaves se endurecen.
+  - Vista previa de ajustes sobre una versión reducida: más rápida, pero no muestra el resultado real a 100 %, y la versión completa ya responde en 0,1–0,2 s con 24 MP.
+  - Editar el texto después de rasterizarlo (capa de texto viva): queda para una mejora futura; por ahora el texto se rasteriza al aceptar el diálogo, con undo.

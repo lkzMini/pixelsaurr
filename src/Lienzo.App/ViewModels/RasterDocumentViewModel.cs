@@ -12,7 +12,7 @@ using Lienzo.Imaging;
 
 namespace Lienzo.App.ViewModels;
 
-public sealed partial class RasterDocumentViewModel : DocumentViewModel, IRasterInputHandler
+public sealed partial class RasterDocumentViewModel : DocumentViewModel
 {
     private readonly RasterDocument _document;
     private bool _syncingLayer;
@@ -29,6 +29,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, IRaster
         Viewport.Changed += (_, _) => OnPropertyChanged(nameof(ZoomText));
         SelectedLayer = document.Layers.LastOrDefault();
         OnLayersChanged();
+        InitializeTools();
     }
 
     public RasterDocument Raster => _document;
@@ -75,9 +76,15 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, IRaster
     [ObservableProperty]
     public partial string SelectedName { get; set; } = string.Empty;
 
-    public Cursor? Cursor => null;
+    public override void Close()
+    {
+        foreach (var tool in _tools.Values.OfType<IDisposable>())
+        {
+            tool.Dispose();
+        }
 
-    public override void Close() => Display.Dispose();
+        Display.Dispose();
+    }
 
     private void OnLayersChanged()
     {
@@ -411,20 +418,6 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, IRaster
         var (w, h) = Display.ViewSize;
         Viewport.ZoomAt(zoom, w / 2, h / 2);
     }
-
-    public void PointerPressed(CanvasPointer input) => UpdateCursor(input);
-
-    public void PointerMoved(CanvasPointer input, bool isPressed) => UpdateCursor(input);
-
-    public void PointerReleased(CanvasPointer input) => UpdateCursor(input);
-
-    public void PointerLeft() => CursorText = string.Empty;
-
-    public void KeyDown(KeyEventArgs e)
-    {
-    }
-
-    public ICanvasOverlay? CreateOverlay(Viewport viewport) => null;
 
     private void UpdateCursor(CanvasPointer input)
     {

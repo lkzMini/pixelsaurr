@@ -3,6 +3,7 @@
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:v="using:Lienzo.App.Views"
         xmlns:l="using:Lienzo.App.Services"
+        xmlns:img="using:Lienzo.Imaging"
         x:Class="Lienzo.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle}"
@@ -59,6 +60,12 @@
         <MenuItem x:Name="MenuUndo" Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" />
         <MenuItem x:Name="MenuRedo" Header="{Binding RedoHeader}" Command="{Binding RedoCommand}" />
         <Separator />
+        <Separator IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuSelectAll" Header="{l:Tr Cmd_SelectAll}" Command="{Binding ActiveRaster.SelectAllCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuDeselect" Header="{l:Tr Cmd_Deselect}" Command="{Binding ActiveRaster.DeselectCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuInvertSelection" Header="{l:Tr Cmd_InvertSelection}" Command="{Binding ActiveRaster.InvertSelectionCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuClearSelection" Header="{l:Tr Cmd_ClearSelection}" Command="{Binding ActiveRaster.ClearSelectionCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Separator />
         <MenuItem x:Name="MenuSettings" Header="{l:Tr Cmd_Settings}" Command="{Binding ShowSettingsCommand}" />
       </MenuItem>
       <MenuItem Header="{l:Tr Menu_View}">
@@ -87,6 +94,19 @@
         <Separator />
         <MenuItem Header="{l:Tr Cmd_FlipHorizontal}" Command="{Binding ActiveRaster.FlipHorizontalCommand}" />
         <MenuItem Header="{l:Tr Cmd_FlipVertical}" Command="{Binding ActiveRaster.FlipVerticalCommand}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Adjustments}">
+          <MenuItem Header="{l:Tr Adjust_BrightnessContrast}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.BrightnessContrast}" />
+          <MenuItem Header="{l:Tr Adjust_HueSaturation}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.HueSaturation}" />
+          <MenuItem Header="{l:Tr Adjust_Exposure}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Exposure}" />
+          <MenuItem Header="{l:Tr Adjust_Levels}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Levels}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Adjust_Grayscale}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Grayscale}" />
+          <MenuItem Header="{l:Tr Adjust_Invert}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Invert}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Adjust_GaussianBlur}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.GaussianBlur}" />
+          <MenuItem Header="{l:Tr Adjust_Sharpen}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Sharpen}" />
+        </MenuItem>
       </MenuItem>
       <MenuItem Header="{l:Tr Menu_Layer}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}">
         <MenuItem Header="{l:Tr Cmd_NewLayer}" Command="{Binding ActiveRaster.AddLayerCommand}" />

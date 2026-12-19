@@ -157,3 +157,36 @@ Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 
 
 **Guardar**
 - [ ] Guardar como `.lienzo` una foto con varias capas, opacidades y modos; cerrar y volver a abrir: queda todo igual.
+
+---
+
+## Fase 2b — Herramientas y ajustes
+
+Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 241 tests. Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
+
+**Herramientas** (barra de la izquierda; la tecla entre paréntesis las elige)
+- [ ] ✔︎ Pincel (B): pintar con el mouse; cambiar tamaño, dureza y opacidad arriba. `[` y `]` achican y agrandan. Con opacidad 50 %, repasar el mismo lugar en un mismo trazo no lo oscurece más. Shift+clic traza una recta desde el final del trazo anterior.
+- [ ] **Fluidez:** con una foto de 24 MP y un pincel de 50–300 px, el trazo sigue al mouse sin retraso visible.
+- [ ] Borrador (E): deja transparente (se ve el fondo de cuadros).
+- [ ] ✔︎ Selección rectangular (M): aparece el contorno punteado. Probar también elíptica (O) y lazo (L). Shift al empezar suma, Alt resta.
+- [ ] Clic sin arrastrar con una herramienta de selección deselecciona. Ctrl+A, Ctrl+D y Ctrl+Shift+I (invertir) desde el teclado y desde el menú Editar.
+- [ ] Con una selección activa, el pincel, el borrador, el bote y los ajustes solo afectan lo seleccionado. Supr borra el contenido seleccionado.
+- [ ] Mover (V): arrastrar mueve la capa en vivo; con selección, mueve lo seleccionado y el contorno. Las flechas mueven 1 px (Shift: 10 px).
+- [ ] ✔︎ Bote (G): rellena la zona parecida al punto del clic; probar tolerancia 0 y 100, y "Contiguo" desactivado.
+- [ ] Cuentagotas (I): clic toma el color frontal; clic derecho, el de fondo.
+- [ ] ✔︎ Texto (T): clic en la imagen, escribir, elegir fuente, tamaño, negrita y color, y Aceptar. Ctrl+Z lo quita.
+- [ ] ✔︎ Recorte (C): arrastrar un marco (se oscurece lo de afuera); Enter o "Recortar" aplica, Esc o "Cancelar" lo descarta. Probar las proporciones 1:1 y 16:9 (arrastrando más alto que ancho, la proporción se da vuelta).
+- [ ] ✔︎ Formas (U): rectángulo, elipse y línea; con y sin "Relleno"; Shift hace cuadrado/círculo o línea a 45°.
+- [ ] Colores: abrir el selector del color frontal y del de fondo; X los intercambia y D vuelve a negro y blanco.
+- [ ] Una capa bloqueada u oculta no se pinta y la barra de estado dice por qué.
+- [ ] Las letras de herramienta funcionan después de cerrar un diálogo o de hacer clic en el panel de capas, pero no mientras escribís el nombre de la capa.
+
+**Ajustes** (Imagen → Ajustes)
+- [ ] ✔︎ Tono y saturación: al mover un slider la imagen cambia en vivo; "Cancelar" la deja como estaba.
+- [ ] Brillo y contraste, Exposición, Niveles, Desenfoque gaussiano y Enfocar: vista previa en vivo, "Restablecer" y "Aceptar" (un solo Ctrl+Z lo deshace).
+- [ ] Escala de grises e Invertir se aplican directo.
+- [ ] Con una foto de 24 MP, mover los sliders no congela la ventana.
+- [ ] Desmarcar "Vista previa" muestra la imagen original; marcarla vuelve a mostrar el ajuste.
+
+**Atajos**
+- [ ] F1 muestra el grupo nuevo "Herramientas de imagen" con las letras de cada herramienta.

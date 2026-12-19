@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        xmlns:l="using:Lienzo.App.Services"
+        x:Class="Lienzo.App.Views.TextToolWindow"
+        x:DataType="vm:TextToolViewModel"
+        Title="{l:Tr Tool_Text}"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="8">
+    <TextBox x:Name="Input" Text="{Binding Text}" AcceptsReturn="True" Height="110" TextWrapping="Wrap"
+             FontFamily="{Binding FontFamily}" PlaceholderText="{l:Tr Text_Placeholder}" />
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontFamily}" HorizontalAlignment="Stretch" MaxDropDownHeight="360" />
+      <NumericUpDown Grid.Column="1" Width="140" Minimum="1" Maximum="2000" Increment="1" FormatString="0 'px'" Value="{Binding Size}" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <CheckBox IsChecked="{Binding Bold}" Content="{l:Tr Text_Bold}" />
+      <CheckBox IsChecked="{Binding Italic}" Content="{l:Tr Text_Italic}" />
+      <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Text="{l:Tr Text_Color}" />
+      <ColorPicker Color="{Binding Color}" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" />
+      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

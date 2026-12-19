@@ -116,6 +116,9 @@ public sealed class ShortcutsViewModel
             [.. g.GroupBy(s => s.DescriptionKey).Select(d => new ShortcutRow(
                 Localizer.Instance[d.Key].TrimEnd('…'),
                 string.Join("  /  ", d.Select(s => s.Gesture.ToString("p", null)))))]))
+        .Append(new ShortcutGroup(
+            Localizer.Instance["Shortcuts_GroupTools"],
+            [.. ShortcutCatalog.ImageCanvas.Select(k => new ShortcutRow(Localizer.Instance[k.DescriptionKey], k.Keys))]))
         .ToList();
 }
 

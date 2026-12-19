@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 2 — Editor de imagen.** Parte **2a cerrada** (commit `phase 2a: ...`). Ahora sigue la **2b** (herramientas y ajustes con vista previa).
+**Fase 2 — Editor de imagen: cerrada** (commits `phase 2a: ...` y `phase 2: image editor`). **Esperando la confirmación de Mini para empezar la fase 3** (ilustración vectorial). No empezarla sin esa confirmación.
 
 ## Hecho
 
@@ -32,15 +32,29 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - El EXIF y el XMP de origen se guardan en el `.lienzo` (campos opcionales del manifest, sin cambio de versión).
 - Tests: 202 en total, todos en verde.
 
+### Fase 2b — Herramientas y ajustes
+- Core: `RasterSelection` (máscara de 8 bits con bordes suavizados + contorno SVG) y `SetSelectionCommand`; `PixelEditCommand.FromRegion` (undo de una región a partir de su copia previa, sin duplicarla).
+- Imaging:
+  - `Selections` (rectángulo, elipse y lazo; sumar, restar, intersecar, invertir y desplazar con las booleanas de `SKPath`).
+  - `PaintStroke`: pincel, borrador, formas, texto y relleno sobre una máscara de trazo (máximo de los dabs, opacidad como tope). Lee el "antes" de los tiles del `PixelEditRecorder`, así que solo copia tiles tocados.
+  - `RasterOps`: relleno por inundación (tolerancia y contiguo), cuentagotas sobre la composición, mover lo seleccionado y borrar la selección.
+  - `Adjustments`: brillo/contraste, tono/saturación/luminosidad, exposición (+ gamma), niveles, escala de grises, invertir, desenfoque gaussiano y enfoque (máscara de enfoque), por franjas en paralelo, cancelables y respetando la selección.
+- App:
+  - Barra de herramientas a la izquierda (11 herramientas, con tecla cada una), barra de opciones arriba según la herramienta, colores frontal y de fondo con `ColorPicker` (X intercambia, D restablece).
+  - Herramientas: mover (con vista previa en vivo de la capa; flechas 1 px, Shift 10 px), selecciones (Shift suma, Alt resta), pincel y borrador (tamaño, dureza y opacidad; `[` y `]` cambian el tamaño; Shift+clic traza una recta), bote, cuentagotas (clic derecho para el color de fondo), texto (diálogo con fuente, tamaño, negrita, cursiva y color), recorte (libre, original, 1:1, 4:3, 3:2 y 16:9; Enter o doble clic aplica y Esc cancela) y formas (rectángulo, elipse y línea; relleno o contorno; Shift para cuadrado o 45°).
+  - Editar: seleccionar todo (Ctrl+A), deseleccionar (Ctrl+D), invertir selección (Ctrl+Shift+I) y borrar el contenido (Supr). Imagen → Ajustes con diálogo de sliders, vista previa en vivo que se recalcula en segundo plano, "Restablecer" y "Cancelar" que restaura.
+  - Las teclas de herramienta también funcionan cuando el foco está en un panel (no en campos de texto).
+  - Panel de atajos (F1) con un grupo nuevo de teclas del lienzo.
+- Tests: 241 en total, todos en verde.
+
 ## Siguiente paso exacto
 
-**Fase 2b**, en este orden:
-1. Arquitectura de herramientas: `IRasterTool` en la App que recibe `CanvasPointer` (ya llega a `RasterDocumentViewModel` como `IRasterInputHandler`) y dibuja su overlay (`ICanvasOverlay`). Barra de herramientas a la izquierda del lienzo y opciones de la herramienta arriba.
-2. Selección (`RasterSelection` en Core: máscara de 8 bits + contorno): rectangular, elíptica y lazo, con Shift para sumar, Alt para restar, Ctrl+A, Ctrl+D y Supr (borra el contenido).
-3. Pincel y borrador (tamaño, dureza, opacidad) con estampado de dabs con Skia sobre la capa, `PixelEditRecorder` por trazo e invalidación del rectángulo del dab. Medir la latencia por dab con `tools/Lienzo.Bench` (agregar el caso del pincel).
-4. Mover (capa o selección), bote de pintura (tolerancia, relleno por inundación en la capa), cuentagotas, texto (fuente, tamaño y color, rasterizado al confirmar), recorte (libre o con proporción, `ReplaceLayersCommand`) y formas (rectángulo, elipse y línea).
-5. Ajustes con vista previa en vivo (brillo/contraste, tono/saturación, exposición, niveles, escala de grises, invertir, desenfoque gaussiano y enfoque): procesado en segundo plano y cancelable sobre una copia, vista previa en la capa con `PixelEditRecorder.Revert()` si se cancela.
-6. Cerrar la fase: checklist en TESTING.md, métricas y commit `phase 2: image editor`.
+**Esperar la confirmación de Mini.** Cuando confirme, empezar la **fase 3 (ilustración vectorial)** en este orden:
+1. Modelo de escena en `Lienzo.Vector` (ya existe un esqueleto en Core: `VectorDocument`/`VectorGroup`): objetos con `SKPath`, transformación, relleno (sólido o degradado) y trazo; mesa de trabajo con presets.
+2. Lienzo vectorial reutilizando `Viewport`, reglas y el patrón de overlay del editor raster (`RasterCanvas`/`RasterOverlay`).
+3. Selección y transformación con tiradores, después las herramientas de creación (rectángulo, elipse, línea, polígono/estrella, pluma Bézier, lápiz con suavizado y texto).
+4. Booleanas, alinear/distribuir, ajuste a la grilla, panel de árbol, importar SVG (Svg.Skia) y exportar SVG/PDF/PNG.
+5. Hacer que abrir un SVG vaya al editor vectorial y dejar "abrir como imagen" para la rasterización actual.
 
 ## Métricas por fase
 
@@ -55,6 +69,11 @@ Medidas con `tools/measure.sh` (Release publicado, 5 s en reposo, mediana de 3 c
 | 2a | publish self-contained con R2R, display aislado con GPU | ~0,72 s | 185 MB | **121 MB** | 42 MB | solo GL |
 | 2a | ídem, **con foto de 24 MP abierta** | ~0,77 s | 397 MB | 331 MB | 242 MB | solo GL (sin Magick) |
 
+| 2 | publish self-contained con R2R, display aislado con GPU | ~0,77 s | 187 MB | **123 MB** | 42 MB | solo GL |
+| 2 | ídem, **con foto de 24 MP abierta** | ~0,75 s | 408 MB | 342 MB | 250 MB | solo GL (sin Magick) |
+
+Tiempos de la fase 2 con 24 MP, en el hardware de referencia (mediana): pincel de 64 px, **3,1 ms por movimiento del puntero** incluyendo pintar y recomponer los tiles (p95 3,4 ms, máximo 11 ms); pincel suave de 300 px, 3,8 ms por movimiento; ajustes sobre toda la capa de 24 MP: brillo/contraste 142 ms, tono/saturación 202 ms, niveles 126 ms, desenfoque gaussiano (radio 8) 114 ms y enfoque 100 ms. La vista previa en vivo cancela el cálculo anterior cuando el slider se mueve, así que la UI no espera esos tiempos.
+
 Tiempos con 24 MP en la fase 2a (`dotnet run -c Release --project tools/Lienzo.Bench`, mediana): abrir un JPEG en 257 ms; componer todos los tiles en 22 ms; recomponer el área de un dab de 64 px en 2,3 ms; rotar 90° en 164 ms; redimensionar al 50 % con Lanczos en 2,5 s; exportar JPEG con q90 en 1,2 s.
 
 Nota: desde la fase 2 `tools/measure.sh` mide en un display aislado (gamescope con la GPU real), no en la sesión de Mini. Las filas anteriores se midieron en la sesión real.
@@ -66,7 +85,7 @@ _Ninguno._
 ## Riesgos abiertos
 
 - **Memoria en reposo:** 121 MB de PSS (objetivo < 200 MB). El RSS de referencia es de 185 MB, pero ~40 MB son el `libLLVM` del driver de Mesa compartido con otras apps.
-- **Memoria con una foto grande:** ~330 MB de PSS con 24 MP (capa + caché de pantalla). Optimización posible: tiles como texturas (D-015).
+- **Memoria con una foto grande:** ~340 MB de PSS con 24 MP (capa + caché de pantalla). Optimización posible: tiles como texturas (D-015). Mientras un diálogo de ajuste está abierto se suma una copia de la región (96 MB para 24 MP), que se libera al cerrarlo; un trazo de pincel suma una máscara de 1 byte por píxel (24 MB) mientras dura.
 - **FFmpeg en otras plataformas:** pendiente de decidir antes de la fase 4 (D-002).
 - **Copia de buffers al guardar** imágenes grandes (D-011).
 
@@ -74,6 +93,8 @@ _Ninguno._
 
 - **HEIC, AVIF real de cámara, RAW (DNG/CR2/NEF…) y PSD de Photoshop:** no hay archivos en `samples/local/`. AVIF y PSD se probaron con archivos generados por Magick/ffmpeg (tests), HEIC solo se puede leer (no hay codificador para generar uno) y RAW queda sin probar. Para probarlo, poner archivos en `samples/local/` (está en .gitignore).
 - El editor raster en la GPU real se vio solo con `--render-info` y mediciones. Las capturas de la UI son de Xvfb (render por software).
+- **Herramientas, comprobadas por Code en Xvfb:** pincel, selección rectangular con contorno punteado, bote dentro de la selección, recorte con marco y Enter, rectángulo, texto con el diálogo, Tono y saturación con vista previa en vivo y Cancelar que restaura, y las teclas de herramienta con el foco fuera del lienzo. **Sin verificar visualmente** (tienen tests de ViewModel o de motor): selección elíptica y lazo en pantalla, mover con vista previa, cuentagotas, el desplegable del `ColorPicker`, el resto de los ajustes y la sensación de fluidez del pincel con el mouse real (el número medido es de 3 ms por movimiento).
+- El diálogo de texto y los de ajustes, con un gestor de ventanas real: en Xvfb no hay gestor y el teclado va a la ventana que está bajo el puntero.
 
 - **Arrastrar y soltar** desde el gestor de archivos: está implementado, pero Code no pudo simular un arrastre real. Sí verificó la apertura por línea de comandos, que usa el mismo camino de código.
 - **Selector de archivos para abrir** (Ctrl+O): no se probó en vivo; sí el de guardar, que es el mismo portal de GTK.
@@ -88,7 +109,7 @@ _Ninguno._
 |------|--------|--------|-------|
 | 0 — Entorno y esqueleto | hecha (2026-12-19) | ver `git log --grep "phase 0"` | 29 tests; ventana vacía en 1,55 s y unos 180 MB |
 | 1 — Base | hecha (2026-12-19) | ver `git log --grep "phase 1"` | 127 tests; ventana en ~0,83 s; ~181 MB de RSS |
-| 2 — Editor de imagen | pendiente | — | |
+| 2 — Editor de imagen | hecha (2026-12-19) | ver `git log --grep "phase 2"` | 241 tests; pincel de 3 ms por movimiento con 24 MP; 123 MB de PSS en reposo |
 | 3 — Ilustración vectorial | pendiente | — | |
 | 4 — Video, parte 1 | pendiente | — | |
 | 5 — Video, parte 2 (audio y voz en off) | pendiente | — | |

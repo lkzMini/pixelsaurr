@@ -246,4 +246,86 @@ Detalle: {1}</value></data>
   <data name="Export_IconNote" xml:space="preserve"><value>Los íconos tienen como máximo 256 × 256 px; las imágenes más grandes se reducen.</value></data>
   <data name="Warning_FirstFrameOnly" xml:space="preserve"><value>«{0}» tiene varios cuadros o páginas. Se abrió solo el primero.</value></data>
   <data name="Warning_PsdFlattened" xml:space="preserve"><value>ImageMagick no expone las capas de «{0}», así que se abrió aplanado en una sola capa.</value></data>
+  <data name="Tool_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Tool_RectangleSelect" xml:space="preserve"><value>Selección rectangular</value></data>
+  <data name="Tool_EllipseSelect" xml:space="preserve"><value>Selección elíptica</value></data>
+  <data name="Tool_Lasso" xml:space="preserve"><value>Lazo</value></data>
+  <data name="Tool_Brush" xml:space="preserve"><value>Pincel</value></data>
+  <data name="Tool_Eraser" xml:space="preserve"><value>Borrador</value></data>
+  <data name="Tool_Fill" xml:space="preserve"><value>Bote de pintura</value></data>
+  <data name="Tool_Eyedropper" xml:space="preserve"><value>Cuentagotas</value></data>
+  <data name="Tool_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Tool_Crop" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Tool_Shape" xml:space="preserve"><value>Formas</value></data>
+  <data name="Shape_Rectangle" xml:space="preserve"><value>Rectángulo</value></data>
+  <data name="Shape_Ellipse" xml:space="preserve"><value>Elipse</value></data>
+  <data name="Shape_Line" xml:space="preserve"><value>Línea</value></data>
+  <data name="Crop_Free" xml:space="preserve"><value>Libre</value></data>
+  <data name="Crop_Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Opt_Size" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Opt_Hardness" xml:space="preserve"><value>Dureza</value></data>
+  <data name="Opt_Opacity" xml:space="preserve"><value>Opacidad</value></data>
+  <data name="Opt_Tolerance" xml:space="preserve"><value>Tolerancia</value></data>
+  <data name="Opt_Contiguous" xml:space="preserve"><value>Contiguo</value></data>
+  <data name="Opt_Ratio" xml:space="preserve"><value>Proporción</value></data>
+  <data name="Opt_CropApply" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Opt_Filled" xml:space="preserve"><value>Relleno</value></data>
+  <data name="Opt_StrokeWidth" xml:space="preserve"><value>Grosor</value></data>
+  <data name="Opt_SelectionHint" xml:space="preserve"><value>Shift: sumar · Alt: restar · Shift+Alt: intersecar</value></data>
+  <data name="Color_Foreground" xml:space="preserve"><value>Color frontal</value></data>
+  <data name="Color_Background" xml:space="preserve"><value>Color de fondo</value></data>
+  <data name="Cmd_SwapColors" xml:space="preserve"><value>Intercambiar colores</value></data>
+  <data name="Cmd_ResetColors" xml:space="preserve"><value>Colores predeterminados (negro y blanco)</value></data>
+  <data name="Cmd_SelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
+  <data name="Cmd_Deselect" xml:space="preserve"><value>Deseleccionar</value></data>
+  <data name="Cmd_InvertSelection" xml:space="preserve"><value>Invertir selección</value></data>
+  <data name="Cmd_ClearSelection" xml:space="preserve"><value>Borrar contenido de la selección</value></data>
+  <data name="Menu_Adjustments" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Adjust_BrightnessContrast" xml:space="preserve"><value>Brillo y contraste…</value></data>
+  <data name="Adjust_HueSaturation" xml:space="preserve"><value>Tono y saturación…</value></data>
+  <data name="Adjust_Exposure" xml:space="preserve"><value>Exposición…</value></data>
+  <data name="Adjust_Levels" xml:space="preserve"><value>Niveles…</value></data>
+  <data name="Adjust_Grayscale" xml:space="preserve"><value>Escala de grises</value></data>
+  <data name="Adjust_Invert" xml:space="preserve"><value>Invertir</value></data>
+  <data name="Adjust_GaussianBlur" xml:space="preserve"><value>Desenfoque gaussiano…</value></data>
+  <data name="Adjust_Sharpen" xml:space="preserve"><value>Enfocar…</value></data>
+  <data name="Adjust_Brightness" xml:space="preserve"><value>Brillo</value></data>
+  <data name="Adjust_Contrast" xml:space="preserve"><value>Contraste</value></data>
+  <data name="Adjust_Hue" xml:space="preserve"><value>Tono (°)</value></data>
+  <data name="Adjust_Saturation" xml:space="preserve"><value>Saturación</value></data>
+  <data name="Adjust_Lightness" xml:space="preserve"><value>Luminosidad</value></data>
+  <data name="Adjust_Gamma" xml:space="preserve"><value>Gamma</value></data>
+  <data name="Adjust_InputBlack" xml:space="preserve"><value>Negro de entrada</value></data>
+  <data name="Adjust_InputWhite" xml:space="preserve"><value>Blanco de entrada</value></data>
+  <data name="Adjust_OutputBlack" xml:space="preserve"><value>Negro de salida</value></data>
+  <data name="Adjust_OutputWhite" xml:space="preserve"><value>Blanco de salida</value></data>
+  <data name="Adjust_Radius" xml:space="preserve"><value>Radio (px)</value></data>
+  <data name="Adjust_Amount" xml:space="preserve"><value>Cantidad (%)</value></data>
+  <data name="Adjust_Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Adjust_Reset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="Text_Placeholder" xml:space="preserve"><value>Escribí el texto…</value></data>
+  <data name="Text_Bold" xml:space="preserve"><value>Negrita</value></data>
+  <data name="Text_Italic" xml:space="preserve"><value>Cursiva</value></data>
+  <data name="Text_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Status_NoLayer" xml:space="preserve"><value>No hay una capa seleccionada.</value></data>
+  <data name="Status_LayerLocked" xml:space="preserve"><value>La capa está bloqueada.</value></data>
+  <data name="Status_LayerHidden" xml:space="preserve"><value>La capa está oculta.</value></data>
+  <data name="Doc_Paint" xml:space="preserve"><value>Pincel</value></data>
+  <data name="Doc_Erase" xml:space="preserve"><value>Borrador</value></data>
+  <data name="Doc_Fill" xml:space="preserve"><value>Relleno</value></data>
+  <data name="Doc_Shape" xml:space="preserve"><value>Forma</value></data>
+  <data name="Doc_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Doc_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Doc_Crop" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Doc_Select" xml:space="preserve"><value>Selección</value></data>
+  <data name="Doc_SelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
+  <data name="Doc_Deselect" xml:space="preserve"><value>Deseleccionar</value></data>
+  <data name="Doc_InvertSelection" xml:space="preserve"><value>Invertir selección</value></data>
+  <data name="Doc_ClearSelection" xml:space="preserve"><value>Borrar selección</value></data>
+  <data name="Shortcuts_GroupTools" xml:space="preserve"><value>Herramientas de imagen (con el lienzo activo)</value></data>
+  <data name="Key_BrushSize" xml:space="preserve"><value>Achicar / agrandar el pincel</value></data>
+  <data name="Key_SelectionModes" xml:space="preserve"><value>Al empezar una selección: sumar / restar</value></data>
+  <data name="Key_CropApply" xml:space="preserve"><value>Aplicar / cancelar el recorte</value></data>
+  <data name="Key_Nudge" xml:space="preserve"><value>Mover 1 px con la herramienta Mover (Shift: 10 px)</value></data>
+  <data name="Key_Pan" xml:space="preserve"><value>Mantener y arrastrar para desplazar</value></data>
 </root>

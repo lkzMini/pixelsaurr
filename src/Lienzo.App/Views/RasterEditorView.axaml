@@ -13,6 +13,23 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="MinWidth" Value="0" />
     </Style>
+    <Style Selector="ListBox.tools ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.options > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="StackPanel.options NumericUpDown">
+      <Setter Property="Width" Value="136" />
+    </Style>
+    <Style Selector="ToggleButton.layerflag:unchecked">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
     <Style Selector="ToggleButton.layerflag">
       <Setter Property="Padding" Value="0" />
       <Setter Property="Width" Value="24" />
@@ -69,6 +86,56 @@
                               Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" />
                 <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
               </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Padding="10,4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <StackPanel Classes="options" Orientation="Horizontal" Spacing="10" Height="32">
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
+          <TextBlock Text="{l:Tr Opt_Size}" />
+          <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" />
+          <TextBlock Text="{l:Tr Opt_Hardness}" />
+          <NumericUpDown Minimum="0" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushHardness}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowOpacity}">
+          <TextBlock Text="{l:Tr Opt_Opacity}" />
+          <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowFillOptions}">
+          <TextBlock Text="{l:Tr Opt_Tolerance}" />
+          <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" />
+          <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowCropOptions}">
+          <TextBlock Text="{l:Tr Opt_Ratio}" />
+          <ComboBox Width="130" ItemsSource="{Binding CropRatios}" SelectedItem="{Binding CropRatio}" DisplayMemberBinding="{ReflectionBinding Label}" />
+          <Button Classes="accent" Content="{l:Tr Opt_CropApply}" Command="{Binding ApplyCropCommand}" />
+          <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCropCommand}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowShapeOptions}">
+          <ComboBox Width="120" ItemsSource="{Binding ShapeKinds}" SelectedItem="{Binding SelectedShape}" DisplayMemberBinding="{ReflectionBinding Label}" />
+          <CheckBox IsChecked="{Binding ShapeFilled}" Content="{l:Tr Opt_Filled}" />
+          <TextBlock Text="{l:Tr Opt_StrokeWidth}" />
+          <NumericUpDown Minimum="1" Maximum="500" Increment="1" FormatString="0 'px'" Value="{Binding StrokeWidth}" />
+        </StackPanel>
+        <TextBlock Classes="muted" IsVisible="{Binding ShowSelectionHint}" Text="{l:Tr Opt_SelectionHint}" />
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Left" Padding="4,6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" HorizontalAlignment="Center">
+          <ColorPicker Color="{Binding Foreground}" ToolTip.Tip="{l:Tr Color_Foreground}" />
+          <ColorPicker Color="{Binding Background}" ToolTip.Tip="{l:Tr Color_Background}" />
+          <Button Classes="layerbtn" HorizontalAlignment="Center" Content="⇅" ToolTip.Tip="{l:Tr Cmd_SwapColors}" Command="{Binding SwapColorsCommand}" />
+        </StackPanel>
+        <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:ToolChoice">
+              <TextBlock Text="{Binding Glyph}" FontSize="17" ToolTip.Tip="{Binding Tooltip}" HorizontalAlignment="Center" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>

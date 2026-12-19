@@ -33,6 +33,39 @@ public sealed class PixelEditCommand : IUndoableCommand
 
     public long EstimatedBytes { get; }
 
+    /// <summary>
+    /// Undo step for an edit already done inside <paramref name="rect"/>, given a copy of that region from before
+    /// the edit (<paramref name="before"/> is rect-sized). Used by live previews, which keep that copy anyway.
+    /// </summary>
+    public static PixelEditCommand FromRegion(RasterDocument document, RasterLayer layer, PixelRect rect, PixelBuffer before, string description)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(before);
+        var buffer = layer.Pixels;
+        var grid = new TileGrid(buffer.Width, buffer.Height);
+        var beforeTiles = new Dictionary<int, byte[]>();
+        var afterTiles = new Dictionary<int, byte[]>();
+        foreach (var index in grid.TilesIn(rect))
+        {
+            var tile = grid.TileRect(index);
+            var after = PixelCopy.Read(buffer, tile);
+            var old = (byte[])after.Clone();
+            var overlap = tile.Intersect(rect);
+            var rowBytes = overlap.Width * PixelBuffer.BytesPerPixel;
+            for (var y = overlap.Y; y < overlap.Bottom; y++)
+            {
+                Array.Copy(before.Pixels, ((y - rect.Y) * before.Stride) + ((overlap.X - rect.X) * PixelBuffer.BytesPerPixel),
+                    old, ((y - tile.Y) * tile.Width * PixelBuffer.BytesPerPixel) + ((overlap.X - tile.X) * PixelBuffer.BytesPerPixel), rowBytes);
+            }
+
+            beforeTiles[index] = old;
+            afterTiles[index] = after;
+        }
+
+        return new PixelEditCommand(document, layer, buffer, grid, beforeTiles, afterTiles, description);
+    }
+
     public int TileCount => _before.Count;
 
     public PixelRect Bounds => _before.Keys.Aggregate(PixelRect.Empty, (r, i) => r.Union(_grid.TileRect(i)));
@@ -73,6 +106,11 @@ public sealed class PixelEditRecorder
     }
 
     public RasterLayer Layer => _layer;
+
+    public TileGrid Grid => _grid;
+
+    /// <summary>Pixels of a touched tile as they were before the edit (tile-sized, row-major BGRA).</summary>
+    public byte[] Before(int tileIndex) => _before[tileIndex];
 
     public PixelRect Touched { get; private set; }
 

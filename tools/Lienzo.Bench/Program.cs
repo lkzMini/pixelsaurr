@@ -32,6 +32,54 @@ MeasureTimed("recomposite one brush dab (64 px)", 20, () =>
     return sw.Elapsed.TotalMilliseconds;
 });
 
+MeasureTimed("brush segment, 64 px, paint + recomposite", 1, () =>
+{
+    using var cache = new CompositeTileCache();
+    cache.SetLayers(document.Layers.Select(LayerState.Of).ToArray(), document.Width, document.Height);
+    cache.WhenIdleAsync().GetAwaiter().GetResult();
+    var recorder = new PixelEditRecorder(document, document.Layers[0]);
+    using var stroke = new PaintStroke(recorder, null, SKColors.Red, 1, erase: false);
+    var times = new List<double>();
+    for (var i = 0; i < 200; i++)
+    {
+        var sw = Stopwatch.StartNew();
+        var rect = stroke.LineTo(500 + (i * 20), 1500 + (Math.Sin(i / 10.0) * 400), 64, 0.8);
+        cache.Invalidate(rect);
+        cache.WhenIdleAsync().GetAwaiter().GetResult();
+        times.Add(sw.Elapsed.TotalMilliseconds);
+    }
+
+    times.Sort();
+    Console.WriteLine($"  per pointer move (20 px apart): median {times[times.Count / 2]:0.00} ms, p95 {times[(int)(times.Count * 0.95)]:0.00} ms, max {times[^1]:0.00} ms");
+    return times[times.Count / 2];
+});
+MeasureTimed("brush segment, 300 px soft", 1, () =>
+{
+    var recorder = new PixelEditRecorder(document, document.Layers[0]);
+    using var stroke = new PaintStroke(recorder, null, SKColors.Blue, 0.5, erase: false);
+    var times = new List<double>();
+    for (var i = 0; i < 60; i++)
+    {
+        var sw = Stopwatch.StartNew();
+        stroke.LineTo(500 + (i * 60), 2500, 300, 0);
+        times.Add(sw.Elapsed.TotalMilliseconds);
+    }
+
+    times.Sort();
+    return times[times.Count / 2];
+});
+
+var full = new PixelRect(0, 0, document.Width, document.Height);
+var before = new PixelBuffer(document.Width, document.Height, PixelCopy.Read(document.Layers[0].Pixels, full));
+foreach (var (kind, values) in new (AdjustmentKind, double[])[]
+{
+    (AdjustmentKind.BrightnessContrast, [20, 20]), (AdjustmentKind.HueSaturation, [30, 20, 0]), (AdjustmentKind.Levels, [10, 240, 1.2, 0, 255]),
+    (AdjustmentKind.GaussianBlur, [8]), (AdjustmentKind.Sharpen, [100, 1.5]),
+})
+{
+    Measure($"adjust {kind} (whole 24 MP layer)", 3, () => Adjustments.Apply(kind, values, before, document.Layers[0].Pixels, full, null));
+}
+
 Measure("rotate 90°", 3, () => _ = RasterTransforms.Rotate(document.Layers[0].Pixels, RotateAngle.Clockwise90));
 Measure("resize to 50 % (Lanczos)", 2, () => _ = RasterTransforms.Resize(document.Layers[0].Pixels, document.Width / 2, document.Height / 2, ResampleMethod.Lanczos));
 Measure("export JPEG q90", 2, () => ImageExporter.Export(document.Layers[0].Pixels, null, Path.Combine(Path.GetTempPath(), "lienzo-bench.jpg"), new ExportOptions(ExportFormat.Jpeg)));

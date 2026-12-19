@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Lienzo.App.Controls;
 using Lienzo.App.Services;
 using Lienzo.App.ViewModels;
 
@@ -18,6 +19,19 @@ public partial class MainWindow : Window
         InitializeComponent();
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        AddHandler(KeyDownEvent, OnKeyDownAnywhere, Avalonia.Interactivity.RoutingStrategies.Bubble);
+    }
+
+    /// <summary>
+    /// Tool keys (B, E, [, ]…) also work when the canvas lost focus, e.g. after a dialog or a click on a panel,
+    /// unless the key is typed into a text field.
+    /// </summary>
+    private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
+    {
+        if (!e.Handled && e.Source is not TextBox && ViewModel?.ActiveDocument is IRasterInputHandler handler)
+        {
+            handler.KeyDown(e);
+        }
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
@@ -94,6 +108,10 @@ public partial class MainWindow : Window
             [ShortcutCommand.MergeDown] = Raster(r => r.MergeDownCommand),
             [ShortcutCommand.ResizeImage] = Raster(r => r.ResizeImageCommand),
             [ShortcutCommand.CanvasSize] = Raster(r => r.CanvasSizeCommand),
+            [ShortcutCommand.SelectAll] = Raster(r => r.SelectAllCommand),
+            [ShortcutCommand.Deselect] = Raster(r => r.DeselectCommand),
+            [ShortcutCommand.InvertSelection] = Raster(r => r.InvertSelectionCommand),
+            [ShortcutCommand.ClearSelection] = Raster(r => r.ClearSelectionCommand),
         };
 
         ICommand Raster(Func<RasterDocumentViewModel, ICommand> pick) =>

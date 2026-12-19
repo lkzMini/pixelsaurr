@@ -4,8 +4,8 @@ using SkiaSharp;
 
 namespace Lienzo.Imaging;
 
-/// <summary>Immutable view of a layer for compositing on another thread.</summary>
-public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode)
+/// <summary>Immutable view of a layer for compositing on another thread. The offset previews a move.</summary>
+public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode, int OffsetX = 0, int OffsetY = 0)
 {
     public static LayerState Of(RasterLayer layer) => new(layer.Pixels, layer.IsVisible, layer.Opacity, layer.BlendMode);
 }
@@ -33,8 +33,6 @@ public static class Compositor
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(canvas);
         canvas.Clear(SKColors.Transparent);
-        var source = SKRect.Create(rect.X, rect.Y, rect.Width, rect.Height);
-        var target = SKRect.Create(0, 0, rect.Width, rect.Height);
         using var paint = new SKPaint();
         foreach (var layer in layers)
         {
@@ -43,6 +41,15 @@ public static class Compositor
                 continue;
             }
 
+            var area = new PixelRect(rect.X - layer.OffsetX, rect.Y - layer.OffsetY, rect.Width, rect.Height)
+                .Intersect(new PixelRect(0, 0, layer.Pixels.Width, layer.Pixels.Height));
+            if (area.IsEmpty)
+            {
+                continue;
+            }
+
+            var source = SKRect.Create(area.X, area.Y, area.Width, area.Height);
+            var target = SKRect.Create(area.X + layer.OffsetX - rect.X, area.Y + layer.OffsetY - rect.Y, area.Width, area.Height);
             paint.BlendMode = ToSkia(layer.BlendMode);
             paint.Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(layer.Opacity, 0, 1) * 255));
             using var pinned = new PinnedPixels(layer.Pixels);

@@ -65,6 +65,7 @@ public sealed class RasterDocument : Document
 {
     private int _width;
     private int _height;
+    private RasterSelection? _selection;
 
     public RasterDocument(string title, int width, int height)
         : base(title)
@@ -86,6 +87,13 @@ public sealed class RasterDocument : Document
 
     public TileGrid Grid => new(_width, _height);
 
+    /// <summary>Active selection, or null when nothing is selected (tools then act on the whole layer).</summary>
+    public RasterSelection? Selection
+    {
+        get => _selection;
+        set => SetProperty(ref _selection, value);
+    }
+
     /// <summary>Image file this document was imported from (suggests the export name); not saved in the project.</summary>
     public string? SourceFile { get; set; }
 
@@ -103,6 +111,11 @@ public sealed class RasterDocument : Document
         }
 
         var sizeChanged = width != _width || height != _height;
+        if (sizeChanged)
+        {
+            Selection = null;
+        }
+
         _width = width;
         _height = height;
         if (sizeChanged)

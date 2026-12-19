@@ -28,9 +28,16 @@ public enum ShortcutCommand
     MergeDown,
     ResizeImage,
     CanvasSize,
+    SelectAll,
+    Deselect,
+    InvertSelection,
+    ClearSelection,
 }
 
 public sealed record Shortcut(ShortcutCommand Command, KeyGesture Gesture, string DescriptionKey, string GroupKey);
+
+/// <summary>A key handled by the image canvas itself while it has focus (not a window key binding).</summary>
+public sealed record CanvasKey(string Keys, string DescriptionKey);
 
 /// <summary>Single source for the key bindings and the shortcuts panel, so they cannot drift apart.</summary>
 public static class ShortcutCatalog
@@ -69,6 +76,21 @@ public static class ShortcutCatalog
         new(ShortcutCommand.MergeDown, KeyGesture.Parse("Ctrl+E"), "Cmd_MergeDown", Image),
         new(ShortcutCommand.ResizeImage, KeyGesture.Parse("Ctrl+Alt+I"), "Cmd_ResizeImage", Image),
         new(ShortcutCommand.CanvasSize, KeyGesture.Parse("Ctrl+Alt+C"), "Cmd_CanvasSize", Image),
+        new(ShortcutCommand.SelectAll, KeyGesture.Parse("Ctrl+A"), "Cmd_SelectAll", Image),
+        new(ShortcutCommand.Deselect, KeyGesture.Parse("Ctrl+D"), "Cmd_Deselect", Image),
+        new(ShortcutCommand.InvertSelection, KeyGesture.Parse("Ctrl+Shift+I"), "Cmd_InvertSelection", Image),
+        new(ShortcutCommand.ClearSelection, KeyGesture.Parse("Delete"), "Cmd_ClearSelection", Image),
+    ];
+
+    /// <summary>Tool keys of the image canvas (listed in the shortcuts panel).</summary>
+    public static IReadOnlyList<CanvasKey> ImageCanvas { get; } =
+    [
+        new("V", "Tool_Move"), new("M", "Tool_RectangleSelect"), new("O", "Tool_EllipseSelect"), new("L", "Tool_Lasso"),
+        new("B", "Tool_Brush"), new("E", "Tool_Eraser"), new("G", "Tool_Fill"), new("I", "Tool_Eyedropper"),
+        new("T", "Tool_Text"), new("C", "Tool_Crop"), new("U", "Tool_Shape"),
+        new("[  /  ]", "Key_BrushSize"), new("X", "Cmd_SwapColors"), new("D", "Cmd_ResetColors"),
+        new("Shift / Alt", "Key_SelectionModes"), new("Enter  /  Esc", "Key_CropApply"), new("← ↑ → ↓", "Key_Nudge"),
+        new("Space", "Key_Pan"),
     ];
 
     public static KeyGesture? GestureFor(ShortcutCommand command) =>

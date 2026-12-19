@@ -14,6 +14,8 @@ public sealed class RasterDisplay : IDisposable
 {
     private readonly List<RasterLayer> _watched = [];
     private bool _redrawPosted;
+    private RasterLayer? _previewLayer;
+    private (int X, int Y) _previewOffset;
     private bool _refreshPosted;
 
     public RasterDisplay(RasterDocument document)
@@ -87,9 +89,30 @@ public sealed class RasterDisplay : IDisposable
             layer.PropertyChanged += OnLayerPropertyChanged;
         }
 
-        Cache.SetLayers(Document.Layers.Select(LayerState.Of).ToArray(), Document.Width, Document.Height);
+        Cache.SetLayers(Document.Layers.Select(State).ToArray(), Document.Width, Document.Height);
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    private LayerState State(RasterLayer layer) =>
+        layer == _previewLayer ? LayerState.Of(layer) with { OffsetX = _previewOffset.X, OffsetY = _previewOffset.Y } : LayerState.Of(layer);
+
+    /// <summary>Shows <paramref name="layer"/> shifted while the move tool drags it (null ends the preview).</summary>
+    public void SetPreviewOffset(RasterLayer? layer, int dx, int dy)
+    {
+        if (layer == _previewLayer && (dx, dy) == _previewOffset)
+        {
+            return;
+        }
+
+        _previewLayer = layer;
+        _previewOffset = (dx, dy);
+        PostRefresh();
+    }
+
+    public bool HasPreview => _previewLayer is not null;
+
+    /// <summary>Repaints the canvas without recompositing (tool overlays changed).</summary>
+    public void RequestRedraw() => PostRedraw();
 
     private void PostRedraw()
     {

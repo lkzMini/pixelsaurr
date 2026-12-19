@@ -235,6 +235,11 @@ public sealed class RasterCanvas : Control
 
         if (Viewport is { } viewport && InputHandler is { } handler)
         {
+            if (!_spaceDown && Cursor != handler.Cursor)
+            {
+                Cursor = handler.Cursor;
+            }
+
             var (x, y) = viewport.ToImage(position.X, position.Y);
             handler.PointerMoved(new CanvasPointer(x, y, false, e.KeyModifiers, 0), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed);
         }
