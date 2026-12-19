@@ -36,4 +36,20 @@ public class AppPathsTests
         var ex = Assert.Throws<InvalidOperationException>(() => paths.CacheDirectory);
         Assert.Contains("HOME", ex.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Linux_state_uses_xdg_state_home_or_local_state()
+    {
+        Assert.Equal("/s/lienzo/autosave", new AppPaths(Env(("HOME", "/home/u"), ("XDG_STATE_HOME", "/s")), isWindows: false).AutosaveDirectory);
+        Assert.Equal("/home/u/.local/state/lienzo/logs", new AppPaths(Env(("HOME", "/home/u")), isWindows: false).LogDirectory);
+    }
+
+    [Fact]
+    public void Windows_uses_local_and_roaming_appdata()
+    {
+        var paths = new AppPaths(Env(("LOCALAPPDATA", @"C:\L"), ("APPDATA", @"C:\R")), isWindows: true);
+
+        Assert.Equal(Path.Combine(@"C:\L", "Lienzo", "cache"), paths.CacheDirectory);
+        Assert.Equal(Path.Combine(@"C:\R", "Lienzo", "settings.json"), paths.SettingsFile);
+    }
 }

@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lienzo.App.ViewModels"
+             xmlns:l="using:Lienzo.App.Services"
+             x:Class="Lienzo.App.Views.StartView"
+             x:DataType="vm:StartPageViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="48,40" MaxWidth="900" HorizontalAlignment="Left" Spacing="32">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="h1" Text="Lienzo" />
+        <TextBlock Classes="muted" Text="{l:Tr Start_Subtitle}" />
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Classes="h2" Text="{l:Tr Start_Create}" />
+        <WrapPanel ItemSpacing="12" LineSpacing="12">
+          <Button Classes="big accent" Content="{l:Tr Cmd_NewImage}" Command="{Binding Main.NewImageCommand}" />
+          <Button Classes="big" Content="{l:Tr Cmd_NewIllustration}" Command="{Binding Main.NewIllustrationCommand}" />
+          <Button Classes="big" Content="{l:Tr Cmd_NewVideo}" Command="{Binding Main.NewVideoCommand}" />
+          <Button Classes="big" Content="{l:Tr Cmd_Open}" Command="{Binding Main.OpenCommand}" />
+        </WrapPanel>
+        <TextBlock Classes="muted" Margin="0,12,0,0" Text="{l:Tr Start_DropHint}" />
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Classes="h2" Text="{l:Tr Start_Recent}" />
+        <TextBlock Classes="muted" Text="{l:Tr Start_NoRecent}" IsVisible="{Binding !Main.HasRecentFiles}" />
+        <ItemsControl ItemsSource="{Binding Main.RecentFiles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecentFileViewModel">
+              <Button Classes="link" IsEnabled="{Binding Exists}"
+                      Command="{Binding $parent[UserControl].((vm:StartPageViewModel)DataContext).Main.OpenRecentCommand}"
+                      CommandParameter="{Binding Path}">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Folder}" />
+                    <TextBlock Classes="muted" FontSize="12" Text="{l:Tr Start_Missing}" IsVisible="{Binding !Exists}" />
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

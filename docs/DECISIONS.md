@@ -26,7 +26,10 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
   - GStreamer: es pesado en Windows.
   - Exportar con las librerías: es mucho más código y tiene más fallas posibles.
 - **Versión detectada (fase 0, 2026-12-19):** Mint 22.3 trae FFmpeg **6.1.1** (libavcodec 60, libavformat 60, libavutil 58). Se elige **FFmpeg.AutoGen 6.1.0.1**, la última de la serie 6.1. Lo verifica el test `FFmpegLibrariesTests`, que carga las `.so` del sistema y compara la versión mayor con `ffmpeg.LIBAVCODEC_VERSION_MAJOR`.
-- **Pendiente para Fedora y Windows (decidir antes de la fase 4):** FFmpeg.AutoGen ata el código a una sola versión mayor de FFmpeg. Fedora trae FFmpeg 7 o posterior, y en Windows las builds LGPL actuales son 8.1 y 9.1 (BtbN ya no publica 6.1). Opciones a evaluar: (a) aislar el uso de FFmpeg.AutoGen detrás de una interfaz pequeña en `Lienzo.Media` y compilar un backend por versión mayor; (b) en Windows llevar nuestras propias DLL 6.1 (compiladas como LGPL); (c) subir todo a una versión nueva y en Mint usar un FFmpeg distinto del sistema. Por ahora se aplica (a) en lo posible: todo el acceso a FFmpeg queda concentrado en `Lienzo.Media`.
+- **Pendiente para Fedora y Windows: decidirlo antes de la fase 4.** Hay que definir cómo se distribuye FFmpeg en Fedora y Windows. FFmpeg.AutoGen ata el código a una sola versión mayor de FFmpeg; Fedora trae la 7 o posterior, y en Windows las builds LGPL publicadas son 8.1 y 9.1 (BtbN ya no publica 6.1).
+  - **Opción a evaluar primero (indicada por Mini):** incluir con la app una build **LGPL "shared" de versión fija**, en lugar de depender del FFmpeg del sistema, y usar bindings de esa misma versión en todas las plataformas.
+  - Otras: un backend por versión mayor de FFmpeg, o seguir con el FFmpeg del sistema solo en Mint.
+  - **Preparación hecha en la fase 1:** la decodificación queda detrás de interfaces en `Lienzo.Media` (`IMediaBackend` → `IMediaSource`). Todo lo que depende de FFmpeg.AutoGen vive en `Lienzo.Media/FFmpeg/`, así que cambiar de estrategia cambia una sola implementación.
 
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 
@@ -95,3 +98,70 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
 - **Fecha:** 2026-12-19
 - **Decisión:** `Directory.Build.props` fija net10.0, `Nullable`, analizadores `latest-recommended`, estilo de código en la compilación y **warnings como errores**. `Directory.Packages.props` centraliza las versiones de NuGet. `global.json` fija el SDK 10.0.1xx con `rollForward: latestFeature`.
 - **Por qué:** arrancar con cero warnings es mucho más barato que limpiarlos después, y las versiones en un solo lugar evitan mezclas como la de D-005.
+
+## D-009 — Arranque y memoria: ReadyToRun y carga diferida de lo pesado
+
+- **Fecha:** 2026-12-19 (antes de la fase 1, a pedido de Mini)
+- **Cómo se mide:** `tools/measure.sh [binario] [corridas]`. Lanza la app, mide el tiempo hasta que aparece la ventana (con `wmctrl`), espera 5 s en reposo y lee `Rss`, `Pss` y `Anonymous` de `/proc/<pid>/smaps_rollup`. También lista qué librerías nativas pesadas quedaron mapeadas (Magick, libav*, OpenAL, GL). Siempre en Release y sobre el ejecutable publicado.
+- **Línea base (ventana vacía de la fase 0, Release sin publicar, JIT):** ventana en ~1,35 s; RSS 175 MB; PSS 87 MB; memoria anónima 50 MB.
+- **Qué se probó y qué dio:**
+
+  | Variante (ventana vacía) | Ventana | RSS | PSS | Anónima |
+  |---|---|---|---|---|
+  | Línea base (JIT) | ~1,35 s | 175 MB | 87 MB | 50 MB |
+  | GC no concurrente (`DOTNET_gcConcurrent=0`) | ~1,3 s | 175 MB | 87 MB | 50 MB |
+  | gen0 de 4 MB (`DOTNET_GCgen0size`) | ~1,4 s | 175 MB | 87 MB | 50 MB |
+  | Sin PGO dinámico (`DOTNET_TieredPGO=0`) | ~1,3 s | 174 MB | 87 MB | 50 MB |
+  | Sin W^X (`DOTNET_EnableWriteXorExecute=0`) | ~1,4 s | 175 MB | 87 MB | 67 MB |
+  | `MALLOC_ARENA_MAX=2` (con R2R) | ~0,75 s | 167 MB | 80 MB | 36 MB |
+  | **ReadyToRun** (runtime del sistema) | **~0,75 s** | **168 MB** | **80 MB** | **36 MB** |
+  | ReadyToRun self-contained | ~0,78 s | 168 MB | 104 MB | 36 MB |
+
+- **Decisión:**
+  - `PublishReadyToRun=true` al publicar con RID (`./build.sh publish`). Es la única mejora medible: el arranque baja un 45 % y la memoria anónima de 50 a 36 MB, porque el JIT compila mucho menos al arrancar.
+  - El GC queda explícito en el `.csproj` pero con los valores por defecto: Workstation (`ServerGarbageCollection=false`), concurrente (`ConcurrentGarbageCollection=true`) y compilación por niveles activa. Ninguna variante del GC movió más de 1 MB, porque el heap administrado en reposo es chico. El GC concurrente se mantiene porque reduce las pausas de gen2 cuando haya imágenes grandes en memoria.
+  - **Magick.NET, FFmpeg y OpenAL no se cargan al arrancar.** FFmpeg se carga en el primer `FFmpegLibraries.EnsureLoaded()` (al analizar o decodificar un medio). OpenAL se carga la primera vez que se listan dispositivos (al abrir Ajustes). Magick.NET todavía no se usa en la app (fase 2). `tools/measure.sh` lo comprueba: en reposo solo aparecen las librerías de GL.
+- **De dónde sale el resto:** el RSS incluye páginas compartidas que no son costo real de Lienzo. Las más grandes son `libLLVM` de Mesa (40 MB de RSS, ~12 MB de PSS, lo carga el driver de GL), `System.Private.CoreLib` y `libcoreclr`. Por eso, además del RSS, se reporta el **PSS**, que reparte las páginas compartidas entre los procesos que las usan. El self-contained tiene más PSS porque su runtime no se comparte con otras apps .NET.
+- **Descartado:**
+  - Render por software (sin GL): ahorraría las librerías de Mesa, pero el lienzo de 24 MP y el timeline necesitan GPU.
+  - Recorte de ensamblados (trimming): es arriesgado con los bindings por reflexión de Avalonia (`ReflectionBinding` del localizador). Se reevalúa en la fase 7.
+  - `InvariantGlobalization`: hace falta ICU para formatear números y fechas en español e inglés.
+- **Al cerrar la fase 1** (shell completo, self-contained con R2R): ventana en ~0,83 s; RSS ~181 MB; PSS ~122 MB. Con el runtime del sistema: ~0,9 s; RSS 180 MB; PSS 96 MB. Queda margen respecto de 200 MB, pero poco: hay que medir en cada fase (tabla en `PROGRESS.md`).
+
+## D-010 — Modelo de Core: buffers propios, comandos e historial con límites
+
+- **Fecha:** 2026-12-19 (fase 1)
+- **Decisión:**
+  - `Lienzo.Core` no depende de Skia ni de Magick. Los píxeles de las capas son un `PixelBuffer` propio (BGRA premultiplicado, sin relleno entre filas), que coincide con el formato nativo N32 de Skia en x64. Imaging lo puede envolver sin copiar. La codificación PNG del formato de proyecto entra por la interfaz `IRasterCodec`, que implementa `Lienzo.Imaging.SkiaRasterCodec`.
+  - La geometría vectorial se guarda como datos de path SVG (texto). La fase 3 la convierte a `SKPath` en `Lienzo.Vector`.
+  - Deshacer y rehacer: `IUndoableCommand` (con `EstimatedBytes`) más `UndoHistory`, con límite de pasos y de memoria (por defecto 100 pasos o 1 GB), que se aplica también al cambiar los Ajustes con documentos abiertos. Cuando hay que recortar se descartan los comandos más viejos (y se liberan si son `IDisposable`); el último comando siempre se conserva. Los cambios consecutivos de la misma propiedad se fusionan en un solo paso (`IMergeableCommand`), salvo que haya un punto de guardado en el medio. El estado de "modificado" se calcula por identidad del comando que estaba arriba al guardar. `CaptureSavePoint()` permite guardar en segundo plano sin perder la marca de modificado si el usuario edita mientras se guarda.
+  - La descripción de cada comando es una **clave de recurso**, no un texto, para que "Deshacer: …" cambie de idioma junto con la interfaz.
+- **Descartado:** un historial por instantáneas del documento completo (usa demasiada memoria con imágenes de 24 MP) y usar `SKBitmap` directamente en Core (rompería la regla de que Core se testee sin librerías nativas).
+
+## D-011 — Formato `.lienzo` versión 1
+
+- **Fecha:** 2026-12-19 (fase 1)
+- **Decisión:** zip con `manifest.json` (`format: "lienzo"`, `formatVersion: 1`, `appVersion`, `kind`, `id`, `title` y el contenido del tipo de documento), `layers/<id>.png` sin recomprimir (`NoCompression`, porque la PNG ya está comprimida) y `media/<id>.<ext>` para las grabaciones de voz embebidas. Video y audio externos se **referencian**: se guardan la ruta absoluta y la ruta relativa a la carpeta del proyecto. Al abrir se usa la absoluta y, si no existe, la relativa, así un proyecto movido junto con sus medios sigue funcionando. Los que faltan quedan en `VideoDocument.MissingMedia` para el diálogo de volver a vincular (fase 4).
+  - El manifest se lee en dos pasos: primero solo `format` y `formatVersion`, así un archivo de una versión más nueva falla con un error claro (`UnsupportedVersion`) y no con un error de JSON.
+  - JSON con generación de código (`JsonSerializerContext`): sin reflexión, más rápido al arrancar y compatible con un futuro recorte de ensamblados.
+  - **Guardado en dos etapas:** `CreateSnapshot()` copia el estado en el hilo de UI (incluidos los buffers de píxeles). Después, `SaveAsync()` codifica, comprime y escribe en segundo plano en un archivo temporal, que reemplaza al final con `File.Move` (atómico en el mismo sistema de archivos). Si falla, el archivo anterior queda intacto (hay un test que lo comprueba).
+  - Los errores de lectura son `ProjectFormatException` con un código (`NotAProject`, `CorruptManifest`, `UnsupportedVersion`, `MissingResource`, `CorruptResource`), que la UI traduce a un mensaje claro en el idioma elegido.
+- **Riesgo anotado:** la copia de los píxeles para la instantánea duplica por un momento la memoria de las capas (con una capa de 24 MP son ~96 MB extra mientras se guarda). Si en la fase 2 molesta, se pasa a buffers de copia por escritura.
+
+## D-012 — Autoguardado con bloqueo por sesión
+
+- **Fecha:** 2026-12-19 (fase 1)
+- **Decisión:** cada instancia crea `autosave/<fecha>-<pid>-<id>/` dentro de la carpeta de estado (`$XDG_STATE_HOME/lienzo` o `~/.local/state/lienzo`; en Windows, `%LOCALAPPDATA%\Lienzo\state`). La carpeta tiene un `session.lock` abierto con `FileShare.None` mientras el proceso vive (en Linux, .NET lo implementa con `flock`, que el kernel libera si el proceso muere). Cada N segundos (60 por defecto; 0 lo desactiva) se guarda cada documento modificado que cambió desde el último autoguardado, con el mismo serializador del guardado normal y un `.json` al lado con el título, el tipo y la ruta original. Un cierre limpio borra la carpeta de la sesión. Al arrancar, toda carpeta cuyo lock se pueda tomar corresponde a una sesión caída, y se ofrece recuperar sus documentos. Si el usuario cierra el diálogo sin decidir, no se borra nada.
+- **Por qué:** distingue entre "otra ventana de Lienzo abierta" y "Lienzo se cerró de golpe" sin archivos PID ni heurísticas. Además, guardar con el mismo formato evita un segundo formato que mantener.
+- **Descartado:** autoguardar junto al archivo original (ensucia las carpetas del usuario y falla con documentos nunca guardados) y guardar en la caché (se puede borrar sin aviso).
+
+## D-013 — Shell: idiomas, atajos, diálogos y decodificación detrás de interfaces
+
+- **Fecha:** 2026-12-19 (fase 1)
+- **Decisiones:**
+  - **Idiomas:** `Resources/Strings.resx` (español, idioma neutro: `NeutralLanguage=es`) y `Strings.en.resx` (ensamblado satélite). En XAML se usa `{l:Tr Clave}`, una extensión que crea un binding al indexador del `Localizer`. Al cambiar de idioma en Ajustes, toda la interfaz se actualiza sin reiniciar. Tests: las dos lenguas tienen las mismas claves y los mismos marcadores `{0}`, y toda clave usada en el código existe.
+  - **Atajos:** `ShortcutCatalog` es la única fuente para los `KeyBinding`, los gestos que muestra el menú y el panel de atajos (F1). Cambiar de pestaña es Ctrl+PageDown / Ctrl+PageUp, porque Ctrl+Tab lo consume la navegación de foco.
+  - **Diálogos:** los ViewModels solo conocen `IDialogService`. La implementación real usa ventanas de Avalonia y el selector de archivos del sistema (portal de GTK en Mint). Esto permite testear sin UI todo el flujo de abrir, guardar, cerrar con cambios y recuperar (`tests/Lienzo.App.Tests`).
+  - **Errores:** `Dispatcher.UIThread.UnhandledException` registra en `~/.local/state/lienzo/logs/lienzo.log`, muestra un mensaje y la app sigue funcionando. Ya se comprobó en vivo con un error real de XAML.
+  - **Medios (D-002):** `IMediaBackend` (analizar un archivo y abrir un `IVideoDecoder` con seek preciso y escala a BGRA) separa la app de FFmpeg. La única implementación, `FFmpegMediaBackend`, vive en `Lienzo.Media/FFmpeg/`. Los errores salen como `MediaException` con un código.
+  - **Lista de dispositivos de audio:** interop mínima con `alcGetString` (salida, captura y predeterminados) sobre la misma `libopenal` que usa Silk.NET. La extensión de enumeración de Silk.NET no lista los dispositivos de captura, y el micrófono es lo prioritario de la fase 5. No se agregó ningún paquete.

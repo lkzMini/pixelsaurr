@@ -1,8 +1,133 @@
+using System.Collections.Specialized;
+using System.Windows.Input;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using Lienzo.App.Services;
+using Lienzo.App.ViewModels;
 
 namespace Lienzo.App.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    private bool _closeConfirmed;
+    private bool _confirmingClose;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DropEvent, OnDrop);
+    }
+
+    private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        BindShortcuts(viewModel);
+        viewModel.ExitRequested += (_, _) => Close();
+        viewModel.RecentFiles.CollectionChanged += (_, _) => RebuildRecentMenu(viewModel);
+        Localizer.Instance.LanguageChanged += (_, _) => RebuildRecentMenu(viewModel);
+        RebuildRecentMenu(viewModel);
+    }
+
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (_closeConfirmed || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        if (_confirmingClose)
+        {
+            return;
+        }
+
+        _confirmingClose = true;
+        try
+        {
+            if (await viewModel.ConfirmCloseAllAsync())
+            {
+                _closeConfirmed = true;
+                Close();
+            }
+        }
+        finally
+        {
+            _confirmingClose = false;
+        }
+    }
+
+    private void BindShortcuts(MainWindowViewModel viewModel)
+    {
+        var commands = new Dictionary<ShortcutCommand, ICommand>
+        {
+            [ShortcutCommand.NewImage] = viewModel.NewImageCommand,
+            [ShortcutCommand.NewIllustration] = viewModel.NewIllustrationCommand,
+            [ShortcutCommand.NewVideo] = viewModel.NewVideoCommand,
+            [ShortcutCommand.Open] = viewModel.OpenCommand,
+            [ShortcutCommand.Save] = viewModel.SaveCommand,
+            [ShortcutCommand.SaveAs] = viewModel.SaveAsCommand,
+            [ShortcutCommand.CloseTab] = viewModel.CloseTabCommand,
+            [ShortcutCommand.Exit] = viewModel.ExitCommand,
+            [ShortcutCommand.Undo] = viewModel.UndoCommand,
+            [ShortcutCommand.Redo] = viewModel.RedoCommand,
+            [ShortcutCommand.Settings] = viewModel.ShowSettingsCommand,
+            [ShortcutCommand.NextTab] = viewModel.NextTabCommand,
+            [ShortcutCommand.PreviousTab] = viewModel.PreviousTabCommand,
+            [ShortcutCommand.Shortcuts] = viewModel.ShowShortcutsCommand,
+        };
+
+        KeyBindings.Clear();
+        foreach (var shortcut in ShortcutCatalog.All)
+        {
+            KeyBindings.Add(new KeyBinding { Gesture = shortcut.Gesture, Command = commands[shortcut.Command] });
+            if (this.FindControl<MenuItem>("Menu" + shortcut.Command) is { InputGesture: null } item)
+            {
+                item.InputGesture = shortcut.Gesture;
+            }
+        }
+    }
+
+    private void RebuildRecentMenu(MainWindowViewModel viewModel)
+    {
+        RecentMenu.Items.Clear();
+        foreach (var recent in viewModel.RecentFiles)
+        {
+            RecentMenu.Items.Add(new MenuItem
+            {
+                Header = recent.Path,
+                Command = viewModel.OpenRecentCommand,
+                CommandParameter = recent.Path,
+                IsEnabled = recent.Exists,
+            });
+        }
+
+        if (viewModel.RecentFiles.Count == 0)
+        {
+            RecentMenu.Items.Add(new MenuItem { Header = Localizer.Instance["Menu_RecentEmpty"], IsEnabled = false });
+        }
+    }
+
+    private static void OnDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.DataTransfer.TryGetFiles() is { Length: > 0 } ? DragDropEffects.Copy : DragDropEffects.None;
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        if (ViewModel is not { } viewModel || e.DataTransfer.TryGetFiles() is not { } items)
+        {
+            return;
+        }
+
+        var paths = items.Select(i => i.TryGetLocalPath()).OfType<string>().ToList();
+        await viewModel.OpenPathsAsync(paths);
+    }
 }

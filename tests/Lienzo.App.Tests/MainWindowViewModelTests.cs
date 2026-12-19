@@ -1,0 +1,306 @@
+using Lienzo.App.Services;
+using Lienzo.App.ViewModels;
+using Lienzo.Core;
+using Lienzo.Core.Autosave;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Projects;
+using Lienzo.Imaging;
+
+namespace Lienzo.App.Tests;
+
+public sealed class MainWindowViewModelTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "lienzo-app-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeDialogs _dialogs = new();
+    private readonly AppServices _services;
+    private readonly MainWindowViewModel _viewModel;
+
+    public MainWindowViewModelTests()
+    {
+        Localizer.Instance.SetLanguage("es");
+        _services = CreateServices();
+        _viewModel = new MainWindowViewModel(_services, _dialogs);
+    }
+
+    public void Dispose()
+    {
+        _services.Dispose();
+        Directory.Delete(_root, recursive: true);
+    }
+
+    private AppServices CreateServices()
+    {
+        var env = new Dictionary<string, string> { ["HOME"] = _root };
+        return new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec());
+    }
+
+    private string PathIn(string name) => Path.Combine(_root, name);
+
+    private RasterDocumentViewModel NewRaster()
+    {
+        _dialogs.NewDocument = RasterDocument.CreateBlank("Imagen", 4, 4, "Fondo", null);
+        _viewModel.NewImageCommand.Execute(null);
+        return Assert.IsType<RasterDocumentViewModel>(_viewModel.ActiveDocument);
+    }
+
+    [Fact]
+    public void Starts_with_only_the_start_page()
+    {
+        Assert.Same(_viewModel.StartPage, Assert.Single(_viewModel.Tabs));
+        Assert.Null(_viewModel.ActiveDocument);
+        Assert.False(_viewModel.SaveCommand.CanExecute(null));
+        Assert.Equal("Lienzo", _viewModel.WindowTitle);
+    }
+
+    [Fact]
+    public void New_document_opens_in_a_tab_and_undo_works()
+    {
+        var document = NewRaster();
+
+        document.AddLayerCommand.Execute(null);
+
+        Assert.Equal(2, document.Layers.Count);
+        Assert.True(document.Document.IsDirty);
+        Assert.EndsWith("•", document.Header, StringComparison.Ordinal);
+        Assert.Equal("Deshacer: Agregar capa", _viewModel.UndoHeader);
+        Assert.True(_viewModel.UndoCommand.CanExecute(null));
+
+        _viewModel.UndoCommand.Execute(null);
+
+        Assert.Single(document.Layers);
+        Assert.False(document.Document.IsDirty);
+        Assert.True(_viewModel.RedoCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Save_then_open_round_trip_and_recent_files()
+    {
+        var document = NewRaster();
+        document.AddLayerCommand.Execute(null);
+        _dialogs.SavePath = PathIn("mi-imagen");
+
+        Assert.True(await _viewModel.SaveDocumentAsync(document, saveAs: false));
+
+        var saved = PathIn("mi-imagen.lienzo");
+        Assert.True(File.Exists(saved));
+        Assert.Equal("mi-imagen", document.Document.Title);
+        Assert.False(document.Document.IsDirty);
+        Assert.Equal(saved, _viewModel.RecentFiles[0].Path);
+
+        await _viewModel.CloseTabCommand.ExecuteAsync(document);
+        await _viewModel.OpenPathAsync(saved);
+
+        var reopened = Assert.IsType<RasterDocumentViewModel>(_viewModel.ActiveDocument);
+        Assert.Equal(2, reopened.Layers.Count);
+        Assert.Equal(saved, reopened.Document.FilePath);
+    }
+
+    [Fact]
+    public async Task Opening_an_already_open_file_selects_its_tab()
+    {
+        var document = NewRaster();
+        _dialogs.SavePath = PathIn("a.lienzo");
+        await _viewModel.SaveDocumentAsync(document, saveAs: false);
+        _viewModel.ShowStartPageCommand.Execute(null);
+
+        await _viewModel.OpenPathAsync(PathIn("a.lienzo"));
+
+        Assert.Same(document, _viewModel.ActiveDocument);
+        Assert.Equal(2, _viewModel.Tabs.Count);
+    }
+
+    [Fact]
+    public async Task Cancelled_save_dialog_saves_nothing()
+    {
+        var document = NewRaster();
+        _dialogs.SavePath = null;
+
+        Assert.False(await _viewModel.SaveDocumentAsync(document, saveAs: false));
+        Assert.Null(document.Document.FilePath);
+    }
+
+    [Fact]
+    public async Task Closing_dirty_tab_asks_and_cancel_keeps_it()
+    {
+        var document = NewRaster();
+        document.AddLayerCommand.Execute(null);
+        _dialogs.SaveChoices.Enqueue(SaveChangesChoice.Cancel);
+
+        await _viewModel.CloseTabCommand.ExecuteAsync(document);
+
+        Assert.Contains(document, _viewModel.Tabs);
+        Assert.Equal(1, _dialogs.SaveChangesQuestions);
+    }
+
+    [Fact]
+    public async Task Closing_dirty_tab_with_dont_save_closes_it()
+    {
+        var document = NewRaster();
+        document.AddLayerCommand.Execute(null);
+        _dialogs.SaveChoices.Enqueue(SaveChangesChoice.DontSave);
+
+        await _viewModel.CloseTabCommand.ExecuteAsync(document);
+
+        Assert.DoesNotContain(document, _viewModel.Tabs);
+        Assert.Same(_viewModel.StartPage, _viewModel.SelectedTab);
+    }
+
+    [Fact]
+    public async Task Clean_tab_closes_without_asking()
+    {
+        var document = NewRaster();
+
+        await _viewModel.CloseTabCommand.ExecuteAsync(document);
+
+        Assert.Equal(0, _dialogs.SaveChangesQuestions);
+        Assert.Single(_viewModel.Tabs);
+    }
+
+    [Fact]
+    public async Task Exit_is_cancelled_if_any_document_cancels()
+    {
+        NewRaster().AddLayerCommand.Execute(null);
+        NewRaster().AddLayerCommand.Execute(null);
+        _dialogs.SaveChoices.Enqueue(SaveChangesChoice.DontSave);
+        _dialogs.SaveChoices.Enqueue(SaveChangesChoice.Cancel);
+
+        Assert.False(await _viewModel.ConfirmCloseAllAsync());
+        Assert.Equal(2, _dialogs.SaveChangesQuestions);
+    }
+
+    [Theory]
+    [InlineData("foto.jpg", "fase 2")]
+    [InlineData("logo.svg", "fase 3")]
+    [InlineData("clip.mp4", "fase 4")]
+    [InlineData("notas.txt", "No se reconoce")]
+    public async Task Files_not_yet_supported_explain_why(string name, string expected)
+    {
+        await _viewModel.OpenPathAsync(PathIn(name));
+
+        Assert.Contains(expected, Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.Single(_viewModel.Tabs);
+    }
+
+    [Fact]
+    public async Task Corrupt_project_shows_clear_error_instead_of_crashing()
+    {
+        var path = PathIn("roto.lienzo");
+        await File.WriteAllTextAsync(path, "esto no es un zip", TestContext.Current.CancellationToken);
+
+        await _viewModel.OpenPathAsync(path);
+
+        Assert.Contains("no es un proyecto de Lienzo válido", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Missing_project_reports_file_not_found()
+    {
+        await _viewModel.OpenPathAsync(PathIn("no-existe.lienzo"));
+
+        Assert.Contains("No existe el archivo", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Autosave_then_recovery_in_a_new_session()
+    {
+        var document = NewRaster();
+        document.AddLayerCommand.Execute(null);
+        await _viewModel.Autosave.RunOnceAsync();
+        SimulateCrash(_services.Autosave);
+
+        using var nextServices = CreateServices();
+        var nextDialogs = new FakeDialogs();
+        var next = new MainWindowViewModel(nextServices, nextDialogs);
+        await next.RecoverAsync();
+
+        var recovered = Assert.IsType<RasterDocumentViewModel>(next.ActiveDocument);
+        Assert.Equal(2, recovered.Layers.Count);
+        Assert.True(recovered.Document.IsDirty);
+        Assert.Empty(nextServices.Autosave.FindRecoverable());
+    }
+
+    [Fact]
+    public async Task Dismissed_recovery_keeps_autosaves_for_later()
+    {
+        NewRaster().AddLayerCommand.Execute(null);
+        await _viewModel.Autosave.RunOnceAsync();
+        SimulateCrash(_services.Autosave);
+
+        using var nextServices = CreateServices();
+        var next = new MainWindowViewModel(nextServices, new FakeDialogs { Recovery = _ => null });
+        await next.RecoverAsync();
+
+        Assert.Single(next.Tabs);
+        Assert.Single(nextServices.Autosave.FindRecoverable());
+    }
+
+    [Fact]
+    public async Task Autosave_skips_unchanged_documents_and_saved_ones_are_forgotten()
+    {
+        var document = NewRaster();
+        document.AddLayerCommand.Execute(null);
+        await _viewModel.Autosave.RunOnceAsync();
+        var autosaved = AutosaveStore.ProjectFileFor(_services.Autosave.SessionDirectory, document.Document.Id);
+        var firstWrite = File.GetLastWriteTimeUtc(autosaved);
+
+        await Task.Delay(20, TestContext.Current.CancellationToken);
+        await _viewModel.Autosave.RunOnceAsync();
+        Assert.Equal(firstWrite, File.GetLastWriteTimeUtc(autosaved));
+
+        _dialogs.SavePath = PathIn("guardado.lienzo");
+        await _viewModel.SaveDocumentAsync(document, saveAs: false);
+        Assert.False(File.Exists(autosaved));
+    }
+
+    [Fact]
+    public void Settings_change_applies_undo_limits_to_open_documents()
+    {
+        var document = NewRaster();
+        var settings = _services.Settings.Clone();
+        settings.UndoMaxSteps = 3;
+
+        _services.UpdateSettings(settings);
+
+        Assert.Equal(3, document.Document.History.MaxSteps);
+    }
+
+    [Fact]
+    public void Language_switch_updates_tab_header_and_menu_texts()
+    {
+        try
+        {
+            var settings = _services.Settings.Clone();
+            settings.Language = "en";
+            _services.UpdateSettings(settings);
+
+            Assert.Equal("Start", _viewModel.StartPage.Header);
+            Assert.Equal("Undo", _viewModel.UndoHeader);
+        }
+        finally
+        {
+            Localizer.Instance.SetLanguage("es");
+        }
+    }
+
+    [Fact]
+    public void Video_tracks_are_inserted_after_the_last_video_track()
+    {
+        _dialogs.NewDocument = VideoDocument.CreateBlank("V", VideoSettings.Default, "Video 1", "Audio 1");
+        _viewModel.NewVideoCommand.Execute(null);
+        var video = Assert.IsType<VideoDocumentViewModel>(_viewModel.ActiveDocument);
+
+        video.AddVideoTrackCommand.Execute(null);
+        video.AddAudioTrackCommand.Execute(null);
+
+        Assert.Equal(
+            [TrackKind.Video, TrackKind.Video, TrackKind.Audio, TrackKind.Audio],
+            video.Tracks.Select(t => t.Kind));
+        Assert.Equal("Video 2", video.Tracks[1].Name);
+    }
+
+    private static void SimulateCrash(AutosaveStore store)
+    {
+        var lockField = typeof(AutosaveStore).GetField("_lock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        ((FileStream)lockField.GetValue(store)!).Dispose();
+    }
+}

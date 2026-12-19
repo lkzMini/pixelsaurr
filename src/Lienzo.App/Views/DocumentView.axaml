@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lienzo.App.ViewModels"
+             xmlns:doc="using:Lienzo.Core.Documents"
+             xmlns:l="using:Lienzo.App.Services"
+             x:Class="Lienzo.App.Views.DocumentView"
+             x:DataType="vm:DocumentViewModel">
+  <Grid ColumnDefinitions="*,280" Margin="0">
+    <Border Grid.Column="0">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560" Spacing="10">
+        <TextBlock Classes="h2" HorizontalAlignment="Center" Text="{Binding KindLabel}" />
+        <TextBlock HorizontalAlignment="Center" Text="{Binding Summary}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding PlaceholderText}" />
+        <TextBlock Classes="muted" FontSize="12" HorizontalAlignment="Center" Text="{Binding FileText}" />
+        <TextBlock Classes="muted" FontSize="12" HorizontalAlignment="Center" Text="{Binding HistoryText}" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSaving}" Width="200" />
+      </StackPanel>
+    </Border>
+
+    <ContentControl Grid.Column="1" Margin="12" Content="{Binding}">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:RasterDocumentViewModel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Doc_Layers}" />
+            <Button DockPanel.Dock="Bottom" Margin="0,8,0,0" Content="{l:Tr Doc_AddLayer}" Command="{Binding AddLayerCommand}" />
+            <ListBox ItemsSource="{Binding Layers}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="doc:RasterLayer">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:VectorDocumentViewModel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Doc_Layers}" />
+            <Button DockPanel.Dock="Bottom" Margin="0,8,0,0" Content="{l:Tr Doc_AddLayer}" Command="{Binding AddLayerCommand}" />
+            <ListBox ItemsSource="{Binding Layers}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="doc:VectorGroup">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="vm:VideoDocumentViewModel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Doc_Tracks}" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="6">
+              <Button HorizontalAlignment="Stretch" Content="{l:Tr Doc_AddVideoTrack}" Command="{Binding AddVideoTrackCommand}" />
+              <Button HorizontalAlignment="Stretch" Content="{l:Tr Doc_AddAudioTrack}" Command="{Binding AddAudioTrackCommand}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Tracks}">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="doc:Track">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+  </Grid>
+</UserControl>

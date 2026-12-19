@@ -1,7 +1,7 @@
 namespace Lienzo.Core;
 
 /// <summary>
-/// Per-user folders for cache and settings: XDG on Linux, %LOCALAPPDATA% / %APPDATA% on Windows.
+/// Per-user folders for cache, settings and state: XDG on Linux, %LOCALAPPDATA% / %APPDATA% on Windows.
 /// </summary>
 public sealed class AppPaths
 {
@@ -29,6 +29,17 @@ public sealed class AppPaths
     public string ConfigDirectory => _isWindows
         ? Path.Combine(RequireEnv("APPDATA"), WindowsAppFolderName)
         : Path.Combine(XdgBase("XDG_CONFIG_HOME", ".config"), AppFolderName);
+
+    /// <summary>Per-machine state that survives cache cleanup: autosave and logs.</summary>
+    public string StateDirectory => _isWindows
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "state")
+        : Path.Combine(XdgBase("XDG_STATE_HOME", Path.Combine(".local", "state")), AppFolderName);
+
+    public string AutosaveDirectory => Path.Combine(StateDirectory, "autosave");
+
+    public string LogDirectory => Path.Combine(StateDirectory, "logs");
+
+    public string SettingsFile => Path.Combine(ConfigDirectory, "settings.json");
 
     private string XdgBase(string variable, string fallbackRelativeToHome)
     {

@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        xmlns:l="using:Lienzo.App.Services"
+        x:Class="Lienzo.App.Views.ShortcutsWindow"
+        x:DataType="vm:ShortcutsViewModel"
+        Title="{l:Tr Shortcuts_Title}"
+        Width="480" Height="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="20">
+    <TextBlock DockPanel.Dock="Bottom" Classes="muted" Margin="0,12,0,0" TextWrapping="Wrap" Text="{l:Tr Shortcuts_Note}" />
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ShortcutGroup">
+            <StackPanel Margin="0,0,0,16">
+              <TextBlock Classes="h2" Text="{Binding Name}" />
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ShortcutRow">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                      <TextBlock Text="{Binding Description}" />
+                      <TextBlock Grid.Column="1" FontFamily="monospace" Classes="muted" Text="{Binding Gesture}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

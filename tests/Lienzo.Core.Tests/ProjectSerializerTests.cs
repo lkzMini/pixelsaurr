@@ -1,0 +1,256 @@
+using System.IO.Compression;
+using System.Text;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Projects;
+
+namespace Lienzo.Core.Tests;
+
+public sealed class ProjectSerializerTests : IDisposable
+{
+    private readonly TempDirectory _temp = new();
+    private readonly ProjectSerializer _serializer = new(new RawCodec(), "test");
+
+    public void Dispose() => _temp.Dispose();
+
+    private async Task<T> RoundTrip<T>(T document, string name = "doc.lienzo")
+        where T : Document
+    {
+        var path = _temp.File(name);
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), path, TestContext.Current.CancellationToken);
+        return Assert.IsType<T>(_serializer.Load(path, _temp.File("embedded")));
+    }
+
+    [Fact]
+    public async Task Raster_round_trip_keeps_layers_and_pixels()
+    {
+        var document = RasterDocument.CreateBlank("Foto", 4, 3, "Fondo", (10, 20, 30, 255));
+        var top = new RasterLayer("Arriba", new PixelBuffer(4, 3))
+        {
+            IsVisible = false,
+            IsLocked = true,
+            Opacity = 0.5,
+            BlendMode = BlendMode.Multiply,
+        };
+        top.Pixels.Pixels[5] = 77;
+        document.Layers.Add(top);
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal(document.Id, loaded.Id);
+        Assert.Equal("Foto", loaded.Title);
+        Assert.Equal((4, 3), (loaded.Width, loaded.Height));
+        Assert.Equal(2, loaded.Layers.Count);
+        Assert.Equal(document.Layers[0].Pixels.Pixels, loaded.Layers[0].Pixels.Pixels);
+        var loadedTop = loaded.Layers[1];
+        Assert.Equal(("Arriba", false, true, 0.5, BlendMode.Multiply), (loadedTop.Name, loadedTop.IsVisible, loadedTop.IsLocked, loadedTop.Opacity, loadedTop.BlendMode));
+        Assert.Equal(77, loadedTop.Pixels.Pixels[5]);
+        Assert.False(loaded.IsDirty);
+        Assert.Equal(_temp.File("doc.lienzo"), loaded.FilePath);
+    }
+
+    [Fact]
+    public async Task Vector_round_trip_keeps_tree_and_styles()
+    {
+        var document = VectorDocument.CreateBlank("Logo", Artboard.Presets[0], "Capa 1");
+        var group = new VectorGroup("Grupo") { Opacity = 0.8 };
+        group.Children.Add(new VectorShape("Círculo", "M0,0 L10,0 L10,10 Z")
+        {
+            Fill = new RgbaColor(255, 0, 0, 128),
+            Stroke = RgbaColor.Black,
+            StrokeWidth = 2.5,
+            IsLocked = true,
+        });
+        document.Layers[0].Children.Add(group);
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal(Artboard.Presets[0], loaded.Artboard);
+        var loadedGroup = Assert.IsType<VectorGroup>(Assert.Single(loaded.Layers[0].Children));
+        Assert.Equal(0.8, loadedGroup.Opacity);
+        var shape = Assert.IsType<VectorShape>(Assert.Single(loadedGroup.Children));
+        Assert.Equal("Círculo", shape.Name);
+        Assert.Equal("M0,0 L10,0 L10,10 Z", shape.PathData);
+        Assert.Equal(new RgbaColor(255, 0, 0, 128), shape.Fill);
+        Assert.Equal(RgbaColor.Black, shape.Stroke);
+        Assert.Equal(2.5, shape.StrokeWidth);
+        Assert.True(shape.IsLocked);
+    }
+
+    [Fact]
+    public async Task Video_round_trip_references_external_media_and_embeds_recordings()
+    {
+        var external = _temp.File("clip.mp4");
+        await File.WriteAllTextAsync(external, "video", TestContext.Current.CancellationToken);
+        var recording = _temp.File("voz.wav");
+        await File.WriteAllTextAsync(recording, "RIFF-voice", TestContext.Current.CancellationToken);
+
+        var document = VideoDocument.CreateBlank("Video", new VideoSettings(1280, 720, 29.97), "V1", "A1");
+        var clipMedia = new MediaReference(MediaKind.Video, external);
+        var voiceMedia = new MediaReference(MediaKind.Audio, recording, isEmbedded: true);
+        document.Media.Add(clipMedia);
+        document.Media.Add(voiceMedia);
+        var videoClip = new Clip(clipMedia.Id, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3));
+        var audioClip = new Clip(clipMedia.Id, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3))
+        {
+            LinkedClipId = videoClip.Id,
+            Volume = 0.7,
+            FadeIn = TimeSpan.FromMilliseconds(250),
+            FadeOut = TimeSpan.FromMilliseconds(500),
+        };
+        videoClip.LinkedClipId = audioClip.Id;
+        document.Tracks[0].Clips.Add(videoClip);
+        document.Tracks[1].Clips.Add(audioClip);
+        document.Tracks[1].IsMuted = true;
+        document.Tracks[1].Volume = 0.5;
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal(new VideoSettings(1280, 720, 29.97), loaded.Settings);
+        Assert.Equal(external, loaded.Media[0].Path);
+        Assert.False(loaded.Media[0].IsEmbedded);
+        Assert.True(loaded.Media[1].IsEmbedded);
+        Assert.StartsWith(_temp.File("embedded"), loaded.Media[1].Path, StringComparison.Ordinal);
+        Assert.Equal("RIFF-voice", await File.ReadAllTextAsync(loaded.Media[1].Path, TestContext.Current.CancellationToken));
+        var loadedAudio = Assert.Single(loaded.Tracks[1].Clips);
+        Assert.Equal(videoClip.Id, loadedAudio.LinkedClipId);
+        Assert.Equal((0.7, TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500)), (loadedAudio.Volume, loadedAudio.FadeIn, loadedAudio.FadeOut));
+        Assert.Equal(TimeSpan.FromSeconds(4), loadedAudio.TimelineEnd);
+        Assert.True(loaded.Tracks[1].IsMuted);
+        Assert.Equal(0.5, loaded.Tracks[1].Volume);
+    }
+
+    [Fact]
+    public async Task Moved_project_finds_media_by_relative_path()
+    {
+        var originalFolder = Directory.CreateDirectory(_temp.File("original")).FullName;
+        var media = Path.Combine(originalFolder, "clip.mp4");
+        await File.WriteAllTextAsync(media, "video", TestContext.Current.CancellationToken);
+        var document = new VideoDocument("V", VideoSettings.Default);
+        document.Media.Add(new MediaReference(MediaKind.Video, media));
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), Path.Combine(originalFolder, "p.lienzo"), TestContext.Current.CancellationToken);
+
+        var movedFolder = _temp.File("moved");
+        Directory.Move(originalFolder, movedFolder);
+        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(Path.Combine(movedFolder, "p.lienzo"), _temp.File("embedded")));
+
+        Assert.Equal(Path.Combine(movedFolder, "clip.mp4"), loaded.Media[0].Path);
+        Assert.Empty(loaded.MissingMedia);
+    }
+
+    [Fact]
+    public async Task Missing_media_is_reported_not_fatal()
+    {
+        var document = new VideoDocument("V", VideoSettings.Default);
+        document.Media.Add(new MediaReference(MediaKind.Video, "/nonexistent/clip.mp4"));
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal("/nonexistent/clip.mp4", Assert.Single(loaded.MissingMedia).Path);
+    }
+
+    [Fact]
+    public async Task Manifest_is_versioned_json()
+    {
+        var path = _temp.File("v.lienzo");
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(new VectorDocument("V", Artboard.Presets[2])), path, TestContext.Current.CancellationToken);
+
+        using var zip = ZipFile.OpenRead(path);
+        using var reader = new StreamReader(zip.GetEntry(ProjectFormat.ManifestEntry)!.Open());
+        var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("\"format\": \"lienzo\"", json, StringComparison.Ordinal);
+        Assert.Contains($"\"formatVersion\": {ProjectFormat.CurrentVersion}", json, StringComparison.Ordinal);
+        Assert.Contains("\"kind\": \"Vector\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"appVersion\": \"test\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Newer_format_version_fails_with_clear_error()
+    {
+        var bytes = Zip(("manifest.json", """{"format":"lienzo","formatVersion":99,"kind":"Raster"}"""));
+
+        var ex = Assert.Throws<ProjectFormatException>(() => _serializer.Load(new MemoryStream(bytes), null, _temp.Path));
+
+        Assert.Equal(ProjectError.UnsupportedVersion, ex.Error);
+        Assert.Contains("99", ex.Detail, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("not a zip at all", ProjectError.NotAProject)]
+    [InlineData("zip-without-manifest", ProjectError.NotAProject)]
+    [InlineData("zip-other-format", ProjectError.NotAProject)]
+    [InlineData("zip-broken-json", ProjectError.CorruptManifest)]
+    [InlineData("zip-missing-layer", ProjectError.MissingResource)]
+    [InlineData("zip-corrupt-layer", ProjectError.CorruptResource)]
+    public void Invalid_files_fail_with_specific_error(string kind, ProjectError expected)
+    {
+        const string RasterManifest = """{"format":"lienzo","formatVersion":1,"kind":"Raster","id":"00000000-0000-0000-0000-000000000001","title":"x","appVersion":"t","savedAt":"2026-01-01T00:00:00Z","raster":{"width":1,"height":1,"layers":[{"id":"00000000-0000-0000-0000-000000000002","name":"l","visible":true,"locked":false,"opacity":1,"blendMode":"Normal","image":"layers/a.png"}]}}""";
+        var bytes = kind switch
+        {
+            "zip-without-manifest" => Zip(("other.txt", "x")),
+            "zip-other-format" => Zip(("manifest.json", """{"format":"something","formatVersion":1}""")),
+            "zip-broken-json" => Zip(("manifest.json", "{ not json")),
+            "zip-missing-layer" => Zip(("manifest.json", RasterManifest)),
+            "zip-corrupt-layer" => Zip(("manifest.json", RasterManifest), ("layers/a.png", "garbage")),
+            _ => Encoding.UTF8.GetBytes(kind),
+        };
+
+        var ex = Assert.Throws<ProjectFormatException>(() => _serializer.Load(new MemoryStream(bytes), null, _temp.Path));
+
+        Assert.Equal(expected, ex.Error);
+    }
+
+    [Fact]
+    public async Task Failed_save_keeps_previous_file_intact()
+    {
+        var path = _temp.File("keep.lienzo");
+        var original = RasterDocument.CreateBlank("Original", 2, 2, "Fondo", null);
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(original), path, TestContext.Current.CancellationToken);
+        var before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
+
+        var failing = new ProjectSerializer(new ThrowingCodec(), "test");
+        await Assert.ThrowsAsync<IOException>(() => failing.SaveAsync(ProjectSerializer.CreateSnapshot(original), path, TestContext.Current.CancellationToken));
+
+        Assert.Equal(before, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        Assert.Single(Directory.GetFiles(_temp.Path));
+    }
+
+    [Fact]
+    public void Snapshot_is_isolated_from_later_edits()
+    {
+        var document = RasterDocument.CreateBlank("Foto", 2, 2, "Fondo", null);
+        var snapshot = ProjectSerializer.CreateSnapshot(document);
+        document.Layers[0].Pixels.Pixels[0] = 200;
+        document.Title = "Changed";
+
+        using var stream = new MemoryStream();
+        _serializer.Write(snapshot, stream, null, TestContext.Current.CancellationToken);
+        stream.Position = 0;
+        var loaded = Assert.IsType<RasterDocument>(_serializer.Load(stream, null, _temp.Path));
+
+        Assert.Equal("Foto", loaded.Title);
+        Assert.Equal(0, loaded.Layers[0].Pixels.Pixels[0]);
+    }
+
+    private static byte[] Zip(params (string Name, string Content)[] entries)
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, content) in entries)
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write(content);
+            }
+        }
+
+        return stream.ToArray();
+    }
+
+    private sealed class ThrowingCodec : IRasterCodec
+    {
+        public byte[] EncodePng(PixelBuffer pixels) => throw new IOException("disk full");
+
+        public PixelBuffer DecodePng(byte[] png) => throw new InvalidDataException();
+    }
+}

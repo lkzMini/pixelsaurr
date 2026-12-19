@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu_File" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>_View</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>_Help</value></data>
+  <data name="Cmd_NewImage" xml:space="preserve"><value>New image…</value></data>
+  <data name="Cmd_NewIllustration" xml:space="preserve"><value>New illustration…</value></data>
+  <data name="Cmd_NewVideo" xml:space="preserve"><value>New video project…</value></data>
+  <data name="Cmd_Open" xml:space="preserve"><value>Open…</value></data>
+  <data name="Cmd_OpenRecent" xml:space="preserve"><value>Open recent</value></data>
+  <data name="Cmd_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cmd_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Cmd_CloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Cmd_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Cmd_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Cmd_Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Cmd_UndoWith" xml:space="preserve"><value>Undo: {0}</value></data>
+  <data name="Cmd_RedoWith" xml:space="preserve"><value>Redo: {0}</value></data>
+  <data name="Cmd_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Cmd_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Cmd_StartPage" xml:space="preserve"><value>Start page</value></data>
+  <data name="Cmd_NextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="Cmd_PreviousTab" xml:space="preserve"><value>Previous tab</value></data>
+  <data name="Cmd_ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="Cmd_ThemeLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="Menu_RecentEmpty" xml:space="preserve"><value>(no recent files)</value></data>
+  <data name="Tab_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Start_Subtitle" xml:space="preserve"><value>Image, illustration and video in one lightweight app.</value></data>
+  <data name="Start_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Start_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Start_NoRecent" xml:space="preserve"><value>You haven't opened any files yet.</value></data>
+  <data name="Start_DropHint" xml:space="preserve"><value>You can also drag files onto this window to open them.</value></data>
+  <data name="Start_Missing" xml:space="preserve"><value>(not found)</value></data>
+  <data name="Doc_UntitledRaster" xml:space="preserve"><value>Untitled image</value></data>
+  <data name="Doc_UntitledVector" xml:space="preserve"><value>Untitled illustration</value></data>
+  <data name="Doc_UntitledVideo" xml:space="preserve"><value>Untitled video</value></data>
+  <data name="Doc_KindRaster" xml:space="preserve"><value>Image</value></data>
+  <data name="Doc_KindVector" xml:space="preserve"><value>Illustration</value></data>
+  <data name="Doc_KindVideo" xml:space="preserve"><value>Video project</value></data>
+  <data name="Doc_BackgroundLayer" xml:space="preserve"><value>Background</value></data>
+  <data name="Doc_LayerN" xml:space="preserve"><value>Layer {0}</value></data>
+  <data name="Doc_VideoTrackN" xml:space="preserve"><value>Video {0}</value></data>
+  <data name="Doc_AudioTrackN" xml:space="preserve"><value>Audio {0}</value></data>
+  <data name="Doc_AddLayer" xml:space="preserve"><value>Add layer</value></data>
+  <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Add video track</value></data>
+  <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Add audio track</value></data>
+  <data name="Doc_Layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="Doc_Tracks" xml:space="preserve"><value>Tracks</value></data>
+  <data name="Doc_PlaceholderRaster" xml:space="preserve"><value>The image editor arrives in phase 2. For now you can add layers, undo and redo, save and reopen the document.</value></data>
+  <data name="Doc_PlaceholderVector" xml:space="preserve"><value>The illustration editor arrives in phase 3. For now you can add layers, undo and redo, save and reopen the document.</value></data>
+  <data name="Doc_PlaceholderVideo" xml:space="preserve"><value>The video editor arrives in phase 4. For now you can add tracks, undo and redo, save and reopen the project.</value></data>
+  <data name="Doc_SizePx" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="Doc_VideoFormat" xml:space="preserve"><value>{0} × {1} · {2} fps</value></data>
+  <data name="Doc_ArtboardFormat" xml:space="preserve"><value>{0} · {1} × {2}</value></data>
+  <data name="Doc_History" xml:space="preserve"><value>Undo steps: {0} · history memory: {1}</value></data>
+  <data name="Doc_NotSaved" xml:space="preserve"><value>Not saved</value></data>
+  <data name="Doc_UnsavedChanges" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="New_TitleRaster" xml:space="preserve"><value>New image</value></data>
+  <data name="New_TitleVector" xml:space="preserve"><value>New illustration</value></data>
+  <data name="New_TitleVideo" xml:space="preserve"><value>New video project</value></data>
+  <data name="New_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="New_Width" xml:space="preserve"><value>Width (px)</value></data>
+  <data name="New_Height" xml:space="preserve"><value>Height (px)</value></data>
+  <data name="New_Background" xml:space="preserve"><value>Background</value></data>
+  <data name="New_BgWhite" xml:space="preserve"><value>White</value></data>
+  <data name="New_BgTransparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="New_BgBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="New_Preset" xml:space="preserve"><value>Size</value></data>
+  <data name="New_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="New_Fps" xml:space="preserve"><value>Frames per second</value></data>
+  <data name="New_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Preset_A4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="Preset_Letter" xml:space="preserve"><value>Letter (8.5 × 11 in)</value></data>
+  <data name="Preset_1080x1080" xml:space="preserve"><value>Square 1080 × 1080</value></data>
+  <data name="Preset_1920x1080" xml:space="preserve"><value>Full HD 1920 × 1080</value></data>
+  <data name="Preset_Video1080" xml:space="preserve"><value>1080p (1920 × 1080)</value></data>
+  <data name="Preset_Video720" xml:space="preserve"><value>720p (1280 × 720)</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings_Tools" xml:space="preserve"><value>External tools</value></data>
+  <data name="Settings_Ffmpeg" xml:space="preserve"><value>ffmpeg path (video export)</value></data>
+  <data name="Settings_FfmpegAuto" xml:space="preserve"><value>Empty = detect automatically</value></data>
+  <data name="Settings_Detect" xml:space="preserve"><value>Detect</value></data>
+  <data name="Settings_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Settings_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Settings_FfmpegFound" xml:space="preserve"><value>Works: {0}</value></data>
+  <data name="Settings_FfmpegNotFound" xml:space="preserve"><value>No working ffmpeg was found. Install it (see docs/SETUP.md) or enter its path.</value></data>
+  <data name="Settings_Cache" xml:space="preserve"><value>Cache folder</value></data>
+  <data name="Settings_CacheDefault" xml:space="preserve"><value>Empty = {0}</value></data>
+  <data name="Settings_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="Settings_AudioOutput" xml:space="preserve"><value>Output</value></data>
+  <data name="Settings_AudioInput" xml:space="preserve"><value>Input (microphone)</value></data>
+  <data name="Settings_AudioDefault" xml:space="preserve"><value>System default</value></data>
+  <data name="Settings_AudioLoading" xml:space="preserve"><value>Looking for devices…</value></data>
+  <data name="Settings_AudioUnavailable" xml:space="preserve"><value>OpenAL is not available, so devices cannot be listed.</value></data>
+  <data name="Settings_Editing" xml:space="preserve"><value>Editing</value></data>
+  <data name="Settings_UndoSteps" xml:space="preserve"><value>Undo steps</value></data>
+  <data name="Settings_UndoMemory" xml:space="preserve"><value>Maximum undo memory (MB)</value></data>
+  <data name="Settings_Autosave" xml:space="preserve"><value>Autosave every (seconds, 0 = off)</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Shortcuts_Title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Shortcuts_GroupFile" xml:space="preserve"><value>File</value></data>
+  <data name="Shortcuts_GroupEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Shortcuts_GroupWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="Shortcuts_Note" xml:space="preserve"><value>Each editor adds its own shortcuts in later phases.</value></data>
+  <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>Do you want to save the changes to “{0}” before closing it?</value></data>
+  <data name="Dialog_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Dialog_DontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="Error_OpenTitle" xml:space="preserve"><value>Could not open the file</value></data>
+  <data name="Error_SaveTitle" xml:space="preserve"><value>Could not save</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
+  <data name="Error_NotAProject" xml:space="preserve"><value>“{0}” is not a valid Lienzo project.</value></data>
+  <data name="Error_CorruptManifest" xml:space="preserve"><value>The project “{0}” is damaged: its manifest.json cannot be read.</value></data>
+  <data name="Error_UnsupportedVersion" xml:space="preserve"><value>“{0}” was saved by a newer version of Lienzo. Update the app to open it.</value></data>
+  <data name="Error_MissingResource" xml:space="preserve"><value>The project “{0}” is missing an internal resource ({1}).</value></data>
+  <data name="Error_CorruptResource" xml:space="preserve"><value>An internal resource of the project “{0}” is damaged ({1}).</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>The file “{0}” does not exist.</value></data>
+  <data name="Error_AccessDenied" xml:space="preserve"><value>Access to “{0}” was denied.</value></data>
+  <data name="Error_Io" xml:space="preserve"><value>Read or write error with “{0}”: {1}</value></data>
+  <data name="Error_UnknownFormat" xml:space="preserve"><value>The format of “{0}” is not recognized.</value></data>
+  <data name="Error_NotYetRaster" xml:space="preserve"><value>Opening images such as “{0}” arrives with the image editor (phase 2).</value></data>
+  <data name="Error_NotYetVector" xml:space="preserve"><value>Importing SVG files such as “{0}” arrives with the illustration editor (phase 3).</value></data>
+  <data name="Error_NotYetMedia" xml:space="preserve"><value>Importing video and audio such as “{0}” arrives with the video editor (phase 4).</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>An unexpected error occurred. It was logged to {0}.
+
+{1}</value></data>
+  <data name="Warning_Title" xml:space="preserve"><value>Notice</value></data>
+  <data name="Warning_SettingsCorrupt" xml:space="preserve"><value>The settings file was damaged and the defaults were restored. The damaged copy was kept at {0}.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Recover documents</value></data>
+  <data name="Recovery_Message" xml:space="preserve"><value>Lienzo closed unexpectedly. These documents have autosaved changes:</value></data>
+  <data name="Recovery_Recover" xml:space="preserve"><value>Recover selected</value></data>
+  <data name="Recovery_DiscardAll" xml:space="preserve"><value>Discard all</value></data>
+  <data name="Recovery_SavedAt" xml:space="preserve"><value>Autosaved: {0}</value></data>
+  <data name="Recovery_NeverSaved" xml:space="preserve"><value>Never saved</value></data>
+  <data name="FileType_Supported" xml:space="preserve"><value>Supported files</value></data>
+  <data name="FileType_Lienzo" xml:space="preserve"><value>Lienzo project</value></data>
+  <data name="FileType_Images" xml:space="preserve"><value>Images</value></data>
+  <data name="FileType_Media" xml:space="preserve"><value>Video and audio</value></data>
+</root>

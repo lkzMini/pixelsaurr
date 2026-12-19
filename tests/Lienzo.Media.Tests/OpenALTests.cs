@@ -1,3 +1,4 @@
+using Lienzo.Media.Audio;
 using Silk.NET.OpenAL;
 
 namespace Lienzo.Media.Tests;
@@ -21,5 +22,17 @@ public class OpenALTests
                 alc.CloseDevice(device);
             }
         }
+    }
+
+    [Fact]
+    public void Lists_output_and_input_devices()
+    {
+        var outputs = AudioDevices.ListOutputDevices();
+        var inputs = AudioDevices.ListInputDevices();
+
+        Assert.True(AudioDevices.IsAvailable);
+        Assert.NotEmpty(outputs.Devices);
+        Assert.NotEmpty(inputs.Devices);
+        Assert.Contains(outputs.DefaultDevice, outputs.Devices);
     }
 }

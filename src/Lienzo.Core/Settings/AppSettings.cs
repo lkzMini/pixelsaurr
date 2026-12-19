@@ -1,0 +1,89 @@
+using System.Text.Json.Serialization;
+
+namespace Lienzo.Core.Settings;
+
+public enum AppTheme
+{
+    Dark,
+    Light,
+}
+
+/// <summary>User preferences, persisted as JSON in <see cref="AppPaths.SettingsFile"/>.</summary>
+public sealed class AppSettings
+{
+    public const int MaxRecentFiles = 10;
+    public static readonly IReadOnlyList<string> SupportedLanguages = ["es", "en"];
+
+    public string Language { get; set; } = "es";
+
+    public AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    /// <summary>Null = detect automatically from PATH.</summary>
+    public string? FfmpegPath { get; set; }
+
+    /// <summary>Null = default per-platform cache folder.</summary>
+    public string? CacheDirectory { get; set; }
+
+    /// <summary>OpenAL device name; null = system default.</summary>
+    public string? AudioOutputDevice { get; set; }
+
+    /// <summary>OpenAL capture device name; null = system default.</summary>
+    public string? AudioInputDevice { get; set; }
+
+    public int UndoMaxSteps { get; set; } = 100;
+
+    public int UndoMaxMemoryMegabytes { get; set; } = 1024;
+
+    /// <summary>0 disables autosave.</summary>
+    public int AutosaveIntervalSeconds { get; set; } = 60;
+
+    public List<string> RecentFiles { get; set; } = [];
+
+    [JsonIgnore]
+    public long UndoMaxBytes => UndoMaxMemoryMegabytes * 1024L * 1024L;
+
+    public AppSettings Clone()
+    {
+        var copy = (AppSettings)MemberwiseClone();
+        copy.RecentFiles = [.. RecentFiles];
+        return copy;
+    }
+
+    /// <summary>Clamps out-of-range values (e.g. from a hand-edited file) to safe ones.</summary>
+    public void Normalize()
+    {
+        if (!SupportedLanguages.Contains(Language))
+        {
+            Language = "es";
+        }
+
+        if (!Enum.IsDefined(Theme))
+        {
+            Theme = AppTheme.Dark;
+        }
+
+        UndoMaxSteps = Math.Clamp(UndoMaxSteps, 1, 10_000);
+        UndoMaxMemoryMegabytes = Math.Clamp(UndoMaxMemoryMegabytes, 16, 16_384);
+        AutosaveIntervalSeconds = AutosaveIntervalSeconds <= 0 ? 0 : Math.Clamp(AutosaveIntervalSeconds, 15, 3600);
+        FfmpegPath = string.IsNullOrWhiteSpace(FfmpegPath) ? null : FfmpegPath;
+        CacheDirectory = string.IsNullOrWhiteSpace(CacheDirectory) ? null : CacheDirectory;
+        RecentFiles = [.. (RecentFiles ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(PathComparer).Take(MaxRecentFiles)];
+    }
+
+    public void AddRecentFile(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        RecentFiles.RemoveAll(p => PathComparer.Equals(p, fullPath));
+        RecentFiles.Insert(0, fullPath);
+        if (RecentFiles.Count > MaxRecentFiles)
+        {
+            RecentFiles.RemoveRange(MaxRecentFiles, RecentFiles.Count - MaxRecentFiles);
+        }
+    }
+
+    private static StringComparer PathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

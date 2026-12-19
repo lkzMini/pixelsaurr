@@ -1,3 +1,5 @@
+using Lienzo.Media.FFmpeg;
+
 namespace Lienzo.Media.Tests;
 
 public class FFmpegLibrariesTests
@@ -5,11 +7,27 @@ public class FFmpegLibrariesTests
     [Fact]
     public void Installed_ffmpeg_matches_binding_major_version()
     {
-        FFmpegLibraries.Initialize();
-
-        var version = FFmpegLibraries.GetVersion();
+        var version = FFmpegLibraries.EnsureLoaded();
 
         Assert.Equal(FFmpegLibraries.ExpectedAvCodecMajor, version.AvCodecMajor);
         Assert.False(string.IsNullOrEmpty(version.VersionString));
+    }
+
+    [Fact]
+    public async Task Detects_working_ffmpeg_executable()
+    {
+        var path = FFmpegExecutable.Detect();
+
+        Assert.NotNull(path);
+        var version = await FFmpegExecutable.GetVersionAsync(path, TestContext.Current.CancellationToken);
+        Assert.StartsWith("ffmpeg version", version, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Version_check_rejects_non_ffmpeg_binary()
+    {
+        var version = await FFmpegExecutable.GetVersionAsync("/bin/true", TestContext.Current.CancellationToken);
+
+        Assert.Null(version);
     }
 }

@@ -1,8 +1,12 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using Lienzo.App.Services;
 using Lienzo.App.ViewModels;
 using Lienzo.App.Views;
+using Lienzo.Core;
+using Lienzo.Imaging;
 
 namespace Lienzo.App;
 
@@ -14,9 +18,58 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel() };
+            var paths = new AppPaths();
+            Log.Initialize(paths.LogDirectory);
+            InstallExceptionHandlers();
+
+            var services = new AppServices(paths, new SkiaRasterCodec());
+            Localizer.Instance.SetLanguage(services.Settings.Language);
+            ThemeService.Apply(services.Settings.Theme);
+
+            var window = new MainWindow();
+            var dialogs = new DialogService(window);
+            var viewModel = new MainWindowViewModel(services, dialogs);
+            window.DataContext = viewModel;
+            desktop.MainWindow = window;
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose;
+            desktop.Exit += (_, _) => Shutdown(viewModel, services);
+
+            window.Opened += async (_, _) =>
+            {
+                viewModel.Autosave.Start(services.Settings.AutosaveIntervalSeconds);
+                await viewModel.ShowStartupWarningsAsync();
+                await viewModel.RecoverAsync();
+                await viewModel.OpenPathsAsync(desktop.Args ?? []);
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void Shutdown(MainWindowViewModel viewModel, AppServices services)
+    {
+        viewModel.Autosave.Dispose();
+        services.SaveSettings();
+        services.Dispose();
+    }
+
+    private static void InstallExceptionHandlers()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            Log.Error("Unhandled exception (fatal)", (Exception)e.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error("Unobserved task exception", e.Exception);
+            e.SetObserved();
+        };
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            Log.Error("Unhandled UI exception", e.Exception);
+            e.Handled = true;
+            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+            {
+                _ = MessageWindow.ShowAsync(owner, Localizer.Instance["Error_Title"], ErrorMessages.Unexpected(e.Exception));
+            }
+        };
     }
 }

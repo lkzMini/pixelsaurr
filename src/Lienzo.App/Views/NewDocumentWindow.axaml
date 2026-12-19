@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        xmlns:l="using:Lienzo.App.Services"
+        x:Class="Lienzo.App.Views.NewDocumentWindow"
+        x:DataType="vm:NewDocumentViewModel"
+        Title="{Binding Title}"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="6">
+    <TextBlock Text="{l:Tr New_Name}" />
+    <TextBox x:Name="NameBox" Text="{Binding Name}" />
+
+    <StackPanel IsVisible="{Binding IsVector}" Spacing="6" Margin="0,8,0,0">
+      <TextBlock Text="{l:Tr New_Preset}" />
+      <ComboBox ItemsSource="{Binding Artboards}" SelectedItem="{Binding SelectedArtboard}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{ReflectionBinding Label}" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding ShowSize}" Margin="0,8,0,0">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{l:Tr New_Width}" />
+        <NumericUpDown Value="{Binding Width}" Minimum="1" Maximum="30000" FormatString="0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Text="{l:Tr New_Height}" />
+        <NumericUpDown Value="{Binding Height}" Minimum="1" Maximum="30000" FormatString="0" />
+      </StackPanel>
+    </Grid>
+
+    <StackPanel IsVisible="{Binding IsRaster}" Spacing="6" Margin="0,8,0,0">
+      <TextBlock Text="{l:Tr New_Background}" />
+      <ComboBox ItemsSource="{Binding Backgrounds}" SelectedItem="{Binding Background}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{ReflectionBinding Label}" />
+    </StackPanel>
+
+    <StackPanel IsVisible="{Binding IsVideo}" Spacing="6" Margin="0,8,0,0">
+      <TextBlock Text="{l:Tr New_Preset}" />
+      <ComboBox ItemsSource="{Binding VideoPresets}" SelectedItem="{Binding VideoPreset}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{ReflectionBinding Label}" />
+      <TextBlock Text="{l:Tr New_Fps}" />
+      <ComboBox ItemsSource="{Binding FrameRates}" SelectedItem="{Binding FrameRate}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr New_Create}" Command="{Binding CreateCommand}" IsDefault="True" />
+      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

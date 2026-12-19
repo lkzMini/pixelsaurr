@@ -1,0 +1,364 @@
+using System.IO.Compression;
+using System.Text.Json;
+using Lienzo.Core.Documents;
+
+namespace Lienzo.Core.Projects;
+
+/// <summary>
+/// Reads and writes .lienzo files: a zip with a versioned manifest.json, raster layers as PNG,
+/// and embedded voice-over recordings. External video/audio is referenced by path, never copied.
+/// </summary>
+public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
+{
+    /// <summary>Captures the document state. Call on the thread that owns the document.</summary>
+    public static ProjectSnapshot CreateSnapshot(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var layerImages = new Dictionary<string, PixelBuffer>();
+        var embedded = new Dictionary<string, string>();
+        var id = document.Id;
+        var kind = document.Kind;
+        var title = document.Title;
+
+        Func<string?, ProjectManifest> build = document switch
+        {
+            RasterDocument raster => CaptureRaster(raster, layerImages),
+            VectorDocument vector => CaptureVector(vector),
+            VideoDocument video => CaptureVideo(video, embedded),
+            _ => throw new NotSupportedException(document.GetType().Name),
+        };
+
+        return new ProjectSnapshot(id, kind, title, document.History.Version, build, layerImages, embedded);
+
+        ProjectManifest Manifest(RasterContent? r = null, VectorContent? v = null, VideoContent? video = null) =>
+            new(ProjectFormat.FormatName, ProjectFormat.CurrentVersion, string.Empty, DateTimeOffset.UtcNow, kind, id, title, r, v, video);
+
+        Func<string?, ProjectManifest> CaptureRaster(RasterDocument raster, Dictionary<string, PixelBuffer> images)
+        {
+            var layers = raster.Layers.Select(layer =>
+            {
+                var entry = $"{ProjectFormat.LayersFolder}{layer.Id:N}.png";
+                images[entry] = layer.Pixels.Clone();
+                return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry);
+            }).ToList();
+            var content = new RasterContent(raster.Width, raster.Height, layers);
+            return _ => Manifest(r: content);
+        }
+
+        Func<string?, ProjectManifest> CaptureVector(VectorDocument vector)
+        {
+            var content = new VectorContent(vector.Artboard, vector.Layers.Select(g => (VectorGroupEntry)ToEntry(g)).ToList());
+            return _ => Manifest(v: content);
+        }
+
+        Func<string?, ProjectManifest> CaptureVideo(VideoDocument video, Dictionary<string, string> files)
+        {
+            var media = video.Media.Select(m => (m.Id, m.Kind, m.Path, m.IsEmbedded)).ToList();
+            foreach (var item in media.Where(m => m.IsEmbedded))
+            {
+                files[EmbeddedEntryName(item.Id, item.Path)] = item.Path;
+            }
+
+            var tracks = video.Tracks.Select(t => new TrackEntry(
+                t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
+                t.Clips.Select(c => new ClipEntry(c.Id, c.MediaId, c.TimelineStart, c.SourceIn, c.Duration, c.Volume, c.FadeIn, c.FadeOut, c.LinkedClipId)).ToList())).ToList();
+            var settings = video.Settings;
+
+            return projectFolder => Manifest(video: new VideoContent(
+                settings,
+                media.Select(m => m.IsEmbedded
+                    ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path))
+                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : Path.GetRelativePath(projectFolder, m.Path), null)).ToList(),
+                tracks));
+        }
+    }
+
+    /// <summary>Writes atomically: a temporary file next to <paramref name="path"/> replaces it only when complete.</summary>
+    public async Task SaveAsync(ProjectSnapshot snapshot, string path, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        var fullPath = Path.GetFullPath(path);
+        var directory = Path.GetDirectoryName(fullPath)!;
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await Task.Run(
+                () =>
+                {
+                    using var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16);
+                    Write(snapshot, stream, directory, cancellationToken);
+                    stream.Flush(flushToDisk: true);
+                },
+                cancellationToken).ConfigureAwait(false);
+            File.Move(temporary, fullPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+            {
+                File.Delete(temporary);
+            }
+        }
+    }
+
+    /// <param name="projectFolder">Folder of the destination file, for relative media paths; null if unknown.</param>
+    public void Write(ProjectSnapshot snapshot, Stream destination, string? projectFolder, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        using var zip = new ZipArchive(destination, ZipArchiveMode.Create, leaveOpen: true);
+
+        var manifest = snapshot.BuildManifest(projectFolder) with { AppVersion = appVersion };
+        var manifestEntry = zip.CreateEntry(ProjectFormat.ManifestEntry, CompressionLevel.Optimal);
+        using (var stream = manifestEntry.Open())
+        {
+            JsonSerializer.Serialize(stream, manifest, ProjectJsonContext.Default.ProjectManifest);
+        }
+
+        foreach (var (name, pixels) in snapshot.LayerImages)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var png = codec.EncodePng(pixels);
+            using var stream = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
+            stream.Write(png);
+        }
+
+        foreach (var (name, sourcePath) in snapshot.EmbeddedFiles)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            zip.CreateEntryFromFile(sourcePath, name, CompressionLevel.Fastest);
+        }
+    }
+
+    /// <param name="embeddedMediaFolder">Where embedded recordings are extracted while the project is open.</param>
+    /// <exception cref="ProjectFormatException">The file is not a valid .lienzo project.</exception>
+    public Document Load(string path, string embeddedMediaFolder)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+        var document = Load(stream, Path.GetDirectoryName(Path.GetFullPath(path)), embeddedMediaFolder);
+        document.MarkSaved(Path.GetFullPath(path));
+        return document;
+    }
+
+    /// <exception cref="ProjectFormatException">The data is not a valid .lienzo project.</exception>
+    public Document Load(Stream source, string? projectFolder, string embeddedMediaFolder)
+    {
+        ZipArchive zip;
+        try
+        {
+            zip = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new ProjectFormatException(ProjectError.NotAProject, "not a zip archive", ex);
+        }
+
+        using (zip)
+        {
+            var manifest = ReadManifest(zip);
+            return manifest.Kind switch
+            {
+                DocumentKind.Raster => LoadRaster(zip, manifest),
+                DocumentKind.Vector => LoadVector(manifest),
+                DocumentKind.Video => LoadVideo(zip, manifest, projectFolder, embeddedMediaFolder),
+                _ => throw new ProjectFormatException(ProjectError.CorruptManifest, $"unknown kind {manifest.Kind}"),
+            };
+        }
+    }
+
+    private static ProjectManifest ReadManifest(ZipArchive zip)
+    {
+        var entry = zip.GetEntry(ProjectFormat.ManifestEntry)
+            ?? throw new ProjectFormatException(ProjectError.NotAProject, $"{ProjectFormat.ManifestEntry} missing");
+
+        byte[] json;
+        using (var stream = entry.Open())
+        using (var buffer = new MemoryStream())
+        {
+            stream.CopyTo(buffer);
+            json = buffer.ToArray();
+        }
+
+        try
+        {
+            var header = JsonSerializer.Deserialize(json, ProjectJsonContext.Default.ManifestHeader);
+            if (header?.Format != ProjectFormat.FormatName)
+            {
+                throw new ProjectFormatException(ProjectError.NotAProject, $"format is '{header?.Format}'");
+            }
+
+            if (header.FormatVersion > ProjectFormat.CurrentVersion)
+            {
+                throw new ProjectFormatException(
+                    ProjectError.UnsupportedVersion,
+                    $"file format version {header.FormatVersion}, this version of Lienzo reads up to {ProjectFormat.CurrentVersion}");
+            }
+
+            return JsonSerializer.Deserialize(json, ProjectJsonContext.Default.ProjectManifest)
+                ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "empty manifest");
+        }
+        catch (JsonException ex)
+        {
+            throw new ProjectFormatException(ProjectError.CorruptManifest, ex.Message, ex);
+        }
+    }
+
+    private RasterDocument LoadRaster(ZipArchive zip, ProjectManifest manifest)
+    {
+        var content = manifest.Raster ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "raster content missing");
+        var document = new RasterDocument(manifest.Title, content.Width, content.Height) { Id = manifest.Id };
+        foreach (var entry in content.Layers)
+        {
+            var pixels = DecodeLayer(zip, entry.Image);
+            document.Layers.Add(new RasterLayer(entry.Name, pixels)
+            {
+                Id = entry.Id,
+                IsVisible = entry.Visible,
+                IsLocked = entry.Locked,
+                Opacity = entry.Opacity,
+                BlendMode = entry.BlendMode,
+            });
+        }
+
+        return document;
+    }
+
+    private PixelBuffer DecodeLayer(ZipArchive zip, string entryName)
+    {
+        var entry = zip.GetEntry(entryName) ?? throw new ProjectFormatException(ProjectError.MissingResource, entryName);
+        using var stream = entry.Open();
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        try
+        {
+            return codec.DecodePng(buffer.ToArray());
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new ProjectFormatException(ProjectError.CorruptResource, entryName, ex);
+        }
+    }
+
+    private static VectorDocument LoadVector(ProjectManifest manifest)
+    {
+        var content = manifest.Vector ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "vector content missing");
+        var document = new VectorDocument(manifest.Title, content.Artboard) { Id = manifest.Id };
+        try
+        {
+            foreach (var layer in content.Layers)
+            {
+                document.Layers.Add((VectorGroup)FromEntry(layer));
+            }
+        }
+        catch (FormatException ex)
+        {
+            throw new ProjectFormatException(ProjectError.CorruptManifest, ex.Message, ex);
+        }
+
+        return document;
+    }
+
+    private static VideoDocument LoadVideo(ZipArchive zip, ProjectManifest manifest, string? projectFolder, string embeddedMediaFolder)
+    {
+        var content = manifest.Video ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "video content missing");
+        var document = new VideoDocument(manifest.Title, content.Settings) { Id = manifest.Id };
+
+        foreach (var media in content.Media)
+        {
+            document.Media.Add(media.Entry is { } entryName
+                ? new MediaReference(media.Kind, ExtractEmbedded(zip, entryName, embeddedMediaFolder), isEmbedded: true) { Id = media.Id }
+                : new MediaReference(media.Kind, ResolveExternalPath(media, projectFolder)) { Id = media.Id });
+        }
+
+        foreach (var trackEntry in content.Tracks)
+        {
+            var track = new Track(trackEntry.Kind, trackEntry.Name)
+            {
+                Id = trackEntry.Id,
+                IsMuted = trackEntry.Muted,
+                IsSolo = trackEntry.Solo,
+                Volume = trackEntry.Volume,
+            };
+            foreach (var c in trackEntry.Clips)
+            {
+                track.Clips.Add(new Clip(c.MediaId, c.TimelineStart, c.SourceIn, c.Duration)
+                {
+                    Id = c.Id,
+                    Volume = c.Volume,
+                    FadeIn = c.FadeIn,
+                    FadeOut = c.FadeOut,
+                    LinkedClipId = c.LinkedClipId,
+                });
+            }
+
+            document.Tracks.Add(track);
+        }
+
+        return document;
+    }
+
+    /// <summary>Prefers the absolute path; falls back to the relative one when the project and its media were moved together.</summary>
+    private static string ResolveExternalPath(MediaEntry media, string? projectFolder)
+    {
+        var absolute = media.Path ?? string.Empty;
+        if (File.Exists(absolute) || media.RelativePath is null || projectFolder is null)
+        {
+            return absolute;
+        }
+
+        var relative = Path.GetFullPath(Path.Combine(projectFolder, media.RelativePath));
+        return File.Exists(relative) ? relative : absolute;
+    }
+
+    private static string ExtractEmbedded(ZipArchive zip, string entryName, string folder)
+    {
+        var entry = zip.GetEntry(entryName) ?? throw new ProjectFormatException(ProjectError.MissingResource, entryName);
+        Directory.CreateDirectory(folder);
+        var destination = Path.Combine(folder, Path.GetFileName(entryName));
+        entry.ExtractToFile(destination, overwrite: true);
+        return destination;
+    }
+
+    private static string EmbeddedEntryName(Guid id, string sourcePath) =>
+        $"{ProjectFormat.MediaFolder}{id:N}{Path.GetExtension(sourcePath)}";
+
+    private static VectorNodeEntry ToEntry(VectorNode node) => node switch
+    {
+        VectorGroup g => new VectorGroupEntry(g.Id, g.Name, g.IsVisible, g.IsLocked, g.Opacity, g.Children.Select(ToEntry).ToList()),
+        VectorShape s => new VectorShapeEntry(s.Id, s.Name, s.IsVisible, s.IsLocked, s.Opacity, s.PathData, s.Fill?.ToHex(), s.Stroke?.ToHex(), s.StrokeWidth),
+        _ => throw new NotSupportedException(node.GetType().Name),
+    };
+
+    private static VectorNode FromEntry(VectorNodeEntry entry)
+    {
+        VectorNode node;
+        switch (entry)
+        {
+            case VectorGroupEntry g:
+                var group = new VectorGroup(g.Name) { Id = g.Id };
+                foreach (var child in g.Children)
+                {
+                    group.Children.Add(FromEntry(child));
+                }
+
+                node = group;
+                break;
+            case VectorShapeEntry s:
+                node = new VectorShape(s.Name, s.PathData)
+                {
+                    Id = s.Id,
+                    Fill = s.Fill is null ? null : RgbaColor.FromHex(s.Fill),
+                    Stroke = s.Stroke is null ? null : RgbaColor.FromHex(s.Stroke),
+                    StrokeWidth = s.StrokeWidth,
+                };
+                break;
+            default:
+                throw new ProjectFormatException(ProjectError.CorruptManifest, $"unknown vector node {entry.GetType().Name}");
+        }
+
+        node.IsVisible = entry.Visible;
+        node.IsLocked = entry.Locked;
+        node.Opacity = entry.Opacity;
+        return node;
+    }
+}

@@ -5,12 +5,24 @@
     <RootNamespace>Lienzo.App</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NeutralLanguage>es</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Startup and memory tuning, measured in docs/DECISIONS.md D-009. -->
+  <PropertyGroup>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredCompilation>true</TieredCompilation>
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Lienzo.Core\Lienzo.Core.csproj" />
     <ProjectReference Include="..\Lienzo.Imaging\Lienzo.Imaging.csproj" />
     <ProjectReference Include="..\Lienzo.Vector\Lienzo.Vector.csproj" />
     <ProjectReference Include="..\Lienzo.Media\Lienzo.Media.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lienzo.App.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />

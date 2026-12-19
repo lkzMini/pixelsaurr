@@ -1,0 +1,36 @@
+using Lienzo.App.ViewModels;
+using Lienzo.Core.Autosave;
+using Lienzo.Core.Documents;
+
+namespace Lienzo.App.Services;
+
+public enum SaveChangesChoice
+{
+    Save,
+    DontSave,
+    Cancel,
+}
+
+/// <summary>Everything the view models need from windows and pickers, so they can be tested without a UI.</summary>
+public interface IDialogService
+{
+    Task<IReadOnlyList<string>> PickFilesToOpenAsync();
+
+    Task<string?> PickSavePathAsync(string suggestedName);
+
+    Task<SaveChangesChoice> AskSaveChangesAsync(string documentTitle);
+
+    Task ShowMessageAsync(string title, string message);
+
+    Task<Document?> AskNewDocumentAsync(DocumentKind kind);
+
+    Task ShowSettingsAsync(SettingsViewModel settings);
+
+    Task ShowShortcutsAsync();
+
+    /// <summary>
+    /// Returns the documents the user chose to recover (the rest are discarded), or null if the dialog was
+    /// dismissed without a decision, in which case everything is kept for the next start.
+    /// </summary>
+    Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents);
+}

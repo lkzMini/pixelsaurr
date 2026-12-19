@@ -1,9 +1,444 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Lienzo.App.Services;
+using Lienzo.Core.Autosave;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Files;
+using Lienzo.Core.Projects;
+using Lienzo.Core.Settings;
 
 namespace Lienzo.App.ViewModels;
 
-public partial class MainWindowViewModel : ObservableObject
+public sealed partial class MainWindowViewModel : ObservableObject
 {
+    private readonly AppServices _services;
+    private readonly IDialogService _dialogs;
+
+    public MainWindowViewModel(AppServices services, IDialogService dialogs)
+    {
+        _services = services;
+        _dialogs = dialogs;
+        StartPage = new StartPageViewModel(this);
+        Tabs.Add(StartPage);
+        SelectedTab = StartPage;
+        Autosave = new AutosaveService(services, () => Documents.Select(d => d.Document));
+        RefreshRecentFiles();
+        services.SettingsChanged += (_, _) => ApplySettings();
+        Localizer.Instance.LanguageChanged += (_, _) => RefreshTexts();
+    }
+
+    /// <summary>Raised when the user asks to quit (menu or Ctrl+Q); the window runs the unsaved-changes check.</summary>
+    public event EventHandler? ExitRequested;
+
+    public ObservableCollection<TabViewModel> Tabs { get; } = [];
+
+    public StartPageViewModel StartPage { get; }
+
+    public AutosaveService Autosave { get; }
+
+    public IEnumerable<DocumentViewModel> Documents => Tabs.OfType<DocumentViewModel>();
+
+    public ObservableCollection<RecentFileViewModel> RecentFiles { get; } = [];
+
+    public bool HasRecentFiles => RecentFiles.Count > 0;
+
     [ObservableProperty]
-    public partial string Title { get; set; } = "Lienzo";
+    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(CloseTabCommand), nameof(UndoCommand), nameof(RedoCommand))]
+    public partial TabViewModel? SelectedTab { get; set; }
+
+    public DocumentViewModel? ActiveDocument => SelectedTab as DocumentViewModel;
+
+    public string WindowTitle => ActiveDocument is { } document ? $"{document.Header} — Lienzo" : "Lienzo";
+
+    public string UndoHeader => ActiveDocument?.Document.History.UndoDescription is { } key
+        ? Localizer.Instance.Format("Cmd_UndoWith", Localizer.Instance[key])
+        : Localizer.Instance["Cmd_Undo"];
+
+    public string RedoHeader => ActiveDocument?.Document.History.RedoDescription is { } key
+        ? Localizer.Instance.Format("Cmd_RedoWith", Localizer.Instance[key])
+        : Localizer.Instance["Cmd_Redo"];
+
+    public bool IsDarkTheme => _services.Settings.Theme == AppTheme.Dark;
+
+    public bool IsLightTheme => _services.Settings.Theme == AppTheme.Light;
+
+    public DocumentViewModel AddDocument(Document document, string? embeddedMediaDirectory = null)
+    {
+        document.History.SetLimits(_services.Settings.UndoMaxSteps, _services.Settings.UndoMaxBytes);
+        var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id));
+        document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
+        document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
+        Tabs.Add(viewModel);
+        SelectedTab = viewModel;
+        return viewModel;
+    }
+
+    public async Task OpenPathsAsync(IEnumerable<string> paths)
+    {
+        foreach (var path in paths)
+        {
+            await OpenPathAsync(path);
+        }
+    }
+
+    public async Task OpenPathAsync(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (Documents.FirstOrDefault(d => string.Equals(d.Document.FilePath, fullPath, StringComparison.Ordinal)) is { } open)
+        {
+            SelectedTab = open;
+            return;
+        }
+
+        var loc = Localizer.Instance;
+        var name = Path.GetFileName(fullPath);
+        switch (FileTypes.Classify(fullPath))
+        {
+            case FileCategory.Project:
+                await OpenProjectAsync(fullPath);
+                break;
+            case FileCategory.RasterImage:
+                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetRaster", name));
+                break;
+            case FileCategory.VectorImage:
+                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetVector", name));
+                break;
+            case FileCategory.Video or FileCategory.Audio:
+                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetMedia", name));
+                break;
+            default:
+                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_UnknownFormat", name));
+                break;
+        }
+    }
+
+    /// <summary>Saves <paramref name="document"/>; returns false if the user cancelled or saving failed.</summary>
+    public async Task<bool> SaveDocumentAsync(DocumentViewModel document, bool saveAs)
+    {
+        var model = document.Document;
+        var path = model.FilePath;
+        if (saveAs || path is null)
+        {
+            path = await _dialogs.PickSavePathAsync(model.Title + ProjectFormat.Extension);
+            if (path is null)
+            {
+                return false;
+            }
+
+            if (!path.EndsWith(ProjectFormat.Extension, StringComparison.OrdinalIgnoreCase))
+            {
+                path += ProjectFormat.Extension;
+            }
+
+            model.Title = Path.GetFileNameWithoutExtension(path);
+        }
+
+        var snapshot = ProjectSerializer.CreateSnapshot(model);
+        var savePoint = model.History.CaptureSavePoint();
+        document.IsSaving = true;
+        try
+        {
+            await _services.Serializer.SaveAsync(snapshot, path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Log.Error($"Saving {path}", ex);
+            await _dialogs.ShowMessageAsync(Localizer.Instance["Error_SaveTitle"], ErrorMessages.ForFile(ex, path));
+            return false;
+        }
+        finally
+        {
+            document.IsSaving = false;
+        }
+
+        model.MarkSaved(Path.GetFullPath(path), savePoint);
+        Autosave.Forget(model.Id);
+        RememberRecent(path);
+        return true;
+    }
+
+    /// <summary>Asks about every unsaved document. Returns false if the user cancelled.</summary>
+    public async Task<bool> ConfirmCloseAllAsync()
+    {
+        foreach (var document in Documents.Where(d => d.Document.IsDirty).ToList())
+        {
+            if (!await ConfirmCloseAsync(document))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Offers to recover documents left by a session that did not exit cleanly.</summary>
+    public async Task RecoverAsync()
+    {
+        IReadOnlyList<RecoverableDocument> found;
+        try
+        {
+            found = _services.Autosave.FindRecoverable();
+        }
+        catch (IOException ex)
+        {
+            Log.Error("Looking for autosaves", ex);
+            return;
+        }
+
+        if (found.Count == 0)
+        {
+            return;
+        }
+
+        var chosen = await _dialogs.AskRecoveryAsync(found);
+        if (chosen is null)
+        {
+            return;
+        }
+
+        var failed = new List<RecoverableDocument>();
+        foreach (var item in chosen)
+        {
+            try
+            {
+                var embedded = _services.EmbeddedMediaDirectory(item.Info.DocumentId);
+                await using var stream = File.OpenRead(item.ProjectFile);
+                var document = await Task.Run(() => _services.Serializer.Load(stream, Path.GetDirectoryName(item.Info.OriginalPath), embedded));
+                document.FilePath = item.Info.OriginalPath;
+                document.MarkDirty();
+                AddDocument(document, embedded);
+            }
+            catch (Exception ex) when (ex is IOException or ProjectFormatException or UnauthorizedAccessException)
+            {
+                Log.Error($"Recovering {item.ProjectFile}", ex);
+                failed.Add(item);
+                await _dialogs.ShowMessageAsync(Localizer.Instance["Error_OpenTitle"], ErrorMessages.ForFile(ex, item.ProjectFile));
+            }
+        }
+
+        foreach (var item in found.Except(failed))
+        {
+            AutosaveStore.Discard(item);
+        }
+    }
+
+    public async Task ShowStartupWarningsAsync()
+    {
+        if (_services.CorruptSettingsBackup is { } backup)
+        {
+            await _dialogs.ShowMessageAsync(Localizer.Instance["Warning_Title"], Localizer.Instance.Format("Warning_SettingsCorrupt", backup));
+        }
+    }
+
+    [RelayCommand]
+    private Task NewImage() => NewDocumentAsync(DocumentKind.Raster);
+
+    [RelayCommand]
+    private Task NewIllustration() => NewDocumentAsync(DocumentKind.Vector);
+
+    [RelayCommand]
+    private Task NewVideo() => NewDocumentAsync(DocumentKind.Video);
+
+    [RelayCommand]
+    private async Task Open() => await OpenPathsAsync(await _dialogs.PickFilesToOpenAsync());
+
+    [RelayCommand]
+    private Task OpenRecent(string path) => OpenPathAsync(path);
+
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private async Task Save()
+    {
+        if (ActiveDocument is { } document)
+        {
+            await SaveDocumentAsync(document, saveAs: false);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveDocument))]
+    private async Task SaveAs()
+    {
+        if (ActiveDocument is { } document)
+        {
+            await SaveDocumentAsync(document, saveAs: true);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCloseTab))]
+    private async Task CloseTab(TabViewModel? tab)
+    {
+        tab ??= SelectedTab;
+        if (tab is not DocumentViewModel document)
+        {
+            return;
+        }
+
+        if (document.Document.IsDirty && !await ConfirmCloseAsync(document))
+        {
+            return;
+        }
+
+        var index = Tabs.IndexOf(document);
+        Tabs.Remove(document);
+        Autosave.Forget(document.Document.Id);
+        document.Document.History.Clear();
+        DeleteEmbeddedMedia(document);
+        if (ReferenceEquals(SelectedTab, document) || SelectedTab is null)
+        {
+            SelectedTab = Tabs[Math.Min(index, Tabs.Count - 1)];
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo() => ActiveDocument?.Document.History.Undo();
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo() => ActiveDocument?.Document.History.Redo();
+
+    [RelayCommand]
+    private void NextTab() => SelectedTab = Tabs[(Tabs.IndexOf(SelectedTab!) + 1) % Tabs.Count];
+
+    [RelayCommand]
+    private void PreviousTab() => SelectedTab = Tabs[(Tabs.IndexOf(SelectedTab!) - 1 + Tabs.Count) % Tabs.Count];
+
+    [RelayCommand]
+    private void ShowStartPage() => SelectedTab = StartPage;
+
+    [RelayCommand]
+    private Task ShowSettings() => _dialogs.ShowSettingsAsync(new SettingsViewModel(_services));
+
+    [RelayCommand]
+    private Task ShowShortcuts() => _dialogs.ShowShortcutsAsync();
+
+    [RelayCommand]
+    private void SetTheme(string theme)
+    {
+        var settings = _services.Settings.Clone();
+        settings.Theme = Enum.Parse<AppTheme>(theme);
+        _services.UpdateSettings(settings);
+    }
+
+    [RelayCommand]
+    private void Exit() => ExitRequested?.Invoke(this, EventArgs.Empty);
+
+    private bool HasActiveDocument() => ActiveDocument is not null;
+
+    private bool CanCloseTab(TabViewModel? tab) => (tab ?? SelectedTab) is DocumentViewModel;
+
+    private bool CanUndo() => ActiveDocument?.Document.History.CanUndo == true;
+
+    private bool CanRedo() => ActiveDocument?.Document.History.CanRedo == true;
+
+    private async Task NewDocumentAsync(DocumentKind kind)
+    {
+        if (await _dialogs.AskNewDocumentAsync(kind) is { } document)
+        {
+            AddDocument(document);
+        }
+    }
+
+    private async Task OpenProjectAsync(string path)
+    {
+        var embedded = _services.EmbeddedMediaDirectory(Guid.NewGuid());
+        try
+        {
+            var document = await Task.Run(() => _services.Serializer.Load(path, embedded));
+            AddDocument(document, embedded);
+            RememberRecent(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ProjectFormatException)
+        {
+            Log.Error($"Opening {path}", ex);
+            await _dialogs.ShowMessageAsync(Localizer.Instance["Error_OpenTitle"], ErrorMessages.ForFile(ex, path));
+        }
+    }
+
+    private async Task<bool> ConfirmCloseAsync(DocumentViewModel document)
+    {
+        SelectedTab = document;
+        return await _dialogs.AskSaveChangesAsync(document.Document.Title) switch
+        {
+            SaveChangesChoice.Save => await SaveDocumentAsync(document, saveAs: false),
+            SaveChangesChoice.DontSave => true,
+            _ => false,
+        };
+    }
+
+    private void OnDocumentChanged(DocumentViewModel document)
+    {
+        if (!ReferenceEquals(document, SelectedTab))
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(UndoHeader));
+        OnPropertyChanged(nameof(RedoHeader));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        SaveCommand.NotifyCanExecuteChanged();
+        SaveAsCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RememberRecent(string path)
+    {
+        _services.Settings.AddRecentFile(path);
+        _services.SaveSettings();
+        RefreshRecentFiles();
+    }
+
+    private void RefreshRecentFiles()
+    {
+        RecentFiles.Clear();
+        foreach (var path in _services.Settings.RecentFiles)
+        {
+            RecentFiles.Add(new RecentFileViewModel(path));
+        }
+
+        OnPropertyChanged(nameof(HasRecentFiles));
+    }
+
+    private void ApplySettings()
+    {
+        var settings = _services.Settings;
+        Localizer.Instance.SetLanguage(settings.Language);
+        ThemeService.Apply(settings.Theme);
+        foreach (var document in Documents)
+        {
+            document.Document.History.SetLimits(settings.UndoMaxSteps, settings.UndoMaxBytes);
+        }
+
+        Autosave.Start(settings.AutosaveIntervalSeconds);
+        RefreshRecentFiles();
+        OnPropertyChanged(nameof(IsDarkTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+    }
+
+    private void RefreshTexts()
+    {
+        foreach (var tab in Tabs)
+        {
+            tab.RefreshTexts();
+        }
+
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(UndoHeader));
+        OnPropertyChanged(nameof(RedoHeader));
+    }
+
+    private static void DeleteEmbeddedMedia(DocumentViewModel document)
+    {
+        try
+        {
+            if (Directory.Exists(document.EmbeddedMediaDirectory))
+            {
+                Directory.Delete(document.EmbeddedMediaDirectory, recursive: true);
+            }
+        }
+        catch (IOException ex)
+        {
+            Log.Error("Deleting extracted media", ex);
+        }
+    }
 }

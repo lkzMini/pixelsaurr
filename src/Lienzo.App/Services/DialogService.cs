@@ -1,0 +1,103 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using Lienzo.App.ViewModels;
+using Lienzo.App.Views;
+using Lienzo.Core.Autosave;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Files;
+using Lienzo.Core.Projects;
+
+namespace Lienzo.App.Services;
+
+public sealed class DialogService(Window owner) : IDialogService
+{
+    public async Task<IReadOnlyList<string>> PickFilesToOpenAsync()
+    {
+        var loc = Localizer.Instance;
+        static IEnumerable<string> Patterns(IEnumerable<string> extensions) => extensions.Select(e => "*" + e);
+        var lienzo = new[] { ProjectFormat.Extension };
+        var images = FileTypes.RasterExtensions.Concat(FileTypes.VectorExtensions).ToList();
+        var media = FileTypes.VideoExtensions.Concat(FileTypes.AudioExtensions).ToList();
+
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = loc["Cmd_Open"].TrimEnd('…'),
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(loc["FileType_Supported"]) { Patterns = [.. Patterns(lienzo.Concat(images).Concat(media))] },
+                new FilePickerFileType(loc["FileType_Lienzo"]) { Patterns = [.. Patterns(lienzo)] },
+                new FilePickerFileType(loc["FileType_Images"]) { Patterns = [.. Patterns(images)] },
+                new FilePickerFileType(loc["FileType_Media"]) { Patterns = [.. Patterns(media)] },
+            ],
+        });
+
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    public async Task<string?> PickSavePathAsync(string suggestedName)
+    {
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Localizer.Instance["Cmd_SaveAs"].TrimEnd('…'),
+            SuggestedFileName = suggestedName,
+            DefaultExtension = ProjectFormat.Extension.TrimStart('.'),
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(Localizer.Instance["FileType_Lienzo"]) { Patterns = ["*" + ProjectFormat.Extension] }],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<SaveChangesChoice> AskSaveChangesAsync(string documentTitle)
+    {
+        var loc = Localizer.Instance;
+        var result = await MessageWindow.ShowAsync(
+            owner,
+            loc["Dialog_SaveChangesTitle"],
+            loc.Format("Dialog_SaveChangesMessage", documentTitle),
+            [(loc["Dialog_Save"], SaveChangesChoice.Save, true), (loc["Dialog_DontSave"], SaveChangesChoice.DontSave, false), (loc["Common_Cancel"], SaveChangesChoice.Cancel, false)],
+            SaveChangesChoice.Cancel);
+        return result;
+    }
+
+    public Task ShowMessageAsync(string title, string message) => MessageWindow.ShowAsync(owner, title, message);
+
+    public async Task<Document?> AskNewDocumentAsync(DocumentKind kind)
+    {
+        var viewModel = new NewDocumentViewModel(kind);
+        var window = new NewDocumentWindow { DataContext = viewModel };
+        Document? result = null;
+        viewModel.CloseRequested += (_, document) =>
+        {
+            result = document;
+            window.Close();
+        };
+        await window.ShowDialog(owner);
+        return result;
+    }
+
+    public async Task ShowSettingsAsync(SettingsViewModel settings)
+    {
+        var window = new SettingsWindow { DataContext = settings };
+        settings.CloseRequested += (_, _) => window.Close();
+        var loading = settings.LoadAudioDevicesAsync();
+        await window.ShowDialog(owner);
+        await loading;
+    }
+
+    public Task ShowShortcutsAsync() => new ShortcutsWindow { DataContext = new ShortcutsViewModel() }.ShowDialog(owner);
+
+    public async Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents)
+    {
+        var viewModel = new RecoveryViewModel(documents);
+        var window = new RecoveryWindow { DataContext = viewModel };
+        IReadOnlyList<RecoverableDocument>? result = null;
+        viewModel.CloseRequested += (_, chosen) =>
+        {
+            result = chosen;
+            window.Close();
+        };
+        await window.ShowDialog(owner);
+        return result;
+    }
+}

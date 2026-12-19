@@ -6,7 +6,7 @@ Una sola aplicación de escritorio, nativa y rápida, que cubre lo que el usuari
 
 - Desarrollador: Mini. Los reportes, la documentación y los mensajes para él van en **español**. El código, los identificadores y los commits van en **inglés**.
 - Plataformas, en orden de prioridad: **Linux Mint 22 (base Ubuntu 24.04, Cinnamon/X11)** → Fedora KDE (Wayland) → Windows 11. El mismo código tiene que compilar y correr en las tres.
-- Hardware de referencia (el mínimo donde tiene que andar fluido): notebook Lenovo V330-15IKB, Intel Core de 8.ª gen, gráficos integrados Intel UHD 620, 12 GB de RAM.
+- Hardware de referencia (el mínimo donde tiene que andar fluido): notebook Lenovo V330-15IKB, Intel Core i5-8250U, gráficos integrados Intel UHD 620, 12 GB de RAM, Linux Mint 22.3 (X11).
 - Filosofía: nativo y liviano. **Prohibido** Electron, Chromium, CEF, WebView, Tauri o cualquier UI web.
 
 ## Stack (fijado; cambiar solo con justificación en docs/DECISIONS.md)
