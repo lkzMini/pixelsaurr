@@ -509,4 +509,19 @@ Detalle: {1}</value></data>
   <data name="Key_VideoStep" xml:space="preserve"><value>Cuadro a cuadro</value></data>
   <data name="Key_VideoStep10" xml:space="preserve"><value>Diez cuadros</value></data>
   <data name="Key_VideoHomeEnd" xml:space="preserve"><value>Ir al inicio / al final</value></data>
+  <data name="Cmd_SplitClip" xml:space="preserve"><value>Dividir clip</value></data>
+  <data name="Cmd_MoveClips" xml:space="preserve"><value>Mover clips</value></data>
+  <data name="Cmd_TrimClip" xml:space="preserve"><value>Recortar clip</value></data>
+  <data name="Cmd_DeleteClips" xml:space="preserve"><value>Borrar clips</value></data>
+  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
+  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
+  <data name="Timeline_NothingToSplit" xml:space="preserve"><value>No hay ningún clip bajo el cabezal para dividir.</value></data>
+  <data name="Timeline_NoLinkedAudio" xml:space="preserve"><value>Elegí un clip de video con audio vinculado.</value></data>
+  <data name="Timeline_ZoomIn" xml:space="preserve"><value>Acercar</value></data>
+  <data name="Timeline_ZoomOut" xml:space="preserve"><value>Alejar</value></data>
+  <data name="Timeline_Fit" xml:space="preserve"><value>Ajustar</value></data>
+  <data name="Timeline_Split" xml:space="preserve"><value>Dividir (S)</value></data>
+  <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
+  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar hueco</value></data>
+  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
 </root>

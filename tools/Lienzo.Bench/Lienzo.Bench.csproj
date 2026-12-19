@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Lienzo.Imaging\Lienzo.Imaging.csproj" />
     <ProjectReference Include="..\..\src\Lienzo.Vector\Lienzo.Vector.csproj" />
+    <ProjectReference Include="..\..\src\Lienzo.Media\Lienzo.Media.csproj" />
   </ItemGroup>
 </Project>

@@ -509,4 +509,19 @@ Detail: {1}</value></data>
   <data name="Key_VideoStep" xml:space="preserve"><value>Step one frame</value></data>
   <data name="Key_VideoStep10" xml:space="preserve"><value>Step ten frames</value></data>
   <data name="Key_VideoHomeEnd" xml:space="preserve"><value>Go to start / end</value></data>
+  <data name="Cmd_SplitClip" xml:space="preserve"><value>Split clip</value></data>
+  <data name="Cmd_MoveClips" xml:space="preserve"><value>Move clips</value></data>
+  <data name="Cmd_TrimClip" xml:space="preserve"><value>Trim clip</value></data>
+  <data name="Cmd_DeleteClips" xml:space="preserve"><value>Delete clips</value></data>
+  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Ripple delete</value></data>
+  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Detach audio</value></data>
+  <data name="Timeline_NothingToSplit" xml:space="preserve"><value>There is no clip under the playhead to split.</value></data>
+  <data name="Timeline_NoLinkedAudio" xml:space="preserve"><value>Select a video clip with linked audio.</value></data>
+  <data name="Timeline_ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Timeline_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Timeline_Fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="Timeline_Split" xml:space="preserve"><value>Split (S)</value></data>
+  <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Ripple delete</value></data>
+  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Detach audio</value></data>
 </root>

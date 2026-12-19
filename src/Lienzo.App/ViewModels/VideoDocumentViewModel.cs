@@ -276,6 +276,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
             Playhead = end;
         }
 
+        PruneSelection();
         OnPropertyChanged(nameof(TimecodeText));
         TimelineChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -520,6 +521,20 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
                 break;
             case Key.Left:
                 Step(e.KeyModifiers == KeyModifiers.Shift ? -10 : -1);
+                break;
+            case Key.S when e.KeyModifiers == KeyModifiers.None:
+                SplitAtPlayhead();
+                break;
+            case Key.Delete or Key.Back:
+                if (e.KeyModifiers == KeyModifiers.Shift)
+                {
+                    RippleDeleteSelected();
+                }
+                else
+                {
+                    DeleteSelected();
+                }
+
                 break;
             case Key.Home:
                 GoToStart();

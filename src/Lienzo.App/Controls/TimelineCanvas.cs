@@ -3,6 +3,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Lienzo.Media.Library;
 using Lienzo.App.ViewModels;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
@@ -16,6 +18,7 @@ public sealed class TimelineCanvas : Control
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 42;
+    private const double ThumbnailTop = 17;
 
     public static readonly StyledProperty<VideoDocumentViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<TimelineCanvas, VideoDocumentViewModel?>(nameof(ViewModel));
@@ -32,9 +35,28 @@ public sealed class TimelineCanvas : Control
     private static readonly IBrush DimText = new SolidColorBrush(Color.FromRgb(150, 150, 160));
     private static readonly IBrush PlayheadBrush = new SolidColorBrush(Color.FromRgb(240, 80, 70));
     private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromRgb(70, 70, 78)), 1);
+    private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
     private static readonly Typeface Face = new(FontFamily.Default);
 
-    private bool _scrubbing;
+    private const double EdgeGrab = 7;
+    private const double DragThreshold = 4;
+
+    private enum Drag
+    {
+        None,
+        Scrub,
+        Move,
+        Trim,
+    }
+
+    private readonly Dictionary<string, Bitmap> _images = [];
+    private Drag _drag;
+    private Point _pressPoint;
+    private Guid _pressedClip;
+    private bool _pressedWasSelected;
+    private bool _pressedAdditive;
+    private TrimEdge _trimEdge;
+    private (TimelineEdit Edit, MediaTime Applied)? _plan;
 
     static TimelineCanvas()
     {
@@ -103,21 +125,34 @@ public sealed class TimelineCanvas : Control
     {
         base.OnDetachedFromVisualTree(e);
         ViewModel = null;
+        foreach (var image in _images.Values)
+        {
+            image.Dispose();
+        }
+
+        _images.Clear();
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        if (ViewModel is { } viewModel && viewModel.Viewport is { } viewport && !_fitted && e.NewSize.Width > HeaderWidth + 50)
+        if (ViewModel is { } viewModel)
         {
-            _fitted = true;
-            viewport.Fit(viewModel.Project.Duration, TrackAreaWidth);
+            viewModel.TimelineWidth = TrackAreaWidth;
+            if (!_fitted && e.NewSize.Width > HeaderWidth + 50)
+            {
+                _fitted = true;
+                viewModel.Viewport.Fit(viewModel.Project.Duration, TrackAreaWidth);
+            }
         }
     }
 
     private bool _fitted;
 
     private void OnModelChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    private System.Collections.Immutable.ImmutableArray<Clip> ClipsToShow(Track track) =>
+        _plan?.Edit.Changes.FirstOrDefault(c => c.Track == track)?.After ?? track.Clips;
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -155,7 +190,7 @@ public sealed class TimelineCanvas : Control
             DrawRuler(context, viewModel, area);
             foreach (var row in rows)
             {
-                foreach (var clip in row.Track.Clips)
+                foreach (var clip in ClipsToShow(row.Track))
                 {
                     var x0 = HeaderWidth + viewport.ToX(clip.Start);
                     var x1 = HeaderWidth + viewport.ToX(clip.End);
@@ -221,19 +256,50 @@ public sealed class TimelineCanvas : Control
         return step < 1 ? text + "." + (int)Math.Round(fraction * 100) : text;
     }
 
-    private static void DrawClip(DrawingContext context, VideoDocumentViewModel viewModel, Row row, Clip clip, double x0, double x1)
+    private void DrawClip(DrawingContext context, VideoDocumentViewModel viewModel, Row row, Clip clip, double x0, double x1)
     {
         var media = viewModel.Project.FindMedia(clip.MediaId);
         var brush = media is null || !media.Exists
             ? MissingClip
             : media.Kind == MediaKind.Image ? StillClip : row.Track.Kind == TrackKind.Audio ? AudioClip : VideoClip;
         var rect = new Rect(x0, row.Top + 1, Math.Max(2, x1 - x0), row.Height - 2);
-        context.DrawRectangle(brush, new Pen(new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)), 1), rect, 3, 3);
+        var selected = viewModel.SelectedClips.Contains(clip.Id);
+        var dragged = _plan is not null && _drag == Drag.Move && _plan.Value.Edit.ResultingClipIds.Contains(clip.Id);
+        context.DrawRectangle(brush, selected ? SelectedPen : new Pen(new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)), 1), rect, 3, 3);
+        if (media is { Kind: MediaKind.Video } && row.Track.Kind == TrackKind.Video && media.Exists && viewModel.FilmstripOf(media) is { } strip)
+        {
+            DrawThumbnails(context, viewModel, clip, rect, strip);
+        }
+
+        if (dragged)
+        {
+            context.DrawRectangle(new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), null, rect, 3, 3);
+        }
+
         if (rect.Width > 24)
         {
             using (context.PushClip(rect.Deflate(2)))
             {
                 DrawText(context, media?.Name ?? "?", new Point(rect.X + 5, rect.Y + 3), 11.5, TextBrush, rect.Width - 8);
+            }
+        }
+    }
+
+    private void DrawThumbnails(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, Filmstrip strip)
+    {
+        var image = ImageOf(strip);
+        var tileHeight = rect.Height - ThumbnailTop - 2;
+        var tileWidth = Math.Max(8, strip.TileWidth * tileHeight / strip.TileHeight);
+        var visible = new Rect(Math.Max(rect.Left, HeaderWidth), rect.Top, rect.Right - Math.Max(rect.Left, HeaderWidth), rect.Height);
+        using (context.PushClip(new Rect(rect.X + 1, rect.Y + ThumbnailTop, rect.Width - 2, tileHeight)))
+        {
+            var first = Math.Floor((visible.Left - rect.Left) / tileWidth);
+            for (var x = rect.Left + first * tileWidth; x < visible.Right && x < rect.Right; x += tileWidth)
+            {
+                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + tileWidth / 2 - rect.Left);
+                var tile = strip.TileAt(sourceTime);
+                context.DrawImage(image, new Rect(tile * strip.TileWidth, 0, strip.TileWidth, strip.TileHeight),
+                    new Rect(x, rect.Y + ThumbnailTop, tileWidth, tileHeight));
             }
         }
     }
@@ -249,6 +315,47 @@ public sealed class TimelineCanvas : Control
         context.DrawText(formatted, origin);
     }
 
+    private Bitmap ImageOf(Filmstrip strip)
+    {
+        if (!_images.TryGetValue(strip.Path, out var image))
+        {
+            image = new Bitmap(strip.Path);
+            _images[strip.Path] = image;
+        }
+
+        return image;
+    }
+
+    private (Row Row, Clip Clip)? ClipAt(Point point)
+    {
+        if (ViewModel is not { } viewModel)
+        {
+            return null;
+        }
+
+        foreach (var row in Rows())
+        {
+            if (point.Y < row.Top || point.Y > row.Top + row.Height)
+            {
+                continue;
+            }
+
+            foreach (var clip in row.Track.Clips)
+            {
+                var x0 = HeaderWidth + viewModel.Viewport.ToX(clip.Start);
+                var x1 = HeaderWidth + viewModel.Viewport.ToX(clip.End);
+                if (point.X >= x0 - 2 && point.X <= x1 + 2)
+                {
+                    return (row, clip);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private Row? RowAt(double y) => Rows().Where(r => y >= r.Top && y <= r.Top + r.Height + 2).Select(r => (Row?)r).FirstOrDefault();
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -259,13 +366,56 @@ public sealed class TimelineCanvas : Control
         }
 
         var point = e.GetPosition(this);
-        if (point.X >= HeaderWidth)
+        if (point.X < HeaderWidth)
         {
-            _scrubbing = true;
-            e.Pointer.Capture(this);
-            viewModel.SeekTo(viewModel.Viewport.ToTime(point.X - HeaderWidth));
-            e.Handled = true;
+            return;
         }
+
+        e.Pointer.Capture(this);
+        e.Handled = true;
+        _pressPoint = point;
+        if (point.Y > RulerHeight && ClipAt(point) is { } hit)
+        {
+            _pressedClip = hit.Clip.Id;
+            _pressedAdditive = (e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Control)) != 0;
+            _pressedWasSelected = viewModel.SelectedClips.Contains(hit.Clip.Id);
+            var x0 = HeaderWidth + viewModel.Viewport.ToX(hit.Clip.Start);
+            var x1 = HeaderWidth + viewModel.Viewport.ToX(hit.Clip.End);
+            if (!_pressedAdditive && !_pressedWasSelected)
+            {
+                viewModel.SelectClip(hit.Clip.Id, additive: false);
+            }
+            else if (_pressedAdditive)
+            {
+                viewModel.SelectClip(hit.Clip.Id, additive: true);
+            }
+
+            if (!_pressedAdditive && point.X - x0 <= EdgeGrab && x1 - x0 > EdgeGrab * 3)
+            {
+                _drag = Drag.Trim;
+                _trimEdge = TrimEdge.Start;
+            }
+            else if (!_pressedAdditive && x1 - point.X <= EdgeGrab && x1 - x0 > EdgeGrab * 3)
+            {
+                _drag = Drag.Trim;
+                _trimEdge = TrimEdge.End;
+            }
+            else
+            {
+                _drag = Drag.Move;
+            }
+
+            return;
+        }
+
+        _drag = Drag.Scrub;
+        _pressedClip = Guid.Empty;
+        if (point.Y > RulerHeight)
+        {
+            viewModel.ClearSelection();
+        }
+
+        viewModel.SeekTo(viewModel.Viewport.ToTime(point.X - HeaderWidth));
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -277,18 +427,62 @@ public sealed class TimelineCanvas : Control
         }
 
         var point = e.GetPosition(this);
-        if (_scrubbing)
+        switch (_drag)
         {
-            viewModel.SeekTo(viewModel.Viewport.ToTime(point.X - HeaderWidth));
-            EdgeScroll(viewModel, point.X);
+            case Drag.Scrub:
+                viewModel.SeekTo(viewModel.Viewport.ToTime(point.X - HeaderWidth));
+                EdgeScroll(viewModel, point.X);
+                break;
+            case Drag.Move when Math.Abs(point.X - _pressPoint.X) + Math.Abs(point.Y - _pressPoint.Y) >= DragThreshold || _plan is not null:
+                var rawDelta = viewModel.Viewport.SpanOf(point.X - _pressPoint.X);
+                var target = RowAt(point.Y) is { } row && viewModel.Project.FindClip(_pressedClip) is { } from && from.Track.Kind == row.Track.Kind ? row.Track : null;
+                _plan = viewModel.PlanMove(rawDelta, _pressedClip, target);
+                EdgeScroll(viewModel, point.X);
+                InvalidateVisual();
+                break;
+            case Drag.Trim:
+                var edgeTime = viewModel.Viewport.ToTime(point.X - HeaderWidth);
+                var edit = viewModel.PlanTrim(_pressedClip, _trimEdge, edgeTime);
+                _plan = (edit, MediaTime.Zero);
+                InvalidateVisual();
+                break;
+            default:
+                Cursor = CursorAt(point);
+                break;
         }
+    }
+
+    private Cursor? CursorAt(Point point)
+    {
+        if (ViewModel is not { } viewModel || point.Y <= RulerHeight || ClipAt(point) is not { } hit)
+        {
+            return null;
+        }
+
+        var x0 = HeaderWidth + viewModel.Viewport.ToX(hit.Clip.Start);
+        var x1 = HeaderWidth + viewModel.Viewport.ToX(hit.Clip.End);
+        return point.X - x0 <= EdgeGrab || x1 - point.X <= EdgeGrab ? new Cursor(StandardCursorType.SizeWestEast) : new Cursor(StandardCursorType.Hand);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        _scrubbing = false;
         e.Pointer.Capture(null);
+        if (ViewModel is { } viewModel)
+        {
+            if (_plan is { } plan)
+            {
+                viewModel.ApplyEdit(plan.Edit, _drag == Drag.Trim ? "Cmd_TrimClip" : "Cmd_MoveClips");
+            }
+            else if (_drag == Drag.Move && _pressedWasSelected && !_pressedAdditive)
+            {
+                viewModel.ClearSelectionExcept(_pressedClip);
+            }
+        }
+
+        _plan = null;
+        _drag = Drag.None;
+        InvalidateVisual();
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)

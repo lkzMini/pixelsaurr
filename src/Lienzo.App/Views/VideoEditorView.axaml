@@ -81,10 +81,22 @@
     </DockPanel>
 
     <!-- Timeline toolbar -->
-    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,8,10,6">
+    <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,8,10,2">
+      <WrapPanel.Styles>
+        <Style Selector="Button"><Setter Property="Margin" Value="0,0,6,6" /></Style>
+      </WrapPanel.Styles>
       <Button Content="{l:Tr Doc_AddVideoTrack}" Command="{Binding AddVideoTrackCommand}" />
       <Button Content="{l:Tr Doc_AddAudioTrack}" Command="{Binding AddAudioTrackCommand}" />
-    </StackPanel>
+      <Border Width="1" Background="#555" Margin="4,2" />
+      <Button Content="{l:Tr Timeline_Split}" Command="{Binding SplitAtPlayheadCommand}" />
+      <Button Content="{l:Tr Timeline_Delete}" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" />
+      <Button Content="{l:Tr Timeline_RippleDelete}" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" />
+      <Button Content="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" IsEnabled="{Binding HasSelection}" />
+      <Border Width="1" Background="#555" Margin="4,2" />
+      <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{l:Tr Timeline_ZoomOut}" />
+      <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{l:Tr Timeline_ZoomIn}" />
+      <Button Content="{l:Tr Timeline_Fit}" Command="{Binding FitTimelineCommand}" />
+    </WrapPanel>
 
     <c:TimelineCanvas Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ViewModel="{Binding}" ClipToBounds="True" />
   </Grid>

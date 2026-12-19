@@ -270,4 +270,175 @@ public sealed class VideoDocumentViewModelTests : IDisposable
 
         Assert.Equal(4, _services.Settings.PreviewResolutionDivisor);
     }
+
+    private static MediaTime Seconds(double value) => MediaTime.FromSeconds(value);
+
+    [Fact]
+    public async Task Split_at_the_playhead_cuts_video_and_linked_audio_and_undo_restores_them()
+    {
+        var viewModel = await OpenClip();
+        viewModel.SeekTo(Seconds(1));
+
+        viewModel.SplitAtPlayheadCommand.Execute(null);
+
+        var video = viewModel.Project.Tracks[0].Clips;
+        var audio = viewModel.Project.Tracks[1].Clips;
+        Assert.Equal(2, video.Length);
+        Assert.Equal(2, audio.Length);
+        Assert.Equal(Seconds(1), video[0].Duration);
+        Assert.Equal(Seconds(1), video[1].Start);
+        Assert.Equal(Seconds(1), video[1].SourceIn);
+        Assert.Equal(video[0].End, video[1].Start);
+
+        viewModel.Document.History.Undo();
+
+        Assert.Single(viewModel.Project.Tracks[0].Clips);
+        Assert.Single(viewModel.Project.Tracks[1].Clips);
+    }
+
+    [Fact]
+    public async Task Repeated_splits_land_exactly_on_frames_and_keep_the_total_duration()
+    {
+        var viewModel = await OpenClip();
+        var total = viewModel.Project.Duration;
+        for (var frame = 3; frame < 45; frame += 4)
+        {
+            viewModel.SeekTo(viewModel.Rate.FrameToTime(frame));
+            viewModel.SplitAtPlayheadCommand.Execute(null);
+        }
+
+        var clips = viewModel.Project.Tracks[0].Clips;
+        Assert.True(clips.Length > 10);
+        Assert.All(clips, c => Assert.Equal(0, c.Start.Ticks % viewModel.Rate.FrameDuration.Ticks));
+        Assert.Equal(total, clips.Sum(c => c.Duration.Ticks) is var sum ? new MediaTime(sum) : default);
+        for (var i = 1; i < clips.Length; i++)
+        {
+            Assert.Equal(clips[i - 1].End, clips[i].Start);
+            Assert.Equal(clips[i - 1].SourceOut, clips[i].SourceIn);
+        }
+    }
+
+    [Fact]
+    public async Task Split_with_nothing_under_the_playhead_explains_it()
+    {
+        var viewModel = await OpenClip();
+        viewModel.SeekTo(Seconds(0));
+        viewModel.SplitAtPlayheadCommand.Execute(null);
+        Assert.Single(viewModel.Project.Tracks[0].Clips);
+        Assert.NotEmpty(viewModel.StatusMessage);
+    }
+
+    [Fact]
+    public async Task Delete_removes_the_linked_pair_and_ripple_delete_closes_the_gap()
+    {
+        var viewModel = await OpenClip();
+        viewModel.SeekTo(Seconds(1));
+        viewModel.SplitAtPlayheadCommand.Execute(null);
+        var first = viewModel.Project.Tracks[0].Clips[0];
+        viewModel.SelectClip(first.Id, additive: false);
+
+        viewModel.RippleDeleteSelectedCommand.Execute(null);
+
+        var video = Assert.Single(viewModel.Project.Tracks[0].Clips);
+        Assert.Equal(MediaTime.Zero, video.Start);
+        var audio = Assert.Single(viewModel.Project.Tracks[1].Clips);
+        Assert.Equal(MediaTime.Zero, audio.Start);
+        Assert.False(viewModel.HasSelection);
+
+        viewModel.Document.History.Undo();
+        Assert.Equal(2, viewModel.Project.Tracks[0].Clips.Length);
+
+        viewModel.SelectClip(first.Id, additive: false);
+        viewModel.DeleteSelectedCommand.Execute(null);
+        Assert.Equal(Seconds(1), Assert.Single(viewModel.Project.Tracks[0].Clips).Start);
+    }
+
+    [Fact]
+    public async Task Separate_audio_lets_the_video_be_deleted_without_the_audio()
+    {
+        var viewModel = await OpenClip();
+        var video = viewModel.Project.Tracks[0].Clips[0];
+        viewModel.SelectClip(video.Id, additive: false);
+
+        viewModel.SeparateAudioCommand.Execute(null);
+        viewModel.DeleteSelectedCommand.Execute(null);
+
+        Assert.Empty(viewModel.Project.Tracks[0].Clips);
+        var audio = Assert.Single(viewModel.Project.Tracks[1].Clips);
+        Assert.Null(audio.LinkedClipId);
+    }
+
+    [Fact]
+    public async Task Moving_snaps_to_the_playhead_and_to_neighbor_edges_and_never_overlaps()
+    {
+        var viewModel = await OpenClip();
+        viewModel.SeekTo(Seconds(1));
+        viewModel.SplitAtPlayheadCommand.Execute(null);
+        var second = viewModel.Project.Tracks[0].Clips[1];
+        viewModel.SelectClip(second.Id, additive: false);
+
+        var (edit, applied) = viewModel.PlanMove(Seconds(-0.45), second.Id, null);
+        Assert.True(edit.IsEmpty || applied.Ticks >= 0);
+        Assert.Equal(MediaTime.Zero, applied);
+
+        viewModel.SeekTo(Seconds(1.5));
+        var (rightEdit, rightApplied) = viewModel.PlanMove(Seconds(0.54), second.Id, null);
+        Assert.Equal(viewModel.Playhead - second.Start, rightApplied);
+        viewModel.ApplyEdit(rightEdit, "Cmd_MoveClips");
+        Assert.Equal(viewModel.Playhead, viewModel.Project.Tracks[0].Clips[1].Start);
+        Assert.Equal(viewModel.Playhead, viewModel.Project.Tracks[1].Clips[1].Start);
+    }
+
+    [Fact]
+    public async Task Trimming_snaps_and_stays_inside_the_source()
+    {
+        var viewModel = await OpenClip();
+        var clip = viewModel.Project.Tracks[0].Clips[0];
+        viewModel.SeekTo(Seconds(1));
+
+        viewModel.ApplyEdit(viewModel.PlanTrim(clip.Id, TrimEdge.End, Seconds(1.03)), "Cmd_TrimClip");
+        var trimmed = viewModel.Project.Tracks[0].Clips[0];
+        Assert.Equal(Seconds(1), trimmed.Duration);
+        Assert.Equal(Seconds(1), viewModel.Project.Tracks[1].Clips[0].Duration);
+
+        viewModel.ApplyEdit(viewModel.PlanTrim(clip.Id, TrimEdge.End, Seconds(30)), "Cmd_TrimClip");
+        Assert.Equal(Seconds(2), viewModel.Project.Tracks[0].Clips[0].Duration);
+    }
+
+    [Fact]
+    public async Task Zoom_commands_change_the_scale_and_fit_shows_the_whole_project()
+    {
+        var viewModel = await OpenClip();
+        viewModel.TimelineWidth = 1000;
+        var before = viewModel.Viewport.PixelsPerSecond;
+
+        viewModel.ZoomInCommand.Execute(null);
+        Assert.True(viewModel.Viewport.PixelsPerSecond > before);
+        viewModel.ZoomOutCommand.Execute(null);
+        viewModel.ZoomOutCommand.Execute(null);
+        Assert.True(viewModel.Viewport.PixelsPerSecond < before);
+
+        viewModel.FitTimelineCommand.Execute(null);
+        Assert.Equal(MediaTime.Zero, viewModel.Viewport.Origin);
+        Assert.True(viewModel.Viewport.ToX(viewModel.Project.Duration) <= 1000);
+    }
+
+    [Fact]
+    public async Task Clip_thumbnails_are_built_in_the_background_and_cached()
+    {
+        var viewModel = await OpenClip();
+        var media = viewModel.Project.Media[0];
+        var raised = 0;
+        viewModel.TimelineChanged += (_, _) => Interlocked.Increment(ref raised);
+
+        Assert.Null(viewModel.FilmstripOf(media));
+        WaitUntil(() => viewModel.FilmstripOf(media) is not null);
+
+        var strip = viewModel.FilmstripOf(media)!;
+        Assert.Equal(2, strip.Count);
+        Assert.True(File.Exists(strip.Path));
+        Assert.StartsWith(_root, strip.Path, StringComparison.Ordinal);
+        Assert.True(raised > 0);
+        Assert.Equal(1, strip.TileAt(Seconds(1.5)));
+    }
 }

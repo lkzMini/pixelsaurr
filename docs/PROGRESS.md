@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 4a — Video: modelo, importación, biblioteca y visor: hecha** (commit `phase 4a: ...`). Sigue la **4b** (edición en la línea de tiempo). **No empezar la fase 5 sin la confirmación de Mini.**
+**Fase 4 — Video, parte 1: cerrada** (commits `phase 4a: ...` y `phase 4: video timeline`). **No empezar la fase 5 sin la confirmación de Mini.**
 
 ## Hecho
 
@@ -47,6 +47,17 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
   - Panel de atajos (F1) con un grupo nuevo de teclas del lienzo.
 - Tests: 241 en total, todos en verde.
 
+### Fase 4a — Video: modelo, importación, biblioteca y visor
+- Core (`Lienzo.Core/Timeline`): `MediaTime` (ticks enteros, 705 600 000 por segundo) y `FrameRate` racional (D-021). Modelo `VideoDocument` con pistas de video y de audio y `Clip` inmutables (fuente, entrada, duración y posición). `TimelineEditor` con las operaciones puras (agregar, dividir, mover, recortar, borrar con y sin ripple, separar audio, puntos de imán) y `TimelineEditCommand` (undo exacto).
+- `.lienzo` versión 3: la línea de tiempo completa en ticks, medios por ruta con sus propiedades. Los v1 y v2 abren (los clips viejos en segundos se descartan).
+- Media: FFmpeg 8.1 LGPL incluido con la app (D-002, `tools/fetch-ffmpeg.sh`); decodificador con seek preciso (keyframe anterior + decodificar hacia adelante) probado con GOP largo y VFR; `PreviewPlayer` en su propio hilo (último seek gana, cuadros atrasados descartados y contados, caché de 160 MB), con reloj abstracto; `MediaAnalyzer` con miniaturas y datos en `~/.cache/lienzo/library`. VAAPI implementado pero no usable en Mint 22 (D-020).
+- App: editor de video con biblioteca, visor (play/pausa, cuadro a cuadro, J/K/L, Inicio/Fin, resolución completa/1/2/1/4, estadísticas), importación de todo lo que decodifica FFmpeg (e imágenes como clips fijos), diálogo de volver a vincular.
+
+### Fase 4b — Edición en la línea de tiempo
+- Selección de clips (clic, Shift/Ctrl), arrastre con imán (8 px) entre pistas del mismo tipo, recorte desde los bordes con imán, dividir con S, Supr y Shift+Supr (ripple), "Separar audio", zoom (Ctrl+rueda, botones, ajustar) y miniaturas en los clips de video (`FilmstripBuilder`, una tira PNG por video en `~/.cache/lienzo/filmstrips`, generada en segundo plano).
+- Las ediciones se calculan sin tocar el documento (`PlanMove`, `PlanTrim`): el arrastre muestra la vista previa y al soltar es un solo paso de undo.
+- Tests: 393 en total, todos en verde.
+
 ### Fase 3a — Escena vectorial, formas, selección y organización
 - Core (`Lienzo.Core/Vector`):
   - `Matrix2D`, `Point2` y `Rect2`.
@@ -85,12 +96,22 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-**Fase 4b** (commit `phase 4: video timeline`): selección de clips, arrastrar entre pistas (`TimelineEditor.Move` con imanes `SnapPoints`/`SnapOffset`), recorte desde los bordes (`Trim`), dividir con S (`Split`), borrar con y sin ripple (`Delete`), "Separar audio" (`SeparateAudio`), zoom de la línea de tiempo y miniaturas en los clips. El motor ya está en Core y testeado; falta la interacción en `TimelineCanvas` y los comandos en `VideoDocumentViewModel`. Después: métricas de reproducción (1080p30 en completo, 1/2 y 1/4) y `publish/fase4/`.
+Esperar la confirmación de Mini (que pruebe `publish/fase4/lienzo` con la lista de `docs/TESTING.md` → fase 4a y 4b). Después, **fase 5**: motor de audio con OpenAL (reloj maestro: implementar `IPlaybackClock` sobre el audio y dárselo al `PreviewPlayer`), mezcla, forma de onda en los clips de audio y grabación de voz en off.
 
 ## Pendiente para la fase 7
 
 - **Arrastre y desplazamiento con escenas vectoriales grandes** (pedido por Mini tras probar a mano): cachear lo estático y redibujar solo la selección.
 - Recortar las librerías de FFmpeg (~140 MB) con una build propia.
+
+## Build para probar a mano (fase 4)
+
+Publish Release self-contained de la fase 4 en `publish/fase4/` (las anteriores siguen en `publish/fase3/` y `publish/fase2/`). Code no usa esas carpetas para sus builds.
+
+```bash
+/home/notminis/proyectos/lienzo/publish/fase4/lienzo
+```
+
+Se le puede pasar un video, audio, imagen, `.svg` o `.lienzo` como argumento.
 
 ## Build para probar a mano (fase 3)
 
@@ -153,6 +174,16 @@ Con toda la escena a la vista se llega a ~30-40 cuadros por segundo; al acercar 
 
 Nota: desde la fase 2 `tools/measure.sh` mide en un display aislado (gamescope con la GPU real), no en la sesión de Mini. Las filas anteriores se midieron en la sesión real.
 
+Fase 4, reproducción en tiempo real de un H.264 1080p a 30 fps (GOP 60, B-frames; generado con ffmpeg, 10 s por resolución, por software; `dotnet run -c Release --project tools/Lienzo.Bench -- --playback video.mp4 10`). El CPU es del proceso completo (decodificar + convertir a BGRA), sin el dibujo de la UI:
+
+| Vista previa | Cuadros mostrados | Perdidos | Decodificación media / peor | CPU (% de un núcleo) |
+|--------------|------|----------|------------------|-----|
+| Completa (1920×1080) | 294 | 6 (2,0 %) | 10,3 ms / 104 ms | 77 % |
+| 1/2 (960×540) | 300 | 0 | 8,1 ms / 19 ms | 68 % |
+| 1/4 (480×270) | 300 | 0 | 5,1 ms / 9 ms | 71 % |
+
+Los 6 cuadros perdidos a resolución completa son del arranque de la reproducción (el peor tiempo, 104 ms). Es un video sintético (`testsrc2`); con videos reales de celular los tiempos pueden variar. Memoria con la fase 4 (`publish/fase4`, display aislado con GPU): **123 MB de PSS en reposo** (RSS 186 MB, ventana en ~0,83 s); con el video de 1080p abierto, 289 MB de PSS. El publish pesa 309 MB (140 MB son las librerías de FFmpeg, D-002).
+
 ## Bloqueos
 
 _Ninguno._
@@ -192,6 +223,7 @@ _Ninguno._
 
   **Sin verificar visualmente** (tienen tests): convertir nodos con Alt, insertar nodos con doble clic, Retroceso en la pluma, editar un texto con doble clic, las otras tres booleanas, Convertir en trazado, Colocar archivo, el selector de archivos al exportar y abrir los archivos exportados en Inkscape o un navegador. Los tiempos con GPU son del benchmark; con el mouse real en la app no se midieron (gamescope no acepta entrada de xdotool).
 
+- **Fase 4b, comprobado por Code en Xvfb:** dividir con S, arrastrar un clip con su audio, recortar un borde, Shift+Supr, selección con borde amarillo y miniaturas en el clip. **Sin verificar visualmente** (tienen tests de ViewModel y de Core): arrastrar entre pistas de video, imán en pantalla, selección múltiple, el zoom con Ctrl+rueda, "Separar audio" y los botones de la barra con la ventana angosta.
 - **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
 
 ## Historial de fases
@@ -203,7 +235,7 @@ _Ninguno._
 | 2 — Editor de imagen | hecha (2026-12-19) | ver `git log --grep "phase 2"` | 241 tests; pincel de 3 ms por movimiento con 24 MP; 123 MB de PSS en reposo |
 | 3 — Ilustración vectorial | hecha (2026-12-19) | ver `git log --grep "phase 3"` | 323 tests; 2000 objetos a ~35 ms por cuadro en la GPU; 120 MB de PSS en reposo |
 | 4a — Video: modelo, importación, biblioteca y visor | hecha (2026-12-19) | ver `git log --grep "phase 4a"` | 384 tests; FFmpeg 8.1 LGPL incluido (D-002); VAAPI no usable en Mint 22 (D-020) |
-| 4b — Video: edición en la línea de tiempo | pendiente | — | |
+| 4b — Video: edición en la línea de tiempo | hecha (2026-12-19) | ver `git log --grep "phase 4:"` | 393 tests; mover, recortar, dividir, borrar, separar audio, zoom y miniaturas |
 | 5 — Video, parte 2 (audio y voz en off) | pendiente | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

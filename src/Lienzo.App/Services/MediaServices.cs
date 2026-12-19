@@ -18,6 +18,8 @@ public sealed class MediaServices(Func<string> cacheDirectory)
 
     public MediaAnalyzer CreateAnalyzer() => new(Backend, Stills, cacheDirectory());
 
+    public FilmstripBuilder CreateFilmstripBuilder() => new(Backend, cacheDirectory());
+
     public PreviewPlayer CreatePlayer() => new(Backend, Stills);
 }
 

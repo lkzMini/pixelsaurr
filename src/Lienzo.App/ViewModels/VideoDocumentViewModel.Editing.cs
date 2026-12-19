@@ -1,0 +1,217 @@
+using CommunityToolkit.Mvvm.Input;
+using Lienzo.App.Services;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Timeline;
+using Lienzo.Media;
+using Lienzo.Media.Library;
+
+namespace Lienzo.App.ViewModels;
+
+/// <summary>Timeline editing: selection, move, trim, split, delete, separate audio, zoom and clip thumbnails.</summary>
+public sealed partial class VideoDocumentViewModel
+{
+    private const double SnapPixels = 8;
+
+    private readonly HashSet<Guid> _selectedClips = [];
+    private readonly Dictionary<Guid, Filmstrip?> _filmstrips = [];
+
+    /// <summary>Width in pixels of the timeline's track area, set by the control so "fit" and zoom buttons know it.</summary>
+    public double TimelineWidth { get; set; } = 800;
+
+    public IReadOnlyCollection<Guid> SelectedClips => _selectedClips;
+
+    public bool HasSelection => _selectedClips.Count > 0;
+
+    /// <summary>The thumbnails of a video, or null while they are being made or when there is nothing to show. Starts making them on first call.</summary>
+    public Filmstrip? FilmstripOf(MediaReference media)
+    {
+        if (_filmstrips.TryGetValue(media.Id, out var ready))
+        {
+            return ready;
+        }
+
+        if (media.Kind != MediaKind.Video || !media.Exists || media.Properties is null)
+        {
+            return null;
+        }
+
+        _filmstrips[media.Id] = null;
+        _ = BuildFilmstripAsync(media);
+        return null;
+    }
+
+    private async Task BuildFilmstripAsync(MediaReference media)
+    {
+        try
+        {
+            var builder = _services.Media.CreateFilmstripBuilder();
+            var strip = await builder.BuildAsync(media.Path, media.Properties!.Duration);
+            if (strip is null || _closed)
+            {
+                return;
+            }
+
+            _filmstrips[media.Id] = strip;
+            TimelineChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex) when (ex is MediaException or IOException or OperationCanceledException)
+        {
+            Log.Error($"Filmstrip of {media.Path}", ex);
+        }
+    }
+
+    public void SelectClip(Guid id, bool additive)
+    {
+        if (additive)
+        {
+            if (!_selectedClips.Remove(id))
+            {
+                _selectedClips.Add(id);
+            }
+        }
+        else if (!_selectedClips.Contains(id))
+        {
+            _selectedClips.Clear();
+            _selectedClips.Add(id);
+        }
+
+        SelectionChanged();
+    }
+
+    /// <summary>A plain click on one of several selected clips narrows the selection to it.</summary>
+    public void ClearSelectionExcept(Guid keep)
+    {
+        if (_selectedClips.RemoveWhere(id => id != keep) > 0)
+        {
+            SelectionChanged();
+        }
+    }
+
+    public void ClearSelection()
+    {
+        if (_selectedClips.Count == 0)
+        {
+            return;
+        }
+
+        _selectedClips.Clear();
+        SelectionChanged();
+    }
+
+    private void SelectionChanged()
+    {
+        OnPropertyChanged(nameof(HasSelection));
+        TimelineChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void PruneSelection()
+    {
+        var existing = _document.Tracks.SelectMany(t => t.Clips).Select(c => c.Id).ToHashSet();
+        if (_selectedClips.RemoveWhere(id => !existing.Contains(id)) > 0)
+        {
+            OnPropertyChanged(nameof(HasSelection));
+        }
+    }
+
+    /// <summary>Computes (without applying) a move of the selected clips by <paramref name="rawDelta"/>, snapped to clip edges, the playhead and 0.</summary>
+    public (TimelineEdit Edit, MediaTime Applied) PlanMove(MediaTime rawDelta, Guid primary, Track? targetTrack)
+    {
+        var moving = LinkedSelection();
+        var clips = moving.Select(id => _document.FindClip(id)!.Value.Clip).ToList();
+        var points = TimelineEditor.SnapPoints(_document, Playhead, moving);
+        var threshold = Viewport.SpanOf(SnapPixels);
+        var edges = clips.SelectMany(c => new[] { c.Start + rawDelta, c.End + rawDelta });
+        var snapped = rawDelta + TimelineEditor.SnapOffset(edges, points, threshold);
+        return TimelineEditor.Move(_document, moving, snapped, primary, targetTrack);
+    }
+
+    /// <summary>Computes a trim of one clip edge to <paramref name="rawTime"/>, snapped like a move.</summary>
+    public TimelineEdit PlanTrim(Guid clipId, TrimEdge edge, MediaTime rawTime)
+    {
+        var points = TimelineEditor.SnapPoints(_document, Playhead, [clipId]);
+        var snapped = rawTime + TimelineEditor.SnapOffset([rawTime], points, Viewport.SpanOf(SnapPixels));
+        return TimelineEditor.Trim(_document, clipId, edge, snapped);
+    }
+
+    public void ApplyEdit(TimelineEdit edit, string description)
+    {
+        if (edit.IsEmpty)
+        {
+            return;
+        }
+
+        Execute(new TimelineEditCommand(_document, edit, description));
+        StatusMessage = string.Empty;
+        SeekTo(Playhead);
+    }
+
+    private HashSet<Guid> LinkedSelection()
+    {
+        var set = new HashSet<Guid>(_selectedClips);
+        foreach (var id in _selectedClips)
+        {
+            if (_document.FindClip(id)?.Clip.LinkedClipId is { } partner)
+            {
+                set.Add(partner);
+            }
+        }
+
+        return set;
+    }
+
+    [RelayCommand]
+    private void SplitAtPlayhead()
+    {
+        var edit = TimelineEditor.Split(_document, Playhead, _selectedClips.Count > 0 ? _selectedClips : null);
+        if (edit.IsEmpty)
+        {
+            StatusMessage = Loc["Timeline_NothingToSplit"];
+            return;
+        }
+
+        ApplyEdit(edit, "Cmd_SplitClip");
+    }
+
+    [RelayCommand]
+    private void DeleteSelected() => Delete(ripple: false);
+
+    [RelayCommand]
+    private void RippleDeleteSelected() => Delete(ripple: true);
+
+    private void Delete(bool ripple)
+    {
+        if (_selectedClips.Count == 0)
+        {
+            return;
+        }
+
+        ApplyEdit(TimelineEditor.Delete(_document, _selectedClips, ripple), ripple ? "Cmd_RippleDelete" : "Cmd_DeleteClips");
+        _selectedClips.Clear();
+        SelectionChanged();
+    }
+
+    [RelayCommand]
+    private void SeparateAudio()
+    {
+        var edits = _selectedClips.Select(id => TimelineEditor.SeparateAudio(_document, id)).Where(e => !e.IsEmpty).ToList();
+        if (edits.Count == 0)
+        {
+            StatusMessage = Loc["Timeline_NoLinkedAudio"];
+            return;
+        }
+
+        foreach (var edit in edits)
+        {
+            ApplyEdit(edit, "Cmd_SeparateAudio");
+        }
+    }
+
+    [RelayCommand]
+    private void ZoomIn() => Viewport.ZoomAt(1.5, TimelineWidth / 2);
+
+    [RelayCommand]
+    private void ZoomOut() => Viewport.ZoomAt(1 / 1.5, TimelineWidth / 2);
+
+    [RelayCommand]
+    private void FitTimeline() => Viewport.Fit(_document.Duration, TimelineWidth);
+}

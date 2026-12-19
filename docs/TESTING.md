@@ -288,3 +288,31 @@ Antes de probar: `tools/fetch-ffmpeg.sh` y compilar. Para comprobar con tus prop
 
 **Pistas**
 - [ ] Agregar pista de video y de audio desde los botones.
+
+## Fase 4b — Edición en la línea de tiempo
+
+Probá con `publish/fase4/lienzo un_video.mp4`. Todo se puede deshacer con Ctrl+Z.
+
+**Selección y movimiento**
+- [ ] ✔︎ Clic en un clip lo selecciona (borde amarillo); Shift o Ctrl+clic suma o quita. Clic en el vacío deselecciona y mueve el cabezal.
+- [ ] ✔︎ Arrastrar un clip lo mueve; su audio vinculado va con él. No se superpone con sus vecinos.
+- [ ] Arrastrar un clip de video a otra pista de video (agregá una con "Agregar pista de video"); no entra en una pista de audio.
+- [ ] Imán: al acercar el borde del clip a 8 px del cabezal, de otro clip o del 0, se pega.
+- [ ] Varios clips seleccionados se mueven juntos.
+
+**Recortar y dividir**
+- [ ] ✔︎ Arrastrar el borde izquierdo o derecho de un clip lo recorta (el cursor cambia); no pasa del largo del medio ni de los vecinos. El audio vinculado se recorta igual.
+- [ ] ✔︎ S divide en el cabezal (o el botón "Dividir"); con clips seleccionados, solo esos. Repetirlo muchas veces no mueve los cortes (caen en cuadros exactos).
+- [ ] Sin clip bajo el cabezal, S avisa y no hace nada.
+
+**Borrar**
+- [ ] ✔︎ Supr borra los clips seleccionados (y su pareja vinculada) y deja el hueco.
+- [ ] ✔︎ Shift+Supr, o "Borrar y cerrar hueco", corre lo que sigue hacia la izquierda.
+- [ ] "Separar audio": después se puede borrar o mover el video sin el audio (y al revés).
+
+**Zoom y miniaturas**
+- [ ] Ctrl+rueda acerca y aleja en el cursor; los botones − y + y "Ajustar" también; la rueda sola desplaza.
+- [ ] ✔︎ Los clips de video muestran miniaturas que cambian con el contenido; al acercar el zoom se ven más. La segunda vez que abrís el proyecto salen al instante (caché `~/.cache/lienzo/filmstrips`).
+- [ ] Ctrl+Z / Ctrl+Y deshacen y rehacen cada operación (mover, recortar, dividir, borrar) de un solo paso.
+- [ ] Guardar y reabrir conserva los cortes y las posiciones exactas.
+- [ ] Con un video propio de 1080p: reproducir con vista previa 1/2 y 1/4 sin saltos; mirá "cuadros perdidos" en la barra del visor.
