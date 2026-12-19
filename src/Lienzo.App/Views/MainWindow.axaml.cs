@@ -84,7 +84,20 @@ public partial class MainWindow : Window
             [ShortcutCommand.NextTab] = viewModel.NextTabCommand,
             [ShortcutCommand.PreviousTab] = viewModel.PreviousTabCommand,
             [ShortcutCommand.Shortcuts] = viewModel.ShowShortcutsCommand,
+            [ShortcutCommand.Export] = Raster(r => r.ExportCommand),
+            [ShortcutCommand.ZoomIn] = Raster(r => r.ZoomInCommand),
+            [ShortcutCommand.ZoomOut] = Raster(r => r.ZoomOutCommand),
+            [ShortcutCommand.FitToScreen] = Raster(r => r.FitToScreenCommand),
+            [ShortcutCommand.ActualSize] = Raster(r => r.ActualSizeCommand),
+            [ShortcutCommand.ToggleRulers] = Raster(r => r.ToggleRulersCommand),
+            [ShortcutCommand.DuplicateLayer] = Raster(r => r.DuplicateLayerCommand),
+            [ShortcutCommand.MergeDown] = Raster(r => r.MergeDownCommand),
+            [ShortcutCommand.ResizeImage] = Raster(r => r.ResizeImageCommand),
+            [ShortcutCommand.CanvasSize] = Raster(r => r.CanvasSizeCommand),
         };
+
+        ICommand Raster(Func<RasterDocumentViewModel, ICommand> pick) =>
+            new ForwardCommand(() => viewModel.ActiveDocument is RasterDocumentViewModel r ? pick(r) : null);
 
         KeyBindings.Clear();
         foreach (var shortcut in ShortcutCatalog.All)

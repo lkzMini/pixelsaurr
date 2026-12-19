@@ -169,8 +169,6 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData("foto.jpg", "fase 2")]
-    [InlineData("logo.svg", "fase 3")]
     [InlineData("clip.mp4", "fase 4")]
     [InlineData("notas.txt", "No se reconoce")]
     public async Task Files_not_yet_supported_explain_why(string name, string expected)
@@ -178,6 +176,35 @@ public sealed class MainWindowViewModelTests : IDisposable
         await _viewModel.OpenPathAsync(PathIn(name));
 
         Assert.Contains(expected, Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.Single(_viewModel.Tabs);
+    }
+
+    [Fact]
+    public async Task Opening_an_image_creates_an_unmodified_raster_document()
+    {
+        var path = PathIn("foto.png");
+        Imaging.ImageExporter.Export(new PixelBuffer(30, 10), null, path, new Imaging.ExportOptions(Imaging.ExportFormat.Png));
+
+        await _viewModel.OpenPathAsync(path);
+
+        var document = Assert.IsType<RasterDocumentViewModel>(_viewModel.ActiveDocument);
+        Assert.Equal(("foto", 30, 10, false), (document.Raster.Title, document.Raster.Width, document.Raster.Height, document.Raster.IsDirty));
+        Assert.Equal(path, _viewModel.RecentFiles[0].Path);
+        Assert.False(_viewModel.IsBusy);
+
+        await _viewModel.OpenPathAsync(path);
+        Assert.Equal(2, _viewModel.Tabs.Count);
+    }
+
+    [Fact]
+    public async Task Broken_image_shows_clear_error()
+    {
+        var path = PathIn("rota.jpg");
+        await File.WriteAllTextAsync(path, "no es un jpeg", TestContext.Current.CancellationToken);
+
+        await _viewModel.OpenPathAsync(path);
+
+        Assert.Contains("rota.jpg", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
         Assert.Single(_viewModel.Tabs);
     }
 

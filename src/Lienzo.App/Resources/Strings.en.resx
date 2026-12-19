@@ -131,8 +131,6 @@
   <data name="Error_AccessDenied" xml:space="preserve"><value>Access to “{0}” was denied.</value></data>
   <data name="Error_Io" xml:space="preserve"><value>Read or write error with “{0}”: {1}</value></data>
   <data name="Error_UnknownFormat" xml:space="preserve"><value>The format of “{0}” is not recognized.</value></data>
-  <data name="Error_NotYetRaster" xml:space="preserve"><value>Opening images such as “{0}” arrives with the image editor (phase 2).</value></data>
-  <data name="Error_NotYetVector" xml:space="preserve"><value>Importing SVG files such as “{0}” arrives with the illustration editor (phase 3).</value></data>
   <data name="Error_NotYetMedia" xml:space="preserve"><value>Importing video and audio such as “{0}” arrives with the video editor (phase 4).</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>An unexpected error occurred. It was logged to {0}.
 
@@ -149,4 +147,103 @@
   <data name="FileType_Lienzo" xml:space="preserve"><value>Lienzo project</value></data>
   <data name="FileType_Images" xml:space="preserve"><value>Images</value></data>
   <data name="FileType_Media" xml:space="preserve"><value>Video and audio</value></data>
+  <data name="Settings_Render" xml:space="preserve"><value>Rendering</value></data>
+  <data name="Settings_RenderPending" xml:space="preserve"><value>No frame has been drawn yet.</value></data>
+  <data name="Error_ImageUnsupported" xml:space="preserve"><value>The image format of “{0}” is not recognized, or the file is not an image.</value></data>
+  <data name="Error_ImageMissingDelegate" xml:space="preserve"><value>“{0}” cannot be opened: ImageMagick is missing the component (delegate) for this format.
+
+Detail: {1}</value></data>
+  <data name="Error_ImageCorrupt" xml:space="preserve"><value>The image “{0}” is damaged or incomplete.
+
+Detail: {1}</value></data>
+  <data name="Error_ImageTooLarge" xml:space="preserve"><value>“{0}” is too large ({1} px). The maximum is {2} megapixels.</value></data>
+  <data name="Error_ImageWrite" xml:space="preserve"><value>“{0}” could not be written.
+
+Detail: {1}</value></data>
+  <data name="Error_ImageRead" xml:space="preserve"><value>The image “{0}” could not be read.
+
+Detail: {1}</value></data>
+  <data name="Menu_Image" xml:space="preserve"><value>_Image</value></data>
+  <data name="Menu_Layer" xml:space="preserve"><value>_Layer</value></data>
+  <data name="Cmd_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Cmd_ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Cmd_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Cmd_FitToScreen" xml:space="preserve"><value>Fit to screen</value></data>
+  <data name="Cmd_ActualSize" xml:space="preserve"><value>Actual size (100%)</value></data>
+  <data name="Cmd_Rulers" xml:space="preserve"><value>Rulers</value></data>
+  <data name="Cmd_NewLayer" xml:space="preserve"><value>New layer</value></data>
+  <data name="Cmd_DuplicateLayer" xml:space="preserve"><value>Duplicate layer</value></data>
+  <data name="Cmd_DeleteLayer" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="Cmd_MoveLayerUp" xml:space="preserve"><value>Move layer up</value></data>
+  <data name="Cmd_MoveLayerDown" xml:space="preserve"><value>Move layer down</value></data>
+  <data name="Cmd_MergeDown" xml:space="preserve"><value>Merge down</value></data>
+  <data name="Cmd_Flatten" xml:space="preserve"><value>Flatten image</value></data>
+  <data name="Cmd_ResizeImage" xml:space="preserve"><value>Image size…</value></data>
+  <data name="Cmd_CanvasSize" xml:space="preserve"><value>Canvas size…</value></data>
+  <data name="Cmd_RotateCw" xml:space="preserve"><value>Rotate 90° clockwise</value></data>
+  <data name="Cmd_RotateCcw" xml:space="preserve"><value>Rotate 90° counter-clockwise</value></data>
+  <data name="Cmd_Rotate180" xml:space="preserve"><value>Rotate 180°</value></data>
+  <data name="Cmd_FlipHorizontal" xml:space="preserve"><value>Flip horizontally</value></data>
+  <data name="Cmd_FlipVertical" xml:space="preserve"><value>Flip vertically</value></data>
+  <data name="Shortcuts_GroupImage" xml:space="preserve"><value>Image</value></data>
+  <data name="Blend_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Blend_Multiply" xml:space="preserve"><value>Multiply</value></data>
+  <data name="Blend_Screen" xml:space="preserve"><value>Screen</value></data>
+  <data name="Blend_Overlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="Blend_Darken" xml:space="preserve"><value>Darken</value></data>
+  <data name="Blend_Lighten" xml:space="preserve"><value>Lighten</value></data>
+  <data name="Layer_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Layer_Blend" xml:space="preserve"><value>Blend</value></data>
+  <data name="Layer_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Layer_Merge" xml:space="preserve"><value>Merge</value></data>
+  <data name="Layer_Flatten" xml:space="preserve"><value>Flatten</value></data>
+  <data name="Layer_Visible" xml:space="preserve"><value>Show or hide</value></data>
+  <data name="Layer_Locked" xml:space="preserve"><value>Lock</value></data>
+  <data name="Doc_LayerCopy" xml:space="preserve"><value>{0} copy</value></data>
+  <data name="Doc_LayerOpacity" xml:space="preserve"><value>Layer opacity</value></data>
+  <data name="Doc_LayerBlend" xml:space="preserve"><value>Blend mode</value></data>
+  <data name="Doc_LayerRename" xml:space="preserve"><value>Rename layer</value></data>
+  <data name="Doc_DuplicateLayer" xml:space="preserve"><value>Duplicate layer</value></data>
+  <data name="Doc_DeleteLayer" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="Doc_MoveLayer" xml:space="preserve"><value>Move layer</value></data>
+  <data name="Doc_LayerVisibility" xml:space="preserve"><value>Show or hide layer</value></data>
+  <data name="Doc_LayerLock" xml:space="preserve"><value>Lock layer</value></data>
+  <data name="Doc_MergeDown" xml:space="preserve"><value>Merge down</value></data>
+  <data name="Doc_Flatten" xml:space="preserve"><value>Flatten image</value></data>
+  <data name="Doc_Rotate" xml:space="preserve"><value>Rotate image</value></data>
+  <data name="Doc_Flip" xml:space="preserve"><value>Flip image</value></data>
+  <data name="Doc_Resize" xml:space="preserve"><value>Image size</value></data>
+  <data name="Doc_CanvasSize" xml:space="preserve"><value>Canvas size</value></data>
+  <data name="Busy_Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Busy_Opening" xml:space="preserve"><value>Opening “{0}”…</value></data>
+  <data name="Busy_Exporting" xml:space="preserve"><value>Exporting “{0}”…</value></data>
+  <data name="Status_Exported" xml:space="preserve"><value>Exported to {0}</value></data>
+  <data name="Resize_Title" xml:space="preserve"><value>Image size</value></data>
+  <data name="Resize_Original" xml:space="preserve"><value>Current size: {0} × {1} px</value></data>
+  <data name="Resize_KeepAspect" xml:space="preserve"><value>Keep aspect ratio</value></data>
+  <data name="Resize_Method" xml:space="preserve"><value>Resampling</value></data>
+  <data name="Resample_Lanczos" xml:space="preserve"><value>Lanczos (sharpest, recommended)</value></data>
+  <data name="Resample_Bicubic" xml:space="preserve"><value>Bicubic</value></data>
+  <data name="Resample_Bilinear" xml:space="preserve"><value>Bilinear (smooth)</value></data>
+  <data name="Resample_Nearest" xml:space="preserve"><value>Nearest neighbour (pixel art)</value></data>
+  <data name="Svg_Title" xml:space="preserve"><value>Rasterize SVG</value></data>
+  <data name="CanvasSize_Title" xml:space="preserve"><value>Canvas size</value></data>
+  <data name="CanvasSize_Anchor" xml:space="preserve"><value>Image position</value></data>
+  <data name="CanvasSize_Fill" xml:space="preserve"><value>Fill for the new area (bottom layer)</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Export image</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Export_FormatPng" xml:space="preserve"><value>PNG</value></data>
+  <data name="Export_FormatJpeg" xml:space="preserve"><value>JPEG</value></data>
+  <data name="Export_FormatWebP" xml:space="preserve"><value>WebP</value></data>
+  <data name="Export_FormatAvif" xml:space="preserve"><value>AVIF</value></data>
+  <data name="Export_FormatTiff" xml:space="preserve"><value>TIFF</value></data>
+  <data name="Export_FormatBmp" xml:space="preserve"><value>BMP</value></data>
+  <data name="Export_FormatIco" xml:space="preserve"><value>ICO (icon)</value></data>
+  <data name="Export_Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="Export_Lossless" xml:space="preserve"><value>Lossless</value></data>
+  <data name="Export_KeepMetadata" xml:space="preserve"><value>Keep metadata (EXIF, XMP)</value></data>
+  <data name="Export_AlphaWarning" xml:space="preserve"><value>This format has no transparency: transparent areas are filled with white.</value></data>
+  <data name="Export_IconNote" xml:space="preserve"><value>Icons are at most 256 × 256 px; larger images are scaled down.</value></data>
+  <data name="Warning_FirstFrameOnly" xml:space="preserve"><value>“{0}” has several frames or pages. Only the first one was opened.</value></data>
+  <data name="Warning_PsdFlattened" xml:space="preserve"><value>ImageMagick does not expose the layers of “{0}”, so it was opened flattened into one layer.</value></data>
 </root>

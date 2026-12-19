@@ -41,7 +41,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 images[entry] = layer.Pixels.Clone();
                 return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry);
             }).ToList();
-            var content = new RasterContent(raster.Width, raster.Height, layers);
+            var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp);
             return _ => Manifest(r: content);
         }
 
@@ -206,7 +206,12 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
     private RasterDocument LoadRaster(ZipArchive zip, ProjectManifest manifest)
     {
         var content = manifest.Raster ?? throw new ProjectFormatException(ProjectError.CorruptManifest, "raster content missing");
-        var document = new RasterDocument(manifest.Title, content.Width, content.Height) { Id = manifest.Id };
+        var metadata = new ImageMetadata(content.Exif, content.Xmp);
+        var document = new RasterDocument(manifest.Title, content.Width, content.Height)
+        {
+            Id = manifest.Id,
+            Metadata = metadata.IsEmpty ? null : metadata,
+        };
         foreach (var entry in content.Layers)
         {
             var pixels = DecodeLayer(zip, entry.Image);

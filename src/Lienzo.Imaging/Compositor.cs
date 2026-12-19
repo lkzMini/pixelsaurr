@@ -1,0 +1,80 @@
+using Lienzo.Core.Documents;
+using Lienzo.Core.Raster;
+using SkiaSharp;
+
+namespace Lienzo.Imaging;
+
+/// <summary>Immutable view of a layer for compositing on another thread.</summary>
+public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode)
+{
+    public static LayerState Of(RasterLayer layer) => new(layer.Pixels, layer.IsVisible, layer.Opacity, layer.BlendMode);
+}
+
+/// <summary>
+/// Layer compositing with Skia's separable blend modes, all in premultiplied alpha
+/// (W3C Compositing and Blending formulas; see DECISIONS D-015).
+/// </summary>
+public static class Compositor
+{
+    public static SKBlendMode ToSkia(BlendMode mode) => mode switch
+    {
+        BlendMode.Normal => SKBlendMode.SrcOver,
+        BlendMode.Multiply => SKBlendMode.Multiply,
+        BlendMode.Screen => SKBlendMode.Screen,
+        BlendMode.Overlay => SKBlendMode.Overlay,
+        BlendMode.Darken => SKBlendMode.Darken,
+        BlendMode.Lighten => SKBlendMode.Lighten,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+    };
+
+    /// <summary>Composites the visible layers (bottom first) inside <paramref name="rect"/> onto <paramref name="canvas"/> at its origin.</summary>
+    public static void Composite(IReadOnlyList<LayerState> layers, PixelRect rect, SKCanvas canvas)
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        ArgumentNullException.ThrowIfNull(canvas);
+        canvas.Clear(SKColors.Transparent);
+        var source = SKRect.Create(rect.X, rect.Y, rect.Width, rect.Height);
+        var target = SKRect.Create(0, 0, rect.Width, rect.Height);
+        using var paint = new SKPaint();
+        foreach (var layer in layers)
+        {
+            if (!layer.IsVisible || layer.Opacity <= 0)
+            {
+                continue;
+            }
+
+            paint.BlendMode = ToSkia(layer.BlendMode);
+            paint.Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(layer.Opacity, 0, 1) * 255));
+            using var pinned = new PinnedPixels(layer.Pixels);
+            using var image = pinned.CreateImage();
+            canvas.DrawImage(image, source, target, new SKSamplingOptions(SKFilterMode.Nearest), paint);
+        }
+    }
+
+    /// <summary>Composite of every visible layer as a new buffer.</summary>
+    public static PixelBuffer Flatten(IReadOnlyList<LayerState> layers, int width, int height)
+    {
+        var result = new PixelBuffer(width, height);
+        using var pinned = new PinnedPixels(result);
+        using var surface = pinned.CreateSurface();
+        Composite(layers, new PixelRect(0, 0, width, height), surface.Canvas);
+        surface.Flush();
+        return result;
+    }
+
+    /// <summary>
+    /// Pixels of <paramref name="lower"/> with <paramref name="upper"/> blended on top using the upper layer's mode and opacity.
+    /// The lower layer's own opacity and mode stay on the merged layer.
+    /// </summary>
+    public static PixelBuffer MergeDown(RasterLayer upper, RasterLayer lower)
+    {
+        ArgumentNullException.ThrowIfNull(upper);
+        ArgumentNullException.ThrowIfNull(lower);
+        var layers = new[]
+        {
+            new LayerState(lower.Pixels, true, 1, BlendMode.Normal),
+            new LayerState(upper.Pixels, upper.IsVisible, upper.Opacity, upper.BlendMode),
+        };
+        return Flatten(layers, lower.Pixels.Width, lower.Pixels.Height);
+    }
+}

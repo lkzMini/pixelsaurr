@@ -108,7 +108,8 @@ Al cerrar cada fase: compila sin errores, los tests pasan, se agrega la checklis
 
 - **No uses `sudo`.** Si hace falta un paquete del sistema, agregalo a `docs/SETUP.md` y a la sección "Bloqueos" de `PROGRESS.md`, y seguí con lo que no dependa de eso.
 - Verificá las versiones reales de los paquetes NuGet antes de usarlas; no asumas.
-- Objetivos en el hardware de referencia: arranque en menos de 2 s, menos de 200 MB de RAM en reposo y UI sin congelamientos.
+- Objetivos en el hardware de referencia: arranque en menos de 2 s, menos de 200 MB de RAM en reposo y UI sin congelamientos. La RAM se mide como **PSS** (`tools/measure.sh`), en reposo, con la pantalla de inicio y sin documentos abiertos; el RSS se registra también como referencia.
+- Pruebas de UI: nunca sobre la sesión real de Mini (ni su mouse, ni su teclado, ni su display). Se usan un display aislado y xdotool con `tools/run-isolated.sh`, y no se crean ni borran archivos fuera del proyecto y de carpetas temporales (ver `docs/TESTING.md`).
 - No declares que algo funciona sin compilarlo y correr los tests. Lo de UI que no pudiste comprobar visualmente va en "Sin verificar".
 - `docs/PROGRESS.md` siempre al día: fase actual, qué está hecho, **el siguiente paso exacto** y los bloqueos. Si la sesión se puede cortar por límite de uso, primero hacé commit y actualizá PROGRESS.md, para que una sesión nueva retome sin perder nada.
 - Las decisiones importantes van en `docs/DECISIONS.md` (qué se decidió, por qué y qué alternativas se descartaron).

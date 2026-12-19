@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Lienzo.Core.Raster;
 
 namespace Lienzo.Core.Documents;
 
@@ -39,25 +40,84 @@ public sealed partial class RasterLayer : ObservableObject
     [ObservableProperty]
     public partial BlendMode BlendMode { get; set; }
 
-    public PixelBuffer Pixels { get; set; }
+    public PixelBuffer Pixels { get; }
+
+    /// <summary>New layer with the same properties and other pixels (for transforms that create new layers).</summary>
+    public RasterLayer WithPixels(PixelBuffer pixels, string? name = null) => new(name ?? Name, pixels)
+    {
+        IsVisible = IsVisible,
+        IsLocked = IsLocked,
+        Opacity = Opacity,
+        BlendMode = BlendMode,
+    };
+}
+
+/// <summary>
+/// Metadata kept from the imported file so export can preserve it. Pixels are converted to sRGB on import,
+/// so the source ICC profile is deliberately not kept.
+/// </summary>
+public sealed record ImageMetadata(byte[]? Exif, byte[]? Xmp)
+{
+    public bool IsEmpty => Exif is null && Xmp is null;
 }
 
 public sealed class RasterDocument : Document
 {
+    private int _width;
+    private int _height;
+
     public RasterDocument(string title, int width, int height)
         : base(title)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
-        Width = width;
-        Height = height;
+        _width = width;
+        _height = height;
     }
+
+    /// <summary>Raised after pixels of <c>Layer</c> changed in place inside <c>Rect</c>.</summary>
+    public event EventHandler<PixelsChangedEventArgs>? PixelsChanged;
 
     public override DocumentKind Kind => DocumentKind.Raster;
 
-    public int Width { get; }
+    public int Width => _width;
 
-    public int Height { get; }
+    public int Height => _height;
+
+    public TileGrid Grid => new(_width, _height);
+
+    /// <summary>Image file this document was imported from (suggests the export name); not saved in the project.</summary>
+    public string? SourceFile { get; set; }
+
+    /// <summary>EXIF / XMP of the source file, if any.</summary>
+    public ImageMetadata? Metadata { get; set; }
+
+    public void NotifyPixelsChanged(RasterLayer layer, PixelRect rect) => PixelsChanged?.Invoke(this, new PixelsChangedEventArgs(layer, rect));
+
+    /// <summary>Replaces the layer stack and canvas size in one step (used by <see cref="ReplaceLayersCommand"/>).</summary>
+    public void ReplaceLayers(IReadOnlyList<RasterLayer> layers, int width, int height)
+    {
+        if (layers.Any(l => l.Pixels.Width != width || l.Pixels.Height != height))
+        {
+            throw new ArgumentException("Every layer must match the canvas size.", nameof(layers));
+        }
+
+        var sizeChanged = width != _width || height != _height;
+        _width = width;
+        _height = height;
+        if (sizeChanged)
+        {
+            OnPropertyChanged(nameof(Width));
+            OnPropertyChanged(nameof(Height));
+            OnPropertyChanged(nameof(Grid));
+        }
+
+        Layers.Clear();
+        foreach (var layer in layers)
+        {
+            Layers.Add(layer);
+        }
+    }
 
     /// <summary>Bottom to top: index 0 is drawn first.</summary>
     public ObservableCollection<RasterLayer> Layers { get; } = [];
@@ -75,4 +135,11 @@ public sealed class RasterDocument : Document
         document.Layers.Add(new RasterLayer(backgroundLayerName, pixels));
         return document;
     }
+}
+
+public sealed class PixelsChangedEventArgs(RasterLayer layer, PixelRect rect) : EventArgs
+{
+    public RasterLayer Layer => layer;
+
+    public PixelRect Rect => rect;
 }

@@ -85,6 +85,46 @@ public sealed class DialogService(Window owner) : IDialogService
         await loading;
     }
 
+    public async Task<TResult?> ShowDialogAsync<TResult>(DialogViewModel<TResult> viewModel)
+        where TResult : class
+    {
+        Window window = viewModel switch
+        {
+            ResizeViewModel => new ResizeWindow(),
+            CanvasSizeViewModel => new CanvasSizeWindow(),
+            ExportImageViewModel => new ExportImageWindow(),
+            _ => throw new NotSupportedException(viewModel.GetType().Name),
+        };
+        window.DataContext = viewModel;
+        TResult? result = null;
+        viewModel.CloseRequested += (_, value) =>
+        {
+            result = value;
+            window.Close();
+        };
+        await window.ShowDialog(owner);
+        return result;
+    }
+
+    public async Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format)
+    {
+        var extension = Imaging.ImageFormats.Extension(format);
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Localizer.Instance["Cmd_Export"].TrimEnd('…'),
+            SuggestedFileName = suggestedName + extension,
+            DefaultExtension = extension.TrimStart('.'),
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(Localizer.Instance["Export_Format" + format]) { Patterns = ["*" + extension] }],
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return null;
+        }
+
+        return Path.HasExtension(path) ? path : path + extension;
+    }
+
     public Task ShowShortcutsAsync() => new ShortcutsWindow { DataContext = new ShortcutsViewModel() }.ShowDialog(owner);
 
     public async Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents)

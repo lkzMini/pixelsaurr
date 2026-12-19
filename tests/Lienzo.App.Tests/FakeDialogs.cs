@@ -41,6 +41,17 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task ShowShortcutsAsync() => Task.CompletedTask;
 
+    /// <summary>Answers dialogs by view model type; unanswered dialogs are cancelled.</summary>
+    public Dictionary<Type, Func<object, object?>> DialogAnswers { get; } = [];
+
+    public string? ExportPath { get; set; }
+
+    public Task<TResult?> ShowDialogAsync<TResult>(DialogViewModel<TResult> viewModel)
+        where TResult : class =>
+        Task.FromResult(DialogAnswers.TryGetValue(viewModel.GetType(), out var answer) ? (TResult?)answer(viewModel) : null);
+
+    public Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format) => Task.FromResult(ExportPath);
+
     public Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents) =>
         Task.FromResult(Recovery(documents));
 }

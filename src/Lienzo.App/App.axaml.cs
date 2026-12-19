@@ -12,6 +12,9 @@ namespace Lienzo.App;
 
 public partial class App : Application
 {
+    /// <summary>Prints the render backend of the first frame and exits (used by tools/run-isolated.sh --gpu-check).</summary>
+    private const string RenderInfoArgument = "--render-info";
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -26,6 +29,17 @@ public partial class App : Application
             Localizer.Instance.SetLanguage(services.Settings.Language);
             ThemeService.Apply(services.Settings.Theme);
 
+            var args = desktop.Args ?? [];
+            var renderInfoOnly = args.Contains(RenderInfoArgument);
+            if (renderInfoOnly)
+            {
+                RenderInfo.Detected += backend =>
+                {
+                    Console.WriteLine(backend);
+                    desktop.Shutdown();
+                };
+            }
+
             var window = new MainWindow();
             var dialogs = new DialogService(window);
             var viewModel = new MainWindowViewModel(services, dialogs);
@@ -36,10 +50,15 @@ public partial class App : Application
 
             window.Opened += async (_, _) =>
             {
+                if (renderInfoOnly)
+                {
+                    return;
+                }
+
                 viewModel.Autosave.Start(services.Settings.AutosaveIntervalSeconds);
                 await viewModel.ShowStartupWarningsAsync();
                 await viewModel.RecoverAsync();
-                await viewModel.OpenPathsAsync(desktop.Args ?? []);
+                await viewModel.OpenPathsAsync(args);
             };
         }
 

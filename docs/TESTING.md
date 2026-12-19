@@ -6,6 +6,26 @@ Leyenda: `[ ]` sin probar · `[x]` funciona · `[!]` falla (anotar el detalle de
 
 Hardware de referencia: Lenovo V330-15IKB, Intel Core i5-8250U, Intel UHD 620, 12 GB de RAM, Linux Mint 22.3 (X11).
 
+## Cómo prueba Code la UI (display aislado)
+
+Code **nunca** maneja la sesión real de Mini (ni su mouse, ni su teclado, ni su display `:0`). Para toda prueba interactiva usa `tools/run-isolated.sh`:
+
+```bash
+tools/run-isolated.sh start               # Xvfb en un DISPLAY libre (:90, :91, …), 1366×768, render por software
+tools/run-isolated.sh xdo mousemove 220 300 click 1
+tools/run-isolated.sh xdo key ctrl+n
+tools/run-isolated.sh type "texto"
+tools/run-isolated.sh shot /ruta/temporal/captura.png
+tools/run-isolated.sh stop
+tools/run-isolated.sh gpu-check           # qué backend de render usa la app de verdad
+tools/run-isolated.sh start --gpu         # gamescope headless: Xwayland sobre la GPU real, sin ventana visible
+```
+
+- `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` y `XDG_RUNTIME_DIR` apuntan a una carpeta temporal (`$LIENZO_UI_DIR`, por defecto `/tmp/lienzo-ui`). La app corre con un D-Bus de sesión privado (`dbus-run-session`), así que los diálogos de archivo, el portal y el llavero se abren en ese display aislado y nunca en el escritorio de Mini.
+- Xvfb no tiene GPU: ahí Avalonia dibuja por software. Sirve para probar el comportamiento y sacar capturas. Para medir rendimiento o verificar la GPU se usa `--gpu` (gamescope con el backend headless), que no permite capturas.
+- Los archivos de prueba se crean solo dentro del proyecto o de carpetas temporales.
+- Para ver el backend en la sesión real, Mini puede abrir Ajustes → "Render" o correr `lienzo --render-info` (imprime el backend del primer cuadro y sale).
+
 ---
 
 ## Fase 0 — Entorno y esqueleto
@@ -14,7 +34,7 @@ Automático (Code lo corrió el 2026-12-19 en el hardware de referencia): compil
 
 - [ ] `./build.sh` compila sin errores ni warnings.
 - [ ] `./build.sh test` termina con `failed: 0` (incluye los tests de entorno: FFmpeg 6.1, OpenAL, Magick.NET, Svg.Skia).
-- [ ] `./build.sh run` abre una ventana titulada "Lienzo", de 1280×800, centrada en la pantalla.
+- [ ] `./build.sh run` abre una ventana titulada "Lienzo" (desde la fase 1 mide 1240×680), centrada en la pantalla.
 - [ ] La ventana usa el tema oscuro (fondo oscuro, texto "Lienzo" gris en el centro).
 - [ ] La ventana se puede mover, redimensionar (no baja de 800×500), maximizar y cerrar con la X; al cerrarla, el proceso termina (la terminal vuelve al prompt).
 - [ ] Arranque: con `./build.sh build Release` y después `src/Lienzo.App/bin/Release/net10.0/lienzo`, la ventana aparece en menos de 2 s. (Code midió 1,55 s.)
@@ -89,3 +109,51 @@ XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./bu
 
 **Rendimiento (hardware de referencia)**
 - [ ] `./build.sh publish` y después `tools/measure.sh`: la ventana aparece en menos de 2 s (Code midió ~0,83 s) y el RSS en reposo queda por debajo de 200 MB (Code midió ~181 MB RSS y ~122 MB PSS). En la columna "heavy libs" no aparecen Magick, libav ni OpenAL.
+
+---
+
+## Fase 2a — Lienzo raster, capas, abrir/exportar y operaciones de imagen
+
+Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 tests (incluyen los modos de fusión contra valores calculados a mano, el undo por tiles con 24 MP, abrir y exportar todos los formatos generables y rotar, voltear, lienzo y redimensionar). Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
+
+**Abrir**
+- [ ] ✔︎ Abrir un JPEG grande (Archivo → Abrir, o `lienzo foto.jpg`): aparece una superposición "Abriendo…" y después la imagen ajustada a la ventana.
+- [ ] Probar con fotos reales tuyas: JPG de celular (debe salir derecho, sin rotar), PNG con transparencia, WebP, GIF animado (avisa que abrió el primer cuadro), BMP, TIFF, ICO.
+- [ ] HEIC/HEIF y AVIF de un celular. Un RAW de cámara (DNG, CR2, NEF…), si tenés. Un PSD con capas: deberían verse las capas con sus nombres.
+- [ ] SVG: pide el tamaño (con proporción) y lo abre rasterizado.
+- [ ] Un archivo dañado (por ejemplo, un `.jpg` que en realidad es texto) muestra un mensaje claro, sin crash.
+- [ ] "Cancelar" en la superposición mientras abre una imagen muy grande: no se abre nada.
+
+**Lienzo**
+- [ ] ✔︎ Rueda del mouse: zoom centrado en el cursor; la barra de estado muestra el % y la posición en píxeles.
+- [ ] ✔︎ Botón del medio y arrastrar desplaza. También Espacio + arrastrar con el botón izquierdo.
+- [ ] Shift + rueda desplaza en horizontal y Ctrl + rueda en vertical.
+- [ ] Ctrl+0 ajusta a la pantalla, Ctrl+1 va al 100 %, Ctrl+= y Ctrl+- acercan y alejan.
+- [ ] ✔︎ Reglas arriba y a la izquierda, con los números del zoom actual; Ctrl+R las oculta.
+- [ ] Una imagen con transparencia muestra el fondo de cuadros.
+- [ ] Con zoom alto (800 % o más) se ven los píxeles nítidos; alejado, la imagen se ve suave, sin "dientes".
+- [ ] Con una foto de 24 MP, el zoom y el desplazamiento se sienten fluidos en tu notebook.
+
+**Capas**
+- [ ] ✔︎ "+" agrega una capa arriba de la seleccionada; Ctrl+J la duplica ("… copia").
+- [ ] ↑ y ↓ cambian el orden; "✕" la borra (no deja borrar la última).
+- [ ] El ojo oculta y muestra; el candado bloquea (en la fase 2b las herramientas no pintan sobre capas bloqueadas).
+- [ ] Cambiar el nombre desde el cuadro de texto.
+- [ ] Opacidad: al arrastrar el slider la imagen se actualiza en vivo; un Ctrl+Z deshace todo el arrastre de una vez.
+- [ ] Modos de fusión: con una capa de color sobre una foto, probar Multiplicar, Trama, Superponer, Oscurecer y Aclarar.
+- [ ] Combinar hacia abajo (Ctrl+E) y Capa → Aplanar imagen; los dos se deshacen con Ctrl+Z.
+
+**Imagen**
+- [ ] ✔︎ Rotar 90° a la derecha y Ctrl+Z.
+- [ ] Rotar 90° a la izquierda, 180° y voltear horizontal y vertical.
+- [ ] Tamaño de imagen (Ctrl+Alt+I): con "Mantener proporción" el alto sigue al ancho; probar los 4 métodos (vecino más cercano sobre una imagen chica para ver píxeles nítidos).
+- [ ] Tamaño de lienzo (Ctrl+Alt+C): agrandar con la posición en una esquina y relleno blanco; achicar recorta.
+
+**Exportar (Ctrl+Shift+E)**
+- [ ] Exportar a PNG, JPEG (con una calidad baja se nota la diferencia), WebP con y sin pérdida, AVIF, TIFF, BMP e ICO, y abrir cada archivo en otro visor.
+- [ ] JPEG de una imagen con transparencia: el diálogo avisa y el resultado tiene fondo blanco.
+- [ ] Foto de celular con "Conservar metadatos": el archivo exportado conserva fecha, cámara, etc. (por ejemplo con `exiftool` o las propiedades del archivo). Sin la opción, no tiene EXIF.
+- [ ] La barra de estado muestra "Exportado en …".
+
+**Guardar**
+- [ ] Guardar como `.lienzo` una foto con varias capas, opacidades y modos; cerrar y volver a abrir: queda todo igual.

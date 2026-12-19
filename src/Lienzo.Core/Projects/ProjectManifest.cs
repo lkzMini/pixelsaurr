@@ -19,7 +19,8 @@ internal sealed record ProjectManifest(
     VectorContent? Vector = null,
     VideoContent? Video = null);
 
-internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntry> Layers);
+/// <param name="Exif">Source EXIF, base64 in JSON; optional (added in format 1 without a version bump: older readers ignore it).</param>
+internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntry> Layers, byte[]? Exif = null, byte[]? Xmp = null);
 
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image);
 

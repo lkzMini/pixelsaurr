@@ -3,7 +3,7 @@
              xmlns:vm="using:Lienzo.App.ViewModels"
              xmlns:doc="using:Lienzo.Core.Documents"
              xmlns:l="using:Lienzo.App.Services"
-             x:Class="Lienzo.App.Views.DocumentView"
+             x:Class="Lienzo.App.Views.PlaceholderDocumentView"
              x:DataType="vm:DocumentViewModel">
   <Grid ColumnDefinitions="*,280" Margin="0">
     <Border Grid.Column="0">
@@ -19,19 +19,6 @@
 
     <ContentControl Grid.Column="1" Margin="12" Content="{Binding}">
       <ContentControl.DataTemplates>
-        <DataTemplate DataType="vm:RasterDocumentViewModel">
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Doc_Layers}" />
-            <Button DockPanel.Dock="Bottom" Margin="0,8,0,0" Content="{l:Tr Doc_AddLayer}" Command="{Binding AddLayerCommand}" />
-            <ListBox ItemsSource="{Binding Layers}">
-              <ListBox.ItemTemplate>
-                <DataTemplate DataType="doc:RasterLayer">
-                  <TextBlock Text="{Binding Name}" />
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </DockPanel>
-        </DataTemplate>
         <DataTemplate DataType="vm:VectorDocumentViewModel">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:Tr Doc_Layers}" />

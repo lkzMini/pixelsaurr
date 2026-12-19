@@ -1,4 +1,5 @@
 using Lienzo.Core.Projects;
+using Lienzo.Imaging;
 using Lienzo.Media;
 
 namespace Lienzo.App.Services;
@@ -19,6 +20,16 @@ public static class ErrorMessages
                 ProjectError.UnsupportedVersion => loc.Format("Error_UnsupportedVersion", name),
                 ProjectError.MissingResource => loc.Format("Error_MissingResource", name, p.Detail),
                 _ => loc.Format("Error_CorruptResource", name, p.Detail),
+            },
+            ImageException i => i.Error switch
+            {
+                ImageError.FileNotFound => loc.Format("Error_FileNotFound", name),
+                ImageError.UnsupportedFormat => loc.Format("Error_ImageUnsupported", name),
+                ImageError.MissingDelegate => loc.Format("Error_ImageMissingDelegate", name, i.Detail),
+                ImageError.Corrupt => loc.Format("Error_ImageCorrupt", name, i.Detail),
+                ImageError.TooLarge => loc.Format("Error_ImageTooLarge", name, i.Detail, ImageImporter.MaxPixels / 1_000_000),
+                ImageError.WriteFailed => loc.Format("Error_ImageWrite", name, i.Detail),
+                _ => loc.Format("Error_ImageRead", name, i.Detail),
             },
             MediaException { Error: MediaError.FileNotFound } => loc.Format("Error_FileNotFound", name),
             FileNotFoundException or DirectoryNotFoundException => loc.Format("Error_FileNotFound", path),

@@ -1,33 +1,52 @@
 #!/usr/bin/env bash
-# Measures time-to-window and idle memory (RSS/PSS) of a Lienzo build on Linux/X11.
-# Usage: tools/measure.sh [path-to-lienzo-binary] [runs]
+# Measures time-to-window and idle memory (RSS/PSS) of a Lienzo build on an isolated display
+# with the real GPU (gamescope headless + Xwayland), never on the user's session.
+# Usage: tools/measure.sh [path-to-lienzo-binary] [runs] [file-to-open]
+#   With a file, the memory is read after the file was opened (e.g. the "24 MP photo" row).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-binary="${1:-publish/linux-x64/lienzo}"
+binary="$(realpath "${1:-publish/linux-x64/lienzo}")"
 runs="${2:-3}"
+file="${3:-}"
 idle_seconds=5
+[ -n "$file" ] && { file="$(realpath "$file")"; idle_seconds=8; }
 
-command -v wmctrl >/dev/null || { echo "wmctrl is required" >&2; exit 1; }
+for tool in gamescope xdotool dbus-run-session; do
+  command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
+done
 [ -x "$binary" ] || { echo "Binary not found: $binary (run ./build.sh publish)" >&2; exit 1; }
+
+root="$(mktemp -d "${TMPDIR:-/tmp}/lienzo-measure.XXXXXX")"
+mkdir -p "$root/home" "$root/runtime"
+chmod 700 "$root/runtime"
+export HOME="$root/home" XDG_CONFIG_HOME="$root/config" XDG_STATE_HOME="$root/state" XDG_CACHE_HOME="$root/cache"
+export XDG_RUNTIME_DIR="$root/runtime"
+unset WAYLAND_DISPLAY
+
+setsid dbus-run-session -- gamescope --backend headless -W 1366 -H 768 -- \
+  sh -c 'echo "$DISPLAY" > "$0/display"; exec sleep infinity' "$root" >/dev/null 2>&1 &
+server=$!
+cleanup() { kill -- "-$server" 2>/dev/null || true; rm -rf "$root"; }
+trap cleanup EXIT
+for _ in $(seq 100); do [ -s "$root/display" ] && break; sleep 0.1; done
+export DISPLAY="$(cat "$root/display")"
 
 kb() { awk -v k="$1" '$1 == k":" { print $2 }' "/proc/$2/smaps_rollup"; }
 
 for run in $(seq 1 "$runs"); do
   start=$(date +%s%N)
-  "$binary" >/dev/null 2>&1 &
+  if [ -n "$file" ]; then "$binary" "$file" >/dev/null 2>&1 & else "$binary" >/dev/null 2>&1 & fi
   pid=$!
-  window=""
-  for _ in $(seq 1 200); do
-    window=$(wmctrl -lp | awk -v p="$pid" '$3 == p { print $1 }')
-    [ -n "$window" ] && break
-    sleep 0.02
+  for _ in $(seq 1 500); do
+    xdotool search --onlyvisible --pid "$pid" >/dev/null 2>&1 && break
+    sleep 0.01
   done
   elapsed_ms=$(( ($(date +%s%N) - start) / 1000000 ))
   sleep "$idle_seconds"
   rss=$(kb Rss "$pid"); pss=$(kb Pss "$pid"); anon=$(kb Anonymous "$pid")
-  heavy=$(grep -oE '[^/]*(Magick|libav|libsw|openal|iris_dri|dri_gbm|libGL)[^/ ]*\.so[^/ ]*' "/proc/$pid/maps" | sort -u | tr '\n' ' ')
-  printf 'run %d: window %4d ms | RSS %3d MB | PSS %3d MB | anon %3d MB | heavy libs: %s\n' \
+  heavy=$(grep -oE '[^/]*(Magick|libav|libsw|openal|iris_dri|dri_gbm|libgallium|libGL)[^/ ]*\.so[^/ ]*' "/proc/$pid/maps" | sort -u | tr '\n' ' ')
+  printf 'run %d: window %4d ms | RSS %3d MB | PSS %3d MB | anon %3d MB | libs: %s\n' \
     "$run" "$elapsed_ms" $((rss / 1024)) $((pss / 1024)) $((anon / 1024)) "${heavy:-none}"
   kill "$pid"; wait "$pid" 2>/dev/null || true
   sleep 1

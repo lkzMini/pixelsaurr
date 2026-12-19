@@ -24,6 +24,8 @@
         <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Theme}" />
         <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" />
+        <TextBlock Classes="label" Text="{l:Tr Settings_Render}" />
+        <SelectableTextBlock Classes="muted" Text="{Binding RenderBackend}" TextWrapping="Wrap" />
 
         <TextBlock Classes="h2" Margin="0,24,0,8" Text="{l:Tr Settings_Editing}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_UndoSteps}" />

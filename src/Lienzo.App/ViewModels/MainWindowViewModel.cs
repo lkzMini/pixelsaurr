@@ -44,11 +44,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool HasRecentFiles => RecentFiles.Count > 0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
+    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(CloseTabCommand), nameof(UndoCommand), nameof(RedoCommand))]
     public partial TabViewModel? SelectedTab { get; set; }
 
     public DocumentViewModel? ActiveDocument => SelectedTab as DocumentViewModel;
+
+    public RasterDocumentViewModel? ActiveRaster => SelectedTab as RasterDocumentViewModel;
 
     public string WindowTitle => ActiveDocument is { } document ? $"{document.Header} — Lienzo" : "Lienzo";
 
@@ -67,7 +69,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public DocumentViewModel AddDocument(Document document, string? embeddedMediaDirectory = null)
     {
         document.History.SetLimits(_services.Settings.UndoMaxSteps, _services.Settings.UndoMaxBytes);
-        var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id));
+        var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs);
         document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
         document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
         Tabs.Add(viewModel);
@@ -86,7 +88,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public async Task OpenPathAsync(string path)
     {
         var fullPath = Path.GetFullPath(path);
-        if (Documents.FirstOrDefault(d => string.Equals(d.Document.FilePath, fullPath, StringComparison.Ordinal)) is { } open)
+        if (Documents.FirstOrDefault(d => string.Equals(d.Document.FilePath, fullPath, StringComparison.Ordinal)
+            || (d.Document is RasterDocument r && !r.IsDirty && string.Equals(r.SourceFile, fullPath, StringComparison.Ordinal))) is { } open)
         {
             SelectedTab = open;
             return;
@@ -99,11 +102,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             case FileCategory.Project:
                 await OpenProjectAsync(fullPath);
                 break;
-            case FileCategory.RasterImage:
-                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetRaster", name));
-                break;
-            case FileCategory.VectorImage:
-                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetVector", name));
+            case FileCategory.RasterImage or FileCategory.VectorImage:
+                await OpenImageAsync(fullPath);
                 break;
             case FileCategory.Video or FileCategory.Audio:
                 await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], loc.Format("Error_NotYetMedia", name));
@@ -281,6 +281,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         var index = Tabs.IndexOf(document);
         Tabs.Remove(document);
+        document.Close();
         Autosave.Forget(document.Document.Id);
         document.Document.History.Clear();
         DeleteEmbeddedMedia(document);
@@ -335,6 +336,77 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (await _dialogs.AskNewDocumentAsync(kind) is { } document)
         {
             AddDocument(document);
+        }
+    }
+
+    /// <summary>Opening an image runs in the background with a cancellable overlay (24 MP JPEG ≈ 0.3–0.8 s).</summary>
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty]
+    public partial string BusyText { get; set; } = string.Empty;
+
+    private CancellationTokenSource? _busy;
+
+    [RelayCommand]
+    private void CancelBusy() => _busy?.Cancel();
+
+    private async Task OpenImageAsync(string path)
+    {
+        var loc = Localizer.Instance;
+        SkiaSharp.SKSizeI? svgSize = null;
+        if (Imaging.ImageFormats.IsSvg(path))
+        {
+            try
+            {
+                var intrinsic = Imaging.ImageImporter.ProbeSvgSize(path);
+                var answer = await _dialogs.ShowDialogAsync(new ResizeViewModel(loc["Svg_Title"], intrinsic.Width, intrinsic.Height, showMethod: false));
+                if (answer is null)
+                {
+                    return;
+                }
+
+                svgSize = new SkiaSharp.SKSizeI(answer.Width, answer.Height);
+            }
+            catch (Imaging.ImageException ex)
+            {
+                await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], ErrorMessages.ForFile(ex, path));
+                return;
+            }
+        }
+
+        using var cancellation = new CancellationTokenSource();
+        _busy = cancellation;
+        BusyText = loc.Format("Busy_Opening", Path.GetFileName(path));
+        IsBusy = true;
+        Imaging.ImportResult result;
+        try
+        {
+            result = await Imaging.ImageImporter.ImportAsync(path, svgSize, cancellation.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex) when (ex is Imaging.ImageException or IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"Opening {path}", ex);
+            await _dialogs.ShowMessageAsync(loc["Error_OpenTitle"], ErrorMessages.ForFile(ex, path));
+            return;
+        }
+        finally
+        {
+            IsBusy = false;
+            _busy = null;
+        }
+
+        var document = result.ToDocument(Path.GetFileNameWithoutExtension(path), loc["Doc_BackgroundLayer"]);
+        document.SourceFile = path;
+        AddDocument(document);
+        RememberRecent(path);
+        foreach (var warning in result.Warnings)
+        {
+            await _dialogs.ShowMessageAsync(loc["Warning_Title"], loc.Format("Warning_" + warning, Path.GetFileName(path)));
         }
     }
 

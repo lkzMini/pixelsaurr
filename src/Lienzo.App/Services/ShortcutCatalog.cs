@@ -18,6 +18,16 @@ public enum ShortcutCommand
     NextTab,
     PreviousTab,
     Shortcuts,
+    Export,
+    ZoomIn,
+    ZoomOut,
+    FitToScreen,
+    ActualSize,
+    ToggleRulers,
+    DuplicateLayer,
+    MergeDown,
+    ResizeImage,
+    CanvasSize,
 }
 
 public sealed record Shortcut(ShortcutCommand Command, KeyGesture Gesture, string DescriptionKey, string GroupKey);
@@ -28,6 +38,7 @@ public static class ShortcutCatalog
     private const string File = "Shortcuts_GroupFile";
     private const string Edit = "Shortcuts_GroupEdit";
     private const string Window = "Shortcuts_GroupWindow";
+    private const string Image = "Shortcuts_GroupImage";
 
     public static IReadOnlyList<Shortcut> All { get; } =
     [
@@ -37,6 +48,7 @@ public static class ShortcutCatalog
         new(ShortcutCommand.Open, KeyGesture.Parse("Ctrl+O"), "Cmd_Open", File),
         new(ShortcutCommand.Save, KeyGesture.Parse("Ctrl+S"), "Cmd_Save", File),
         new(ShortcutCommand.SaveAs, KeyGesture.Parse("Ctrl+Shift+S"), "Cmd_SaveAs", File),
+        new(ShortcutCommand.Export, KeyGesture.Parse("Ctrl+Shift+E"), "Cmd_Export", File),
         new(ShortcutCommand.CloseTab, KeyGesture.Parse("Ctrl+W"), "Cmd_CloseTab", File),
         new(ShortcutCommand.Exit, KeyGesture.Parse("Ctrl+Q"), "Cmd_Exit", File),
         new(ShortcutCommand.Undo, KeyGesture.Parse("Ctrl+Z"), "Cmd_Undo", Edit),
@@ -46,6 +58,17 @@ public static class ShortcutCatalog
         new(ShortcutCommand.NextTab, KeyGesture.Parse("Ctrl+PageDown"), "Cmd_NextTab", Window),
         new(ShortcutCommand.PreviousTab, KeyGesture.Parse("Ctrl+PageUp"), "Cmd_PreviousTab", Window),
         new(ShortcutCommand.Shortcuts, KeyGesture.Parse("F1"), "Cmd_Shortcuts", Window),
+        new(ShortcutCommand.ZoomIn, KeyGesture.Parse("Ctrl+OemPlus"), "Cmd_ZoomIn", Image),
+        new(ShortcutCommand.ZoomIn, KeyGesture.Parse("Ctrl+Add"), "Cmd_ZoomIn", Image),
+        new(ShortcutCommand.ZoomOut, KeyGesture.Parse("Ctrl+OemMinus"), "Cmd_ZoomOut", Image),
+        new(ShortcutCommand.ZoomOut, KeyGesture.Parse("Ctrl+Subtract"), "Cmd_ZoomOut", Image),
+        new(ShortcutCommand.FitToScreen, KeyGesture.Parse("Ctrl+D0"), "Cmd_FitToScreen", Image),
+        new(ShortcutCommand.ActualSize, KeyGesture.Parse("Ctrl+D1"), "Cmd_ActualSize", Image),
+        new(ShortcutCommand.ToggleRulers, KeyGesture.Parse("Ctrl+R"), "Cmd_Rulers", Image),
+        new(ShortcutCommand.DuplicateLayer, KeyGesture.Parse("Ctrl+J"), "Cmd_DuplicateLayer", Image),
+        new(ShortcutCommand.MergeDown, KeyGesture.Parse("Ctrl+E"), "Cmd_MergeDown", Image),
+        new(ShortcutCommand.ResizeImage, KeyGesture.Parse("Ctrl+Alt+I"), "Cmd_ResizeImage", Image),
+        new(ShortcutCommand.CanvasSize, KeyGesture.Parse("Ctrl+Alt+C"), "Cmd_CanvasSize", Image),
     ];
 
     public static KeyGesture? GestureFor(ShortcutCommand command) =>

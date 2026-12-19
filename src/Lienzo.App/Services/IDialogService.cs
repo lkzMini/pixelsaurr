@@ -28,6 +28,12 @@ public interface IDialogService
 
     Task ShowShortcutsAsync();
 
+    /// <summary>Shows the window that matches <paramref name="viewModel"/> and returns its result (null = cancelled).</summary>
+    Task<TResult?> ShowDialogAsync<TResult>(DialogViewModel<TResult> viewModel)
+        where TResult : class;
+
+    Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format);
+
     /// <summary>
     /// Returns the documents the user chose to recover (the rest are discarded), or null if the dialog was
     /// dismissed without a decision, in which case everything is kept for the next start.

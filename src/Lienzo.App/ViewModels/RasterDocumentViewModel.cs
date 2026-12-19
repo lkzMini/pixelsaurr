@@ -1,0 +1,435 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Avalonia.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Lienzo.App.Controls;
+using Lienzo.App.Services;
+using Lienzo.Core.Commands;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Raster;
+using Lienzo.Imaging;
+
+namespace Lienzo.App.ViewModels;
+
+public sealed partial class RasterDocumentViewModel : DocumentViewModel, IRasterInputHandler
+{
+    private readonly RasterDocument _document;
+    private bool _syncingLayer;
+    private bool _rebuildingList;
+    private int _selectedIndex = -1;
+
+    public RasterDocumentViewModel(RasterDocument document, string embeddedMediaDirectory, IDialogService dialogs)
+        : base(document, embeddedMediaDirectory, dialogs)
+    {
+        _document = document;
+        Display = new RasterDisplay(document);
+        BlendModes = [.. Enum.GetValues<BlendMode>().Select(m => new Choice<BlendMode>(m, Loc["Blend_" + m]))];
+        document.Layers.CollectionChanged += (_, _) => OnLayersChanged();
+        Viewport.Changed += (_, _) => OnPropertyChanged(nameof(ZoomText));
+        SelectedLayer = document.Layers.LastOrDefault();
+        OnLayersChanged();
+    }
+
+    public RasterDocument Raster => _document;
+
+    public RasterDisplay Display { get; }
+
+    public Viewport Viewport { get; } = new();
+
+    public ObservableCollection<RasterLayer> Layers => _document.Layers;
+
+    /// <summary>Layers in panel order (top layer first).</summary>
+    public ObservableCollection<RasterLayer> LayersTopFirst { get; } = [];
+
+    public IReadOnlyList<Choice<BlendMode>> BlendModes { get; }
+
+    public override string KindLabel => Loc["Doc_KindRaster"];
+
+    public override string Summary => Loc.Format("Doc_SizePx", _document.Width, _document.Height);
+
+    public override string PlaceholderText => string.Empty;
+
+    public string ZoomText => $"{Viewport.Zoom * 100:0.#} %";
+
+    [ObservableProperty]
+    public partial string CursorText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool ShowRulers { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedLayer))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteLayerCommand), nameof(DuplicateLayerCommand), nameof(MoveLayerUpCommand),
+        nameof(MoveLayerDownCommand), nameof(MergeDownCommand))]
+    public partial RasterLayer? SelectedLayer { get; set; }
+
+    public bool HasSelectedLayer => SelectedLayer is not null;
+
+    [ObservableProperty]
+    public partial double SelectedOpacity { get; set; } = 100;
+
+    [ObservableProperty]
+    public partial Choice<BlendMode>? SelectedBlend { get; set; }
+
+    [ObservableProperty]
+    public partial string SelectedName { get; set; } = string.Empty;
+
+    public Cursor? Cursor => null;
+
+    public override void Close() => Display.Dispose();
+
+    private void OnLayersChanged()
+    {
+        var selected = SelectedLayer;
+        var index = _selectedIndex;
+        _rebuildingList = true;
+        LayersTopFirst.Clear();
+        foreach (var layer in Layers.Reverse())
+        {
+            LayersTopFirst.Add(layer);
+        }
+
+        _rebuildingList = false;
+        SelectedLayer = selected is not null && Layers.Contains(selected)
+            ? selected
+            : Layers.Count == 0 ? null : Layers[Math.Clamp(index, 0, Layers.Count - 1)];
+        OnPropertyChanged(nameof(SelectedLayer));
+        OnPropertyChanged(nameof(Summary));
+        MergeDownCommand.NotifyCanExecuteChanged();
+        FlattenCommand.NotifyCanExecuteChanged();
+        DeleteLayerCommand.NotifyCanExecuteChanged();
+        MoveLayerUpCommand.NotifyCanExecuteChanged();
+        MoveLayerDownCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSelectedLayerChanging(RasterLayer? oldValue, RasterLayer? newValue)
+    {
+        if (!_rebuildingList && newValue is not null)
+        {
+            _selectedIndex = Layers.IndexOf(newValue);
+        }
+    }
+
+    partial void OnSelectedLayerChanged(RasterLayer? oldValue, RasterLayer? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.PropertyChanged -= OnSelectedLayerPropertyChanged;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.PropertyChanged += OnSelectedLayerPropertyChanged;
+        }
+
+        SyncSelectedLayer();
+    }
+
+    private void OnSelectedLayerPropertyChanged(object? sender, PropertyChangedEventArgs e) => SyncSelectedLayer();
+
+    private void SyncSelectedLayer()
+    {
+        _syncingLayer = true;
+        SelectedOpacity = Math.Round((SelectedLayer?.Opacity ?? 1) * 100);
+        SelectedBlend = BlendModes.FirstOrDefault(b => b.Value == (SelectedLayer?.BlendMode ?? BlendMode.Normal));
+        SelectedName = SelectedLayer?.Name ?? string.Empty;
+        _syncingLayer = false;
+    }
+
+    partial void OnSelectedOpacityChanged(double value)
+    {
+        if (!_syncingLayer && SelectedLayer is { } layer && Math.Abs(layer.Opacity - (value / 100)) > 1e-9)
+        {
+            Execute(new SetPropertyCommand<double>(layer, nameof(RasterLayer.Opacity), v => layer.Opacity = v, layer.Opacity, Math.Clamp(value / 100, 0, 1), "Doc_LayerOpacity"));
+        }
+    }
+
+    partial void OnSelectedBlendChanged(Choice<BlendMode>? value)
+    {
+        if (!_syncingLayer && SelectedLayer is { } layer && value is not null && layer.BlendMode != value.Value)
+        {
+            Execute(new SetPropertyCommand<BlendMode>(layer, nameof(RasterLayer.BlendMode), v => layer.BlendMode = v, layer.BlendMode, value.Value, "Doc_LayerBlend"));
+        }
+    }
+
+    partial void OnSelectedNameChanged(string value)
+    {
+        if (!_syncingLayer && SelectedLayer is { } layer && !string.IsNullOrWhiteSpace(value) && layer.Name != value)
+        {
+            Execute(new SetPropertyCommand<string>(layer, nameof(RasterLayer.Name), v => layer.Name = v, layer.Name, value, "Doc_LayerRename"));
+        }
+    }
+
+    [RelayCommand]
+    private void AddLayer()
+    {
+        var index = SelectedLayer is { } selected ? Layers.IndexOf(selected) + 1 : Layers.Count;
+        var layer = new RasterLayer(Loc.Format("Doc_LayerN", Layers.Count + 1), new PixelBuffer(_document.Width, _document.Height));
+        Execute(new InsertItemCommand<RasterLayer>(Layers, index, layer, "Doc_AddLayer", layer.Pixels.ByteCount));
+        SelectedLayer = layer;
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelectedLayer))]
+    private void DuplicateLayer()
+    {
+        if (SelectedLayer is not { } source)
+        {
+            return;
+        }
+
+        var copy = source.WithPixels(source.Pixels.Clone(), Loc.Format("Doc_LayerCopy", source.Name));
+        Execute(new InsertItemCommand<RasterLayer>(Layers, Layers.IndexOf(source) + 1, copy, "Doc_DuplicateLayer", copy.Pixels.ByteCount));
+        SelectedLayer = copy;
+    }
+
+    private bool CanDeleteLayer() => SelectedLayer is not null && Layers.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanDeleteLayer))]
+    private void DeleteLayer()
+    {
+        if (SelectedLayer is not { } layer)
+        {
+            return;
+        }
+
+        var index = Layers.IndexOf(layer);
+        Execute(new RemoveItemCommand<RasterLayer>(Layers, index, "Doc_DeleteLayer"));
+        SelectedLayer = Layers[Math.Max(0, index - 1)];
+    }
+
+    private bool CanMoveUp() => SelectedLayer is { } layer && Layers.IndexOf(layer) < Layers.Count - 1;
+
+    private bool CanMoveDown() => SelectedLayer is { } layer && Layers.IndexOf(layer) > 0;
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveLayerUp() => MoveSelected(+1);
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveLayerDown() => MoveSelected(-1);
+
+    private void MoveSelected(int delta)
+    {
+        if (SelectedLayer is not { } layer)
+        {
+            return;
+        }
+
+        var index = Layers.IndexOf(layer);
+        Execute(new MoveItemCommand<RasterLayer>(Layers, index, index + delta, "Doc_MoveLayer"));
+        SelectedLayer = layer;
+    }
+
+    [RelayCommand]
+    private void ToggleVisible(RasterLayer layer) =>
+        Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsVisible), v => layer.IsVisible = v, layer.IsVisible, !layer.IsVisible, "Doc_LayerVisibility"));
+
+    [RelayCommand]
+    private void ToggleLocked(RasterLayer layer) =>
+        Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsLocked), v => layer.IsLocked = v, layer.IsLocked, !layer.IsLocked, "Doc_LayerLock"));
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private async Task MergeDown()
+    {
+        if (SelectedLayer is not { } upper || Layers.IndexOf(upper) is var index && index < 1)
+        {
+            return;
+        }
+
+        var lower = Layers[index - 1];
+        var merged = await RunBusyAsync(Loc["Busy_Working"], _ => lower.WithPixels(Compositor.MergeDown(upper, lower)));
+        if (merged is null)
+        {
+            return;
+        }
+
+        var after = Layers.Where(l => l != upper).Select(l => l == lower ? merged : l).ToList();
+        Execute(new ReplaceLayersCommand(_document, after, _document.Width, _document.Height, "Doc_MergeDown"));
+        SelectedLayer = merged;
+    }
+
+    private bool CanFlatten() => Layers.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanFlatten))]
+    private async Task Flatten()
+    {
+        var states = Layers.Select(LayerState.Of).ToArray();
+        var name = Layers[0].Name;
+        var flat = await RunBusyAsync(Loc["Busy_Working"], _ => new RasterLayer(name, Compositor.Flatten(states, _document.Width, _document.Height)));
+        if (flat is null)
+        {
+            return;
+        }
+
+        Execute(new ReplaceLayersCommand(_document, [flat], _document.Width, _document.Height, "Doc_Flatten"));
+        SelectedLayer = flat;
+    }
+
+    /// <summary>Applies the same buffer transform to every layer as one undo step.</summary>
+    private async Task TransformAllAsync(string description, Func<PixelBuffer, int, CancellationToken, PixelBuffer> transform)
+    {
+        var layers = Layers.ToArray();
+        var result = await RunBusyAsync(Loc["Busy_Working"], token =>
+            layers.Select((layer, index) =>
+            {
+                token.ThrowIfCancellationRequested();
+                return layer.WithPixels(transform(layer.Pixels, index, token));
+            }).ToList());
+        if (result is null || result.Count == 0)
+        {
+            return;
+        }
+
+        var selectedIndex = SelectedLayer is { } selected ? Array.IndexOf(layers, selected) : -1;
+        Execute(new ReplaceLayersCommand(_document, result, result[0].Pixels.Width, result[0].Pixels.Height, description));
+        SelectedLayer = selectedIndex >= 0 ? result[selectedIndex] : result[^1];
+        FitToScreen();
+    }
+
+    [RelayCommand]
+    private Task RotateClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Clockwise90));
+
+    [RelayCommand]
+    private Task RotateCounterClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90));
+
+    [RelayCommand]
+    private Task Rotate180() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Half));
+
+    [RelayCommand]
+    private Task FlipHorizontal() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipHorizontal(b));
+
+    [RelayCommand]
+    private Task FlipVertical() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipVertical(b));
+
+    [RelayCommand]
+    private async Task ResizeImage()
+    {
+        var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Resize_Title"], _document.Width, _document.Height, showMethod: true));
+        if (request is null || (request.Width == _document.Width && request.Height == _document.Height))
+        {
+            return;
+        }
+
+        await TransformAllAsync("Doc_Resize", (b, _, token) => RasterTransforms.Resize(b, request.Width, request.Height, request.Method, token));
+    }
+
+    [RelayCommand]
+    private async Task CanvasSize()
+    {
+        var request = await Dialogs.ShowDialogAsync(new CanvasSizeViewModel(_document.Width, _document.Height));
+        if (request is null || (request.Width == _document.Width && request.Height == _document.Height))
+        {
+            return;
+        }
+
+        var offsetX = (int)Math.Round((request.Width - _document.Width) * request.AnchorX);
+        var offsetY = (int)Math.Round((request.Height - _document.Height) * request.AnchorY);
+        uint? fill = request.Fill switch
+        {
+            CanvasFill.White => 0xFFFFFFFF,
+            CanvasFill.Black => 0xFF000000,
+            _ => null,
+        };
+        await TransformAllAsync("Doc_CanvasSize", (b, index, _) =>
+            RasterTransforms.Reframe(b, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null));
+    }
+
+    [RelayCommand]
+    private async Task Export()
+    {
+        var states = Layers.Select(LayerState.Of).ToArray();
+        var options = await Dialogs.ShowDialogAsync(new ExportImageViewModel(_document.Metadata is not null, HasTransparency()));
+        if (options is null)
+        {
+            return;
+        }
+
+        var name = Path.GetFileNameWithoutExtension(_document.SourceFile ?? _document.FilePath ?? _document.Title);
+        if (await Dialogs.PickExportPathAsync(name, options.Format) is not { } path)
+        {
+            return;
+        }
+
+        var metadata = _document.Metadata;
+        var done = await RunBusyAsync(Loc.Format("Busy_Exporting", Path.GetFileName(path)), token =>
+        {
+            var flat = Compositor.Flatten(states, _document.Width, _document.Height);
+            ImageExporter.Export(flat, metadata, path, options, token);
+            return path;
+        });
+        if (done is not null)
+        {
+            StatusMessage = Loc.Format("Status_Exported", done);
+        }
+    }
+
+    private bool HasTransparency() =>
+        Layers.Any(l => l.IsVisible && (l.Opacity < 1 || l.BlendMode != BlendMode.Normal)) || !Layers.Any(l => l.IsVisible && IsOpaque(l.Pixels));
+
+    private static bool IsOpaque(PixelBuffer buffer)
+    {
+        var pixels = buffer.Pixels;
+        for (var i = 3; i < pixels.Length; i += 4)
+        {
+            if (pixels[i] != 255)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    [RelayCommand]
+    private void ZoomIn() => ZoomAtCenter(Viewport.NextStep(Viewport.Zoom));
+
+    [RelayCommand]
+    private void ZoomOut() => ZoomAtCenter(Viewport.PreviousStep(Viewport.Zoom));
+
+    [RelayCommand]
+    private void FitToScreen()
+    {
+        var (w, h) = Display.ViewSize;
+        if (w > 0)
+        {
+            Viewport.Fit(w, h, _document.Width, _document.Height);
+        }
+    }
+
+    [RelayCommand]
+    private void ActualSize()
+    {
+        var (w, h) = Display.ViewSize;
+        Viewport.Center(1, w, h, _document.Width, _document.Height);
+    }
+
+    [RelayCommand]
+    private void ToggleRulers() => ShowRulers = !ShowRulers;
+
+    private void ZoomAtCenter(double zoom)
+    {
+        var (w, h) = Display.ViewSize;
+        Viewport.ZoomAt(zoom, w / 2, h / 2);
+    }
+
+    public void PointerPressed(CanvasPointer input) => UpdateCursor(input);
+
+    public void PointerMoved(CanvasPointer input, bool isPressed) => UpdateCursor(input);
+
+    public void PointerReleased(CanvasPointer input) => UpdateCursor(input);
+
+    public void PointerLeft() => CursorText = string.Empty;
+
+    public void KeyDown(KeyEventArgs e)
+    {
+    }
+
+    public ICanvasOverlay? CreateOverlay(Viewport viewport) => null;
+
+    private void UpdateCursor(CanvasPointer input)
+    {
+        var x = (int)Math.Floor(input.X);
+        var y = (int)Math.Floor(input.Y);
+        CursorText = x >= 0 && y >= 0 && x < _document.Width && y < _document.Height ? $"{x}, {y} px" : string.Empty;
+    }
+}

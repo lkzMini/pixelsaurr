@@ -50,6 +50,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public ObservableCollection<Choice<string?>> InputDevices { get; } = [];
 
+    public string RenderBackend { get; } = RenderInfo.Current?.ToString() ?? Localizer.Instance["Settings_RenderPending"];
+
     public string CacheHint => Localizer.Instance.Format("Settings_CacheDefault", _services.Paths.CacheDirectory);
 
     [ObservableProperty]
