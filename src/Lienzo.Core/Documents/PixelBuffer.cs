@@ -8,9 +8,13 @@ public sealed class PixelBuffer
 {
     public const int BytesPerPixel = 4;
 
+    /// <summary>Buffers from this size up live on the pinned heap, so the display can share them without copying.</summary>
+    public const int PinnedThreshold = 1 << 20;
+
     public PixelBuffer(int width, int height)
-        : this(width, height, new byte[checked(width * height * BytesPerPixel)])
+        : this(width, height, Allocate(checked(width * height * BytesPerPixel)))
     {
+        IsPinned = Pixels.Length >= PinnedThreshold;
     }
 
     public PixelBuffer(int width, int height, byte[] pixels)
@@ -38,7 +42,26 @@ public sealed class PixelBuffer
 
     public long ByteCount => Pixels.LongLength;
 
-    public PixelBuffer Clone() => new(Width, Height, (byte[])Pixels.Clone());
+    /// <summary>True when <see cref="Pixels"/> never moves in memory, so a native image may point at it.</summary>
+    public bool IsPinned { get; }
+
+    public PixelBuffer Clone()
+    {
+        var copy = new PixelBuffer(Width, Height);
+        Pixels.CopyTo(copy.Pixels, 0);
+        return copy;
+    }
+
+    /// <summary>A pinned copy of pixels that came from elsewhere (a decoder's array), so the original can be freed.</summary>
+    public static PixelBuffer CopyOf(int width, int height, ReadOnlySpan<byte> pixels)
+    {
+        var buffer = new PixelBuffer(width, height);
+        pixels.CopyTo(buffer.Pixels);
+        return buffer;
+    }
+
+    private static byte[] Allocate(int length) =>
+        length >= PinnedThreshold ? GC.AllocateArray<byte>(length, pinned: true) : new byte[length];
 
     /// <summary>Fills every pixel with an opaque or transparent color given as straight (non-premultiplied) BGRA.</summary>
     public void Fill(byte blue, byte green, byte red, byte alpha)

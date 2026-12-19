@@ -3,6 +3,7 @@
 # with the real GPU (gamescope headless + Xwayland), never on the user's session.
 # Usage: tools/measure.sh [path-to-lienzo-binary] [runs] [file-to-open]
 #   With a file, the memory is read after the file was opened (e.g. the "24 MP photo" row).
+#   BREAKDOWN=1 adds where the memory goes (managed heap, display tiles, GPU cache, driver mappings).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -36,7 +37,8 @@ kb() { awk -v k="$1" '$1 == k":" { print $2 }' "/proc/$2/smaps_rollup"; }
 
 for run in $(seq 1 "$runs"); do
   start=$(date +%s%N)
-  if [ -n "$file" ]; then "$binary" "$file" >/dev/null 2>&1 & else "$binary" >/dev/null 2>&1 & fi
+  probe="$root/probe-$run.log"
+  if [ -n "$file" ]; then LIENZO_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" "$file" >/dev/null 2>"$probe" & else LIENZO_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" >/dev/null 2>"$probe" & fi
   pid=$!
   for _ in $(seq 1 500); do
     xdotool search --onlyvisible --pid "$pid" >/dev/null 2>&1 && break
@@ -48,6 +50,10 @@ for run in $(seq 1 "$runs"); do
   heavy=$(grep -oE '[^/]*(Magick|libav|libsw|openal|iris_dri|dri_gbm|libgallium|libGL)[^/ ]*\.so[^/ ]*' "/proc/$pid/maps" | sort -u | tr '\n' ' ')
   printf 'run %d: window %4d ms | RSS %3d MB | PSS %3d MB | anon %3d MB | libs: %s\n' \
     "$run" "$elapsed_ms" $((rss / 1024)) $((pss / 1024)) $((anon / 1024)) "${heavy:-none}"
+  if [ "${BREAKDOWN:-0}" = 1 ]; then
+    gpu=$(awk '/^[0-9a-f]+-[0-9a-f]+ / { gpu = ($6 ~ /dri|drm|i915|memfd/) } /^Pss:/ && gpu { s += $2 } END { print int(s / 1024) }' "/proc/$pid/smaps")
+    echo "        GPU/driver mappings PSS ${gpu} MB | $(grep '\[memory\]' "$probe" | tail -1)"
+  fi
   kill "$pid"; wait "$pid" 2>/dev/null || true
   sleep 1
 done

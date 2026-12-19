@@ -56,6 +56,16 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 4. Booleanas, alinear/distribuir, ajuste a la grilla, panel de árbol, importar SVG (Svg.Skia) y exportar SVG/PDF/PNG.
 5. Hacer que abrir un SVG vaya al editor vectorial y dejar "abrir como imagen" para la rasterización actual.
 
+## Build para probar a mano (fase 2)
+
+Publish Release self-contained de la fase 2, con los ajustes previos a la fase 3 (teclas en campos editables, foco al lienzo, D-017), en `publish/fase2/`. Esa carpeta es solo para que Mini la pruebe; Code no la usa para sus builds. Para lanzarlo:
+
+```bash
+/home/notminis/proyectos/lienzo/publish/fase2/lienzo
+```
+
+Para abrir directamente una imagen, se le pasa la ruta como argumento: `publish/fase2/lienzo foto.jpg`.
+
 ## Métricas por fase
 
 Medidas con `tools/measure.sh` (Release publicado, 5 s en reposo, mediana de 3 corridas) en el hardware de referencia. Objetivos: arranque < 2 s y RAM < 200 MB. **La RAM se mide en PSS**, en reposo, con la pantalla de inicio y sin documentos abiertos; el RSS se anota como referencia. Desde la fase 2 hay además una fila "con foto de 24 MP abierta" (no cuenta para el objetivo, sirve para seguir la evolución).
@@ -68,9 +78,11 @@ Medidas con `tools/measure.sh` (Release publicado, 5 s en reposo, mediana de 3 c
 | 1 | publish con R2R (runtime del sistema) | ~0,9 s | 180 MB | 96 MB | 41 MB | solo GL |
 | 2a | publish self-contained con R2R, display aislado con GPU | ~0,72 s | 185 MB | **121 MB** | 42 MB | solo GL |
 | 2a | ídem, **con foto de 24 MP abierta** | ~0,77 s | 397 MB | 331 MB | 242 MB | solo GL (sin Magick) |
-
 | 2 | publish self-contained con R2R, display aislado con GPU | ~0,77 s | 187 MB | **123 MB** | 42 MB | solo GL |
 | 2 | ídem, **con foto de 24 MP abierta** | ~0,75 s | 408 MB | 342 MB | 250 MB | solo GL (sin Magick) |
+| 2 (ajuste, D-017) | publish self-contained con R2R, display aislado con GPU | ~0,95 s | 183 MB | **120 MB** | 42 MB | solo GL |
+| 2 (ajuste, D-017) | ídem, **con foto de 24 MP abierta** (tiles compartidos con la capa) | ~1,0 s | 317 MB | 252 MB | 162 MB | solo GL (sin Magick) |
+| 2 (ajuste, D-017) | ídem, **24 MP y 3 capas** (`.lienzo` de `Lienzo.Bench --three-layers`) | ~1,0 s | 611 MB | 545 MB | 451 MB | solo GL |
 
 Tiempos de la fase 2 con 24 MP, en el hardware de referencia (mediana): pincel de 64 px, **3,1 ms por movimiento del puntero** incluyendo pintar y recomponer los tiles (p95 3,4 ms, máximo 11 ms); pincel suave de 300 px, 3,8 ms por movimiento; ajustes sobre toda la capa de 24 MP: brillo/contraste 142 ms, tono/saturación 202 ms, niveles 126 ms, desenfoque gaussiano (radio 8) 114 ms y enfoque 100 ms. La vista previa en vivo cancela el cálculo anterior cuando el slider se mueve, así que la UI no espera esos tiempos.
 
@@ -85,7 +97,7 @@ _Ninguno._
 ## Riesgos abiertos
 
 - **Memoria en reposo:** 121 MB de PSS (objetivo < 200 MB). El RSS de referencia es de 185 MB, pero ~40 MB son el `libLLVM` del driver de Mesa compartido con otras apps.
-- **Memoria con una foto grande:** ~340 MB de PSS con 24 MP (capa + caché de pantalla). Optimización posible: tiles como texturas (D-015). Mientras un diálogo de ajuste está abierto se suma una copia de la región (96 MB para 24 MP), que se libera al cerrarlo; un trazo de pincel suma una máscara de 1 byte por píxel (24 MB) mientras dura.
+- **Memoria con una foto grande:** ~250 MB de PSS con 24 MP y una capa, y ~545 MB con 3 capas (desglose en D-017). Con varias capas visibles, la caché de composición sigue costando una copia de la imagen; componer en la GPU queda para la fase 7. Mientras un diálogo de ajuste está abierto se suma una copia de la región (96 MB para 24 MP), que se libera al cerrarlo; un trazo de pincel suma una máscara de 1 byte por píxel (24 MB) mientras dura.
 - **FFmpeg en otras plataformas:** pendiente de decidir antes de la fase 4 (D-002).
 - **Copia de buffers al guardar** imágenes grandes (D-011).
 

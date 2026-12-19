@@ -1,3 +1,7 @@
+using Avalonia;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using Lienzo.App.Controls;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Lienzo.App.ViewModels;
@@ -11,6 +15,13 @@ namespace Lienzo.App.Services;
 
 public sealed class DialogService(Window owner) : IDialogService
 {
+    /// <summary>After a dialog closes, keyboard focus goes back to the visible document canvas, never to a panel field.</summary>
+    private void FocusCanvas()
+    {
+        var canvas = owner.GetVisualDescendants().OfType<IDocumentCanvas>().FirstOrDefault(c => c is Visual { IsEffectivelyVisible: true });
+        (canvas as InputElement)?.Focus();
+    }
+
     public async Task<IReadOnlyList<string>> PickFilesToOpenAsync()
     {
         var loc = Localizer.Instance;
@@ -60,7 +71,11 @@ public sealed class DialogService(Window owner) : IDialogService
         return result;
     }
 
-    public Task ShowMessageAsync(string title, string message) => MessageWindow.ShowAsync(owner, title, message);
+    public async Task ShowMessageAsync(string title, string message)
+    {
+        await MessageWindow.ShowAsync(owner, title, message);
+        FocusCanvas();
+    }
 
     public async Task<Document?> AskNewDocumentAsync(DocumentKind kind)
     {
@@ -73,6 +88,7 @@ public sealed class DialogService(Window owner) : IDialogService
             window.Close();
         };
         await window.ShowDialog(owner);
+        FocusCanvas();
         return result;
     }
 
@@ -82,6 +98,7 @@ public sealed class DialogService(Window owner) : IDialogService
         settings.CloseRequested += (_, _) => window.Close();
         var loading = settings.LoadAudioDevicesAsync();
         await window.ShowDialog(owner);
+        FocusCanvas();
         await loading;
     }
 
@@ -105,6 +122,7 @@ public sealed class DialogService(Window owner) : IDialogService
             window.Close();
         };
         await window.ShowDialog(owner);
+        FocusCanvas();
         return result;
     }
 
@@ -127,7 +145,11 @@ public sealed class DialogService(Window owner) : IDialogService
         return Path.HasExtension(path) ? path : path + extension;
     }
 
-    public Task ShowShortcutsAsync() => new ShortcutsWindow { DataContext = new ShortcutsViewModel() }.ShowDialog(owner);
+    public async Task ShowShortcutsAsync()
+    {
+        await new ShortcutsWindow { DataContext = new ShortcutsViewModel() }.ShowDialog(owner);
+        FocusCanvas();
+    }
 
     public async Task<IReadOnlyList<RecoverableDocument>?> AskRecoveryAsync(IReadOnlyList<RecoverableDocument> documents)
     {
@@ -140,6 +162,7 @@ public sealed class DialogService(Window owner) : IDialogService
             window.Close();
         };
         await window.ShowDialog(owner);
+        FocusCanvas();
         return result;
     }
 }

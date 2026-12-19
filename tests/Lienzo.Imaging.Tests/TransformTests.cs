@@ -107,4 +107,33 @@ public class TransformTests
         Assert.Equal(SkiaSharp.SKColors.Blue, bitmap.GetPixel(10, 10));
         Assert.Equal(SkiaSharp.SKColors.Red, bitmap.GetPixel(400, 10));
     }
+
+    [Fact]
+    public async Task SingleOpaqueLayerIsSharedWithTheDisplayInsteadOfCopied()
+    {
+        var layer = new PixelBuffer(1024, 512);
+        layer.Fill(0, 0, 255, 255);
+        Assert.True(layer.IsPinned);
+        using var cache = new CompositeTileCache();
+        cache.SetLayers([new LayerState(layer, true, 1, BlendMode.Multiply)], 1024, 512);
+        await cache.WhenIdleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, cache.CachedBytes);
+
+        using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(1024, 512));
+        cache.Draw(surface.Canvas, new PixelRect(0, 0, 1024, 512), new SkiaSharp.SKSamplingOptions(SkiaSharp.SKFilterMode.Nearest));
+        using (var snapshot = surface.Snapshot())
+        using (var bitmap = SkiaSharp.SKBitmap.FromImage(snapshot))
+        {
+            Assert.Equal(SkiaSharp.SKColors.Red, bitmap.GetPixel(700, 400));
+        }
+
+        var second = new PixelBuffer(1024, 512);
+        cache.SetLayers([new LayerState(layer, true, 1, BlendMode.Normal), new LayerState(second, true, 1, BlendMode.Normal)], 1024, 512);
+        await cache.WhenIdleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1024L * 512 * 4, cache.CachedBytes);
+
+        cache.SetLayers([new LayerState(layer, true, 0.5, BlendMode.Normal)], 1024, 512);
+        await cache.WhenIdleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1024L * 512 * 4, cache.CachedBytes);
+    }
 }

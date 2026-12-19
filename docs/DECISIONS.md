@@ -205,3 +205,24 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
   - Pintar directamente sobre la capa con `SrcOver` por dab: la opacidad se acumula y los bordes suaves se endurecen.
   - Vista previa de ajustes sobre una versión reducida: más rápida, pero no muestra el resultado real a 100 %, y la versión completa ya responde en 0,1–0,2 s con 24 MP.
   - Editar el texto después de rasterizarlo (capa de texto viva): queda para una mejora futura; por ahora el texto se rasteriza al aceptar el diálogo, con undo.
+
+## D-017 — Memoria con fotos grandes: de dónde sale y la copia que se elimina
+
+**Desglose** con una foto de 24 MP (6000 × 4000) abierta, medido con `BREAKDOWN=1 tools/measure.sh` (sonda `LIENZO_MEMORY_PROBE`, apagada por defecto). En reposo, sin documentos, el PSS es de 120 MB. Al abrir la foto, antes de este cambio, subía +218 MB:
+
+| Parte | Tamaño | Qué es |
+|---|---|---|
+| Píxeles de la capa | 92 MB | El `PixelBuffer` BGRA premultiplicado. Es el documento: no se puede liberar. |
+| Caché de composición (tiles de pantalla) | 91 MB | Una copia compuesta de la imagen entera, en `SKImage` de 256 × 256. |
+| Caché de recursos de Skia en la GPU | 27 MB | Texturas de los tiles visibles. Con gráficos integrados viven en RAM: unos 20 MB se ven como mapeos del driver. |
+| Resto | ~8 MB | Heap administrado, arenas de malloc del decodificador y estructuras de la UI. |
+
+**Qué se descartó como sospechoso:** no quedan buffers de Magick ni de Skia vivos después de abrir. Un JPEG se decodifica con `SKCodec` directo al buffer de la capa, sin copia intermedia, y Magick ni se carga. Al abrir con Magick (PSD, HEIC…), el arreglo que devuelve se copia a un buffer propio y queda libre para el GC.
+
+**Cambio:** cuando hay una sola capa visible, con opacidad 100 %, sin desplazamiento y del tamaño del lienzo, la composición sobre fondo transparente es la capa misma. Eso vale para cualquier modo de fusión, porque con fondo de alfa 0 todas las fórmulas dan el color de origen. En ese caso, los tiles de pantalla son `SKImage` que apuntan a la memoria de la capa, sin copiarla. Para eso, los `PixelBuffer` de 1 MB o más se reservan en el *pinned object heap* (`GC.AllocateArray(pinned: true)`), así nunca se mueven. Un tile compartido muestra el contenido actual de la capa, y después de pintar se crea un `SKImage` nuevo (sin copia), para que Skia suba una textura nueva.
+
+**Resultado:** con una foto de 24 MP, el PSS baja de 342 a ~250 MB (−92 MB) y la caché de composición pasa a 0. Con varias capas visibles la caché sigue siendo necesaria. Con 24 MP y 3 capas, el PSS es de ~545 MB: 3 capas × 92 MB + 91 MB de caché + 27 MB de GPU + unos 19 MB de PNG del `.lienzo` que esperan al próximo GC de generación 2.
+
+**Alternativas descartadas por ahora:**
+- **Componer en la GPU** (una textura por capa): ahorraría la caché también con varias capas, pero cambia todo el camino de render y depende del driver. Se revisa en la fase 7 si hace falta.
+- **Comprimir los tiles que están fuera de pantalla:** más CPU en cada desplazamiento.

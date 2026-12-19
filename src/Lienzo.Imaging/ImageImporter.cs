@@ -238,7 +238,7 @@ public static class ImageImporter
 
         var bytes = image.ToByteArray(MagickFormat.Bgra);
         PixelMath.Premultiply(bytes);
-        return new PixelBuffer((int)image.Width, (int)image.Height, bytes);
+        return PixelBuffer.CopyOf((int)image.Width, (int)image.Height, bytes);
     }
 
     private static ImportResult ImportSvg(string path, SKSizeI? requested, CancellationToken cancellationToken)

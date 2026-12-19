@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using Lienzo.Core.Documents;
 using Lienzo.Core.Raster;
 using SkiaSharp;
 
@@ -19,6 +21,7 @@ public sealed class CompositeTileCache : IDisposable
     private TileGrid _grid;
     private SKImage?[] _tiles;
     private bool[] _dirty;
+    private bool[] _shared;
     private IReadOnlyList<LayerState> _layers = [];
     private PixelRect _visible;
     private int _inFlight;
@@ -29,6 +32,7 @@ public sealed class CompositeTileCache : IDisposable
         _grid = new TileGrid(1, 1);
         _tiles = new SKImage?[1];
         _dirty = new bool[1];
+        _shared = new bool[1];
         _worker = Task.Factory.StartNew(Work, TaskCreationOptions.LongRunning).Unwrap();
     }
 
@@ -42,6 +46,18 @@ public sealed class CompositeTileCache : IDisposable
             lock (_lock)
             {
                 return _grid;
+            }
+        }
+    }
+
+    /// <summary>Bytes held by the composited tiles (for diagnostics).</summary>
+    public long CachedBytes
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _tiles.Where((t, i) => t is not null && !_shared[i]).Sum(t => (long)t!.Width * t.Height * 4);
             }
         }
     }
@@ -75,6 +91,7 @@ public sealed class CompositeTileCache : IDisposable
                 _grid = grid;
                 _tiles = new SKImage?[grid.Count];
                 _dirty = new bool[grid.Count];
+                _shared = new bool[grid.Count];
             }
 
             Array.Fill(_dirty, true);
@@ -149,7 +166,19 @@ public sealed class CompositeTileCache : IDisposable
             while (!token.IsCancellationRequested && TakeBatch() is { Count: > 0 } batch)
             {
                 var results = new SKImage?[batch.Count];
-                Parallel.For(0, batch.Count, i => results[i] = Render(batch[i].Layers, batch[i].Rect));
+                var shared = new bool[batch.Count];
+                Parallel.For(0, batch.Count, i =>
+                {
+                    if (SharedLayer(batch[i].Layers, batch[i].Grid) is { } layer)
+                    {
+                        results[i] = Share(layer, batch[i].Rect);
+                        shared[i] = true;
+                    }
+                    else
+                    {
+                        results[i] = Render(batch[i].Layers, batch[i].Rect);
+                    }
+                });
                 lock (_lock)
                 {
                     _inFlight -= batch.Count;
@@ -159,6 +188,7 @@ public sealed class CompositeTileCache : IDisposable
                         {
                             _tiles[batch[i].Index]?.Dispose();
                             _tiles[batch[i].Index] = results[i];
+                            _shared[batch[i].Index] = shared[i];
                         }
                         else
                         {
@@ -194,6 +224,44 @@ public sealed class CompositeTileCache : IDisposable
         }
 
         return batch;
+    }
+
+    /// <summary>
+    /// When only one layer is visible, fully opaque, unshifted and as large as the canvas, the composite over a
+    /// transparent backdrop is that layer itself (true for every blend mode), so the tile can point at its pixels.
+    /// </summary>
+    private static PixelBuffer? SharedLayer(IReadOnlyList<LayerState> layers, TileGrid grid)
+    {
+        LayerState? only = null;
+        foreach (var layer in layers)
+        {
+            if (!layer.IsVisible || layer.Opacity <= 0)
+            {
+                continue;
+            }
+
+            if (only is not null)
+            {
+                return null;
+            }
+
+            only = layer;
+        }
+
+        return only is { Opacity: >= 1, OffsetX: 0, OffsetY: 0, Pixels: { IsPinned: true } pixels }
+            && pixels.Width == grid.ImageWidth && pixels.Height == grid.ImageHeight
+            ? pixels
+            : null;
+    }
+
+    /// <summary>A tile image over the layer's own pinned memory; the release callback keeps the buffer alive.</summary>
+    private static SKImage Share(PixelBuffer pixels, PixelRect rect)
+    {
+        var address = Marshal.UnsafeAddrOfPinnedArrayElement(pixels.Pixels, (rect.Y * pixels.Stride) + (rect.X * PixelBuffer.BytesPerPixel));
+        var info = new SKImageInfo(rect.Width, rect.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var pixmap = new SKPixmap(info, address, pixels.Stride);
+        return SKImage.FromPixels(pixmap, static (_, context) => GC.KeepAlive(context), pixels)
+            ?? throw new InvalidOperationException("Could not share the layer pixels.");
     }
 
     private static SKImage Render(IReadOnlyList<LayerState> layers, PixelRect rect)

@@ -16,7 +16,7 @@ namespace Lienzo.App.Controls;
 /// Raster editing surface: draws the composite through <see cref="CompositeTileCache"/> on Skia
 /// (GPU when available), handles zoom and pan, and forwards tool input in image coordinates.
 /// </summary>
-public sealed class RasterCanvas : Control
+public sealed class RasterCanvas : Control, IDocumentCanvas
 {
     public static readonly StyledProperty<RasterDisplay?> DisplayProperty =
         AvaloniaProperty.Register<RasterCanvas, RasterDisplay?>(nameof(Display));
@@ -293,6 +293,7 @@ public sealed class RasterCanvas : Control
             }
 
             using var lease = feature.Lease();
+            MemoryProbe.Observe(lease.GrContext, cache);
             var canvas = lease.SkCanvas;
             canvas.Save();
             canvas.ClipRect(SKRect.Create(0, 0, (float)bounds.Width, (float)bounds.Height));

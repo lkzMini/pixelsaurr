@@ -24,11 +24,11 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Tool keys (B, E, [, ]…) also work when the canvas lost focus, e.g. after a dialog or a click on a panel,
-    /// unless the key is typed into a text field.
+    /// unless the key is typed into an editable control (text box, numeric field, editable combo).
     /// </summary>
     private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
     {
-        if (!e.Handled && e.Source is not TextBox && ViewModel?.ActiveDocument is IRasterInputHandler handler)
+        if (!e.Handled && KeyRouting.ShouldForwardToTool(e.Source, e.KeyModifiers) && ViewModel?.ActiveDocument is IRasterInputHandler handler)
         {
             handler.KeyDown(e);
         }
@@ -120,7 +120,13 @@ public partial class MainWindow : Window
         KeyBindings.Clear();
         foreach (var shortcut in ShortcutCatalog.All)
         {
-            KeyBindings.Add(new KeyBinding { Gesture = shortcut.Gesture, Command = commands[shortcut.Command] });
+            var command = commands[shortcut.Command];
+            if (KeyRouting.IsPlainKey(shortcut.Gesture.KeyModifiers))
+            {
+                command = KeyRouting.GuardPlainKey(command, () => FocusManager?.GetFocusedElement());
+            }
+
+            KeyBindings.Add(new KeyBinding { Gesture = shortcut.Gesture, Command = command });
             if (this.FindControl<MenuItem>("Menu" + shortcut.Command) is { InputGesture: null } item)
             {
                 item.InputGesture = shortcut.Gesture;
