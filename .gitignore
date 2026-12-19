@@ -1,0 +1,36 @@
+# .NET build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+*.rsuser
+*.userprefs
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# Test results / coverage
+TestResults/
+coverage*/
+*.coverage
+
+# NuGet
+*.nupkg
+packages/
+
+# Packaging
+*.AppImage
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local test media (keep large samples out of git)
+samples/local/
