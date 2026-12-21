@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b y 5c hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5d (motor OpenAL y reloj maestro).
+**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b, 5c y 5d hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5e (controles de audio en la UI).
 
 ## Hecho
 
@@ -67,6 +67,12 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - App: `TimelineCanvas` dibuja la forma de onda en los clips de las pistas de audio (incluido el audio vinculado de un video) debajo del nombre; `VideoDocumentViewModel.WaveformOf` la construye en segundo plano la primera vez y la invalida al cambiar la ruta del medio (volver a vincular).
 - Tests: 6 nuevos (`WaveformTests` con PCM sintético para picos exactos, caché y cancelación; `WaveformIntegrationTests` con el WAV de patrón, el WAV 44,1 kHz y el AAC del video; test de ViewModel para construcción en segundo plano, caché e invalidación al cambiar la ruta). Total: 428 en verde.
 
+### Fase 5d — Motor de salida OpenAL y reloj maestro de audio
+- `Lienzo.Media/Audio`: `IAudioOutput` y `OpenAlAudioOutput` (Silk.NET.OpenAL, D-025) con un contexto de 48 kHz, una fuente y buffers fijos; envía `AL_FORMAT_STEREO_FLOAT32` si está `AL_EXT_float32` y si no convierte a `STEREO16`; recorta a [-1, 1] justo antes de encolar. `AudioMixer.MixInto` escribe en un buffer reutilizable y `AudioTimeline` expone `Empty` y `HasAudio`.
+- `Lienzo.Media/Playback`: `AudioPlaybackClock` implementa `IPlaybackClock` con un hilo dedicado ("Lienzo audio") y las constantes `BufferFrames = 1024`, `BufferCount = 4` y `PollIntervalMilliseconds = 5`. Deriva la posición de `AL_SAMPLE_OFFSET` con ticks exactos (14 700 por muestra a 1×, 29 400 por cuadro a 2×); suena a 1× y 2× (decimación entera), y a otras velocidades usa `SystemPlaybackClock` con audio en silencio. Los huecos se encolan como silencio; sin clips de audio no abre el dispositivo; si OpenAL falla cae al reloj del sistema y lo registra una vez. Cuenta y registra underruns, reiniciando desde la última muestra reproducida; pausa, seek, cambio de velocidad y cambio de timeline vacían la cola sin contar underrun. La UI lee un snapshot sin tocar OpenAL.
+- App: `MediaServices.CreateAudioClock` y `CreatePlayer(clock)`; `AppServices` pasa `Settings.AudioOutputDevice`; `VideoDocumentViewModel` conecta la timeline al abrir, en `OnTimelineChanged` y al cambiar la ruta de un medio, y libera el reloj en `Close`.
+- Tests: 12 nuevos (`AudioPlaybackClockTests` con salida falsa para reloj 1×/2×, cola de buffers, recorte, huecos, underrun, pausa/seek, velocidades, sin audio, fallo al abrir y cambios de timeline; `MixInto` en `AudioMixerTests`; humo de `OpenAlAudioOutput` con buffers en silencio en `OpenALTests`). Total: 440 en verde.
+
 ### Fase 5b — Mezcla del timeline
 - `Lienzo.Media/Audio`: `AudioFormat` (48 kHz estéreo float, D-022), `AudioTimeline` (copia inmutable de las pistas de audio: audibles según silenciar/solo, volumen de pista y clips con ruta, entrada en la fuente, volumen y fundidos) y `AudioMixer` (D-023): `Mix(startSample, frameCount)` puro por muestra, audio vinculado de videos a través de su clip en pista de audio, silenciar/solo, volumen por pista y por clip, fundidos lineales, suma sin recortar, decodificadores por clip con caché LRU y cierre; archivos faltantes o errores de decodificación dan silencio.
 - Tests: 18 nuevos (`AudioMixerTests` con PCM sintético y `AudioMixerIntegrationTests` con el WAV de prueba real). Total: 422 en verde.
@@ -109,7 +115,7 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-**Fase 5d — motor OpenAL y reloj maestro:** salida de audio con Silk.NET.OpenAL (streaming de bloques float32 48 kHz estéreo desde `AudioMixer` en un hilo de mezcla, con cola de buffers, descarte y reposicionamiento en seeks, volumen general y cierre limpio), `IPlaybackClock` implementado sobre las muestras reproducidas como reloj maestro para `PreviewPlayer` (sincronización video/audio en play, pausa, seek y J/K/L), con tests de reloj y cola usando un dispositivo falso. Después 5e (controles de audio en la UI), 5f/5g (grabación de voz en off y su UI) y el cierre de fase.
+**Fase 5e — Controles de audio en la UI:** exponer en la línea de tiempo y el inspector los controles de audio ya modelados y mezclados (silenciar/solo y volumen por pista; volumen y fundidos de entrada/salida por clip), con undo/redo, textos en español e inglés y tests de ViewModel. Después 5f/5g (grabación de voz en off con OpenAL y su UI) y el cierre de fase.
 
 ## Pendiente para la fase 7
 
@@ -240,6 +246,7 @@ _Ninguno._
 - **Fase 5a:** decodificación probada con WAV y AAC generados con el `ffmpeg` del sistema; **sin verificar** en Windows y Fedora ni con formatos exóticos (MP3, FLAC, OGG, audio de contenedores con PTS irregulares).
 - **Fase 5b:** mezcla probada con PCM sintético y con el WAV de prueba real; **sin verificar** con audio real de música/video en varios formatos, ni la escucha (todavía no hay salida a dispositivo, eso es 5d).
 - **Fase 5c:** picos y caché probados con PCM sintético, WAV de patrón, WAV 44,1 kHz y AAC; **sin verificar visualmente** el dibujo de la forma de onda en `TimelineCanvas` (tiene test de ViewModel y compila, no se capturó en Xvfb) ni la invalidación a través del diálogo de volver a vincular (se probó cambiando la ruta del medio, que es lo que hace el diálogo).
+- **Fase 5d:** motor y reloj probados con salida falsa y `OpenAlAudioOutput` pasó un test de humo con OpenAL Soft (contexto 48 kHz, buffers en silencio, `Play`, `SampleOffset` y cola); **sin verificar** la escucha real, la latencia, la sincronía audio/video y los underruns con audio real en la notebook, ni la elección de dispositivo en Ajustes, ni Windows/Fedora.
 - **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
 
 ## Historial de fases
@@ -255,6 +262,7 @@ _Ninguno._
 | 5a — Audio: decodificación a PCM | hecha (2026-12-20) | ver `git log --grep "phase 5a"` | 404 tests; PCM float32 48 kHz estéreo con libswresample y seek exacto por muestra |
 | 5b — Audio: mezcla del timeline | hecha (2026-12-20) | ver `git log --grep "phase 5b"` | 422 tests; `AudioTimeline` + `AudioMixer` con mute/solo, volumen y fundidos |
 | 5c — Audio: formas de onda y caché | hecha (2026-12-20) | ver `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, caché binaria en `~/.cache/lienzo/waveforms` y dibujo en la línea de tiempo |
+| 5d — Audio: motor OpenAL y reloj maestro | hecha (2026-12-20) | ver `git log --grep "phase 5d"` | 440 tests; `AudioPlaybackClock` + `OpenAlAudioOutput` con buffers 1024×4, reloj por `AL_SAMPLE_OFFSET`, underruns contados |
 | 5 — Video, parte 2 (audio y voz en off) | en curso | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

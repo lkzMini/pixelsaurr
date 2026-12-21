@@ -18,7 +18,7 @@ public sealed class AppServices : IDisposable
         CorruptSettingsBackup = loaded.CorruptFileBackup;
         Serializer = new ProjectSerializer(rasterCodec, AppVersion);
         Autosave = new AutosaveStore(paths.AutosaveDirectory);
-        Media = new MediaServices(() => CacheDirectory);
+        Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice);
     }
 
     public static string AppVersion { get; } =

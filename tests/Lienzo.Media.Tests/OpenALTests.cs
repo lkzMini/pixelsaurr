@@ -1,4 +1,5 @@
 using Lienzo.Media.Audio;
+using Lienzo.Media.Playback;
 using Silk.NET.OpenAL;
 
 namespace Lienzo.Media.Tests;
@@ -34,5 +35,35 @@ public class OpenALTests
         Assert.NotEmpty(outputs.Devices);
         Assert.NotEmpty(inputs.Devices);
         Assert.Contains(outputs.DefaultDevice, outputs.Devices);
+    }
+
+    [Fact]
+    public void Output_plays_silent_buffers_stops_and_can_queue_again()
+    {
+        using var output = OpenAlAudioOutput.Open(null, AudioPlaybackClock.BufferFrames, AudioPlaybackClock.BufferCount);
+        var silence = new float[AudioPlaybackClock.BufferFrames * AudioFormat.Channels];
+        for (var i = 0; i < AudioPlaybackClock.BufferCount; i++)
+        {
+            output.Queue(silence);
+        }
+
+        output.Play();
+
+        var deadline = Environment.TickCount64 + 2000;
+        while (output.SampleOffset == 0 && output.ProcessedBuffers == 0 && Environment.TickCount64 < deadline)
+        {
+            Thread.Sleep(5);
+        }
+
+        Assert.True(output.SampleOffset > 0 || output.ProcessedBuffers > 0, "the source did not advance");
+        output.StopAndClear();
+        for (var i = 0; i < AudioPlaybackClock.BufferCount; i++)
+        {
+            output.Queue(silence);
+        }
+
+        output.Play();
+        Assert.True(output.IsPlaying);
+        output.StopAndClear();
     }
 }

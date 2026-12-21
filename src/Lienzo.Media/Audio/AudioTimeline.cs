@@ -31,6 +31,10 @@ public sealed class AudioTimeline
 
     public IReadOnlyList<AudioTrack> Tracks { get; }
 
+    public static AudioTimeline Empty { get; } = new([]);
+
+    public bool HasAudio => Tracks.Any(t => t.Clips.Count > 0);
+
     public static AudioTimeline From(VideoDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);

@@ -8,6 +8,7 @@ using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
 using Lienzo.Imaging;
 using Lienzo.Media;
+using Lienzo.Media.Audio;
 using Lienzo.Media.Library;
 using Lienzo.Media.Playback;
 
@@ -23,6 +24,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     private readonly VideoDocument _document;
     private readonly AppServices _services;
+    private readonly AudioPlaybackClock _audioClock;
     private readonly PreviewPlayer _player;
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private PreviewFrame? _latestFrame;
@@ -35,7 +37,9 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         _document = document;
         _services = services;
         Rate = document.Settings.FrameRate;
-        _player = services.Media.CreatePlayer();
+        _audioClock = services.Media.CreateAudioClock();
+        _audioClock.SetTimeline(AudioTimeline.From(document));
+        _player = services.Media.CreatePlayer(_audioClock);
         _player.FrameReady += OnFrameReady;
         _player.PlaybackEnded += (_, _) => PostToUi(OnPlaybackEnded);
         ResolutionIndex = Math.Max(0, Array.IndexOf(Divisors, services.Settings.PreviewResolutionDivisor));
@@ -120,6 +124,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         }
 
         _player.Dispose();
+        _audioClock.Dispose();
     }
 
     partial void OnResolutionIndexChanged(int value)
@@ -275,6 +280,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     private void OnTimelineChanged()
     {
+        _audioClock.SetTimeline(AudioTimeline.From(_document));
         _player.SetTimeline(PreviewTimeline.From(_document));
         var end = MediaTime.Max(_document.Duration - Rate.FrameDuration, MediaTime.Zero);
         if (Playhead > end)

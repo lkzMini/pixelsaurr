@@ -5,6 +5,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Lienzo.Core\Lienzo.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lienzo.Media.Tests" />
+  </ItemGroup>
   <PropertyGroup>
     <FFmpegLibsDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(MSBuildThisFileDirectory)..\..\third_party\ffmpeg\win-x64\</FFmpegLibsDir>
     <FFmpegLibsDir Condition="'$(FFmpegLibsDir)' == ''">$(MSBuildThisFileDirectory)../../third_party/ffmpeg/linux-x64/</FFmpegLibsDir>

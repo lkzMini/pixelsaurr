@@ -32,9 +32,24 @@ public sealed class AudioMixer : IDisposable
     /// </summary>
     public AudioBlock Mix(long startSample, int frameCount, CancellationToken cancellationToken = default)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(frameCount);
-        cancellationToken.ThrowIfCancellationRequested();
         var samples = new float[frameCount * AudioFormat.Channels];
+        MixInto(startSample, frameCount, samples, cancellationToken);
+        var timestamp = MediaTime.FromRational(startSample, 1, AudioFormat.SampleRate);
+        return new AudioBlock(timestamp, AudioFormat.SampleRate, AudioFormat.Channels, samples);
+    }
+
+    /// <summary>Mixes into <paramref name="destination"/> (at least <c>frameCount × channels</c> floats), overwriting it.</summary>
+    public void MixInto(long startSample, int frameCount, float[] destination, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentOutOfRangeException.ThrowIfNegative(frameCount);
+        if (destination.Length < frameCount * AudioFormat.Channels)
+        {
+            throw new ArgumentException("Destination is too small for the requested frames.", nameof(destination));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        Array.Clear(destination, 0, frameCount * AudioFormat.Channels);
         var rangeEnd = startSample + frameCount;
         foreach (var track in _timeline.Tracks)
         {
@@ -52,12 +67,9 @@ public sealed class AudioMixer : IDisposable
                     continue;
                 }
 
-                MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, samples, cancellationToken);
+                MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, destination, cancellationToken);
             }
         }
-
-        var timestamp = MediaTime.FromRational(startSample, 1, AudioFormat.SampleRate);
-        return new AudioBlock(timestamp, AudioFormat.SampleRate, AudioFormat.Channels, samples);
     }
 
     public void Dispose()

@@ -77,6 +77,24 @@ public class AudioMixerTests
     }
 
     [Fact]
+    public void MixInto_writes_the_same_samples_as_Mix_and_leaves_the_rest_untouched()
+    {
+        var (document, track) = NewDocument();
+        var media = AddMedia(document, PathA, 2000);
+        track.Clips = [MakeClip(media, 0, 0, 2000)];
+        var library = new FakeLibrary().Add(PathA, 2000, n => n / 5000f, n => -n / 5000f);
+        using var mixer = CreateMixer(document, library);
+        var destination = new float[1000 * 2 + 7];
+        Array.Fill(destination, 99f);
+
+        mixer.MixInto(0, 1000, destination);
+        var expected = mixer.Mix(0, 1000).Samples;
+
+        Assert.Equal(expected, destination[..2000]);
+        Assert.All(destination[2000..], v => Assert.Equal(99f, v));
+    }
+
+    [Fact]
     public void Track_and_clip_volume_multiply()
     {
         var (document, track) = NewDocument();

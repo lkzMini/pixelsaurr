@@ -11,8 +11,10 @@ using SkiaSharp;
 namespace Lienzo.App.Services;
 
 /// <summary>Video and audio services of the app. Creating them loads nothing: FFmpeg is loaded on first use.</summary>
-public sealed class MediaServices(Func<string> cacheDirectory)
+public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? audioOutputDevice = null)
 {
+    private readonly Func<string?> _audioOutputDevice = audioOutputDevice ?? (() => null);
+
     public IMediaBackend Backend { get; } = new FFmpegMediaBackend();
 
     public IStillImageLoader Stills { get; } = new ImagingStillLoader();
@@ -23,7 +25,9 @@ public sealed class MediaServices(Func<string> cacheDirectory)
 
     public WaveformBuilder CreateWaveformBuilder() => new(Backend, cacheDirectory());
 
-    public PreviewPlayer CreatePlayer() => new(Backend, Stills);
+    public AudioPlaybackClock CreateAudioClock() => new(Backend, _audioOutputDevice, Log.Info);
+
+    public PreviewPlayer CreatePlayer(IPlaybackClock? clock = null) => new(Backend, Stills, clock);
 }
 
 /// <summary>Reads still images with the imaging module (Skia, then Magick) and scales them for the preview.</summary>
