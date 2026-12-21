@@ -1,5 +1,6 @@
 using FFmpeg.AutoGen;
 using Lienzo.Core.Timeline;
+using Lienzo.Media.Audio;
 
 namespace Lienzo.Media.FFmpeg;
 
@@ -10,8 +11,8 @@ namespace Lienzo.Media.FFmpeg;
 /// </summary>
 internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
 {
-    private const int OutputSampleRate = 48000;
-    private const int OutputChannels = 2;
+    private const int OutputSampleRate = AudioFormat.SampleRate;
+    private const int OutputChannels = AudioFormat.Channels;
 
     private const AVSampleFormat OutputFormat = AVSampleFormat.AV_SAMPLE_FMT_FLT;
     private const int BlockFrames = 2048;

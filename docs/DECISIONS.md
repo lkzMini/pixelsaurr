@@ -76,6 +76,20 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
 - **Por qué:** 48 kHz es la tasa del proyecto (`VideoSettings.SampleRate`) y divide exacto en ticks (14 700 ticks por muestra); float evita cuantizar en la mezcla y en los fundidos (la conversión a 16 bits, si hace falta, va a la salida); el contrato por muestra simplifica el mezclador de la fase 5b.
 - **Descartado:** entregar la tasa nativa de cada archivo (obligaría a remuestrear en cada clip al mezclar), 16 bits (pierde rango dinámico en la mezcla), bloques alineados solo por PTS sin recorte por muestra (huecos o solapamientos de una muestra).
 
+## D-023 — Mezcla de audio: pistas de audio, solo/silencio, fundidos lineales y float sin recortar
+
+- **Fecha:** 2026-12-20
+- **Decisión:**
+  - `AudioTimeline` es una copia inmutable de las pistas de audio (se construye en el hilo de UI, como `PreviewTimeline`). `AudioMixer` mezcla bloques de 48 kHz estéreo float pedidos por **índice de muestra** (`Mix(startSample, frameCount)`), sin leer el documento.
+  - El sonido sale **solo de los clips de pistas de audio**: el audio vinculado de un video es un clip en una pista de audio y, después de "Separar audio", sigue ahí una sola vez. El clip de video nunca suma audio por su cuenta, así que no hay doble sonido.
+  - **Silenciar / solo:** una pista de audio suena si no está silenciada y, cuando hay alguna pista en solo, si está en solo. Silenciar gana sobre solo. Los volúmenes de pista y de clip se multiplican (lineales; un valor negativo equivale a 0).
+  - **Fundidos:** entrada de 0 a 1 a lo largo de `FadeIn` y salida de 1 a 0 a lo largo de `FadeOut`, por muestra; si se superponen se multiplican y si duran más que el clip se recortan a su duración.
+  - **Sin recorte en la mezcla:** se suma en float y se conserva el headroom; la conversión/limitación a la salida queda para el motor OpenAL (5d).
+  - Cada clip ocupa las muestras más cercanas a sus tiempos de timeline y la muestra de origen se mapea 1:1 a 48 kHz.
+  - Los decodificadores se abren por clip, se reutilizan y se cierran por LRU (16 por defecto). Un archivo faltante o un error de decodificación aporta silencio sin cortar la mezcla.
+- **Por qué:** el modelo ya guarda el audio de un video como clip vinculado en una pista de audio; mezclar ambos duplicaría el sonido tras separar. El contrato por muestra hace que el reloj de audio (5d) pida bloques contiguos sin huecos.
+- **Descartado:** mezclar también el clip de video (doble audio), recortar a [-1, 1] por bloque (pierde rango en mezclas con varias pistas), reabrir decodificadores en cada bloque.
+
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 
 - **Fecha:** 2026-12-19

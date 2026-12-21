@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a hecha).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5b (mezcla del timeline).
+**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a y 5b hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5c (formas de onda y caché).
 
 ## Hecho
 
@@ -62,6 +62,10 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - Media: `IMediaBackend.OpenAudio` e `IAudioDecoder` (`AudioBlock`): PCM float32 entrelazado a 48 kHz estéreo (D-022). `FFmpegAudioDecoder` con `libswresample`; `ReadNext` secuencial y `ReadAt` exacto por muestra (retrocede al paquete anterior, decodifica hacia adelante y recorta o inserta silencio si el PTS salta; vacía el remuestreador al final). `MediaError.NoAudioStream` para archivos sin audio; `FormatInput.AudioInfo` comparte los datos del stream con `Probe`.
 - Tests: 11 nuevos (`AudioDecodingTests`) con un patrón WAV f32 48 kHz que identifica cada muestra, un WAV 44,1 kHz para remuestreo y el AAC del clip de video. Total: 404 en verde.
 
+### Fase 5b — Mezcla del timeline
+- `Lienzo.Media/Audio`: `AudioFormat` (48 kHz estéreo float, D-022), `AudioTimeline` (copia inmutable de las pistas de audio: audibles según silenciar/solo, volumen de pista y clips con ruta, entrada en la fuente, volumen y fundidos) y `AudioMixer` (D-023): `Mix(startSample, frameCount)` puro por muestra, audio vinculado de videos a través de su clip en pista de audio, silenciar/solo, volumen por pista y por clip, fundidos lineales, suma sin recortar, decodificadores por clip con caché LRU y cierre; archivos faltantes o errores de decodificación dan silencio.
+- Tests: 18 nuevos (`AudioMixerTests` con PCM sintético y `AudioMixerIntegrationTests` con el WAV de prueba real). Total: 422 en verde.
+
 ### Fase 3a — Escena vectorial, formas, selección y organización
 - Core (`Lienzo.Core/Vector`):
   - `Matrix2D`, `Point2` y `Rect2`.
@@ -100,7 +104,7 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-**Fase 5b — mezcla del timeline:** `AudioMixer` puro en `Lienzo.Media/Audio` (audio vinculado de clips de video, pistas de audio, silenciar/solo y volumen por pista, volumen y fundido de entrada/salida por clip), con tests sobre PCM sintético. Después 5c (formas de onda y caché), 5d (motor OpenAL y reloj maestro), 5e (controles en la UI), 5f/5g (grabación de voz en off y su UI) y el cierre de fase.
+**Fase 5c — formas de onda:** `WaveformBuilder` con picos mín/máx por bucket en segundo plano, caché en `~/.cache/lienzo/waveforms` (ruta + tamaño + fecha) y dibujo en `TimelineCanvas` para los clips de audio, con invalidación al volver a vincular. Después 5d (motor OpenAL y reloj maestro), 5e (controles en la UI), 5f/5g (grabación de voz en off y su UI) y el cierre de fase.
 
 ## Pendiente para la fase 7
 
@@ -229,6 +233,7 @@ _Ninguno._
 
 - **Fase 4b, comprobado por Code en Xvfb:** dividir con S, arrastrar un clip con su audio, recortar un borde, Shift+Supr, selección con borde amarillo y miniaturas en el clip. **Sin verificar visualmente** (tienen tests de ViewModel y de Core): arrastrar entre pistas de video, imán en pantalla, selección múltiple, el zoom con Ctrl+rueda, "Separar audio" y los botones de la barra con la ventana angosta.
 - **Fase 5a:** decodificación probada con WAV y AAC generados con el `ffmpeg` del sistema; **sin verificar** en Windows y Fedora ni con formatos exóticos (MP3, FLAC, OGG, audio de contenedores con PTS irregulares).
+- **Fase 5b:** mezcla probada con PCM sintético y con el WAV de prueba real; **sin verificar** con audio real de música/video en varios formatos, ni la escucha (todavía no hay salida a dispositivo, eso es 5d).
 - **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
 
 ## Historial de fases
@@ -242,6 +247,7 @@ _Ninguno._
 | 4a — Video: modelo, importación, biblioteca y visor | hecha (2026-12-19) | ver `git log --grep "phase 4a"` | 384 tests; FFmpeg 8.1 LGPL incluido (D-002); VAAPI no usable en Mint 22 (D-020) |
 | 4b — Video: edición en la línea de tiempo | hecha (2026-12-19) | ver `git log --grep "phase 4:"` | 393 tests; mover, recortar, dividir, borrar, separar audio, zoom y miniaturas |
 | 5a — Audio: decodificación a PCM | hecha (2026-12-20) | ver `git log --grep "phase 5a"` | 404 tests; PCM float32 48 kHz estéreo con libswresample y seek exacto por muestra |
+| 5b — Audio: mezcla del timeline | hecha (2026-12-20) | ver `git log --grep "phase 5b"` | 422 tests; `AudioTimeline` + `AudioMixer` con mute/solo, volumen y fundidos |
 | 5 — Video, parte 2 (audio y voz en off) | en curso | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

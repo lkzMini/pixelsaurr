@@ -1,0 +1,203 @@
+using Lienzo.Core.Timeline;
+
+namespace Lienzo.Media.Audio;
+
+/// <summary>
+/// Mixes an <see cref="AudioTimeline"/> into 48 kHz stereo float blocks, one thread at a time. It applies per-track
+/// mute/solo and volume, and per-clip volume and linear fade-in/fade-out; the output is not clipped (headroom is kept
+/// until the device conversion). Clips whose file cannot be opened or decoded contribute silence. The mixer owns the
+/// decoders it opens through the factory and closes the least recently used ones when more than the limit are active.
+/// </summary>
+public sealed class AudioMixer : IDisposable
+{
+    private readonly AudioTimeline _timeline;
+    private readonly Func<string, IAudioDecoder> _openDecoder;
+    private readonly int _maxOpenDecoders;
+    private readonly Dictionary<Guid, DecoderSlot> _decoders = [];
+    private long _clock;
+
+    public AudioMixer(AudioTimeline timeline, Func<string, IAudioDecoder> openDecoder, int maxOpenDecoders = 16)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        ArgumentNullException.ThrowIfNull(openDecoder);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxOpenDecoders, 1);
+        _timeline = timeline;
+        _openDecoder = openDecoder;
+        _maxOpenDecoders = maxOpenDecoders;
+    }
+
+    /// <summary>
+    /// Mixes <paramref name="frameCount"/> samples starting at timeline sample <paramref name="startSample"/>
+    /// (<see cref="AudioFormat.SampleRate"/> samples per second). Clips occupy the samples nearest their timeline times.
+    /// </summary>
+    public AudioBlock Mix(long startSample, int frameCount, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(frameCount);
+        cancellationToken.ThrowIfCancellationRequested();
+        var samples = new float[frameCount * AudioFormat.Channels];
+        var rangeEnd = startSample + frameCount;
+        foreach (var track in _timeline.Tracks)
+        {
+            if (!track.IsAudible || track.Volume <= 0)
+            {
+                continue;
+            }
+
+            foreach (var clip in track.Clips)
+            {
+                var clipStart = SampleAt(clip.Start);
+                var clipEnd = SampleAt(clip.Start + clip.Duration);
+                if (clipEnd <= startSample || clipStart >= rangeEnd)
+                {
+                    continue;
+                }
+
+                MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, samples, cancellationToken);
+            }
+        }
+
+        var timestamp = MediaTime.FromRational(startSample, 1, AudioFormat.SampleRate);
+        return new AudioBlock(timestamp, AudioFormat.SampleRate, AudioFormat.Channels, samples);
+    }
+
+    public void Dispose()
+    {
+        foreach (var slot in _decoders.Values)
+        {
+            slot.Decoder?.Dispose();
+        }
+
+        _decoders.Clear();
+    }
+
+    private static long SampleAt(MediaTime time) => time.ToRational(1, AudioFormat.SampleRate);
+
+    private void MixClip(
+        double trackVolume,
+        AudioClip clip,
+        long clipStart,
+        long clipEnd,
+        long from,
+        long to,
+        long rangeStart,
+        float[] output,
+        CancellationToken cancellationToken)
+    {
+        var gain = trackVolume * Math.Max(0, clip.Volume);
+        if (gain <= 0)
+        {
+            return;
+        }
+
+        var decoder = DecoderFor(clip);
+        if (decoder is null)
+        {
+            return;
+        }
+
+        var clipFrames = clipEnd - clipStart;
+        var fadeIn = Math.Clamp(SampleAt(clip.FadeIn), 0, clipFrames);
+        var fadeOut = Math.Clamp(SampleAt(clip.FadeOut), 0, clipFrames);
+        var sourceSample = SampleAt(clip.SourceIn) + (from - clipStart);
+        var remaining = (int)(to - from);
+        var outputFrame = (int)(from - rangeStart);
+        var clipOffset = from - clipStart;
+        while (remaining > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            AudioBlock? block;
+            try
+            {
+                var sourceTime = MediaTime.FromRational(sourceSample, 1, AudioFormat.SampleRate);
+                block = decoder.ReadAt(sourceTime, cancellationToken);
+            }
+            catch (MediaException)
+            {
+                DropDecoder(clip.Id);
+                return;
+            }
+
+            if (block is null || block.FrameCount == 0)
+            {
+                return;
+            }
+
+            var take = Math.Min(remaining, block.FrameCount);
+            var samples = block.Samples;
+            for (var i = 0; i < take; i++)
+            {
+                var offset = clipOffset + i;
+                var envelope = gain;
+                if (fadeIn > 0 && offset < fadeIn)
+                {
+                    envelope *= offset / (double)fadeIn;
+                }
+
+                var remainingInClip = clipFrames - offset;
+                if (fadeOut > 0 && remainingInClip < fadeOut)
+                {
+                    envelope *= remainingInClip / (double)fadeOut;
+                }
+
+                var target = (outputFrame + i) * AudioFormat.Channels;
+                var source = i * AudioFormat.Channels;
+                var factor = (float)envelope;
+                output[target] += samples[source] * factor;
+                output[target + 1] += samples[source + 1] * factor;
+            }
+
+            sourceSample += take;
+            remaining -= take;
+            outputFrame += take;
+            clipOffset += take;
+        }
+    }
+
+    private IAudioDecoder? DecoderFor(AudioClip clip)
+    {
+        if (_decoders.TryGetValue(clip.Id, out var existing))
+        {
+            existing.LastUsed = ++_clock;
+            return existing.Decoder;
+        }
+
+        IAudioDecoder? decoder;
+        try
+        {
+            decoder = _openDecoder(clip.Path);
+        }
+        catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
+        {
+            decoder = null;
+        }
+
+        _decoders[clip.Id] = new DecoderSlot(decoder, ++_clock);
+        TrimDecoders();
+        return decoder;
+    }
+
+    private void DropDecoder(Guid clipId)
+    {
+        if (_decoders.Remove(clipId, out var slot))
+        {
+            slot.Decoder?.Dispose();
+        }
+    }
+
+    private void TrimDecoders()
+    {
+        while (_decoders.Count > _maxOpenDecoders)
+        {
+            var oldest = _decoders.MinBy(pair => pair.Value.LastUsed);
+            oldest.Value.Decoder?.Dispose();
+            _decoders.Remove(oldest.Key);
+        }
+    }
+
+    private sealed class DecoderSlot(IAudioDecoder? decoder, long lastUsed)
+    {
+        public IAudioDecoder? Decoder { get; } = decoder;
+
+        public long LastUsed { get; set; } = lastUsed;
+    }
+}
