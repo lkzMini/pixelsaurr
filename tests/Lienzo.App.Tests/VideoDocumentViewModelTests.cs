@@ -424,6 +424,38 @@ public sealed class VideoDocumentViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Audio_waveforms_are_built_in_the_background_cached_and_invalidated_on_relink()
+    {
+        var viewModel = await OpenClip();
+        await viewModel.ImportAsync([_tone], addToTimeline: true);
+        var media = viewModel.Project.Media.Single(m => m.Path == _tone);
+        var raised = 0;
+        viewModel.TimelineChanged += (_, _) => Interlocked.Increment(ref raised);
+
+        Assert.Null(viewModel.WaveformOf(media));
+        WaitUntil(() => viewModel.WaveformOf(media) is not null);
+
+        var waveform = viewModel.WaveformOf(media)!;
+        Assert.True(File.Exists(waveform.Path));
+        Assert.StartsWith(Path.Combine(_root, ".cache", "lienzo", "waveforms"), waveform.Path, StringComparison.Ordinal);
+        Assert.True(raised > 0);
+        Assert.Contains(waveform.Max, value => value > 0.05f);
+        Assert.Equal(waveform.BucketCount, waveform.Min.Length);
+        Assert.Equal(waveform.BucketCount, waveform.Max.Length);
+
+        var moved = Path.Combine(_root, "tono-relinked.wav");
+        File.Copy(media.Path, moved);
+        var before = raised;
+        media.Path = moved;
+        Assert.Null(viewModel.WaveformOf(media));
+        WaitUntil(() => viewModel.WaveformOf(media) is not null);
+
+        var relinked = viewModel.WaveformOf(media)!;
+        Assert.NotEqual(waveform.Path, relinked.Path);
+        Assert.True(raised > before);
+    }
+
+    [Fact]
     public async Task Clip_thumbnails_are_built_in_the_background_and_cached()
     {
         var viewModel = await OpenClip();

@@ -2,6 +2,7 @@ using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
 using Lienzo.Imaging;
 using Lienzo.Media;
+using Lienzo.Media.Audio;
 using Lienzo.Media.FFmpeg;
 using Lienzo.Media.Library;
 using Lienzo.Media.Playback;
@@ -19,6 +20,8 @@ public sealed class MediaServices(Func<string> cacheDirectory)
     public MediaAnalyzer CreateAnalyzer() => new(Backend, Stills, cacheDirectory());
 
     public FilmstripBuilder CreateFilmstripBuilder() => new(Backend, cacheDirectory());
+
+    public WaveformBuilder CreateWaveformBuilder() => new(Backend, cacheDirectory());
 
     public PreviewPlayer CreatePlayer() => new(Backend, Stills);
 }

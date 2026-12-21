@@ -90,6 +90,17 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
 - **Por qué:** el modelo ya guarda el audio de un video como clip vinculado en una pista de audio; mezclar ambos duplicaría el sonido tras separar. El contrato por muestra hace que el reloj de audio (5d) pida bloques contiguos sin huecos.
 - **Descartado:** mezclar también el clip de video (doble audio), recortar a [-1, 1] por bloque (pierde rango en mezclas con varias pistas), reabrir decodificadores en cada bloque.
 
+## D-024 — Formas de onda: picos mín/máx por bucket, caché binaria y dibujo muestreado por píxel
+
+- **Fecha:** 2026-12-20
+- **Decisión:**
+  - `WaveformBuilder` decodifica el archivo con `IMediaBackend.OpenAudio` y guarda por bucket el mínimo y el máximo de ambos canales: 50 buckets por segundo, acotado entre 32 y 4096 buckets. El bucket de cada cuadro se calcula sobre la duración declarada del medio; si el audio termina antes, los buckets restantes quedan en 0.
+  - La caché va en `<caché>/waveforms/<clave>.wave` (binaria: magic `LZW1`, duración, cantidad y pares float32 mín/máx). La clave SHA-256 incluye ruta absoluta, tamaño, fecha de modificación y cantidad de buckets; un archivo dañado o con tamaño incorrecto se reconstruye.
+  - Se genera en segundo plano la primera vez que `TimelineCanvas` dibuja un clip de audio (`VideoDocumentViewModel.WaveformOf`), reutilizando el patrón de las miniaturas de video. Al cambiar la ruta de un medio (volver a vincular) se descarta su entrada y se invalida el dibujo; una construcción en curso de la ruta vieja se ignora al terminar.
+  - El dibujo muestrea el bucket correspondiente a cada píxel visible del clip (mapeando `SourceIn` y la duración del clip) y traza una línea vertical de mínimo a máximo, con la amplitud recortada a [-1, 1], debajo del nombre del clip.
+- **Por qué:** una sola tira de picos por archivo ocupa pocos KB y se dibuja sin decodificar en el hilo de UI; la clave por ruta+tamaño+fecha evita mostrar formas de onda viejas tras un recambio o relink. El audio vinculado de un video también se ve porque el clip en la pista de audio referencia el mismo medio.
+- **Descartado:** decodificar en el hilo de UI en cada repintado (bloquea la interfaz), guardar una imagen PNG (depende del zoom y gasta más disco), resolución fija en buckets independiente de la duración (mala para clips cortos o largos) y no invalidar la caché al volver a vincular.
+
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 
 - **Fecha:** 2026-12-19

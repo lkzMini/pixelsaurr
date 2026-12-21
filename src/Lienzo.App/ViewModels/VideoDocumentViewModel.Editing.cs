@@ -1,8 +1,10 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lienzo.App.Services;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
 using Lienzo.Media;
+using Lienzo.Media.Audio;
 using Lienzo.Media.Library;
 
 namespace Lienzo.App.ViewModels;
@@ -14,6 +16,7 @@ public sealed partial class VideoDocumentViewModel
 
     private readonly HashSet<Guid> _selectedClips = [];
     private readonly Dictionary<Guid, Filmstrip?> _filmstrips = [];
+    private readonly Dictionary<Guid, Waveform?> _waveforms = [];
 
     /// <summary>Width in pixels of the timeline's track area, set by the control so "fit" and zoom buttons know it.</summary>
     public double TimelineWidth { get; set; } = 800;
@@ -57,6 +60,52 @@ public sealed partial class VideoDocumentViewModel
         catch (Exception ex) when (ex is MediaException or IOException or OperationCanceledException)
         {
             Log.Error($"Filmstrip of {media.Path}", ex);
+        }
+    }
+
+    /// <summary>The waveform of a media file, or null while it is being built or when there is nothing to show. Starts building it on first call.</summary>
+    public Waveform? WaveformOf(MediaReference media)
+    {
+        if (_waveforms.TryGetValue(media.Id, out var ready))
+        {
+            return ready;
+        }
+
+        if (!media.HasAudio || !media.Exists || media.Properties is null)
+        {
+            return null;
+        }
+
+        _waveforms[media.Id] = null;
+        _ = BuildWaveformAsync(media, media.Path, media.Properties.Duration);
+        return null;
+    }
+
+    private async Task BuildWaveformAsync(MediaReference media, string path, MediaTime duration)
+    {
+        try
+        {
+            var builder = _services.Media.CreateWaveformBuilder();
+            var waveform = await builder.BuildAsync(path, duration);
+            if (waveform is null || _closed || !string.Equals(media.Path, path, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _waveforms[media.Id] = waveform;
+            TimelineChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex) when (ex is MediaException or IOException or OperationCanceledException)
+        {
+            Log.Error($"Waveform of {path}", ex);
+        }
+    }
+
+    private void OnMediaPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is MediaReference media && e.PropertyName == nameof(MediaReference.Path) && _waveforms.Remove(media.Id))
+        {
+            TimelineChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 

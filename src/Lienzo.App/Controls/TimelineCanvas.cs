@@ -4,10 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Lienzo.Media.Library;
 using Lienzo.App.ViewModels;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
+using Lienzo.Media.Audio;
+using Lienzo.Media.Library;
 
 namespace Lienzo.App.Controls;
 
@@ -19,6 +20,7 @@ public sealed class TimelineCanvas : Control
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 42;
     private const double ThumbnailTop = 17;
+    private const double WaveformTop = 17;
 
     public static readonly StyledProperty<VideoDocumentViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<TimelineCanvas, VideoDocumentViewModel?>(nameof(ViewModel));
@@ -36,6 +38,8 @@ public sealed class TimelineCanvas : Control
     private static readonly IBrush PlayheadBrush = new SolidColorBrush(Color.FromRgb(240, 80, 70));
     private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromRgb(70, 70, 78)), 1);
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
+    private static readonly IPen WaveformPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 210, 255, 225)), 1);
+    private static readonly IPen WaveformCenterPen = new Pen(new SolidColorBrush(Color.FromArgb(70, 220, 255, 230)), 1);
     private static readonly Typeface Face = new(FontFamily.Default);
 
     private const double EdgeGrab = 7;
@@ -271,6 +275,11 @@ public sealed class TimelineCanvas : Control
             DrawThumbnails(context, viewModel, clip, rect, strip);
         }
 
+        if (row.Track.Kind == TrackKind.Audio && media is { Exists: true, HasAudio: true } && viewModel.WaveformOf(media) is { } waveform)
+        {
+            DrawWaveform(context, viewModel, clip, rect, waveform);
+        }
+
         if (dragged)
         {
             context.DrawRectangle(new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), null, rect, 3, 3);
@@ -300,6 +309,38 @@ public sealed class TimelineCanvas : Control
                 var tile = strip.TileAt(sourceTime);
                 context.DrawImage(image, new Rect(tile * strip.TileWidth, 0, strip.TileWidth, strip.TileHeight),
                     new Rect(x, rect.Y + ThumbnailTop, tileWidth, tileHeight));
+            }
+        }
+    }
+
+    private void DrawWaveform(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, Waveform waveform)
+    {
+        var top = rect.Y + WaveformTop;
+        var height = rect.Bottom - 2 - top;
+        var left = Math.Max(rect.Left + 1, HeaderWidth);
+        var right = Math.Min(rect.Right - 1, HeaderWidth + TrackAreaWidth);
+        if (height < 4 || right <= left)
+        {
+            return;
+        }
+
+        var mid = top + height / 2;
+        var half = height / 2 - 1;
+        using (context.PushClip(new Rect(rect.X + 1, top, rect.Width - 2, height)))
+        {
+            context.DrawLine(WaveformCenterPen, new Point(left, mid), new Point(right, mid));
+            for (var x = Math.Floor(left); x < right; x += 1)
+            {
+                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + 0.5 - rect.Left);
+                var bucket = waveform.BucketAt(sourceTime);
+                var low = Math.Clamp(waveform.Min[bucket], -1f, 1f);
+                var high = Math.Clamp(waveform.Max[bucket], -1f, 1f);
+                if (low > high)
+                {
+                    (low, high) = (high, low);
+                }
+
+                context.DrawLine(WaveformPen, new Point(x + 0.5, mid - high * half), new Point(x + 0.5, mid - low * half));
             }
         }
     }

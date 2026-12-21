@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a y 5b hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5c (formas de onda y caché).
+**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b y 5c hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5d (motor OpenAL y reloj maestro).
 
 ## Hecho
 
@@ -62,6 +62,11 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - Media: `IMediaBackend.OpenAudio` e `IAudioDecoder` (`AudioBlock`): PCM float32 entrelazado a 48 kHz estéreo (D-022). `FFmpegAudioDecoder` con `libswresample`; `ReadNext` secuencial y `ReadAt` exacto por muestra (retrocede al paquete anterior, decodifica hacia adelante y recorta o inserta silencio si el PTS salta; vacía el remuestreador al final). `MediaError.NoAudioStream` para archivos sin audio; `FormatInput.AudioInfo` comparte los datos del stream con `Probe`.
 - Tests: 11 nuevos (`AudioDecodingTests`) con un patrón WAV f32 48 kHz que identifica cada muestra, un WAV 44,1 kHz para remuestreo y el AAC del clip de video. Total: 404 en verde.
 
+### Fase 5c — Formas de onda
+- `Lienzo.Media/Audio`: `Waveform` (picos mín/máx por bucket, 50 por segundo, 32–4096 buckets) y `WaveformBuilder` (D-024): decodifica en segundo plano, guarda la caché binaria en `~/.cache/lienzo/waveforms` con clave de ruta, tamaño, fecha y buckets, reutiliza la caché si es válida y devuelve null si el archivo falta o no tiene audio.
+- App: `TimelineCanvas` dibuja la forma de onda en los clips de las pistas de audio (incluido el audio vinculado de un video) debajo del nombre; `VideoDocumentViewModel.WaveformOf` la construye en segundo plano la primera vez y la invalida al cambiar la ruta del medio (volver a vincular).
+- Tests: 6 nuevos (`WaveformTests` con PCM sintético para picos exactos, caché y cancelación; `WaveformIntegrationTests` con el WAV de patrón, el WAV 44,1 kHz y el AAC del video; test de ViewModel para construcción en segundo plano, caché e invalidación al cambiar la ruta). Total: 428 en verde.
+
 ### Fase 5b — Mezcla del timeline
 - `Lienzo.Media/Audio`: `AudioFormat` (48 kHz estéreo float, D-022), `AudioTimeline` (copia inmutable de las pistas de audio: audibles según silenciar/solo, volumen de pista y clips con ruta, entrada en la fuente, volumen y fundidos) y `AudioMixer` (D-023): `Mix(startSample, frameCount)` puro por muestra, audio vinculado de videos a través de su clip en pista de audio, silenciar/solo, volumen por pista y por clip, fundidos lineales, suma sin recortar, decodificadores por clip con caché LRU y cierre; archivos faltantes o errores de decodificación dan silencio.
 - Tests: 18 nuevos (`AudioMixerTests` con PCM sintético y `AudioMixerIntegrationTests` con el WAV de prueba real). Total: 422 en verde.
@@ -104,7 +109,7 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-**Fase 5c — formas de onda:** `WaveformBuilder` con picos mín/máx por bucket en segundo plano, caché en `~/.cache/lienzo/waveforms` (ruta + tamaño + fecha) y dibujo en `TimelineCanvas` para los clips de audio, con invalidación al volver a vincular. Después 5d (motor OpenAL y reloj maestro), 5e (controles en la UI), 5f/5g (grabación de voz en off y su UI) y el cierre de fase.
+**Fase 5d — motor OpenAL y reloj maestro:** salida de audio con Silk.NET.OpenAL (streaming de bloques float32 48 kHz estéreo desde `AudioMixer` en un hilo de mezcla, con cola de buffers, descarte y reposicionamiento en seeks, volumen general y cierre limpio), `IPlaybackClock` implementado sobre las muestras reproducidas como reloj maestro para `PreviewPlayer` (sincronización video/audio en play, pausa, seek y J/K/L), con tests de reloj y cola usando un dispositivo falso. Después 5e (controles de audio en la UI), 5f/5g (grabación de voz en off y su UI) y el cierre de fase.
 
 ## Pendiente para la fase 7
 
@@ -234,6 +239,7 @@ _Ninguno._
 - **Fase 4b, comprobado por Code en Xvfb:** dividir con S, arrastrar un clip con su audio, recortar un borde, Shift+Supr, selección con borde amarillo y miniaturas en el clip. **Sin verificar visualmente** (tienen tests de ViewModel y de Core): arrastrar entre pistas de video, imán en pantalla, selección múltiple, el zoom con Ctrl+rueda, "Separar audio" y los botones de la barra con la ventana angosta.
 - **Fase 5a:** decodificación probada con WAV y AAC generados con el `ffmpeg` del sistema; **sin verificar** en Windows y Fedora ni con formatos exóticos (MP3, FLAC, OGG, audio de contenedores con PTS irregulares).
 - **Fase 5b:** mezcla probada con PCM sintético y con el WAV de prueba real; **sin verificar** con audio real de música/video en varios formatos, ni la escucha (todavía no hay salida a dispositivo, eso es 5d).
+- **Fase 5c:** picos y caché probados con PCM sintético, WAV de patrón, WAV 44,1 kHz y AAC; **sin verificar visualmente** el dibujo de la forma de onda en `TimelineCanvas` (tiene test de ViewModel y compila, no se capturó en Xvfb) ni la invalidación a través del diálogo de volver a vincular (se probó cambiando la ruta del medio, que es lo que hace el diálogo).
 - **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
 
 ## Historial de fases
@@ -248,6 +254,7 @@ _Ninguno._
 | 4b — Video: edición en la línea de tiempo | hecha (2026-12-19) | ver `git log --grep "phase 4:"` | 393 tests; mover, recortar, dividir, borrar, separar audio, zoom y miniaturas |
 | 5a — Audio: decodificación a PCM | hecha (2026-12-20) | ver `git log --grep "phase 5a"` | 404 tests; PCM float32 48 kHz estéreo con libswresample y seek exacto por muestra |
 | 5b — Audio: mezcla del timeline | hecha (2026-12-20) | ver `git log --grep "phase 5b"` | 422 tests; `AudioTimeline` + `AudioMixer` con mute/solo, volumen y fundidos |
+| 5c — Audio: formas de onda y caché | hecha (2026-12-20) | ver `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, caché binaria en `~/.cache/lienzo/waveforms` y dibujo en la línea de tiempo |
 | 5 — Video, parte 2 (audio y voz en off) | en curso | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

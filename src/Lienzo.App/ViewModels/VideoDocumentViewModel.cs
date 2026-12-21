@@ -43,6 +43,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
         foreach (var media in document.Media)
         {
+            media.PropertyChanged += OnMediaPropertyChanged;
             Library.Add(new MediaItemViewModel(media, Rate));
         }
 
@@ -113,6 +114,11 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     public override void Close()
     {
         _closed = true;
+        foreach (var media in _document.Media)
+        {
+            media.PropertyChanged -= OnMediaPropertyChanged;
+        }
+
         _player.Dispose();
     }
 
@@ -287,12 +293,16 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         {
             if (!_document.Media.Contains(Library[i].Media))
             {
+                var removed = Library[i].Media;
+                removed.PropertyChanged -= OnMediaPropertyChanged;
+                _waveforms.Remove(removed.Id);
                 Library.RemoveAt(i);
             }
         }
 
         foreach (var media in _document.Media.Where(m => Library.All(l => l.Media != m)))
         {
+            media.PropertyChanged += OnMediaPropertyChanged;
             Library.Add(new MediaItemViewModel(media, Rate));
         }
 
