@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using FFmpeg.AutoGen;
 using Lienzo.Core.Timeline;
 using Lienzo.Media.Audio;
@@ -20,6 +21,12 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     /// <summary>A request this far past the buffered samples seeks instead of decoding every sample in between.</summary>
     private const int ForwardLimitFrames = 2 * OutputSampleRate;
 
+    /// <summary>
+    /// How much audio is decoded and discarded before a seek target. Codecs with inter-frame state (AAC overlap,
+    /// MP3 bit reservoir, Vorbis/Opus overlap) need earlier packets decoded to produce the exact samples at the target.
+    /// </summary>
+    private const int SeekPreRollFrames = OutputSampleRate;
+
     /// <summary>Upper bound for silence inserted at a timestamp gap, so a malformed file cannot exhaust memory.</summary>
     private const int MaxGapFrames = 10 * OutputSampleRate;
 
@@ -41,6 +48,9 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     private bool _flushing;
     private bool _endOfStream;
     private bool _drained;
+    private AudioBlock? _lastBlock;
+    private long _lastBlockStart;
+    private readonly Dictionary<long, int> _skipSamplesByPts = [];
 
     private FFmpegAudioDecoder(FormatInput input, int streamIndex, AVCodecContext* codec)
     {
@@ -107,6 +117,12 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
         }
 
         var target = Math.Max(0, SampleIndex(position));
+        if (TryReadCached(target, out var cached))
+        {
+            _readPosition = target;
+            return cached;
+        }
+
         var cold = _bufferedFrames == 0 && target - _bufferStart > OutputSampleRate;
         if (target < _bufferStart || target > BufferEnd + ForwardLimitFrames || cold)
         {
@@ -131,6 +147,36 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     }
 
     private long BufferEnd => _bufferStart + _bufferedFrames;
+
+    /// <summary>
+    /// Serves a request that starts inside the last returned block from its remaining samples, so sequential reads in
+    /// smaller blocks do not discard the rest of the decoded block or seek backwards to it.
+    /// </summary>
+    private bool TryReadCached(long target, out AudioBlock? block)
+    {
+        block = null;
+        if (_lastBlock is null || target < _lastBlockStart || target >= _lastBlockStart + _lastBlock.FrameCount)
+        {
+            return false;
+        }
+
+        var offset = (int)(target - _lastBlockStart);
+        if (offset == 0)
+        {
+            block = _lastBlock;
+            return true;
+        }
+
+        var frames = _lastBlock.FrameCount - offset;
+        var samples = new float[frames * OutputChannels];
+        Array.Copy(_lastBlock.Samples, offset * OutputChannels, samples, 0, samples.Length);
+        block = new AudioBlock(
+            MediaTime.FromRational(target, 1, OutputSampleRate),
+            _lastBlock.SampleRate,
+            _lastBlock.Channels,
+            samples);
+        return true;
+    }
 
     /// <summary>The sample whose interval contains <paramref name="time"/> (floor), negative before the start.</summary>
     private static long SampleIndex(MediaTime time)
@@ -165,11 +211,15 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
             return null;
         }
 
-        var timestamp = MediaTime.FromRational(_bufferStart, 1, OutputSampleRate);
+        var blockStart = _bufferStart;
+        var timestamp = MediaTime.FromRational(blockStart, 1, OutputSampleRate);
         var samples = new float[frames * OutputChannels];
         Array.Copy(_samples, _offsetFrames * OutputChannels, samples, 0, samples.Length);
         Consume(frames);
-        return new AudioBlock(timestamp, OutputSampleRate, OutputChannels, samples);
+        var block = new AudioBlock(timestamp, OutputSampleRate, OutputChannels, samples);
+        _lastBlock = block;
+        _lastBlockStart = blockStart;
+        return block;
     }
 
     private bool EnsureBuffered(long endExclusive, CancellationToken cancellationToken)
@@ -246,6 +296,16 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
         var samples = new float[capacity * OutputChannels];
         var converted = Convert(frame, samples, capacity);
         var timestamp = FrameTime(frame);
+        var frameTimestamp = frame->best_effort_timestamp != ffmpeg.AV_NOPTS_VALUE
+            ? frame->best_effort_timestamp
+            : frame->pts;
+        if (frameTimestamp != ffmpeg.AV_NOPTS_VALUE
+            && _skipSamplesByPts.Remove(frameTimestamp, out var skipSamples)
+            && frame->sample_rate > 0)
+        {
+            timestamp += MediaTime.FromRational(skipSamples, 1, frame->sample_rate);
+        }
+
         _lastTimestamp = timestamp;
         AppendAnchored(samples, converted, SampleIndex(timestamp));
     }
@@ -435,8 +495,14 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
 
     private void Seek(long target)
     {
-        var position = MediaTime.FromRational(target, 1, OutputSampleRate);
-        var timestamp = position.ToRational(_timeBase.num, _timeBase.den) + _startTimestamp;
+        var preRollTarget = Math.Max(0, target - SeekPreRollFrames);
+        var preRollPosition = MediaTime.FromRational(preRollTarget, 1, OutputSampleRate);
+        var timestamp = preRollPosition.ToRational(_timeBase.num, _timeBase.den) + _startTimestamp;
+        if (preRollTarget == 0)
+        {
+            timestamp--;
+        }
+
         var result = ffmpeg.av_seek_frame(_input.Context, _streamIndex, timestamp, ffmpeg.AVSEEK_FLAG_BACKWARD);
         if (result < 0)
         {
@@ -459,11 +525,13 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
         _bufferedFrames = 0;
         _bufferStart = target;
         _readPosition = target;
-        _lastTimestamp = position;
+        _lastTimestamp = preRollPosition;
         _needAnchor = true;
         _flushing = false;
         _endOfStream = false;
         _drained = false;
+        _lastBlock = null;
+        _skipSamplesByPts.Clear();
     }
 
     private void FeedDecoder()
@@ -488,6 +556,7 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
             {
                 if (_packet->stream_index == _streamIndex)
                 {
+                    RecordSkipSamples(_packet);
                     var sent = ffmpeg.avcodec_send_packet(_codec, _packet);
                     if (sent < 0 && sent != ffmpeg.AVERROR(ffmpeg.EAGAIN))
                     {
@@ -501,6 +570,31 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
             {
                 ffmpeg.av_packet_unref(_packet);
             }
+        }
+    }
+
+    private void RecordSkipSamples(AVPacket* packet)
+    {
+        if (packet->pts == ffmpeg.AV_NOPTS_VALUE)
+        {
+            return;
+        }
+
+        for (var i = 0; i < packet->side_data_elems; i++)
+        {
+            var sideData = packet->side_data[i];
+            if (sideData.type != AVPacketSideDataType.AV_PKT_DATA_SKIP_SAMPLES || sideData.size < sizeof(int))
+            {
+                continue;
+            }
+
+            var skipSamples = BinaryPrimitives.ReadInt32LittleEndian(new ReadOnlySpan<byte>(sideData.data, sizeof(int)));
+            if (skipSamples > 0)
+            {
+                _skipSamplesByPts[packet->pts] = skipSamples;
+            }
+
+            return;
         }
     }
 
