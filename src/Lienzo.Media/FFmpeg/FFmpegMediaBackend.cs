@@ -13,6 +13,8 @@ public sealed class FFmpegMediaBackend : IMediaBackend
 
     public IVideoDecoder OpenVideo(string path, VideoDecodeOptions options) =>
         FFmpegVideoDecoder.Open(path, options);
+
+    public IAudioDecoder OpenAudio(string path) => FFmpegAudioDecoder.Open(path);
 }
 
 /// <summary>Owns an AVFormatContext opened for reading, with stream info already parsed.</summary>
@@ -72,12 +74,7 @@ internal sealed unsafe class FormatInput : IDisposable
             }
             else if (parameters->codec_type == AVMediaType.AVMEDIA_TYPE_AUDIO)
             {
-                audios.Add(new AudioStreamInfo(
-                    i,
-                    ffmpeg.avcodec_get_name(parameters->codec_id),
-                    parameters->sample_rate,
-                    parameters->ch_layout.nb_channels,
-                    StreamDuration(stream)));
+                audios.Add(AudioInfo(i));
             }
         }
 
@@ -107,6 +104,18 @@ internal sealed unsafe class FormatInput : IDisposable
             frameRate,
             StreamDuration(stream),
             variable);
+    }
+
+    public AudioStreamInfo AudioInfo(int index)
+    {
+        var stream = _context->streams[index];
+        var parameters = stream->codecpar;
+        return new AudioStreamInfo(
+            index,
+            ffmpeg.avcodec_get_name(parameters->codec_id),
+            parameters->sample_rate,
+            parameters->ch_layout.nb_channels,
+            StreamDuration(stream));
     }
 
     public void Dispose()

@@ -12,6 +12,12 @@ public sealed class SampleMedia : IDisposable
     public const int Fps = 25;
     public static readonly MediaTime Duration = new(2 * MediaTime.TicksPerSecond);
 
+    /// <summary>Samples in <see cref="AudioPatternPath"/>: 1.5 s at 48 kHz.</summary>
+    public const int AudioPatternFrames = 72000;
+
+    /// <summary>Samples in <see cref="Audio44100Path"/>: 1.5 s at 44.1 kHz.</summary>
+    public const int Audio44100Frames = 66150;
+
     /// <summary>Frames in <see cref="LongGopPath"/> (30 fps, one keyframe at the start).</summary>
     public const int LongGopFrames = 180;
 
@@ -33,6 +39,17 @@ public sealed class SampleMedia : IDisposable
             + $"-c:v libx264 -pix_fmt yuv420p -g 10 -c:a aac -shortest \"{VideoPath}\"");
         Run($"-f lavfi -i sine=frequency=440:duration=1 -ar 48000 \"{AudioOnlyPath}\"");
 
+        // A ramp that identifies every sample: left repeats every 1000 samples, right steps every 1000.
+        AudioPatternPath = Path.Combine(_directory, "pattern.wav");
+        var raw48 = Path.Combine(_directory, "pattern48.f32");
+        WritePattern(raw48, AudioPatternFrames);
+        Run($"-f f32le -ar 48000 -ac 2 -i \"{raw48}\" -c:a pcm_f32le \"{AudioPatternPath}\"");
+
+        Audio44100Path = Path.Combine(_directory, "pattern44.wav");
+        var raw44 = Path.Combine(_directory, "pattern44.f32");
+        WritePattern(raw44, Audio44100Frames);
+        Run($"-f f32le -ar 44100 -ac 2 -i \"{raw44}\" -c:a pcm_s16le \"{Audio44100Path}\"");
+
         // Frame n is a flat gray of luma 20 + n, so a decoded frame says which frame it is.
         LongGopPath = Path.Combine(_directory, "longgop.mp4");
         Run($"-f lavfi -i color=c=gray:size=320x240:rate=30:duration=6 -vf \"geq=lum='20+N':cb=128:cr=128\" "
@@ -46,11 +63,31 @@ public sealed class SampleMedia : IDisposable
 
     public string AudioOnlyPath { get; }
 
+    public string AudioPatternPath { get; }
+
+    public string Audio44100Path { get; }
+
     public string LongGopPath { get; }
 
     public string VariableRatePath { get; }
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
+
+    /// <summary>Left channel of the pattern at <paramref name="sample"/>, in [0, 1).</summary>
+    public static float PatternLeft(int sample) => sample % 1000 / 1000f;
+
+    /// <summary>Right channel of the pattern at <paramref name="sample"/>, in steps of 0.1.</summary>
+    public static float PatternRight(int sample) => sample / 1000 % 10 / 10f;
+
+    private static void WritePattern(string path, int frames)
+    {
+        using var writer = new BinaryWriter(File.Create(path));
+        for (var n = 0; n < frames; n++)
+        {
+            writer.Write(PatternLeft(n));
+            writer.Write(PatternRight(n));
+        }
+    }
 
     private static void Run(string arguments)
     {

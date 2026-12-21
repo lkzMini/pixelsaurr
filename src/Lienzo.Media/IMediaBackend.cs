@@ -16,6 +16,10 @@ public interface IMediaBackend
     /// <summary>Opens the best video stream of <paramref name="path"/> for sequential decoding and precise seeking.</summary>
     /// <exception cref="MediaException">The file has no decodable video stream, or the backend is unavailable.</exception>
     IVideoDecoder OpenVideo(string path, VideoDecodeOptions options);
+
+    /// <summary>Opens the best audio stream of <paramref name="path"/> for sequential decoding and precise seeking.</summary>
+    /// <exception cref="MediaException">The file has no decodable audio stream, or the backend is unavailable.</exception>
+    IAudioDecoder OpenAudio(string path);
 }
 
 /// <summary>A decoder is owned by one thread at a time; it is not thread-safe.</summary>
@@ -45,4 +49,35 @@ public sealed record VideoDecodeOptions(int MaxWidth = 0, int MaxHeight = 0, boo
 public sealed record VideoFrame(int Width, int Height, int Stride, byte[] Pixels, MediaTime Timestamp)
 {
     public long ByteCount => Pixels.Length;
+}
+
+/// <summary>
+/// Decodes the best audio stream of a file as interleaved 32-bit float PCM at 48 kHz stereo, which is the project's mix
+/// format. One thread at a time; it is not thread-safe.
+/// </summary>
+public interface IAudioDecoder : IDisposable
+{
+    AudioStreamInfo Stream { get; }
+
+    int SampleRate { get; }
+
+    int Channels { get; }
+
+    /// <summary>The block after the last one returned, or null at the end of the stream.</summary>
+    AudioBlock? ReadNext(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The block that starts at the sample containing <paramref name="position"/> (the first sample if the position is before
+    /// the start; null at or past the end). Seeks to the previous packet and decodes forward when needed, and continues
+    /// sequentially when the position is just ahead of the previous request, so consecutive calls cover the stream exactly.
+    /// </summary>
+    AudioBlock? ReadAt(MediaTime position, CancellationToken cancellationToken = default);
+}
+
+/// <summary>PCM samples interleaved by channel. <see cref="Timestamp"/> is the source time of the first sample.</summary>
+public sealed record AudioBlock(MediaTime Timestamp, int SampleRate, int Channels, float[] Samples)
+{
+    public int FrameCount => Samples.Length / Channels;
+
+    public MediaTime Duration => MediaTime.FromRational(FrameCount, 1, SampleRate);
 }

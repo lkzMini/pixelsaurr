@@ -66,6 +66,16 @@ Formato de cada entrada: qué se decidió, por qué, qué alternativas se descar
 - **Seek preciso:** se retrocede al keyframe anterior y se decodifica hacia adelante (continúa en secuencia si el destino está a menos de 3 s). Tests con GOP largo y VFR generados con ffmpeg.
 - **Descartado:** segundos `double`, tiempo en cuadros enteros (no sirve para audio ni VFR).
 
+## D-022 — Audio decodificado a 48 kHz estéreo float32, por muestra
+
+- **Fecha:** 2026-12-20
+- **Decisión:**
+  - `IAudioDecoder` (implementado por `FFmpegAudioDecoder` con `libswresample`) entrega siempre PCM entrelazado **float32, 48 kHz, 2 canales**, sin importar la tasa o los canales de origen.
+  - `ReadAt(position)` devuelve un bloque que empieza exactamente en la muestra que contiene `position` (redondeo hacia abajo): retrocede al paquete anterior, decodifica hacia adelante y descarta las muestras previas. Llamadas consecutivas cubren el stream sin huecos ni solapamientos. Si el PTS salta o empieza negativo (priming), recorta o inserta silencio para alinear el tiempo 0.
+  - El remuestreador se vacía al final del stream para no perder las últimas muestras.
+- **Por qué:** 48 kHz es la tasa del proyecto (`VideoSettings.SampleRate`) y divide exacto en ticks (14 700 ticks por muestra); float evita cuantizar en la mezcla y en los fundidos (la conversión a 16 bits, si hace falta, va a la salida); el contrato por muestra simplifica el mezclador de la fase 5b.
+- **Descartado:** entregar la tasa nativa de cada archivo (obligaría a remuestrear en cada clip al mezclar), 16 bits (pierde rango dinámico en la mezcla), bloques alineados solo por PTS sin recorte por muestra (huecos o solapamientos de una muestra).
+
 ## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
 
 - **Fecha:** 2026-12-19

@@ -10,6 +10,7 @@ public enum MediaError
     /// <summary>The stream codec has no decoder in the installed libraries.</summary>
     CodecNotFound,
     NoVideoStream,
+    NoAudioStream,
     DecodeFailed,
 }
 
