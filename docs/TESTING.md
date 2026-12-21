@@ -316,3 +316,18 @@ Probá con `publish/fase4/lienzo un_video.mp4`. Todo se puede deshacer con Ctrl+
 - [ ] Ctrl+Z / Ctrl+Y deshacen y rehacen cada operación (mover, recortar, dividir, borrar) de un solo paso.
 - [ ] Guardar y reabrir conserva los cortes y las posiciones exactas.
 - [ ] Con un video propio de 1080p: reproducir con vista previa 1/2 y 1/4 sin saltos; mirá "cuadros perdidos" en la barra del visor.
+
+---
+
+## Fase 5e — Controles de audio
+
+Automático (Code, 2026-12-21): 454/454 tests en verde. Para probar a mano: `./build.sh run`, con un video con sonido y un archivo de música.
+
+- [ ] Abrir el video, importar la música y agregarla a la línea de tiempo en una segunda pista de audio ("Agregar pista de audio", después arrastrar el clip).
+- [ ] Reproducir y mover el volumen de una pista: cambia enseguida, sin cortes ni chasquidos.
+- [ ] M silencia la pista y S deja sonando solo las marcadas, también mientras se reproduce.
+- [ ] Clic en el clip de video: el volumen de "Propiedades del clip" afecta a su sonido.
+- [ ] Poner 2 s de entrada y 2 s de salida: el sonido sube al empezar y baja al terminar.
+- [ ] Ctrl+Z y Ctrl+Y deshacen y rehacen cada cambio, y los controles se mueven solos.
+- [ ] Guardar, cerrar y reabrir: se conservan los valores.
+

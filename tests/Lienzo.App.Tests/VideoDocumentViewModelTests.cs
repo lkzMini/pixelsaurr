@@ -271,6 +271,123 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         Assert.Equal(4, _services.Settings.PreviewResolutionDivisor);
     }
 
+    private static TrackHeaderViewModel AudioHeader(VideoDocumentViewModel viewModel) =>
+        Assert.Single(viewModel.TrackHeaders, h => h.HasAudioControls);
+
+    [Fact]
+    public async Task Track_headers_follow_the_row_order_and_only_audio_tracks_have_controls()
+    {
+        var viewModel = await OpenClip();
+        viewModel.AddVideoTrackCommand.Execute(null);
+
+        Assert.Equal(["Video 2", "Video 1", "Audio 1"], viewModel.TrackHeaders.Select(h => h.Track.Name));
+        Assert.Equal([false, false, true], viewModel.TrackHeaders.Select(h => h.HasAudioControls));
+    }
+
+    [Fact]
+    public async Task Mute_and_solo_are_separate_undo_steps_and_reach_the_audio_clock()
+    {
+        var viewModel = await OpenClip();
+        var header = AudioHeader(viewModel);
+        var steps = viewModel.Document.History.UndoCount;
+
+        header.IsMuted = true;
+        Assert.False(viewModel.AudioTimeline.Tracks[0].IsAudible);
+        header.IsMuted = false;
+        header.IsSolo = true;
+
+        Assert.Equal(steps + 3, viewModel.Document.History.UndoCount);
+        Assert.True(viewModel.Project.Tracks[1].IsSolo);
+        viewModel.Document.History.Undo();
+        viewModel.Document.History.Undo();
+        Assert.True(header.IsMuted);
+        Assert.False(header.IsSolo);
+        Assert.False(viewModel.AudioTimeline.Tracks[0].IsAudible);
+        viewModel.Document.History.Redo();
+        Assert.False(header.IsMuted);
+        Assert.True(viewModel.AudioTimeline.Tracks[0].IsAudible);
+    }
+
+    [Fact]
+    public async Task Dragging_the_track_volume_is_one_undo_step_and_reaches_the_audio_clock()
+    {
+        var viewModel = await OpenClip();
+        var header = AudioHeader(viewModel);
+        var steps = viewModel.Document.History.UndoCount;
+
+        header.VolumePercent = 80;
+        header.VolumePercent = 50;
+        header.VolumePercent = 50;
+
+        Assert.Equal(steps + 1, viewModel.Document.History.UndoCount);
+        Assert.Equal(0.5, viewModel.AudioTimeline.Tracks[0].Volume);
+        Assert.Equal("50 %", header.VolumeText);
+        viewModel.Document.History.Undo();
+        Assert.Equal(100, header.VolumePercent);
+        Assert.Equal(1, viewModel.AudioTimeline.Tracks[0].Volume);
+        viewModel.Document.History.Redo();
+        Assert.Equal(50, header.VolumePercent);
+    }
+
+    [Fact]
+    public async Task Selecting_a_video_clip_edits_the_volume_and_fades_of_its_linked_audio()
+    {
+        var viewModel = await OpenClip();
+        Assert.False(viewModel.ShowsClipProperties);
+        viewModel.SelectClip(viewModel.Project.Tracks[0].Clips[0].Id, additive: false);
+        Assert.True(viewModel.HasClipAudio);
+        Assert.Equal("clip.mp4", viewModel.ClipName);
+        var steps = viewModel.Document.History.UndoCount;
+
+        viewModel.ClipVolumePercent = 40;
+        viewModel.ClipVolumePercent = 30;
+        viewModel.ClipFadeInSeconds = 0.5m;
+        viewModel.ClipFadeOutSeconds = 0.25m;
+
+        Assert.Equal(steps + 3, viewModel.Document.History.UndoCount);
+        var audio = viewModel.Project.Tracks[1].Clips[0];
+        Assert.Equal((0.3, Seconds(0.5), Seconds(0.25)), (audio.Volume, audio.FadeIn, audio.FadeOut));
+        Assert.Equal(1, viewModel.Project.Tracks[0].Clips[0].Volume);
+        var mixed = Assert.Single(viewModel.AudioTimeline.Tracks[0].Clips);
+        Assert.Equal((0.3, Seconds(0.5), Seconds(0.25)), (mixed.Volume, mixed.FadeIn, mixed.FadeOut));
+
+        viewModel.Document.History.Undo();
+        Assert.Equal(0m, viewModel.ClipFadeOutSeconds);
+        viewModel.Document.History.Undo();
+        viewModel.Document.History.Undo();
+        Assert.Equal(100, viewModel.ClipVolumePercent);
+        Assert.Equal(1, Assert.Single(viewModel.AudioTimeline.Tracks[0].Clips).Volume);
+        viewModel.Document.History.Redo();
+        Assert.Equal(30, viewModel.ClipVolumePercent);
+    }
+
+    [Fact]
+    public async Task Clip_values_stay_in_range_and_other_selections_explain_why_there_are_no_controls()
+    {
+        var viewModel = await OpenClip();
+        await viewModel.ImportAsync([_photo, _tone], addToTimeline: true);
+        var audio = viewModel.Project.Tracks[1].Clips;
+        viewModel.SelectClip(audio[0].Id, additive: false);
+
+        viewModel.ClipVolumePercent = 900;
+        viewModel.ClipFadeInSeconds = 60m;
+
+        Assert.Equal(200, viewModel.ClipVolumePercent);
+        Assert.Equal(viewModel.Project.Tracks[1].Clips[0].Duration, viewModel.Project.Tracks[1].Clips[0].FadeIn);
+
+        viewModel.SelectClip(audio[1].Id, additive: true);
+        Assert.False(viewModel.HasClipAudio);
+        Assert.Equal(Localizer.Instance["Clip_SelectOne"], viewModel.ClipAudioHint);
+        var steps = viewModel.Document.History.UndoCount;
+        viewModel.ClipVolumePercent = 10;
+        Assert.Equal(steps, viewModel.Document.History.UndoCount);
+
+        viewModel.ClearSelection();
+        viewModel.SelectClip(viewModel.Project.Tracks[0].Clips[1].Id, additive: false);
+        Assert.True(viewModel.ShowsClipProperties);
+        Assert.Equal(Localizer.Instance["Clip_NoAudio"], viewModel.ClipAudioHint);
+    }
+
     private static MediaTime Seconds(double value) => MediaTime.FromSeconds(value);
 
     [Fact]

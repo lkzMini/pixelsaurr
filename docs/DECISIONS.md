@@ -360,3 +360,9 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
 - **Booleanas con una librería de clipping (Clipper2):** trabaja con polígonos, así que pierde las curvas. `SKPath.Op` las conserva.
 - **Hornear un degradado al convertir una forma rotada en trazado:** el degradado queda en unidades de la caja nueva (alineada a los ejes), así que en una forma rotada y convertida el degradado puede verse distinto. Se acepta, como en otros editores; los colores se conservan.
 
+## D-027 — Los cambios de niveles no reinician el audio
+
+- **Fecha:** 2026-12-21
+- **Decisión:** si una `AudioTimeline` nueva tiene los mismos clips en los mismos lugares (`HasSameLayout`) y solo cambian volumen, silenciar, solo o fundidos, `AudioPlaybackClock` no vacía la cola ni recrea el mezclador: `AudioMixer.UpdateLevels` los toma en el siguiente buffer y conserva los decodificadores abiertos. El cambio se oye con el retardo de la cola (hasta 4 × 1024 muestras, unos 85 ms). Cualquier cambio de clips sigue reiniciando como en D-025.
+- **Por qué:** al arrastrar un slider llegan muchas timelines por segundo; reiniciar en cada una cortaba el audio y reabría los decodificadores (con 1 s de pre-roll en AAC y MP3, D-026).
+- **Descartado:** aplicar el valor recién al soltar el slider (no se oye mientras se ajusta).

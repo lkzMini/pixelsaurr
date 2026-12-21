@@ -183,7 +183,21 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
         }
     }
 
-    /// <summary>Replaces the audio timeline; if playing, the engine restarts from the current position with the new mix.</summary>
+    public AudioTimeline Timeline
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _timeline;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Replaces the audio timeline. A change of levels only (volume, mute, solo, fades) is heard from the next mixed
+    /// buffer; if clips changed while playing, the engine restarts from the current position with the new mix.
+    /// </summary>
     public void SetTimeline(AudioTimeline timeline)
     {
         ArgumentNullException.ThrowIfNull(timeline);
@@ -194,7 +208,14 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
                 return;
             }
 
+            var levelsOnly = _timeline.HasSameLayout(timeline);
             _timeline = timeline;
+            if (levelsOnly)
+            {
+                _wake.Set();
+                return;
+            }
+
             _generation++;
             if (_running)
             {
@@ -380,12 +401,17 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
             }
         }
 
-        if (_mixer is null || !ReferenceEquals(_mixerTimeline, timeline))
+        if (_mixer is null || (!ReferenceEquals(_mixerTimeline, timeline) && !_mixerTimeline!.HasSameLayout(timeline)))
         {
             _mixer?.Dispose();
             _mixer = new AudioMixer(timeline, _backend.OpenAudio);
-            _mixerTimeline = timeline;
         }
+        else if (!ReferenceEquals(_mixerTimeline, timeline))
+        {
+            _mixer.UpdateLevels(timeline);
+        }
+
+        _mixerTimeline = timeline;
 
         if (generation != _appliedGeneration)
         {

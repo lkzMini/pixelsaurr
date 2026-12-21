@@ -524,4 +524,19 @@ Detail: {1}</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Ripple delete</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Detach audio</value></data>
+  <data name="Track_Mute" xml:space="preserve"><value>Mute track</value></data>
+  <data name="Track_Solo" xml:space="preserve"><value>Solo: hear only the marked tracks</value></data>
+  <data name="Track_Volume" xml:space="preserve"><value>Track volume</value></data>
+  <data name="Clip_Properties" xml:space="preserve"><value>Clip properties</value></data>
+  <data name="Clip_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Clip_FadeIn" xml:space="preserve"><value>Fade in (s)</value></data>
+  <data name="Clip_FadeOut" xml:space="preserve"><value>Fade out (s)</value></data>
+  <data name="Clip_NoAudio" xml:space="preserve"><value>This clip has no linked audio. If you separated the audio, select the clip on the audio track.</value></data>
+  <data name="Clip_SelectOne" xml:space="preserve"><value>Select a single clip to adjust its audio.</value></data>
+  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Mute track</value></data>
+  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Solo track</value></data>
+  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Track volume</value></data>
+  <data name="Cmd_ClipVolume" xml:space="preserve"><value>Clip volume</value></data>
+  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fade in</value></data>
+  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fade out</value></data>
 </root>

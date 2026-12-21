@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b, 5c y 5d hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5e (controles de audio en la UI).
+**Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b, 5c, 5d y 5e hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5f (grabación de voz en off). La 5e está pendiente de que Mini la pruebe a mano.
 
 ## Hecho
 
@@ -82,6 +82,13 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 - `Lienzo.Media/Audio`: `AudioFormat` (48 kHz estéreo float, D-022), `AudioTimeline` (copia inmutable de las pistas de audio: audibles según silenciar/solo, volumen de pista y clips con ruta, entrada en la fuente, volumen y fundidos) y `AudioMixer` (D-023): `Mix(startSample, frameCount)` puro por muestra, audio vinculado de videos a través de su clip en pista de audio, silenciar/solo, volumen por pista y por clip, fundidos lineales, suma sin recortar, decodificadores por clip con caché LRU y cierre; archivos faltantes o errores de decodificación dan silencio.
 - Tests: 18 nuevos (`AudioMixerTests` con PCM sintético y `AudioMixerIntegrationTests` con el WAV de prueba real). Total: 422 en verde.
 
+### Fase 5e — Controles de audio en la UI
+- Cabecera de cada pista de **audio**: silenciar (M), solo (S) y volumen 0–200 %. Las pistas de video no llevan controles porque no suenan (el audio de un video vive en su clip de la pista de audio). La cabecera pasó de 112 a 168 px y la pista de audio de 42 a 52 px.
+- Panel "Propiedades del clip" (debajo de la biblioteca): volumen 0–200 % y fundidos de entrada y salida en segundos (hasta la duración del clip). Con un clip de video seleccionado se edita su audio vinculado.
+- Undo/redo en todo: silenciar y solo son un paso cada vez (`ToggleCommand`); los cambios seguidos de un mismo volumen o fundido se unen en uno (`SetPropertyCommand`). Textos en español e inglés.
+- Durante la reproducción, los cambios de niveles se aplican sin reiniciar el audio (D-027).
+- Tests: 6 nuevos (5 de ViewModel y 1 del reloj de audio). Total: 454 en verde.
+
 ### Fase 3a — Escena vectorial, formas, selección y organización
 - Core (`Lienzo.Core/Vector`):
   - `Matrix2D`, `Point2` y `Rect2`.
@@ -120,7 +127,7 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
-**Fase 5e — Controles de audio en la UI:** exponer en la línea de tiempo y el inspector los controles de audio ya modelados y mezclados (silenciar/solo y volumen por pista; volumen y fundidos de entrada/salida por clip), con undo/redo, textos en español e inglés y tests de ViewModel. Después 5f/5g (grabación de voz en off con OpenAL y su UI) y el cierre de fase.
+**Fase 5f/5g — Grabación de voz en off:** captura del micrófono con OpenAL (elegir dispositivo, armar pista, grabar desde el cabezal mientras se reproduce, WAV junto al proyecto, compensación de latencia) y su UI (cuenta regresiva opcional, medidor de nivel, silenciar las demás pistas); después, el cierre de la fase 5. Antes conviene que Mini pruebe la 5e con la checklist de `docs/TESTING.md`.
 
 ## Pendiente para la fase 7
 
@@ -252,6 +259,7 @@ _Ninguno._
 - **Fase 5b:** mezcla probada con PCM sintético, con el WAV de prueba real y con AAC/MP3 reales (D-026); **sin verificar** con audio real de música/video en varios formatos ni la escucha real en la notebook.
 - **Fase 5c:** picos y caché probados con PCM sintético, WAV de patrón, WAV 44,1 kHz y AAC; **sin verificar visualmente** el dibujo de la forma de onda en `TimelineCanvas` (tiene test de ViewModel y compila, no se capturó en Xvfb) ni la invalidación a través del diálogo de volver a vincular (se probó cambiando la ruta del medio, que es lo que hace el diálogo).
 - **Fase 5d:** motor y reloj probados con salida falsa y `OpenAlAudioOutput` pasó un test de humo con OpenAL Soft (contexto 48 kHz, buffers en silencio, `Play`, `SampleOffset` y cola); **sin verificar** la escucha real, la latencia, la sincronía audio/video y los underruns con audio real en la notebook, ni la elección de dispositivo en Ajustes, ni Windows/Fedora.
+- **Fase 5e:** comprobado por Code en Xvfb (con `ALSOFT_DRIVERS=null`, sin sonido): cabeceras alineadas, panel del clip, escribir un fundido, arrastrar los dos sliders, silenciar durante la reproducción y Ctrl+Z. **Sin verificar:** la escucha real de cada control (latencia de unos 85 ms esperada), solo con varias pistas en pantalla, el tema claro, la interfaz en inglés y los controles con más pistas de las que entran en los 260 px de la línea de tiempo (no hay desplazamiento vertical).
 - **Fase 4a, comprobado por Code en Xvfb:** abrir un mp4 desde la línea de comandos (proyecto, biblioteca con miniatura y datos, clip de video con su audio), clic en la línea de tiempo que mueve el cabezal y reproducción con Espacio (61 cuadros, 0 perdidos en software). **Sin verificar visualmente** (tienen tests de ViewModel o de motor): el diálogo de volver a vincular, importar imágenes y audio, J/K/L, cambiar la resolución de la vista previa, arrastrar y soltar, y todo en Windows y Fedora. El texto de estadísticas del visor se corta un poco en ventanas angostas.
 
 ## Historial de fases
@@ -268,6 +276,7 @@ _Ninguno._
 | 5b — Audio: mezcla del timeline | hecha (2026-12-20) | ver `git log --grep "phase 5b"` | 422 tests; `AudioTimeline` + `AudioMixer` con mute/solo, volumen y fundidos |
 | 5c — Audio: formas de onda y caché | hecha (2026-12-20) | ver `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, caché binaria en `~/.cache/lienzo/waveforms` y dibujo en la línea de tiempo |
 | 5d — Audio: motor OpenAL y reloj maestro | hecha (2026-12-20) | ver `git log --grep "phase 5d"` | 448 tests; `AudioPlaybackClock` + `OpenAlAudioOutput` con buffers 1024×4, reloj por `AL_SAMPLE_OFFSET`, underruns contados; corrección de `ReadAt`/seek (D-026) con AAC/MP3 reales |
+| 5e — Audio: controles en la UI | hecha (2026-12-21) | ver `git log --grep "phase 5e"` | 454 tests; silenciar/solo/volumen por pista, volumen y fundidos por clip |
 | 5 — Video, parte 2 (audio y voz en off) | en curso | — | |
 | 6 — Exportación de video | pendiente | — | |
 | 7 — Pulido y empaquetado | pendiente | — | |

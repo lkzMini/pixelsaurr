@@ -11,6 +11,29 @@
       <Setter Property="MinWidth" Value="38" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="ToggleButton.track">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Slider.compact">
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="Maximum" Value="200" />
+      <Setter Property="TickFrequency" Value="1" />
+      <Setter Property="IsSnapToTickEnabled" Value="True" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="Slider.compact /template/ Thumb">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+    </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="*,Auto,260" ColumnDefinitions="300,*">
     <!-- Media library -->
@@ -21,6 +44,21 @@
         <Button Content="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
       <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding StatusMessage}" />
+      <!-- Selected clip -->
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" IsVisible="{Binding ShowsClipProperties}">
+        <TextBlock Classes="h2" Text="{l:Tr Clip_Properties}" />
+        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
+        <Grid ColumnDefinitions="120,*,48" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4" IsVisible="{Binding HasClipAudio}">
+          <TextBlock Grid.ColumnSpan="3" FontSize="12" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{l:Tr Clip_Volume}" />
+          <Slider Grid.Row="1" Grid.Column="1" Classes="compact" Value="{Binding ClipVolumePercent}" />
+          <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" FontSize="12" Text="{Binding ClipVolumeText}" />
+          <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="{l:Tr Clip_FadeIn}" />
+          <NumericUpDown Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" />
+          <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{l:Tr Clip_FadeOut}" />
+          <NumericUpDown Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" />
+        </Grid>
+      </StackPanel>
       <Panel>
         <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="12"
                    IsVisible="{Binding !HasMedia}" Text="{l:Tr Library_Empty}" />
@@ -99,5 +137,31 @@
     </WrapPanel>
 
     <c:TimelineCanvas Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ViewModel="{Binding}" ClipToBounds="True" />
+
+    <!-- Track header controls, aligned with the rows the canvas draws -->
+    <Border Grid.Row="2" Grid.Column="0" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" ClipToBounds="True">
+      <ItemsControl ItemsSource="{Binding TrackHeaders}" VerticalAlignment="Top">
+        <ItemsControl.Margin>
+          <Thickness>0,26,0,0</Thickness>
+        </ItemsControl.Margin>
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="{x:Static c:TimelineCanvas.RowSpacing}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:TrackHeaderViewModel">
+            <Panel Height="{Binding Height}">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
+                <ToggleButton Classes="track" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{l:Tr Track_Mute}" />
+                <ToggleButton Grid.Column="1" Classes="track" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{l:Tr Track_Solo}" />
+                <Slider Grid.Column="2" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
+                <TextBlock Grid.Column="3" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
+              </Grid>
+            </Panel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
   </Grid>
 </UserControl>

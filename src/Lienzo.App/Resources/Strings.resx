@@ -524,4 +524,19 @@ Detalle: {1}</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar hueco</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
+  <data name="Track_Mute" xml:space="preserve"><value>Silenciar pista</value></data>
+  <data name="Track_Solo" xml:space="preserve"><value>Solo: escuchar solo las pistas marcadas</value></data>
+  <data name="Track_Volume" xml:space="preserve"><value>Volumen de la pista</value></data>
+  <data name="Clip_Properties" xml:space="preserve"><value>Propiedades del clip</value></data>
+  <data name="Clip_Volume" xml:space="preserve"><value>Volumen</value></data>
+  <data name="Clip_FadeIn" xml:space="preserve"><value>Entrada (s)</value></data>
+  <data name="Clip_FadeOut" xml:space="preserve"><value>Salida (s)</value></data>
+  <data name="Clip_NoAudio" xml:space="preserve"><value>Este clip no tiene audio vinculado. Si separaste el audio, elegí el clip de la pista de audio.</value></data>
+  <data name="Clip_SelectOne" xml:space="preserve"><value>Elegí un solo clip para ajustar su audio.</value></data>
+  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Silenciar pista</value></data>
+  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Solo de pista</value></data>
+  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Volumen de pista</value></data>
+  <data name="Cmd_ClipVolume" xml:space="preserve"><value>Volumen del clip</value></data>
+  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fundido de entrada</value></data>
+  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fundido de salida</value></data>
 </root>

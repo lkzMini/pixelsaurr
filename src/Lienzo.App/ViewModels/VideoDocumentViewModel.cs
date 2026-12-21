@@ -51,6 +51,8 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
             Library.Add(new MediaItemViewModel(media, Rate));
         }
 
+        SyncTrackHeaders();
+        document.Tracks.CollectionChanged += (_, _) => SyncTrackHeaders();
         document.Media.CollectionChanged += (_, _) => SyncLibrary();
         document.TimelineChanged += (_, _) => OnTimelineChanged();
         Viewport.Changed += (_, _) => OnPropertyChanged(nameof(Viewport));
@@ -289,6 +291,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         }
 
         PruneSelection();
+        OnClipPropertiesChanged();
         OnPropertyChanged(nameof(TimecodeText));
         TimelineChanged?.Invoke(this, EventArgs.Empty);
     }

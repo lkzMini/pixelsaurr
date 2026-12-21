@@ -35,6 +35,17 @@ public sealed class AudioTimeline
 
     public bool HasAudio => Tracks.Any(t => t.Clips.Count > 0);
 
+    /// <summary>True when both play the same clips at the same places, so only gains, mute/solo or fades can differ.</summary>
+    public bool HasSameLayout(AudioTimeline other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return Tracks.Count == other.Tracks.Count
+            && Tracks.Zip(other.Tracks).All(pair => pair.First.Clips.Select(Placement).SequenceEqual(pair.Second.Clips.Select(Placement)));
+
+        static (Guid, string, MediaTime, MediaTime, MediaTime) Placement(AudioClip clip) =>
+            (clip.Id, clip.Path, clip.Start, clip.SourceIn, clip.Duration);
+    }
+
     public static AudioTimeline From(VideoDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);

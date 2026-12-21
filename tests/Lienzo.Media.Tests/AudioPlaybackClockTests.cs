@@ -320,6 +320,38 @@ public sealed class AudioPlaybackClockTests(SampleMedia sample) : IClassFixture<
         Assert.True(_outputs[1].IsPlaying);
     }
 
+    [Fact]
+    public void A_change_of_levels_is_mixed_into_the_next_buffer_without_restarting()
+    {
+        var document = VideoDocument.CreateBlank("T", new VideoSettings(1920, 1080, FrameRate.Fps30), "V1", "A1");
+        var media = new MediaReference(MediaKind.Audio, sample.AudioPatternPath);
+        document.Media.Add(media);
+        document.Tracks[1].Clips = [new Clip(Guid.NewGuid(), media.Id, MediaTime.Zero, MediaTime.Zero, At(48000))];
+        var clock = CreateClock(AudioTimeline.From(document));
+        clock.Start(MediaTime.Zero, 1);
+        clock.PumpOnce();
+        Output.Advance(AudioPlaybackClock.BufferFrames);
+
+        document.Tracks[1].Volume = 0.5;
+        clock.SetTimeline(AudioTimeline.From(document));
+        clock.PumpOnce();
+
+        Assert.True(Output.IsPlaying);
+        Assert.Equal(At(AudioPlaybackClock.BufferFrames), clock.Position);
+        var first = AudioPlaybackClock.BufferFrames * AudioPlaybackClock.BufferCount;
+        Assert.Equal(SampleMedia.PatternLeft(first) * 0.5f, Output.Buffers[^1][0], 4);
+        Assert.Equal(SampleMedia.PatternLeft(AudioPlaybackClock.BufferFrames), Output.Buffers[0][0], 4);
+
+        document.Tracks[1].IsMuted = true;
+        clock.SetTimeline(AudioTimeline.From(document));
+        Output.Advance(AudioPlaybackClock.BufferFrames);
+        clock.PumpOnce();
+
+        Assert.All(Output.Buffers[^1], s => Assert.Equal(0f, s));
+        Assert.Equal(0, clock.Underruns);
+        Assert.Equal(1, _openCalls);
+    }
+
     private static MediaTime At(long samples) => MediaTime.FromRational(samples, 1, AudioFormat.SampleRate);
 
     private sealed record ClipSpec(long Start, long SourceIn, long Duration, double Volume = 1);

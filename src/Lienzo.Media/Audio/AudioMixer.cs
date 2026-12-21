@@ -10,7 +10,7 @@ namespace Lienzo.Media.Audio;
 /// </summary>
 public sealed class AudioMixer : IDisposable
 {
-    private readonly AudioTimeline _timeline;
+    private AudioTimeline _timeline;
     private readonly Func<string, IAudioDecoder> _openDecoder;
     private readonly int _maxOpenDecoders;
     private readonly Dictionary<Guid, DecoderSlot> _decoders = [];
@@ -24,6 +24,18 @@ public sealed class AudioMixer : IDisposable
         _timeline = timeline;
         _openDecoder = openDecoder;
         _maxOpenDecoders = maxOpenDecoders;
+    }
+
+    /// <summary>Takes the levels of a timeline with the same layout, keeping the open decoders.</summary>
+    public void UpdateLevels(AudioTimeline timeline)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        if (!_timeline.HasSameLayout(timeline))
+        {
+            throw new ArgumentException("The timeline has different clips.", nameof(timeline));
+        }
+
+        _timeline = timeline;
     }
 
     /// <summary>

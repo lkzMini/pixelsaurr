@@ -154,6 +154,7 @@ public sealed partial class VideoDocumentViewModel
     private void SelectionChanged()
     {
         OnPropertyChanged(nameof(HasSelection));
+        OnClipPropertiesChanged();
         TimelineChanged?.Invoke(this, EventArgs.Empty);
     }
 

@@ -15,10 +15,11 @@ namespace Lienzo.App.Controls;
 /// <summary>The timeline: ruler, track rows with their clips, and the playhead. Clicking or dragging on the ruler or an empty spot moves the playhead.</summary>
 public sealed class TimelineCanvas : Control
 {
-    public const double HeaderWidth = 112;
+    public const double HeaderWidth = 168;
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
-    public const double AudioTrackHeight = 42;
+    public const double AudioTrackHeight = 52;
+    public const double RowSpacing = 2;
     private const double ThumbnailTop = 17;
     private const double WaveformTop = 17;
 
@@ -93,7 +94,7 @@ public sealed class TimelineCanvas : Control
         {
             var height = track.Kind == TrackKind.Video ? VideoTrackHeight : AudioTrackHeight;
             rows.Add(new Row(track, y, height));
-            y += height + 2;
+            y += height + RowSpacing;
         }
 
         return rows;
@@ -225,7 +226,10 @@ public sealed class TimelineCanvas : Control
         {
             context.FillRectangle(HeaderBrush, new Rect(0, row.Top, HeaderWidth - 2, row.Height));
             DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, TextBrush, HeaderWidth - 16);
-            DrawText(context, row.Track.Kind == TrackKind.Video ? "V" : "A", new Point(8, row.Top + row.Height - 20), 11, DimText, 30);
+            if (row.Track.Kind == TrackKind.Video)
+            {
+                DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, DimText, 30);
+            }
         }
 
         context.FillRectangle(HeaderBrush, new Rect(0, 0, HeaderWidth - 2, RulerHeight));
