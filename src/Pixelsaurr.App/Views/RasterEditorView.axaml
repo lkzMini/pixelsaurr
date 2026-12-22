@@ -65,8 +65,8 @@
       </DockPanel>
     </Border>
     <Border Classes="toolbar">
-      <StackPanel Classes="options" Orientation="Horizontal" Spacing="10">
-        <TextBlock Classes="title" MinWidth="150" Text="{Binding SelectedTool.Tooltip}" />
+      <WrapPanel ItemSpacing="10" LineSpacing="4">
+        <TextBlock Classes="title" MinWidth="150" MinHeight="26" Padding="0,5" FontSize="12" Text="{Binding SelectedTool.Tooltip}" />
         <Border Classes="vsep" />
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
           <TextBlock Text="{l:Tr Opt_Size}" />
@@ -78,7 +78,18 @@
           <TextBlock Text="{l:Tr Opt_Opacity}" />
           <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" c:Hint.Tip="{l:Tr Tip_Opacity}" />
         </StackPanel>
-        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowFillOptions}">
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowSelectionOptions}">
+          <ListBox Classes="modes" ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectedSelectionMode}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:SelectionModeChoice">
+                <Panel Background="Transparent" Width="28" Height="26" c:Hint.Tip="{Binding Help}"><c:Icon Kind="{Binding Icon}" /></Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{l:Tr Opt_Softness}" />
+          <NumericUpDown Minimum="0" Maximum="200" Increment="2" FormatString="0 'px'" Value="{Binding SelectionSoftness}" c:Hint.Tip="{l:Tr Tip_Softness}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowColorOptions}">
           <TextBlock Text="{l:Tr Opt_Tolerance}" />
           <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" c:Hint.Tip="{l:Tr Tip_Tolerance}" />
           <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_Contiguous}" />
@@ -95,8 +106,7 @@
           <TextBlock Text="{l:Tr Opt_StrokeWidth}" />
           <NumericUpDown Minimum="1" Maximum="500" Increment="1" FormatString="0 'px'" Value="{Binding StrokeWidth}" c:Hint.Tip="{l:Tr Tip_StrokeWidth}" />
         </StackPanel>
-        <TextBlock Classes="muted" IsVisible="{Binding ShowSelectionHint}" Text="{l:Tr Opt_SelectionHint}" />
-      </StackPanel>
+      </WrapPanel>
     </Border>
     </StackPanel>
 

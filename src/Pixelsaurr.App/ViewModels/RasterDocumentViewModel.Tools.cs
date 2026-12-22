@@ -37,8 +37,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     public IReadOnlyList<Choice<ShapeKind>> ShapeKinds { get; private set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ActiveTool), nameof(ShowBrushOptions), nameof(ShowHardness), nameof(ShowFillOptions), nameof(ShowCropOptions),
-        nameof(ShowShapeOptions), nameof(ShowSelectionHint), nameof(ShowOpacity), nameof(Cursor))]
+    [NotifyPropertyChangedFor(nameof(ActiveTool), nameof(ShowBrushOptions), nameof(ShowHardness), nameof(ShowColorOptions), nameof(ShowCropOptions),
+        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(Cursor))]
     public partial ToolChoice? SelectedTool { get; set; }
 
     public RasterToolKind ActiveTool => SelectedTool?.Kind ?? RasterToolKind.Brush;
@@ -51,13 +51,13 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public bool ShowOpacity => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Fill or RasterToolKind.Shape;
 
-    public bool ShowFillOptions => ActiveTool == RasterToolKind.Fill;
+    public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand;
 
     public bool ShowCropOptions => ActiveTool == RasterToolKind.Crop;
 
     public bool ShowShapeOptions => ActiveTool == RasterToolKind.Shape;
 
-    public bool ShowSelectionHint => ActiveTool is RasterToolKind.RectangleSelect or RasterToolKind.EllipseSelect or RasterToolKind.Lasso;
+    public bool ShowSelectionOptions => ActiveTool is RasterToolKind.RectangleSelect or RasterToolKind.EllipseSelect or RasterToolKind.Lasso or RasterToolKind.Wand;
 
     [ObservableProperty]
     public partial Color Foreground { get; set; } = Colors.Black;
@@ -136,6 +136,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             new(RasterToolKind.RectangleSelect, Loc["Tool_RectangleSelect"] + " (M)", Key.M),
             new(RasterToolKind.EllipseSelect, Loc["Tool_EllipseSelect"] + " (O)", Key.O),
             new(RasterToolKind.Lasso, Loc["Tool_Lasso"] + " (L)", Key.L),
+            new(RasterToolKind.Wand, Loc["Tool_Wand"] + " (W)", Key.W),
             new(RasterToolKind.Brush, Loc["Tool_Brush"] + " (B)", Key.B),
             new(RasterToolKind.Eraser, Loc["Tool_Eraser"] + " (E)", Key.E),
             new(RasterToolKind.Fill, Loc["Tool_Fill"] + " (G)", Key.G),
@@ -148,6 +149,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         _tools[RasterToolKind.RectangleSelect] = new SelectionTool(this, RasterToolKind.RectangleSelect);
         _tools[RasterToolKind.EllipseSelect] = new SelectionTool(this, RasterToolKind.EllipseSelect);
         _tools[RasterToolKind.Lasso] = new SelectionTool(this, RasterToolKind.Lasso);
+        _tools[RasterToolKind.Wand] = new WandTool(this);
         _tools[RasterToolKind.Brush] = new BrushTool(this, erase: false);
         _tools[RasterToolKind.Eraser] = new BrushTool(this, erase: true);
         _tools[RasterToolKind.Fill] = new FillTool(this);
@@ -163,6 +165,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         CropRatio = CropRatios[0];
         ShapeKinds = [.. Enum.GetValues<ShapeKind>().Select(k => new Choice<ShapeKind>(k, Loc["Shape_" + k]))];
         SelectedShape = ShapeKinds[0];
+        SelectedSelectionMode = SelectionModes[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
         _document.PixelsChanged += (_, e) => _mover.Forget(e.Layer.Pixels);
@@ -194,6 +197,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             SelectionPath = _document.Selection is null ? null : Selections.ToPath(_document.Selection);
             OnPropertyChanged(nameof(HasSelection));
+            SyncSoftness();
             DeselectCommand.NotifyCanExecuteChanged();
             ClearSelectionCommand.NotifyCanExecuteChanged();
             RedrawOverlay();
@@ -248,15 +252,6 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             Say("Status_OutsideSelection");
         }
     }
-
-    [RelayCommand]
-    private void SelectAll() => SetSelection(Selections.All(_document.Width, _document.Height), "Doc_SelectAll");
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void Deselect() => SetSelection(null, "Doc_Deselect");
-
-    [RelayCommand]
-    private void InvertSelection() => SetSelection(Selections.Invert(_document.Selection, _document.Width, _document.Height), "Doc_InvertSelection");
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void ClearSelection()

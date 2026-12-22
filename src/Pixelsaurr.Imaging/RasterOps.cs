@@ -21,78 +21,7 @@ public static class RasterOps
             return (mask, PixelRect.Empty);
         }
 
-        var pixels = buffer.Pixels;
-        var seed = BitConverter.ToUInt32(pixels, ((y * w) + x) * 4);
-        bool Matches(int i)
-        {
-            var p = BitConverter.ToUInt32(pixels, i * 4);
-            return Math.Abs((int)(p & 0xFF) - (int)(seed & 0xFF)) <= tolerance
-                && Math.Abs((int)((p >> 8) & 0xFF) - (int)((seed >> 8) & 0xFF)) <= tolerance
-                && Math.Abs((int)((p >> 16) & 0xFF) - (int)((seed >> 16) & 0xFF)) <= tolerance
-                && Math.Abs((int)(p >> 24) - (int)(seed >> 24)) <= tolerance;
-        }
-
-        if (!contiguous)
-        {
-            for (var i = 0; i < mask.Length; i++)
-            {
-                if (Matches(i))
-                {
-                    mask[i] = 255;
-                }
-            }
-
-            return (mask, RasterSelection.ComputeBounds(mask, w, h));
-        }
-
-        int left = x, right = x, top = y, bottom = y;
-        var stack = new Stack<(int X, int Y)>();
-        stack.Push((x, y));
-        while (stack.TryPop(out var seedPoint))
-        {
-            var row = seedPoint.Y * w;
-            var x0 = seedPoint.X;
-            if (mask[row + x0] != 0 || !Matches(row + x0))
-            {
-                continue;
-            }
-
-            while (x0 > 0 && mask[row + x0 - 1] == 0 && Matches(row + x0 - 1))
-            {
-                x0--;
-            }
-
-            var x1 = seedPoint.X;
-            while (x1 < w - 1 && mask[row + x1 + 1] == 0 && Matches(row + x1 + 1))
-            {
-                x1++;
-            }
-
-            mask.AsSpan(row + x0, x1 - x0 + 1).Fill(255);
-            (left, right, top, bottom) = (Math.Min(left, x0), Math.Max(right, x1), Math.Min(top, seedPoint.Y), Math.Max(bottom, seedPoint.Y));
-            foreach (var ny in (ReadOnlySpan<int>)[seedPoint.Y - 1, seedPoint.Y + 1])
-            {
-                if (ny < 0 || ny >= h)
-                {
-                    continue;
-                }
-
-                var nrow = ny * w;
-                var inRun = false;
-                for (var nx = x0; nx <= x1; nx++)
-                {
-                    var open = mask[nrow + nx] == 0 && Matches(nrow + nx);
-                    if (open && !inRun)
-                    {
-                        stack.Push((nx, ny));
-                    }
-
-                    inRun = open;
-                }
-            }
-        }
-
-        return (mask, PixelRect.FromEdges(left, top, right + 1, bottom + 1));
+        return FloodFill.Run(w, h, new SimilarTo(buffer.Pixels, [BitConverter.ToUInt32(buffer.Pixels, ((y * w) + x) * 4)], tolerance), [(x, y)], contiguous);
     }
 
     /// <summary>Unpremultiplied color of the composite at (x, y), or null outside the image.</summary>

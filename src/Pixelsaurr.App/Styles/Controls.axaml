@@ -246,6 +246,25 @@
     <Setter Property="Foreground" Value="White" />
   </Style>
 
+  <!-- One of a few ways of working, side by side in the options bar. -->
+  <Style Selector="ListBox.modes">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.modes ListBoxItem">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="ListBox.modes ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Lz.Accent}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
   <!-- Start page -->
   <Style Selector="Button.link">
     <Setter Property="Background" Value="Transparent" />

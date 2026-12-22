@@ -258,12 +258,11 @@ Detail: {1}</value></data>
   <data name="Opt_Hardness" xml:space="preserve"><value>Hardness</value></data>
   <data name="Opt_Opacity" xml:space="preserve"><value>Opacity</value></data>
   <data name="Opt_Tolerance" xml:space="preserve"><value>Tolerance</value></data>
-  <data name="Opt_Contiguous" xml:space="preserve"><value>Contiguous</value></data>
+  <data name="Opt_Contiguous" xml:space="preserve"><value>Only the connected area</value></data>
   <data name="Opt_Ratio" xml:space="preserve"><value>Ratio</value></data>
   <data name="Opt_CropApply" xml:space="preserve"><value>Crop</value></data>
   <data name="Opt_Filled" xml:space="preserve"><value>Filled</value></data>
   <data name="Opt_StrokeWidth" xml:space="preserve"><value>Width</value></data>
-  <data name="Opt_SelectionHint" xml:space="preserve"><value>Shift: add · Alt: subtract · Shift+Alt: intersect</value></data>
   <data name="Color_Foreground" xml:space="preserve"><value>Foreground color</value></data>
   <data name="Color_Background" xml:space="preserve"><value>Background color</value></data>
   <data name="Cmd_SwapColors" xml:space="preserve"><value>Swap colors</value></data>
@@ -628,8 +627,8 @@ Detail: {1}</value></data>
   <data name="Tip_BrushSize" xml:space="preserve"><value>Width of the brush in pixels ([ and ] make it smaller or bigger).</value></data>
   <data name="Tip_Hardness" xml:space="preserve"><value>100 % gives a sharp edge; lower values give a soft one.</value></data>
   <data name="Tip_Opacity" xml:space="preserve"><value>How solid the paint is: lower lets what is below show through.</value></data>
-  <data name="Tip_Tolerance" xml:space="preserve"><value>How similar a color must be to the one you click to be filled. Higher fills more.</value></data>
-  <data name="Tip_Contiguous" xml:space="preserve"><value>On: fill only the connected area. Off: fill that color everywhere.</value></data>
+  <data name="Tip_Tolerance" xml:space="preserve"><value>How similar a colour must be to the one you click. Higher takes in more.</value></data>
+  <data name="Tip_Contiguous" xml:space="preserve"><value>On: only the area that touches the point you click. Off: that colour everywhere in the picture.</value></data>
   <data name="Tip_CropRatio" xml:space="preserve"><value>Keep the crop in a fixed proportion, such as 16:9, or leave it free.</value></data>
   <data name="Tip_CropApply" xml:space="preserve"><value>Keep only the marked area (Enter).</value></data>
   <data name="Tip_CropCancel" xml:space="preserve"><value>Forget the marked area (Esc).</value></data>
@@ -1113,4 +1112,16 @@ Detail: {1}</value></data>
   <data name="Warning_LienzoNotCopied" xml:space="preserve"><value>Some of what Lienzo kept could not be copied. Nothing was lost: it is still in its folder, and Pixelsaurr will try again the next time it opens. If Lienzo is open, close it first.
 
 {0}</value></data>
+  <data name="Tool_Wand" xml:space="preserve"><value>Magic wand</value></data>
+  <data name="ToolHelp_Wand" xml:space="preserve"><value>Click on a colour to select everything that looks like it.</value></data>
+  <data name="Opt_Softness" xml:space="preserve"><value>Soft edge</value></data>
+  <data name="Tip_Softness" xml:space="preserve"><value>How many pixels the edge of the selection takes to fade out. With 0 the cut is sharp; with more, the change blends in.
+You can change it after selecting.</value></data>
+  <data name="SelectMode_Replace" xml:space="preserve"><value>Start again: each new selection replaces the previous one.</value></data>
+  <data name="SelectMode_Add" xml:space="preserve"><value>Add: what you mark now joins what was already selected.
+Also with Shift held down.</value></data>
+  <data name="SelectMode_Subtract" xml:space="preserve"><value>Take away: what you mark now stops being selected.
+Also with Alt held down.</value></data>
+  <data name="SelectMode_Intersect" xml:space="preserve"><value>Keep only the part that was already selected and that you mark again.
+Also with Shift + Alt held down.</value></data>
 </root>

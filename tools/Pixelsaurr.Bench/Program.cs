@@ -8,6 +8,7 @@ using SkiaSharp;
 // Usage: dotnet run -c Release --project tools/Pixelsaurr.Bench -- [photo.jpg]
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --three-layers out.pixelsaurr [photo.jpg]
 //        (writes the 24 MP, 3-layer project used for the "24 MP and 3 layers" memory row)
+//        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --only wand
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector [scene.pixelsaurr]
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --playback video.mp4 [seconds]
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --export video.mp4 [seconds]
@@ -46,7 +47,9 @@ if (args is ["--three-layers", var output, ..])
     return;
 }
 
-var path = args.Length > 0 ? args[0] : CreateSample();
+// "--only wand" measures the image operations with that word in their name.
+var only = args is ["--only", var word] ? word : null;
+var path = args.Length > 0 && only is null ? args[0] : CreateSample();
 Console.WriteLine($"Image: {path}");
 
 Measure("open (decode to layer)", 3, () => _ = ImageImporter.Import(path));
@@ -120,20 +123,31 @@ foreach (var (kind, values) in new (AdjustmentKind, double[])[]
     Measure($"adjust {kind} (whole 24 MP layer)", 3, () => Adjustments.Apply(kind, values, before, document.Layers[0].Pixels, full, null));
 }
 
+Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
+Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
+var chosen = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false)!;
+Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
+Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
+
 Measure("rotate 90°", 3, () => _ = RasterTransforms.Rotate(document.Layers[0].Pixels, RotateAngle.Clockwise90));
 Measure("resize to 50 % (Lanczos)", 2, () => _ = RasterTransforms.Resize(document.Layers[0].Pixels, document.Width / 2, document.Height / 2, ResampleMethod.Lanczos));
 Measure("export JPEG q90", 2, () => ImageExporter.Export(document.Layers[0].Pixels, null, Path.Combine(Path.GetTempPath(), "pixelsaurr-bench.jpg"), new ExportOptions(ExportFormat.Jpeg)));
 File.Delete(Path.Combine(Path.GetTempPath(), "pixelsaurr-bench.jpg"));
 
-static void Measure(string name, int runs, Action action) => MeasureTimed(name, runs, () =>
+void Measure(string name, int runs, Action action) => MeasureTimed(name, runs, () =>
 {
     var sw = Stopwatch.StartNew();
     action();
     return sw.Elapsed.TotalMilliseconds;
 });
 
-static void MeasureTimed(string name, int runs, Func<double> run)
+void MeasureTimed(string name, int runs, Func<double> run)
 {
+    if (only is not null && !name.Contains(only, StringComparison.OrdinalIgnoreCase))
+    {
+        return;
+    }
+
     var times = Enumerable.Range(0, runs).Select(_ => run()).Order().ToList();
     Console.WriteLine($"{name,-38} median {times[times.Count / 2],8:0.0} ms   (min {times[0]:0.0}, max {times[^1]:0.0})");
 }

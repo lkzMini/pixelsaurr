@@ -258,12 +258,11 @@ Detalle: {1}</value></data>
   <data name="Opt_Hardness" xml:space="preserve"><value>Dureza</value></data>
   <data name="Opt_Opacity" xml:space="preserve"><value>Opacidad</value></data>
   <data name="Opt_Tolerance" xml:space="preserve"><value>Tolerancia</value></data>
-  <data name="Opt_Contiguous" xml:space="preserve"><value>Contiguo</value></data>
+  <data name="Opt_Contiguous" xml:space="preserve"><value>Solo la zona conectada</value></data>
   <data name="Opt_Ratio" xml:space="preserve"><value>Proporción</value></data>
   <data name="Opt_CropApply" xml:space="preserve"><value>Recortar</value></data>
   <data name="Opt_Filled" xml:space="preserve"><value>Relleno</value></data>
   <data name="Opt_StrokeWidth" xml:space="preserve"><value>Grosor</value></data>
-  <data name="Opt_SelectionHint" xml:space="preserve"><value>Shift: sumar · Alt: restar · Shift+Alt: intersecar</value></data>
   <data name="Color_Foreground" xml:space="preserve"><value>Color frontal</value></data>
   <data name="Color_Background" xml:space="preserve"><value>Color de fondo</value></data>
   <data name="Cmd_SwapColors" xml:space="preserve"><value>Intercambiar colores</value></data>
@@ -628,8 +627,8 @@ Detalle: {1}</value></data>
   <data name="Tip_BrushSize" xml:space="preserve"><value>Ancho del pincel en píxeles ([ y ] lo achican o agrandan).</value></data>
   <data name="Tip_Hardness" xml:space="preserve"><value>100 % da un borde definido; valores menores, un borde suave.</value></data>
   <data name="Tip_Opacity" xml:space="preserve"><value>Qué tan sólida es la pintura: menos deja ver lo de abajo.</value></data>
-  <data name="Tip_Tolerance" xml:space="preserve"><value>Cuánto debe parecerse un color al que tocás para pintarse. Más alto pinta más.</value></data>
-  <data name="Tip_Contiguous" xml:space="preserve"><value>Activado: pinta solo la zona conectada. Desactivado: pinta ese color en todos lados.</value></data>
+  <data name="Tip_Tolerance" xml:space="preserve"><value>Cuánto debe parecerse un color al que tocás. Más alto abarca más.</value></data>
+  <data name="Tip_Contiguous" xml:space="preserve"><value>Activado: solo la zona que toca el punto donde hacés clic. Desactivado: ese color en toda la imagen.</value></data>
   <data name="Tip_CropRatio" xml:space="preserve"><value>Mantené el recorte en una proporción fija, como 16:9, o dejalo libre.</value></data>
   <data name="Tip_CropApply" xml:space="preserve"><value>Conservá solo la zona marcada (Enter).</value></data>
   <data name="Tip_CropCancel" xml:space="preserve"><value>Descartá la zona marcada (Esc).</value></data>
@@ -1113,4 +1112,16 @@ Detalle: {1}</value></data>
   <data name="Warning_LienzoNotCopied" xml:space="preserve"><value>Una parte de lo que guardaba Lienzo no se pudo copiar. No se perdió nada: sigue en su carpeta, y Pixelsaurr lo vuelve a intentar la próxima vez que se abra. Si Lienzo está abierto, cerralo antes.
 
 {0}</value></data>
+  <data name="Tool_Wand" xml:space="preserve"><value>Varita mágica</value></data>
+  <data name="ToolHelp_Wand" xml:space="preserve"><value>Hacé clic en un color para seleccionar todo lo que se le parece.</value></data>
+  <data name="Opt_Softness" xml:space="preserve"><value>Borde suave</value></data>
+  <data name="Tip_Softness" xml:space="preserve"><value>Cuántos píxeles tarda en desvanecerse el borde de la selección. Con 0 el corte es seco; con más, el cambio se funde.
+Podés cambiarlo después de seleccionar.</value></data>
+  <data name="SelectMode_Replace" xml:space="preserve"><value>Empezar de nuevo: cada selección nueva reemplaza a la anterior.</value></data>
+  <data name="SelectMode_Add" xml:space="preserve"><value>Sumar: lo que marques ahora se une a lo que ya estaba seleccionado.
+También con Shift apretado.</value></data>
+  <data name="SelectMode_Subtract" xml:space="preserve"><value>Restar: lo que marques ahora deja de estar seleccionado.
+También con Alt apretado.</value></data>
+  <data name="SelectMode_Intersect" xml:space="preserve"><value>Dejar solo la parte que ya estaba seleccionada y que volvés a marcar.
+También con Shift + Alt apretados.</value></data>
 </root>

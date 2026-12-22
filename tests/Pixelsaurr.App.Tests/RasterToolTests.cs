@@ -93,6 +93,44 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
+    public async Task Wand_adds_and_takes_away_as_the_options_bar_says()
+    {
+        Use(RasterToolKind.Shape);
+        _viewModel.Foreground = Colors.Red;
+        Drag(20, 20, 60, 60);
+        Drag(120, 20, 160, 60);
+
+        await _viewModel.SelectColorAsync(30, 30, _viewModel.SelectionModeFor(KeyModifiers.None));
+        Assert.Equal((255, 0), (_document.Selection!.At(30, 30), _document.Selection.At(130, 30)));
+
+        _viewModel.SelectedSelectionMode = _viewModel.SelectionModes.Single(m => m.Mode == SelectionMode.Add);
+        await _viewModel.SelectColorAsync(130, 30, _viewModel.SelectionModeFor(KeyModifiers.None));
+        Assert.Equal((255, 255), (_document.Selection!.At(30, 30), _document.Selection.At(130, 30)));
+
+        await _viewModel.SelectColorAsync(30, 30, _viewModel.SelectionModeFor(KeyModifiers.Alt));
+        Assert.Equal((0, 255), (_document.Selection!.At(30, 30), _document.Selection.At(130, 30)));
+        _document.History.Undo();
+        Assert.Equal(255, _document.Selection!.At(30, 30));
+    }
+
+    [Fact]
+    public async Task The_soft_edge_changes_the_current_selection_and_undo_brings_its_value_back()
+    {
+        Use(RasterToolKind.RectangleSelect);
+        Drag(0, 0, 100, 100);
+        _viewModel.SelectionSoftness = 20;
+        for (var i = 0; i < 200 && _document.Selection!.Softness != 20; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.InRange((int)_document.Selection!.At(103, 50), 1, 127);
+        Assert.Equal(1, _document.History.UndoCount);
+        _document.History.Undo();
+        Assert.Null(_document.Selection);
+    }
+
+    [Fact]
     public void Selection_modes_deselect_and_undo()
     {
         Use(RasterToolKind.RectangleSelect);

@@ -13,6 +13,7 @@ public enum RasterToolKind
     RectangleSelect,
     EllipseSelect,
     Lasso,
+    Wand,
     Brush,
     Eraser,
     Fill,
@@ -96,7 +97,7 @@ public abstract class RasterTool(RasterDocumentViewModel host)
     }
 }
 
-/// <summary>Rectangle, ellipse and lasso selection. Shift adds, Alt subtracts, Shift+Alt intersects.</summary>
+/// <summary>Rectangle, ellipse and lasso selection. Shift adds, Alt subtracts, Shift+Alt intersects; the options bar can fix one of them.</summary>
 public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind kind) : RasterTool(host)
 {
     private readonly List<SKPoint> _lasso = [];
@@ -104,18 +105,14 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
     private (double X, double Y) _end;
     private SelectionMode _mode;
     private bool _square;
+    private bool _shiftChoosesMode;
 
     public override void Pressed(CanvasPointer input)
     {
         _start = (input.X, input.Y);
         _end = _start.Value;
-        _mode = (input.Modifiers & (KeyModifiers.Shift | KeyModifiers.Alt)) switch
-        {
-            KeyModifiers.Shift => SelectionMode.Add,
-            KeyModifiers.Alt => SelectionMode.Subtract,
-            KeyModifiers.Shift | KeyModifiers.Alt => SelectionMode.Intersect,
-            _ => SelectionMode.Replace,
-        };
+        _mode = Host.SelectionModeFor(input.Modifiers);
+        _shiftChoosesMode = input.Modifiers.HasFlag(KeyModifiers.Shift);
         _lasso.Clear();
         _lasso.Add(new SKPoint((float)input.X, (float)input.Y));
     }
@@ -128,7 +125,7 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
         }
 
         _end = (input.X, input.Y);
-        _square = _mode == SelectionMode.Replace && input.Modifiers.HasFlag(KeyModifiers.Shift);
+        _square = !_shiftChoosesMode && input.Modifiers.HasFlag(KeyModifiers.Shift);
         _lasso.Add(new SKPoint((float)input.X, (float)input.Y));
         Host.RedrawOverlay();
     }
@@ -141,7 +138,7 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
         }
 
         _start = null;
-        using var shape = Shape(start);
+        var shape = Shape(start);
         if (shape.IsEmpty || shape.Bounds.Width * Host.Viewport.Zoom < 2 && shape.Bounds.Height * Host.Viewport.Zoom < 2)
         {
             if (_mode == SelectionMode.Replace && Document.Selection is not null)
@@ -157,7 +154,7 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
             return;
         }
 
-        Host.SetSelection(Selections.Combine(Document.Selection, shape, _mode, Document.Width, Document.Height), "Doc_Select");
+        _ = Host.SelectShapeAsync(shape, _mode);
     }
 
     public override void DrawOverlay(RasterOverlay overlay)
@@ -184,6 +181,13 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
             : (Math.Round(start.X), Math.Round(start.Y), Math.Round(x1), Math.Round(y1));
         return kind == RasterToolKind.EllipseSelect ? Selections.Ellipse(sx, sy, ex, ey) : Selections.Rectangle(sx, sy, ex, ey);
     }
+}
+
+/// <summary>Magic wand: a click selects what has a similar colour in the picture as it looks.</summary>
+public sealed class WandTool(RasterDocumentViewModel host) : RasterTool(host)
+{
+    public override void Pressed(CanvasPointer input) =>
+        _ = Host.SelectColorAsync((int)Math.Floor(input.X), (int)Math.Floor(input.Y), Host.SelectionModeFor(input.Modifiers));
 }
 
 /// <summary>Brush and eraser: dabs along the pointer path into one undo step per stroke. Shift+click draws a straight line.</summary>

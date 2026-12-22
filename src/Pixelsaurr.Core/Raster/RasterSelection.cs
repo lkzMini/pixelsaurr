@@ -37,6 +37,19 @@ public sealed class RasterSelection
     /// <summary>SVG path data of the outline, in image pixels.</summary>
     public string Outline { get; }
 
+    /// <summary>The outline says everything about the mask: a drawn shape, not something chosen by its colour or softened.</summary>
+    public bool IsShape { get; init; }
+
+    /// <summary>How many pixels the edge takes to fade out.</summary>
+    public double Softness { get; init; }
+
+    /// <summary>The same selection before its edge was softened, so that changing the softness never adds up.</summary>
+    public RasterSelection Sharp
+    {
+        get => field ?? this;
+        init;
+    }
+
     public bool IsEmpty => Bounds.IsEmpty;
 
     public byte At(int x, int y) => Mask[(y * Width) + x];
@@ -66,15 +79,28 @@ public sealed class RasterSelection
 }
 
 /// <summary>Undo step for selection changes (select, deselect, invert…).</summary>
-public sealed class SetSelectionCommand(RasterDocument document, RasterSelection? selection, string description) : IUndoableCommand
+public sealed class SetSelectionCommand(RasterDocument document, RasterSelection? selection, string description) : IMergeableCommand
 {
+    private RasterSelection? _after = selection;
     private readonly RasterSelection? _before = document.Selection;
 
     public string Description => description;
 
-    public long EstimatedBytes => selection?.Mask.LongLength ?? 0;
+    public long EstimatedBytes => (_after?.Mask.LongLength ?? 0) + (_after is { } s && s.Sharp != s ? s.Sharp.Mask.LongLength : 0);
 
-    public void Execute() => document.Selection = selection;
+    public void Execute() => document.Selection = _after;
 
     public void Undo() => document.Selection = _before;
+
+    /// <summary>Trying several softnesses for the same selection is one step.</summary>
+    public bool TryMerge(IUndoableCommand following)
+    {
+        if (following is not SetSelectionCommand { _after: { } next } || next.Softness == _after?.Softness || next.Sharp != _after?.Sharp)
+        {
+            return false;
+        }
+
+        _after = next;
+        return true;
+    }
 }
