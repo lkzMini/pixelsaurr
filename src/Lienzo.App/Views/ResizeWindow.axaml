@@ -9,6 +9,7 @@
         Width="400" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="6">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_Resize}" IsVisible="{Binding ShowMethod}" />
     <TextBlock Classes="muted" Text="{Binding OriginalText}" />
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
       <StackPanel Spacing="6">
@@ -26,9 +27,9 @@
       <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" HorizontalAlignment="Stretch"
                 DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Method}" />
     </StackPanel>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

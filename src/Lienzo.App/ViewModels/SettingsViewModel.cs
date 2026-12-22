@@ -104,12 +104,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             foreach (var device in devices)
             {
-                target.Add(new Choice<string?>(device, device));
+                target.Add(new Choice<string?>(device, DeviceNames.Display(device)));
             }
 
             if (selected is not null && target.All(o => o.Value != selected))
             {
-                target.Add(new Choice<string?>(selected, selected));
+                target.Add(new Choice<string?>(selected, DeviceNames.Display(selected)));
             }
 
             return target.First(o => o.Value == selected);

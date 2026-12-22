@@ -13,6 +13,16 @@
       <SolidColorBrush x:Key="Lz.TextMuted" Color="#9A9DA8" />
       <SolidColorBrush x:Key="Lz.Accent" Color="#3D8BFD" />
       <SolidColorBrush x:Key="Lz.Danger" Color="#F0564A" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#2D2E34" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#45474F" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#383A42" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#2D2E34" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#45474F" />
+      <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#2D2E34" />
+      <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#45474F" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#2D2E34" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#45474F" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#E6E7EB" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="Lz.Chrome" Color="#E3E4E9" />
@@ -25,6 +35,16 @@
       <SolidColorBrush x:Key="Lz.TextMuted" Color="#5B5F6B" />
       <SolidColorBrush x:Key="Lz.Accent" Color="#1668DC" />
       <SolidColorBrush x:Key="Lz.Danger" Color="#C93428" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#C3C7D0" />
+      <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#E8EAF0" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#C3C7D0" />
+      <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#C3C7D0" />
+      <SolidColorBrush x:Key="ToolTipBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#C3C7D0" />
+      <SolidColorBrush x:Key="ToolTipForeground" Color="#1C1D22" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 

@@ -9,6 +9,7 @@
         Width="420" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="6">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_VectorExport}" />
     <TextBlock Text="{l:Tr Export_Format}" />
     <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Format}" />
     <StackPanel IsVisible="{Binding IsPng}" Spacing="6" Margin="0,8,0,0">
@@ -22,9 +23,9 @@
     </StackPanel>
     <CheckBox IsVisible="{Binding ShowTextAsPaths}" IsChecked="{Binding TextAsPaths}" Content="{l:Tr VecExport_TextAsPaths}" Margin="0,8,0,0" c:Hint.Tip="{l:Tr Tip_TextAsPaths}" />
     <CheckBox IsEnabled="{Binding HasSelection}" IsChecked="{Binding SelectionOnly}" Content="{l:Tr VecExport_SelectionOnly}" c:Hint.Tip="{l:Tr Tip_SelectionOnly}" c:Hint.Why="{l:Tr Why_NoSelectionToExport}" />
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

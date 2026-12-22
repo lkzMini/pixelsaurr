@@ -9,6 +9,7 @@
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="10">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_Adjust}" />
     <ItemsControl ItemsSource="{Binding Parameters}">
       <ItemsControl.ItemTemplate>
         <DataTemplate DataType="vm:AdjustmentParameterViewModel">
@@ -26,9 +27,9 @@
       <CheckBox IsChecked="{Binding Preview}" Content="{l:Tr Adjust_Preview}" c:Hint.Tip="{l:Tr Tip_Preview}" />
       <Button Grid.Column="1" Content="{l:Tr Adjust_Reset}" Command="{Binding ResetCommand}" c:Hint.Tip="{l:Tr Tip_Reset}" />
     </Grid>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

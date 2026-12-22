@@ -135,6 +135,13 @@ public sealed partial class VectorDocumentViewModel
     {
         if (SelectedShapes().Select(s => s.Geometry).OfType<TextGeometry>().FirstOrDefault() is { } text)
         {
+            // An imported drawing may use a font this computer lacks: list it, so the box does not show empty.
+            if (!Fonts.Contains(text.FontFamily))
+            {
+                _fonts = [.. Fonts.Append(text.FontFamily).Order(StringComparer.CurrentCultureIgnoreCase)];
+                OnPropertyChanged(nameof(Fonts));
+            }
+
             TextFontFamily = text.FontFamily;
             TextFontSize = text.FontSize;
             TextBold = text.Bold;

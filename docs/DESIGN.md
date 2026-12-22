@@ -73,3 +73,11 @@ The person using Lienzo may never have edited a picture or a video.
 - Each editor has a hint bar (`Border.hintbar`) with the next step for the current tool or selection (`NextStep` of the view model).
 - Empty areas say what belongs there and how to put it there.
 - Nothing pops up to teach: no dialog interrupts the work.
+
+## Menus, popups and dialogs
+
+- Menus, drop-down lists, flyouts and tooltips share one surface (`Lz.Raised` with a border); a menu entry that has a toolbar button carries the same icon.
+- A dialog starts with one `TextBlock.intro` line saying what it does and ends with a `StackPanel.footer`: main action first, in accent.
+- Settings are cards by topic, label on the left and control on the right.
+- Choices that are rarely changed (recording options) go in a flyout, so a toolbar never needs more width than the window has.
+- Every screen, menu and popup is captured by `tools/Lienzo.Shots`; add the new ones there.

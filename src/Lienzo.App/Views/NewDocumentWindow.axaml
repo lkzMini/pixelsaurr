@@ -9,6 +9,9 @@
         Width="420" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="6">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_NewImage}" IsVisible="{Binding IsRaster}" />
+    <TextBlock Classes="intro" Text="{l:Tr Intro_NewIllustration}" IsVisible="{Binding IsVector}" />
+    <TextBlock Classes="intro" Text="{l:Tr Intro_NewVideo}" IsVisible="{Binding IsVideo}" />
     <TextBlock Text="{l:Tr New_Name}" />
     <TextBox x:Name="NameBox" Text="{Binding Name}" c:Hint.Tip="{l:Tr Tip_Name}" />
 
@@ -43,9 +46,9 @@
       <ComboBox ItemsSource="{Binding FrameRates}" SelectedItem="{Binding FrameRate}" HorizontalAlignment="Stretch" c:Hint.Tip="{l:Tr Tip_Fps}" />
     </StackPanel>
 
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr New_Create}" Command="{Binding CreateCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Create}" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr New_Create}" Command="{Binding CreateCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Create}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

@@ -5,8 +5,11 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Lienzo.App.Services;
 using Lienzo.App.ViewModels;
 using Lienzo.App.Views;
@@ -95,28 +98,118 @@ void Capture(AppTheme theme, string language, string folder)
     {
         Settle();
         var frame = (target ?? window).CaptureRenderedFrame() ?? throw new InvalidOperationException("nothing rendered");
-        frame.Save(Path.Combine(folder, $"{++number:00}-{name}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        frame.Save(Path.Combine(folder, $"{++number:000}-{name}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
     }
 
     void Dialog(string name, Window dialog)
     {
         dialog.Show();
         Shot(name, dialog);
+        Dropdowns(name, dialog);
         dialog.Close();
+    }
+
+    // Opens a menu of the menu bar, then each submenu named after it.
+    void Menu(string name, params string[] headers)
+    {
+        var bar = window.GetLogicalDescendants().OfType<Menu>().First();
+        ItemsControl parent = bar;
+        foreach (var key in headers)
+        {
+            var item = parent.Items.OfType<MenuItem>().First(i => Equals(i.Header, Localizer.Instance[key]));
+            item.IsSubMenuOpen = true;
+            Settle(5);
+            parent = item;
+        }
+
+        Shot("menu-" + name);
+        bar.Close();
+        Settle(5);
+    }
+
+    // Every drop-down list and colour picker that is on screen.
+    void Dropdowns(string name, TopLevel root)
+    {
+        Settle(5);
+        var index = 0;
+        foreach (var combo in root.GetVisualDescendants().OfType<ComboBox>().Where(c => c.IsEffectivelyVisible && c.IsEffectivelyEnabled && c.FindAncestorOfType<ColorPicker>() is null).ToList())
+        {
+            combo.IsDropDownOpen = true;
+            Shot($"{name}-list{++index}", root);
+            combo.IsDropDownOpen = false;
+            Settle(3);
+        }
+
+        if (root.GetVisualDescendants().OfType<ColorPicker>().FirstOrDefault(c => c.IsEffectivelyVisible) is { } picker
+            && picker.GetVisualDescendants().OfType<DropDownButton>().FirstOrDefault() is { Flyout: { } flyout } button)
+        {
+            flyout.ShowAt(button);
+            Shot($"{name}-color", root);
+            flyout.Hide();
+            Settle(3);
+        }
+    }
+
+    void Tooltip<T>(string name, Func<T, bool> pick)
+        where T : Control
+    {
+        var control = window.GetVisualDescendants().OfType<T>().First(c => c.IsEffectivelyVisible && ToolTip.GetTip(c) is not null && pick(c));
+        ToolTip.SetIsOpen(control, true);
+        Shot("tooltip-" + name);
+        ToolTip.SetIsOpen(control, false);
+        Settle(3);
     }
 
     void Open(string path) => Wait(main.OpenPathAsync(path));
 
+    Shot("start-guide");
+    main.Guide.CloseCommand.Execute(null);
     Shot("start-empty");
+    Menu("file-nothing-open", "Menu_File");
+    Menu("edit-nothing-open", "Menu_Edit");
+    Menu("view-nothing-open", "Menu_View");
+    Menu("help", "Menu_Help");
+    Tooltip<Button>("card", _ => true);
     Open(photo);
     var raster = (RasterDocumentViewModel)main.ActiveDocument!;
     raster.AddLayerCommand.Execute(null);
     Shot("image-editor");
+    Menu("file-image", "Menu_File");
+    Menu("edit-image", "Menu_Edit");
+    Menu("view-image", "Menu_View");
+    Menu("image", "Menu_Image");
+    Menu("adjustments", "Menu_Image", "Menu_Adjustments");
+    Menu("layer", "Menu_Layer");
+    Tooltip<Panel>("tool", _ => true);
+    Tooltip<Button>("disabled", b => !b.IsEffectivelyEnabled);
+    Dropdowns("image-editor", window);
+    foreach (var tool in new[] { RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
+    {
+        raster.SelectedTool = raster.Tools.First(t => t.Kind == tool);
+        Shot("image-tool-" + tool.ToString().ToLowerInvariant());
+        if (tool is RasterToolKind.Crop or RasterToolKind.Shape)
+        {
+            Dropdowns("image-tool-" + tool.ToString().ToLowerInvariant(), window);
+        }
+    }
+
     Open(svg);
     var vector = (VectorDocumentViewModel)main.ActiveDocument!;
     Shot("illustration-empty-selection");
     vector.SelectAllCommand.Execute(null);
     Shot("illustration-selection");
+    Menu("object", "Menu_Object");
+    Menu("boolean", "Menu_Object", "Menu_Boolean");
+    Menu("arrange", "Menu_Object", "Menu_Arrange");
+    Menu("align", "Menu_Object", "Menu_Align");
+    Dropdowns("illustration", window);
+    foreach (var tool in new[] { VectorToolKind.DirectSelect, VectorToolKind.Pencil })
+    {
+        vector.SelectedTool = vector.Tools.First(t => t.Kind == tool);
+        Shot("illustration-tool-" + tool.ToString().ToLowerInvariant());
+    }
+
+    vector.SelectedTool = vector.Tools[0];
 
     var empty = main.AddDocument(VideoDocument.CreateBlank("New video", VideoSettings.Default, "Video 1", "Audio 1"));
     Shot("video-empty");
@@ -131,10 +224,30 @@ void Capture(AppTheme theme, string language, string folder)
     Wait(video.MicrophoneReady);
     Settle(60);
     Shot("video-editor");
+    Menu("file-video", "Menu_File");
+    Menu("view-video", "Menu_View");
+    Dropdowns("video", window);
+    var library = window.GetVisualDescendants().OfType<ListBox>().First(l => l.Name == "LibraryList");
+    library.ContextMenu!.Open(library);
+    Shot("context-library");
+    library.ContextMenu.Close();
+    Tooltip<ToggleButton>("track", _ => true);
+    var options = window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is not null && b.IsEffectivelyVisible && b is not DropDownButton);
+    options.Flyout!.ShowAt(options);
+    Shot("record-options");
+    Dropdowns("record-options", window);
+    options.Flyout.Hide();
 
     // The smallest size the window allows.
     (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
     Shot("min-video");
+    var countdown = video.CountdownIndex;
+    video.CountdownIndex = 0;
+    Wait(video.ToggleRecordingCommand.ExecuteAsync(null));
+    Settle(40);
+    Shot("min-video-recording");
+    video.StopRecording();
+    video.CountdownIndex = countdown;
     main.SelectedTab = main.Tabs.First(t => t == vector);
     Shot("min-illustration");
     main.SelectedTab = main.Tabs.First(t => t == raster);
@@ -148,6 +261,11 @@ void Capture(AppTheme theme, string language, string folder)
     services.UpdateSettings(recent);
     main.SelectedTab = main.StartPage;
     Shot("start-recent");
+    Menu("recent", "Menu_File", "Cmd_OpenRecent");
+    main.BusyText = Localizer.Instance.Format("Busy_Opening", "holiday.mp4");
+    main.IsBusy = true;
+    Shot("busy");
+    main.IsBusy = false;
 
     Dialog("settings", new SettingsWindow { DataContext = new SettingsViewModel(services) });
     Dialog("new-image", new NewDocumentWindow { DataContext = new NewDocumentViewModel(DocumentKind.Raster) });
@@ -172,6 +290,13 @@ void Capture(AppTheme theme, string language, string folder)
         DataContext = new RecoveryViewModel([new RecoverableDocument(new AutosaveInfo(Guid.NewGuid(), DocumentKind.Raster, "poster", null, new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero)), "poster.lienzo", "session")]),
     });
 
+    var error = dialogs.ShowMessageAsync(Localizer.Instance["Error_OpenTitle"], Localizer.Instance.Format("Error_UnknownFormat", "notes.xyz"));
+    Settle();
+    var errorBox = window.OwnedWindows[^1];
+    Shot("error-message", errorBox);
+    errorBox.Close();
+    Wait(error);
+
     var message = dialogs.AskSaveChangesAsync("holiday");
     Settle();
     var box = window.OwnedWindows[^1];
@@ -179,6 +304,7 @@ void Capture(AppTheme theme, string language, string folder)
     box.Close();
     Wait(message);
 
+    Console.WriteLine($"{theme} {language}: {number} screens");
     foreach (var document in main.Tabs.OfType<DocumentViewModel>())
     {
         document.Close();

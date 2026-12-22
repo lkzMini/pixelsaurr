@@ -852,4 +852,15 @@ Detail: {1}</value></data>
   <data name="Guide_UndoText" xml:space="preserve"><value>Ctrl+Z takes back the last change. Your project is saved apart, so your original files stay as they are.</value></data>
   <data name="Guide_AgainTitle" xml:space="preserve"><value>That is all</value></data>
   <data name="Guide_AgainText" xml:space="preserve"><value>You can read this again from Help → Show the guide.</value></data>
+  <data name="Record_Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Tip_RecordOptions" xml:space="preserve"><value>Choose the microphone, the countdown and other recording settings.</value></data>
+  <data name="Intro_Adjust" xml:space="preserve"><value>Move the sliders and watch the picture. Nothing is final until you press OK, and Ctrl+Z undoes it.</value></data>
+  <data name="Intro_CanvasSize" xml:space="preserve"><value>Changes the space available to the picture, without stretching it.</value></data>
+  <data name="Intro_Export" xml:space="preserve"><value>Makes a copy of your picture as a normal image file, ready to share. Your project is not changed.</value></data>
+  <data name="Intro_VectorExport" xml:space="preserve"><value>Makes a copy of your drawing as a file to share or print. Your project is not changed.</value></data>
+  <data name="Intro_Text" xml:space="preserve"><value>Type your text and choose how it looks.</value></data>
+  <data name="Intro_NewImage" xml:space="preserve"><value>A picture made of pixels, to paint on or retouch.</value></data>
+  <data name="Intro_NewIllustration" xml:space="preserve"><value>A drawing made of shapes and curves, sharp at any size.</value></data>
+  <data name="Intro_NewVideo" xml:space="preserve"><value>A video project: your clips in order, with sound and your voice.</value></data>
+  <data name="Intro_Resize" xml:space="preserve"><value>Makes the whole picture larger or smaller. Making it much larger loses sharpness.</value></data>
 </root>

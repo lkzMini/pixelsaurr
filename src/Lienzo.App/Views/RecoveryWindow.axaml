@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="20">
     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12" Text="{l:Tr Recovery_Message}" />
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+    <StackPanel DockPanel.Dock="Bottom" Classes="footer">
       <Button Classes="accent" Content="{l:Tr Recovery_Recover}" Command="{Binding RecoverCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Recover}" />
       <Button Content="{l:Tr Recovery_DiscardAll}" Command="{Binding DiscardAllCommand}" c:Hint.Tip="{l:Tr Tip_DiscardAll}" />
     </StackPanel>

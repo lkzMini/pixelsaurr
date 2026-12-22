@@ -9,6 +9,7 @@
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="8">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_Text}" />
     <TextBox x:Name="Input" Text="{Binding Text}" AcceptsReturn="True" Height="110" TextWrapping="Wrap"
              FontFamily="{Binding FontFamily}" PlaceholderText="{l:Tr Text_Placeholder}" c:Hint.Tip="{l:Tr Tip_TextInput}" />
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -21,9 +22,9 @@
       <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Text="{l:Tr Text_Color}" />
       <ColorPicker Color="{Binding Color}" c:Hint.Tip="{l:Tr Tip_TextColor}" />
     </StackPanel>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" c:Hint.Tip="{l:Tr Tip_Ok}" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

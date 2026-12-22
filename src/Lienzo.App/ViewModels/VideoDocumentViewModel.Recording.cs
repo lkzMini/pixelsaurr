@@ -425,7 +425,7 @@ public sealed partial class VideoDocumentViewModel
 
         foreach (var device in devices.Where(d => InputDevices.All(c => c.Value != d)))
         {
-            InputDevices.Add(new Choice<string?>(device, device));
+            InputDevices.Add(new Choice<string?>(device, DeviceNames.Display(device)));
         }
     }
 
@@ -434,7 +434,7 @@ public sealed partial class VideoDocumentViewModel
         var choice = InputDevices.FirstOrDefault(c => c.Value == device);
         if (choice is null)
         {
-            choice = new Choice<string?>(device, device!);
+            choice = new Choice<string?>(device, DeviceNames.Display(device!));
             InputDevices.Add(choice);
         }
 

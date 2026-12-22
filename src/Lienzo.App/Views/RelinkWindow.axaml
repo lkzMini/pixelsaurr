@@ -13,9 +13,9 @@
       <TextBlock Classes="h2" Text="{l:Tr Relink_Heading}" />
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Relink_Explain}" />
     </StackPanel>
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+    <StackPanel DockPanel.Dock="Bottom" Classes="footer">
       <Button Content="{l:Tr Relink_SearchFolder}" Command="{Binding SearchFolderCommand}" c:Hint.Tip="{l:Tr Tip_SearchFolder}" />
-      <Button Content="{l:Tr Relink_Apply}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_RelinkApply}" />
+      <Button Classes="accent" Content="{l:Tr Relink_Apply}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_RelinkApply}" />
       <Button Content="{l:Tr Relink_Skip}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_RelinkSkip}" />
     </StackPanel>
     <ListBox ItemsSource="{Binding Items}">

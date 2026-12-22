@@ -852,4 +852,15 @@ Detalle: {1}</value></data>
   <data name="Guide_UndoText" xml:space="preserve"><value>Ctrl+Z deshace el último cambio. Tu proyecto se guarda aparte: tus archivos originales quedan como están.</value></data>
   <data name="Guide_AgainTitle" xml:space="preserve"><value>Eso es todo</value></data>
   <data name="Guide_AgainText" xml:space="preserve"><value>Podés volver a leer esto desde Ayuda → Mostrar la guía.</value></data>
+  <data name="Record_Options" xml:space="preserve"><value>Opciones</value></data>
+  <data name="Tip_RecordOptions" xml:space="preserve"><value>Elegí el micrófono, la cuenta atrás y otros ajustes de grabación.</value></data>
+  <data name="Intro_Adjust" xml:space="preserve"><value>Mové los controles y mirá la imagen. Nada queda fijo hasta apretar Aceptar, y Ctrl+Z lo deshace.</value></data>
+  <data name="Intro_CanvasSize" xml:space="preserve"><value>Cambia el espacio disponible para la imagen, sin estirarla.</value></data>
+  <data name="Intro_Export" xml:space="preserve"><value>Genera una copia de tu imagen como un archivo común, lista para compartir. Tu proyecto no cambia.</value></data>
+  <data name="Intro_VectorExport" xml:space="preserve"><value>Genera una copia de tu dibujo como archivo para compartir o imprimir. Tu proyecto no cambia.</value></data>
+  <data name="Intro_Text" xml:space="preserve"><value>Escribí tu texto y elegí cómo se ve.</value></data>
+  <data name="Intro_NewImage" xml:space="preserve"><value>Una imagen de píxeles, para pintar o retocar.</value></data>
+  <data name="Intro_NewIllustration" xml:space="preserve"><value>Un dibujo de formas y curvas, nítido en cualquier tamaño.</value></data>
+  <data name="Intro_NewVideo" xml:space="preserve"><value>Un proyecto de video: tus clips en orden, con sonido y tu voz.</value></data>
+  <data name="Intro_Resize" xml:space="preserve"><value>Agranda o achica toda la imagen. Agrandarla mucho le quita nitidez.</value></data>
 </root>

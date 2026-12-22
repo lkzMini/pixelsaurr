@@ -96,6 +96,42 @@
     <Setter Property="TextElement.FontSize" Value="12" />
   </Style>
 
+  <!-- Popups -->
+  <Style Selector="ToolTip">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="MaxWidth" Value="320" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="MenuItem c|Icon">
+    <Setter Property="Size" Value="15" />
+  </Style>
+
+  <!-- Dialogs -->
+  <Style Selector="TextBlock.intro">
+    <Setter Property="Foreground" Value="{DynamicResource Lz.TextMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="StackPanel.footer">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="Margin" Value="0,16,0,0" />
+  </Style>
+  <Style Selector="StackPanel.footer > Button">
+    <Setter Property="MinWidth" Value="96" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.form > TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
   <!-- Icon buttons -->
   <Style Selector=":is(Button).icon">
     <Setter Property="Width" Value="30" />
