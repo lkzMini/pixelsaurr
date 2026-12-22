@@ -23,6 +23,10 @@
       <Setter Property="Background" Value="#B26A00" />
       <Setter Property="Foreground" Value="White" />
     </Style>
+    <Style Selector="ToggleButton.track.solo:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Lz.Accent}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
     <Style Selector="ToggleButton.track.arm:checked /template/ ContentPresenter">
       <Setter Property="Foreground" Value="White" />
       <Setter Property="Background" Value="{DynamicResource Lz.Danger}" />
@@ -62,7 +66,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="3*" MinHeight="160" />
       <RowDefinition Height="4" />
-      <RowDefinition Height="2*" MinHeight="220" />
+      <RowDefinition Height="2*" MinHeight="250" />
     </Grid.RowDefinitions>
 
     <Grid>
@@ -333,13 +337,11 @@
             <!-- Editing -->
             <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_Delete}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Timeline_Delete}" /></StackPanel></Button>
+            <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_RippleDelete}"><c:Icon Kind="RippleDelete" /></Button>
             <Button Classes="command" c:Hint.Tip="{l:Tr Tip_TimelineMore}">
               <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="More" Size="16" /><TextBlock Text="{l:Tr Timeline_More}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
               <Button.Flyout>
                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                  <MenuItem Header="{l:Tr Timeline_RippleDelete}" Command="{Binding RippleDeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RippleDelete}">
-                    <MenuItem.Icon><c:Icon Kind="RippleDelete" Size="16" /></MenuItem.Icon>
-                  </MenuItem>
                   <MenuItem Header="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}">
                     <MenuItem.Icon><c:Icon Kind="DetachAudio" Size="16" /></MenuItem.Icon>
                   </MenuItem>
@@ -415,7 +417,7 @@
             </ContextMenu>
           </c:TimelineCanvas.ContextMenu>
         </c:TimelineCanvas>
-        <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="220,26,20,0"
+        <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="276,26,20,0"
                    TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
 
         <!-- Track header controls, aligned with the rows the canvas draws -->
@@ -432,16 +434,14 @@
                   <Panel Height="{Binding Height}">
                     <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Bottom" Margin="6,0,4,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
                       <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
-                      <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" IsVisible="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
-                      <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" IsVisible="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
+                      <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
+                      <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
                       <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
                       <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
                       <Button Grid.Column="5" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
                         <c:Icon Kind="More" Size="15" />
                         <Button.Flyout>
                           <MenuFlyout>
-                            <MenuItem Header="{l:Tr Track_Solo}" ToggleType="CheckBox" IsChecked="{Binding IsSolo, Mode=TwoWay}" c:Hint.Tip="{l:Tr Tip_Solo}" />
-                            <MenuItem Header="{l:Tr Track_Arm}" ToggleType="CheckBox" IsChecked="{Binding IsArmed, Mode=TwoWay}" c:Hint.Tip="{l:Tr Tip_Arm}" />
                             <MenuItem Header="{l:Tr Track_Improve}" Command="{Binding ImproveCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}" />
                           </MenuFlyout>
                         </Button.Flyout>

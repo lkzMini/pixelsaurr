@@ -478,7 +478,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 ## D-038 — A calmer timeline area
 
 - **Date:** 2026-12-22 (requested by Mini)
-- **Toolbar:** record, microphone, improve voice, cut, delete and zoom. Delete and close the gap, separate the sound and add rows are under "More"; clip actions also in a right-click menu. Shortcuts are unchanged.
+- **Toolbar:** record, microphone, improve voice, cut, delete and zoom. Delete and close the gap stays on it too, as an icon (used as often as delete; with its name the bar took two lines in the smallest window); the timeline is at least 250 px tall so a whole sound row fits there; separate the sound and add rows are under "More"; clip actions also in a right-click menu. Shortcuts are unchanged.
 - **Transitions** moved to a tab of the left column, each with a sentence, keeping click and drag.
-- **Row headers:** silence and volume; listen alone, record here and improve are in a "⋯" menu, and the first two show a button only while on.
+- **Row headers:** silence, listen alone, record here and volume, always on view (the header is 256 px wide); only "improve the sound" is in the "⋯" menu. A first version hid listen alone and record in that menu; Mini asked for them back (2026-12-22).
 - **Removed:** the decoder figures under the viewer (`Lienzo.Bench --playback` still measures them).

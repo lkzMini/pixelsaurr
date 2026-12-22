@@ -252,6 +252,10 @@ void Capture(AppTheme theme, string language, string folder)
     OpenFlyout(WithFlyout(b => b.Flyout is Flyout), "record-options");
     OpenFlyout(WithFlyout(b => b.Flyout is MenuFlyout && !b.Classes.Contains("rowmenu")), "timeline-more");
     OpenFlyout(WithFlyout(b => b.Classes.Contains("rowmenu")), "row-menu");
+    var row = video.TrackHeaders.First(h => h.HasAudioControls);
+    (row.IsMuted, row.IsSolo) = (true, true);
+    Shot("row-switches-on");
+    (row.IsMuted, row.IsSolo) = (false, false);
     {
         var canvas = window.GetVisualDescendants().OfType<TimelineCanvas>().First();
         canvas.ContextMenu!.Open(canvas);
@@ -350,6 +354,9 @@ void Capture(AppTheme theme, string language, string folder)
     // The smallest size the window allows.
     (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
     Shot("min-video");
+    video.TimelineScroll = TimelineCanvas.VideoTrackHeight;
+    Shot("min-video-rows");
+    video.TimelineScroll = 0;
     var countdown = video.CountdownIndex;
     video.CountdownIndex = 0;
     Wait(video.ToggleRecordingCommand.ExecuteAsync(null));

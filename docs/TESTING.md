@@ -408,7 +408,7 @@ Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, 
 One-click recording, on a new video project that was never saved:
 - [ ] Press Record: the countdown runs and it records, without any dialog; a voice track appears once.
 - [ ] Record again over part of the take: only the overlapped stretch is replaced; Ctrl+Z brings it back.
-- [ ] On another row pick "⋯" → "Record my voice on this row" and record: the take goes there.
+- [ ] Press the microphone button of another row and record: the take goes there.
 - [ ] Save: the WAV files are now next to the project; reopen it and everything plays.
 - [ ] Record without saving, close the app: the WAV stays in `%LOCALAPPDATA%\Lienzo\recordings`.
 
@@ -446,7 +446,7 @@ Improve voice:
 - [ ] Record with a fan on, without the quiet second: the panel explains why noise cannot be removed.
 
 Timeline area:
-- [ ] "More": delete and close the gap, separate the sound, add rows. Right click a clip for the same actions.
-- [ ] A row's "⋯": listen to it alone, record on it, improve its sound.
+- [ ] "Delete and close the gap" on the toolbar; "More": separate the sound, add rows. Right click a clip for the clip actions.
+- [ ] Each sound row shows silence, listen alone and record buttons, clearly marked while on, also in a narrow window; "⋯" improves its sound.
 - [ ] "Transitions" tab: click one, and drag one onto a cut.
 - [ ] Make the window narrow: nothing is cut off. Repeat in Spanish and in the light theme.

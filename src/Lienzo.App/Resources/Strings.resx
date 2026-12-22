@@ -923,16 +923,11 @@ Detail: {1}</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cut (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Timeline_More" xml:space="preserve"><value>More</value></data>
-  <data name="Tip_TimelineMore" xml:space="preserve"><value>Other things you can do: delete and close the gap, separate the sound, add rows.</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Delete and close the gap</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separate the sound</value></data>
   <data name="Cmd_RippleDelete" xml:space="preserve"><value>Delete and close the gap</value></data>
   <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separate the sound</value></data>
-  <data name="Track_Solo" xml:space="preserve"><value>Listen to this row only</value></data>
-  <data name="Track_Arm" xml:space="preserve"><value>Record my voice on this row</value></data>
   <data name="Track_Improve" xml:space="preserve"><value>Improve the sound…</value></data>
-  <data name="Tip_RowMenu" xml:space="preserve"><value>More for this row: listen to it alone, record on it, improve its sound.</value></data>
-  <data name="Tip_Solo" xml:space="preserve"><value>Only the rows with this on are heard.</value></data>
   <data name="Tip_Arm" xml:space="preserve"><value>Your voice recordings go to this row. Turning it on also turns the microphone on.</value></data>
   <data name="Viewer_Resolution" xml:space="preserve"><value>Preview quality</value></data>
   <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Add video row</value></data>
@@ -951,4 +946,7 @@ Detail: {1}</value></data>
   <data name="Guide_VoiceText" xml:space="preserve"><value>In a video, “Record” captures your voice while it plays: watch the meter stay green. “Improve voice” then makes it sound better.</value></data>
   <data name="Next_Improve" xml:space="preserve"><value>Press “Improve voice” on the right: your recording is not changed, and you can take it off whenever you want.</value></data>
   <data name="Next_Compare" xml:space="preserve"><value>Press Space to listen. “Hear it without changes” lets you compare.</value></data>
+  <data name="Tip_Solo" xml:space="preserve"><value>Listen to this row only: only the rows with this on are heard.</value></data>
+  <data name="Tip_RowMenu" xml:space="preserve"><value>More for this row: improve its sound.</value></data>
+  <data name="Tip_TimelineMore" xml:space="preserve"><value>Other things you can do: separate the sound, add rows.</value></data>
 </root>

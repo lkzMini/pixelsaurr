@@ -17,7 +17,7 @@ namespace Lienzo.App.Controls;
 /// <summary>The timeline: ruler, track rows with their clips, and the playhead. Clicking or dragging on the ruler or an empty spot moves the playhead.</summary>
 public sealed class TimelineCanvas : Control
 {
-    public const double HeaderWidth = 200;
+    public const double HeaderWidth = 256;
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 52;

@@ -923,16 +923,11 @@ Detalle: {1}</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cortar (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
   <data name="Timeline_More" xml:space="preserve"><value>Más</value></data>
-  <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: borrar y cerrar el hueco, separar el sonido, agregar filas.</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar el sonido</value></data>
   <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
   <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separar el sonido</value></data>
-  <data name="Track_Solo" xml:space="preserve"><value>Escuchar solo esta fila</value></data>
-  <data name="Track_Arm" xml:space="preserve"><value>Grabar mi voz en esta fila</value></data>
   <data name="Track_Improve" xml:space="preserve"><value>Mejorar el sonido…</value></data>
-  <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: escucharla sola, grabar en ella, mejorar su sonido.</value></data>
-  <data name="Tip_Solo" xml:space="preserve"><value>Se oyen solo las filas que tengan esto activado.</value></data>
   <data name="Tip_Arm" xml:space="preserve"><value>Tus grabaciones de voz van a esta fila. Al activarlo también se enciende el micrófono.</value></data>
   <data name="Viewer_Resolution" xml:space="preserve"><value>Calidad al editar</value></data>
   <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Agregar fila de video</value></data>
@@ -951,4 +946,7 @@ Detalle: {1}</value></data>
   <data name="Guide_VoiceText" xml:space="preserve"><value>En un video, «Grabar» toma tu voz mientras se reproduce: fijate que el medidor quede en verde. Después, «Mejorar voz» hace que suene mejor.</value></data>
   <data name="Next_Improve" xml:space="preserve"><value>Apretá «Mejorar voz» a la derecha: tu grabación no se modifica y podés sacarlo cuando quieras.</value></data>
   <data name="Next_Compare" xml:space="preserve"><value>Apretá Espacio para escuchar. Con «Escuchar sin cambios» podés comparar.</value></data>
+  <data name="Tip_Solo" xml:space="preserve"><value>Escuchar solo esta fila: se oyen solo las filas que tengan esto activado.</value></data>
+  <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: mejorar su sonido.</value></data>
+  <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: separar el sonido, agregar filas.</value></data>
 </root>
