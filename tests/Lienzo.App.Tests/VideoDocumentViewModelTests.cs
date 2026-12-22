@@ -36,8 +36,31 @@ public sealed class VideoDocumentViewModelTests : IDisposable
 
     public void Dispose()
     {
+        foreach (var document in _main.Tabs.OfType<DocumentViewModel>())
+        {
+            document.Close();
+        }
+
         _services.Dispose();
-        Directory.Delete(_root, recursive: true);
+        RetryWhileInUse(() => Directory.Delete(_root, recursive: true));
+    }
+
+    /// <summary>Windows cannot move or delete a file a background thumbnail or waveform task is still reading, so it waits for them.</summary>
+    private static void RetryWhileInUse(Action action)
+    {
+        var deadline = Environment.TickCount64 + 5000;
+        while (true)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (IOException) when (Environment.TickCount64 < deadline)
+            {
+                Thread.Sleep(20);
+            }
+        }
     }
 
     private static void Ffmpeg(string arguments)
@@ -191,7 +214,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         viewModel.Tick();
 
         Assert.InRange(viewModel.Stats.FramesShown, 40, 51);
-        Assert.True(viewModel.Stats.FramesDropped <= 3);
+        Assert.True(viewModel.Stats.FramesDropped <= 3, $"shown {viewModel.Stats.FramesShown} dropped {viewModel.Stats.FramesDropped} worst {viewModel.Stats.WorstDecodeMilliseconds:0} avg {viewModel.Stats.AverageDecodeMilliseconds:0.0}");
         Assert.Contains("cuadros", viewModel.StatsText, StringComparison.Ordinal);
     }
 
@@ -204,8 +227,8 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         await _main.SaveCommand.ExecuteAsync(null);
         var moved = Path.Combine(_root, "otro", "clip.mp4");
         Directory.CreateDirectory(Path.GetDirectoryName(moved)!);
-        File.Move(_clip, moved);
         _main.CloseTabCommand.Execute(null);
+        RetryWhileInUse(() => File.Move(_clip, moved));
         _dialogs.DialogAnswers[typeof(RelinkViewModel)] = vm =>
         {
             var relink = (RelinkViewModel)vm;

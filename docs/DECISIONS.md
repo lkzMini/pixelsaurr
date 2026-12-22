@@ -366,3 +366,21 @@ Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paq
 - **Decisión:** si una `AudioTimeline` nueva tiene los mismos clips en los mismos lugares (`HasSameLayout`) y solo cambian volumen, silenciar, solo o fundidos, `AudioPlaybackClock` no vacía la cola ni recrea el mezclador: `AudioMixer.UpdateLevels` los toma en el siguiente buffer y conserva los decodificadores abiertos. El cambio se oye con el retardo de la cola (hasta 4 × 1024 muestras, unos 85 ms). Cualquier cambio de clips sigue reiniciando como en D-025.
 - **Por qué:** al arrastrar un slider llegan muchas timelines por segundo; reiniciar en cada una cortaba el audio y reabría los decodificadores (con 1 s de pre-roll en AAC y MP3, D-026).
 - **Descartado:** aplicar el valor recién al soltar el slider (no se oye mientras se ajusta).
+
+## D-028 — Windows 11 como plataforma de primera clase
+
+- **Fecha:** 2026-12-21
+- **Decisión:** el mismo código y la misma solución compilan y pasan los tests en Windows 11 y en Linux.
+  - **OpenAL:** en Windows se usa OpenAL Soft de `Silk.NET.OpenAL.Soft.Native` 1.23.1 (`soft_oal.dll`, LGPL, enlazado dinámicamente, D-004). La referencia es condicional a compilar en Windows: el paquete también trae `libopenal.so`, que en Linux taparía a la del sistema.
+  - **Tests sin audio real en Windows:** `tests/alsoft.ini` (`drivers = null,`) se copia junto a cada ejecutable de tests. La reproducción va al backend mudo "null" y la captura sigue enumerando micrófonos con WASAPI. Los tests de `OpenALTests` que abren un dispositivo comprueban antes que la salida sea "No Output" y fallan sin abrir nada si no lo es. En Linux los tests siguen usando la salida del sistema, como hasta ahora (con buffers en silencio).
+  - **Rutas:** sin cambios; `AppPaths` ya usaba `%LOCALAPPDATA%\Lienzo\cache`, `%LOCALAPPDATA%\Lienzo\state` (autoguardado y logs) y `%APPDATA%\Lienzo` (ajustes).
+  - **Scripts:** `build.ps1` tiene los mismos comandos que `build.sh`; `tools\fetch-ffmpeg.ps1` ya se corrió y su SHA-256 quedó verificado (actualiza la nota de D-002).
+  - **Fin de línea:** `.gitattributes` fuerza LF en el árbol de trabajo (salvo `*.ps1`), para que un clon en Windows con `core.autocrlf=true` no rompa los `.sh`.
+  - **Resolución del temporizador:** Windows redondea cada espera al tick de 15,6 ms (una de 5 ms tardaba 15 y una de 20, 31), así que la posición de audio avanzaba en saltos de hasta 47 ms y la vista previa salteaba cuadros (el test de reproducción fallaba en 8 de 20 corridas). `PreviewPlayer` pide ticks de 1 ms con `timeBeginPeriod` (`TimerResolution`) solo mientras reproduce; con eso los saltos bajan a 20 ms y la suite pasó 30 de 30 corridas. Se descartó relajar el test (el defecto se veía en la app, sobre todo a 60 fps), pedirlo para todo el proceso (gasta batería en reposo) y reescribir las esperas con temporizadores de alta resolución (más código para el mismo efecto).
+  - **Fuente monoespaciada:** `monospace` es un alias de fontconfig; se agregan `Cascadia Mono` y `Consolas` como alternativas.
+- **Diferencias de Windows que se aceptan:**
+  - Un archivo que un decodificador tiene abierto no se puede mover ni borrar hasta cerrar la pestaña del proyecto.
+  - La preview decodifica por software (VAAPI es solo de Linux; D3D11VA no está implementado).
+  - `tools/measure.sh`, `tools/run-isolated.sh` y el modo GPU de `Lienzo.Bench` son solo de Linux.
+- **Referencia de audio en los tests:** un `ffmpeg` nuevo recorta el relleno final del AAC y las librerías incluidas (8.1) y el `ffmpeg` 6.1 de Mint no. El test compara la parte común y admite menos de un paquete (1024 muestras) de diferencia al final.
+- **Descartado:** omitir los tests de audio en Windows (no probarían la carga de OpenAL ni la salida); definir `ALSOFT_DRIVERS` solo en `build.ps1` (un `dotnet test` directo sonaría por los parlantes); instalar OpenAL Soft en el sistema (un paso manual más y sin versión fija).

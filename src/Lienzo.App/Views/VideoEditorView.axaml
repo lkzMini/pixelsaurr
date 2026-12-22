@@ -100,7 +100,7 @@
           <Button Classes="transport" Content="{Binding PlayButtonText}" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{l:Tr Viewer_Play}" />
           <Button Classes="transport" Content="|▶" Command="{Binding StepForwardCommand}" ToolTip.Tip="{l:Tr Viewer_StepForward}" />
           <Button Classes="transport" Content="⏭" Command="{Binding GoToEndCommand}" ToolTip.Tip="{l:Tr Viewer_GoEnd}" />
-          <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="monospace" Text="{Binding TimecodeText}" />
+          <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" FontFamily="monospace, Cascadia Mono, Consolas" Text="{Binding TimecodeText}" />
           <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="Bold" Text="{Binding SpeedText}" />
         </StackPanel>
         <TextBlock Grid.Column="1" Classes="muted" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding StatsText}" />

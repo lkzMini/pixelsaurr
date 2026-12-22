@@ -22,5 +22,7 @@
     <PackageReference Include="Silk.NET.OpenAL" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <!-- Windows has no system OpenAL Soft; Linux uses the distribution's libopenal (docs/DECISIONS.md D-028). -->
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@
 
 > Claude Code completa este archivo en la fase 0, después de comprobar qué hay instalado. Code **no usa `sudo`**: los comandos que requieran permisos de administrador los corre Mini a mano.
 
-## Linux Mint 22 (base Ubuntu 24.04) — plataforma principal
+## Linux Mint 22 (base Ubuntu 24.04)
 
 ### Estado detectado
 
@@ -63,16 +63,49 @@ _Sin probar todavía._ Como las librerías de FFmpeg van incluidas con la app (D
 
 ## Windows 11
 
-_Sin probar todavía: los pasos de abajo son el plan, no están verificados en una máquina Windows (el script `fetch-ffmpeg.ps1` no se corrió)._
+Probado el 2026-12-21 en Windows 11 Pro (build 26300): compila con 0 warnings y pasan los 454 tests.
 
-1. **SDK de .NET 10:** `winget install Microsoft.DotNet.SDK.10`.
-2. **Librerías de FFmpeg para la preview:** `powershell -File tools\fetch-ffmpeg.ps1` baja la build LGPL shared 8.1 de BtbN (`win64`), verifica el SHA-256 y copia las DLL a `third_party\ffmpeg\win-x64`; el build las deja en `ffmpeg\` junto a `lienzo.exe`.
-3. **Ejecutable `ffmpeg.exe` para exportar:** una build con libx264 (por ejemplo la "full" de gyan.dev o la GPL de BtbN), con la ruta en Ajustes. No se redistribuye con Lienzo (D-002).
-4. **OpenAL Soft:** se va a incluir con el paquete NuGet `Silk.NET.OpenAL.Soft.Native` 1.23.1 (misma versión que la del sistema en Mint) cuando se implemente el motor de audio en la fase 5. No hay que instalar nada a mano.
+### Qué hace falta
+
+| Componente | Comando de verificación | En la PC de desarrollo |
+|------------|------------------------|------------------------|
+| .NET 10 SDK | `dotnet --list-sdks` | 10.0.405 (instalado con winget) |
+| `ffmpeg.exe` en el PATH (tests y exportación), con libx264 y libmp3lame | `ffmpeg -version` | build GPL de BtbN instalada con winget |
+| Librerías LGPL de FFmpeg 8.1 (preview) | `tools\fetch-ffmpeg.ps1` | en `third_party\ffmpeg\win-x64` |
+| OpenAL Soft | nada: viene por NuGet (D-028) | 1.23.1 |
+
+### Instalación
+
+```powershell
+winget install Microsoft.DotNet.SDK.10
+```
+
+```powershell
+winget install Gyan.FFmpeg
+```
+
+El segundo solo si no hay ya un `ffmpeg.exe` con libx264 en el PATH (este paquete no se probó acá). Después de instalar hay que abrir una terminal nueva.
+
+```powershell
+pwsh -File tools\fetch-ffmpeg.ps1
+```
+
+Sin PowerShell 7: `powershell -ExecutionPolicy Bypass -File tools\fetch-ffmpeg.ps1` (con Windows PowerShell 5.1 no se probó).
+
+### Compilar y correr
 
 ```powershell
 .\build.ps1                  # compila (Debug)
-.\build.ps1 test             # corre los tests
+.\build.ps1 test             # corre los tests, sin abrir la salida de audio real
 .\build.ps1 run              # abre la app
+.\build.ps1 build Release
 .\build.ps1 publish          # publish self-contained en publish\win-x64
 ```
+
+### Dónde guarda cosas
+
+| Qué | Carpeta |
+|-----|---------|
+| Ajustes | `%APPDATA%\Lienzo\settings.json` |
+| Caché | `%LOCALAPPDATA%\Lienzo\cache` |
+| Autoguardado y logs | `%LOCALAPPDATA%\Lienzo\state` (`logs\lienzo.log`) |

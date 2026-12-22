@@ -6,6 +6,8 @@
 
 **Fase 5 — Video, parte 2 (audio y voz en off): en curso (5a, 5b, 5c, 5d y 5e hechas).** La fase 4 está confirmada por Mini (2026-12-20). Siguiente: 5f (grabación de voz en off). La 5e está pendiente de que Mini la pruebe a mano.
 
+**Adaptación a Windows 11 hecha (2026-12-21, D-028):** compila sin warnings y pasan los 454 tests en Windows; la app todavía no se probó a mano ahí. Los cambios no se volvieron a compilar en Linux.
+
 ## Hecho
 
 ### Ajustes previos a la fase 2 (pedidos por Mini)
@@ -127,7 +129,19 @@ Core, undo/redo, formato `.lienzo`, shell, idiomas, temas, atajos, ajustes y aut
 
 ## Siguiente paso exacto
 
+Antes de seguir: en Linux, `git pull`, `./build.sh build` y `./build.sh test` (ver "Volver a verificar en Linux"), y en Windows la checklist "Windows 11" de `docs/TESTING.md`.
+
 **Fase 5f/5g — Grabación de voz en off:** captura del micrófono con OpenAL (elegir dispositivo, armar pista, grabar desde el cabezal mientras se reproduce, WAV junto al proyecto, compensación de latencia) y su UI (cuenta regresiva opcional, medidor de nivel, silenciar las demás pistas); después, el cierre de la fase 5. Antes conviene que Mini pruebe la 5e con la checklist de `docs/TESTING.md`.
+
+## Volver a verificar en Linux (tras D-028)
+
+- `./build.sh build` sin warnings y `./build.sh test` con 454 en verde.
+- Que la app siga cargando la `libopenal` del sistema (`Silk.NET.OpenAL.Soft.Native` solo se referencia al compilar en Windows).
+- `./build.sh publish`: la carpeta no tiene que traer `libopenal.so`.
+- Tests tocados: `AppPathsTests`, `SettingsStoreTests`, `LocalizationTests`, `FFmpegLibrariesTests`, `OpenALTests`, `VideoDocumentViewModelTests` y `AudioCompressedTests` (ahora admite menos de 1024 muestras de relleno final).
+- La reproducción se ve igual: `PreviewPlayer` usa ahora `TimerResolution`, que fuera de Windows no hace nada.
+- La fuente del código de tiempo y del panel de atajos se ve igual (`monospace` sigue primera).
+- `git status` limpio después del pull (se agregó `.gitattributes`).
 
 ## Pendiente para la fase 7
 
@@ -215,6 +229,12 @@ Fase 4, reproducción en tiempo real de un H.264 1080p a 30 fps (GOP 60, B-frame
 
 Los 6 cuadros perdidos a resolución completa son del arranque de la reproducción (el peor tiempo, 104 ms). Es un video sintético (`testsrc2`); con videos reales de celular los tiempos pueden variar. Memoria con la fase 4 (`publish/fase4`, display aislado con GPU): **123 MB de PSS en reposo** (RSS 186 MB, ventana en ~0,83 s); con el video de 1080p abierto, 289 MB de PSS. El publish pesa 309 MB (140 MB son las librerías de FFmpeg, D-002).
 
+## Windows: sin verificar
+
+- La app abierta y usada a mano: ventana, GPU, diálogos, arrastrar y soltar, audio audible y sincronía, micrófonos, `--render-info` (es un ejecutable sin consola: probarlo con `| Out-String`).
+- Arranque y memoria (no hay `measure.sh` para Windows).
+- `fetch-ffmpeg.ps1` y `build.ps1` con Windows PowerShell 5.1 (se corrieron con PowerShell 7).
+
 ## Bloqueos
 
 _Ninguno._
@@ -224,6 +244,7 @@ _Ninguno._
 - **Memoria en reposo:** 121 MB de PSS (objetivo < 200 MB). El RSS de referencia es de 185 MB, pero ~40 MB son el `libLLVM` del driver de Mesa compartido con otras apps.
 - **Memoria con una foto grande:** ~250 MB de PSS con 24 MP y una capa, y ~545 MB con 3 capas (desglose en D-017). Con varias capas visibles, la caché de composición sigue costando una copia de la imagen; componer en la GPU queda para la fase 7. Mientras un diálogo de ajuste está abierto se suma una copia de la región (96 MB para 24 MP), que se libera al cerrarlo; un trazo de pincel suma una máscara de 1 byte por píxel (24 MB) mientras dura.
 - **FFmpeg en otras plataformas:** decidido (D-002: librerías LGPL 8.1 incluidas). El script de Windows y Fedora no se probaron. Las librerías suman ~140 MB al paquete.
+- **Archivos en uso en Windows:** mientras el proyecto está abierto, los medios no se pueden mover ni borrar desde el Explorador (D-028). Para "volver a vincular" primero hay que cerrar la pestaña.
 - **VAAPI en la preview:** no usable en Mint 22 con las librerías incluidas (necesita libva ≥ 2.21, hay 2.20; D-020). El camino de código existe pero no está verificado.
 - **Copia de buffers al guardar** imágenes grandes (D-011).
 
@@ -237,7 +258,7 @@ _Ninguno._
 - **Arrastrar y soltar** desde el gestor de archivos: está implementado, pero Code no pudo simular un arrastre real. Sí verificó la apertura por línea de comandos, que usa el mismo camino de código.
 - **Selector de archivos para abrir** (Ctrl+O): no se probó en vivo; sí el de guardar, que es el mismo portal de GTK.
 - Diálogos de nueva ilustración y nuevo proyecto de video, "Descartar todos" en la recuperación, dos instancias abiertas a la vez y el aviso de ajustes dañados en la UI. Todo eso tiene tests de ViewModel o de Core, pero no se probó visualmente.
-- Windows 11 y Fedora: nada probado.
+- Fedora: nada probado. Windows 11: ver "Windows: sin verificar".
 - La lectura real de RAW (DNG/CR2/NEF) y HEIC/AVIF con archivos reales (fase 2).
 - La captura del micrófono con OpenAL (solo se listan los dispositivos; la grabación es de la fase 5).
 

@@ -40,7 +40,7 @@ public sealed class SettingsStoreTests : IDisposable
         var loaded = store.Load().Settings;
 
         Assert.Equal(("en", AppTheme.Light, "/opt/ffmpeg", "Mic", 50, 512, 120), (loaded.Language, loaded.Theme, loaded.FfmpegPath, loaded.AudioInputDevice, loaded.UndoMaxSteps, loaded.UndoMaxMemoryMegabytes, loaded.AutosaveIntervalSeconds));
-        Assert.Equal(["/tmp/a.lienzo"], loaded.RecentFiles);
+        Assert.Equal([Path.GetFullPath("/tmp/a.lienzo")], loaded.RecentFiles);
     }
 
     [Fact]
@@ -84,8 +84,9 @@ public sealed class SettingsStoreTests : IDisposable
         settings.AddRecentFile("/tmp/5.lienzo");
 
         Assert.Equal(AppSettings.MaxRecentFiles, settings.RecentFiles.Count);
-        Assert.Equal("/tmp/5.lienzo", settings.RecentFiles[0]);
-        Assert.Single(settings.RecentFiles, p => p == "/tmp/5.lienzo");
+        var repeated = Path.GetFullPath("/tmp/5.lienzo");
+        Assert.Equal(repeated, settings.RecentFiles[0]);
+        Assert.Single(settings.RecentFiles, p => p == repeated);
     }
 
     [Fact]

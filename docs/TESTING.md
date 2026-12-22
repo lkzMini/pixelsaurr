@@ -40,7 +40,7 @@ Automático (Code lo corrió el 2026-12-19 en el hardware de referencia): compil
 - [ ] Arranque: con `./build.sh build Release` y después `src/Lienzo.App/bin/Release/net10.0/lienzo`, la ventana aparece en menos de 2 s. (Code midió 1,55 s.)
 - [ ] Memoria en reposo: `ps -o rss= -C lienzo` muestra menos de 200 MB. (Code midió unos 180 MB: está cerca del límite, ver PROGRESS.md.)
 - [ ] `./build.sh publish` genera `publish/linux-x64/lienzo` y ese ejecutable abre la ventana.
-- [ ] Windows 11: `.\build.ps1` y `.\build.ps1 run` (sin probar; los tests de FFmpeg y OpenAL van a fallar hasta seguir los pasos de Windows en SETUP.md).
+- [ ] Windows 11: ver la checklist "Windows 11" al final.
 
 ---
 
@@ -330,4 +330,23 @@ Automático (Code, 2026-12-21): 454/454 tests en verde. Para probar a mano: `./b
 - [ ] Poner 2 s de entrada y 2 s de salida: el sonido sube al empezar y baja al terminar.
 - [ ] Ctrl+Z y Ctrl+Y deshacen y rehacen cada cambio, y los controles se mueven solos.
 - [ ] Guardar, cerrar y reabrir: se conservan los valores.
+
+---
+
+## Windows 11 (adaptación, D-028)
+
+Automático (Code lo corrió el 2026-12-21): `.\build.ps1 test` pasa los 454 tests, `build Release` y `publish` sin warnings. Code **no abrió la app**: en Windows no hay display aislado.
+
+- [ ] `.\publish\win-x64\lienzo.exe` abre la pantalla de inicio sin ventana de consola.
+- [ ] Ajustes: "Detectar" encuentra `ffmpeg.exe`; aparecen los dispositivos de salida y los micrófonos; "Render" dice GPU.
+- [ ] Abrir una foto, pintar con el pincel, deshacer, guardar `.lienzo` y exportar PNG y JPG.
+- [ ] Ilustración: rectángulo, pluma, texto y exportar SVG y PDF.
+- [ ] Video: importar un mp4 y un mp3, ver miniaturas y formas de onda, reproducir con Espacio. El sonido sale y va sincronizado.
+- [ ] Reproducir un video de 60 fps: el contador de cuadros perdidos del visor se queda cerca de 0.
+- [ ] La checklist de la fase 5e (controles de audio).
+- [ ] Elegir otro dispositivo de salida en Ajustes y reproducir.
+- [ ] Arrastrar y soltar un archivo desde el Explorador; abrir uno con la ruta como argumento.
+- [ ] Rutas con espacios, acentos y "ñ" (abrir, guardar, miniaturas).
+- [ ] Matar la app con cambios sin guardar (Administrador de tareas) y recuperar al volver a abrir.
+- [ ] El código de tiempo del visor no "baila" al reproducir (fuente monoespaciada).
 

@@ -26,7 +26,10 @@ public class FFmpegLibrariesTests
     [Fact]
     public async Task Version_check_rejects_non_ffmpeg_binary()
     {
-        var version = await FFmpegExecutable.GetVersionAsync("/bin/true", TestContext.Current.CancellationToken);
+        var other = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "whoami.exe") : "/bin/true";
+        Assert.True(File.Exists(other));
+
+        var version = await FFmpegExecutable.GetVersionAsync(other, TestContext.Current.CancellationToken);
 
         Assert.Null(version);
     }

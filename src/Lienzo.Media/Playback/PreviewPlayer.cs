@@ -233,6 +233,7 @@ public sealed class PreviewPlayer : IDisposable
 
     private void Run()
     {
+        using var timer = new TimerResolution();
         while (true)
         {
             MediaTime? seek;
@@ -266,6 +267,8 @@ public sealed class PreviewPlayer : IDisposable
                 timeline = _timeline;
                 token = _renderCancellation.Token;
             }
+
+            timer.Request(playing);
 
             try
             {

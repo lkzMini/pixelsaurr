@@ -9,7 +9,8 @@ public class OpenALTests
     [Fact]
     public unsafe void Default_playback_device_opens()
     {
-        using var alc = ALContext.GetApi(soft: false);
+        RequireSilentOutputOnWindows();
+        using var alc = ALContext.GetApi(soft: OperatingSystem.IsWindows());
 
         var device = alc.OpenDevice(null);
         try
@@ -40,6 +41,7 @@ public class OpenALTests
     [Fact]
     public void Output_plays_silent_buffers_stops_and_can_queue_again()
     {
+        RequireSilentOutputOnWindows();
         using var output = OpenAlAudioOutput.Open(null, AudioPlaybackClock.BufferFrames, AudioPlaybackClock.BufferCount);
         var silence = new float[AudioPlaybackClock.BufferFrames * AudioFormat.Channels];
         for (var i = 0; i < AudioPlaybackClock.BufferCount; i++)
@@ -65,5 +67,17 @@ public class OpenALTests
         output.Play();
         Assert.True(output.IsPlaying);
         output.StopAndClear();
+    }
+
+    /// <summary>
+    /// Fails before any device is opened if alsoft.ini (or ALSOFT_DRIVERS) did not select the silent backend.
+    /// Linux uses the system's default output, as it always has.
+    /// </summary>
+    private static void RequireSilentOutputOnWindows()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Contains("No Output", AudioDevices.ListOutputDevices().DefaultDevice, StringComparison.Ordinal);
+        }
     }
 }

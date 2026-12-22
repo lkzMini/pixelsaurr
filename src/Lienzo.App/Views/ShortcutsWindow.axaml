@@ -20,7 +20,7 @@
                   <DataTemplate x:DataType="vm:ShortcutRow">
                     <Grid ColumnDefinitions="*,Auto" Margin="0,3">
                       <TextBlock Text="{Binding Description}" />
-                      <TextBlock Grid.Column="1" FontFamily="monospace" Classes="muted" Text="{Binding Gesture}" />
+                      <TextBlock Grid.Column="1" FontFamily="monospace, Cascadia Mono, Consolas" Classes="muted" Text="{Binding Gesture}" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

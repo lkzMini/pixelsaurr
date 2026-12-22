@@ -34,12 +34,14 @@ public class AudioCompressedTests(CompressedAudioFixture audio) : IClassFixture<
         var (path, reference) = Source(mp3);
         var sequential = ReadSequential(path);
 
-        Assert.Equal(reference.Length, sequential.Length);
-        AssertWithin(sequential, reference);
+        // Newer ffmpeg builds trim the encoder's tail padding from the reference; the bundled libraries keep it.
+        const int packetSamples = 1024 * AudioFormat.Channels;
+        Assert.InRange(sequential.Length - reference.Length, 0, packetSamples - 1);
+        AssertWithin(sequential[..reference.Length], reference);
 
         var blocked = ReadInBlocks(path, blockFrames, reference.Length / 2);
 
-        AssertWithin(blocked, sequential);
+        AssertWithin(blocked, sequential[..blocked.Length]);
     }
 
     [Theory]

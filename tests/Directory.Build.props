@@ -9,4 +9,8 @@
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
   </ItemGroup>
+  <!-- OpenAL Soft reads alsoft.ini next to the executable on Windows: tests never open the real audio output. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <None Include="$(MSBuildThisFileDirectory)alsoft.ini" Link="alsoft.ini" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

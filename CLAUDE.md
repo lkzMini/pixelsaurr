@@ -5,8 +5,9 @@ Una sola aplicación de escritorio, nativa y rápida, que cubre lo que el usuari
 ## Contexto del desarrollador
 
 - Desarrollador: Mini. Los reportes, la documentación y los mensajes para él van en **español**. El código, los identificadores y los commits van en **inglés**.
-- Plataformas, en orden de prioridad: **Linux Mint 22 (base Ubuntu 24.04, Cinnamon/X11)** → Fedora KDE (Wayland) → Windows 11. El mismo código tiene que compilar y correr en las tres.
+- Plataformas: **Windows 11** y **Linux Mint 22 (base Ubuntu 24.04, Cinnamon/X11)**; el mismo código tiene que compilar, pasar los tests y correr en los dos. Fedora KDE (Wayland) es secundaria. Hasta la fase 5e se desarrolló en Mint; desde el 2026-12-21 también en Windows 11.
 - Hardware de referencia (el mínimo donde tiene que andar fluido): notebook Lenovo V330-15IKB, Intel Core i5-8250U, gráficos integrados Intel UHD 620, 12 GB de RAM, Linux Mint 22.3 (X11).
+- PC de desarrollo con Windows 11: Ryzen 5 3600, Radeon RX 9070 XT, 32 GB. Es mucho más rápida que la notebook: los objetivos de rendimiento y memoria se siguen midiendo en el hardware de referencia.
 - Filosofía: nativo y liviano. **Prohibido** Electron, Chromium, CEF, WebView, Tauri o cualquier UI web.
 
 ## Stack (fijado; cambiar solo con justificación en docs/DECISIONS.md)
@@ -16,9 +17,9 @@ Una sola aplicación de escritorio, nativa y rápida, que cubre lo que el usuari
 - **Render 2D: SkiaSharp** (el mismo Skia de Avalonia), con controles propios para lienzos y timeline (`ICustomDrawOperation` o equivalente), redibujando solo las zonas sucias.
 - **Entrada/salida de imagen: Magick.NET** para leer y exportar la mayor cantidad de formatos posible. Internamente se trabaja con `SKBitmap` / buffers propios.
 - **Vector:** modelo de documento propio sobre `SKPath`. Importar SVG con **Svg.Skia**. Exportar SVG (`SKSvgCanvas`), PDF (`SKDocument`) y PNG.
-- **Decodificación de audio y video para preview: librerías de FFmpeg vía FFmpeg.AutoGen**, con la versión de bindings que coincida con las librerías del sistema (detectala con `ffmpeg -version` y los `.so` instalados; Mint 22 trae FFmpeg 6.1). En Windows, documentá cómo se obtienen los binarios compartidos.
+- **Decodificación de audio y video para preview: librerías de FFmpeg vía FFmpeg.AutoGen**, con la versión de bindings que coincida con las librerías del sistema (detectala con `ffmpeg -version` y los `.so` instalados; Mint 22 trae FFmpeg 6.1). Las librerías van incluidas con la app (D-002) y se bajan con `tools/fetch-ffmpeg.sh` o `tools\fetch-ffmpeg.ps1`.
 - **Render final y exportación: el ejecutable `ffmpeg`** lanzado como proceso, con un `filter_complex` generado a partir del timeline y el progreso leído con `-progress pipe:1`. Es lo más robusto en cuanto a códecs.
-- **Audio (reproducción, mezcla y grabación de micrófono): OpenAL Soft vía Silk.NET.OpenAL** (en Linux corre sobre PipeWire o PulseAudio). Si aparece un bloqueo real, proponé una alternativa en DECISIONS.md antes de cambiarla.
+- **Audio (reproducción, mezcla y grabación de micrófono): OpenAL Soft vía Silk.NET.OpenAL** (en Linux, la libopenal del sistema sobre PipeWire o PulseAudio; en Windows, la que trae `Silk.NET.OpenAL.Soft.Native`, D-028). Los tests nunca abren la salida de audio real en Windows. Si aparece un bloqueo real, proponé una alternativa en DECISIONS.md antes de cambiarla.
 - **Tests: xUnit** para todo lo que no sea UI.
 - No agregues dependencias pesadas sin justificarlas en DECISIONS.md. Antes de sumar una, verificá que esté mantenida y que su licencia sea compatible (MIT/Apache/BSD; LGPL enlazada dinámicamente está bien; dejá anotadas las implicancias de licencia de FFmpeg).
 
@@ -33,7 +34,7 @@ src/Lienzo.Vector     escena vectorial, herramientas de path, booleanas, import/
 src/Lienzo.Media      demux/decode con FFmpeg, caché de frames, motor de audio, motor de timeline, exportación
 tests/Lienzo.*.Tests
 docs/
-build.sh / build.ps1
+build.sh / build.ps1   mismos comandos: build, test, run, publish, clean
 ```
 
 Principios:
@@ -106,10 +107,11 @@ Al cerrar cada fase: compila sin errores, los tests pasan, se agrega la checklis
 
 ## Reglas de trabajo
 
-- **No uses `sudo`.** Si hace falta un paquete del sistema, agregalo a `docs/SETUP.md` y a la sección "Bloqueos" de `PROGRESS.md`, y seguí con lo que no dependa de eso.
+- **No uses `sudo`** y en Windows no instales nada sin preguntar. Si hace falta un paquete del sistema, agregalo a `docs/SETUP.md` y a la sección "Bloqueos" de `PROGRESS.md`, y seguí con lo que no dependa de eso.
 - Verificá las versiones reales de los paquetes NuGet antes de usarlas; no asumas.
 - Objetivos en el hardware de referencia: arranque en menos de 2 s, menos de 200 MB de RAM en reposo y UI sin congelamientos. La RAM se mide como **PSS** (`tools/measure.sh`), en reposo, con la pantalla de inicio y sin documentos abiertos; el RSS se registra también como referencia.
-- Pruebas de UI: nunca sobre la sesión real de Mini (ni su mouse, ni su teclado, ni su display). Se usan un display aislado y xdotool con `tools/run-isolated.sh`, y no se crean ni borran archivos fuera del proyecto y de carpetas temporales (ver `docs/TESTING.md`).
+- Pruebas de UI: nunca sobre la sesión real de Mini (ni su mouse, ni su teclado, ni su display). Se usan un display aislado y xdotool con `tools/run-isolated.sh`, y no se crean ni borran archivos fuera del proyecto y de carpetas temporales (ver `docs/TESTING.md`). En Windows no hay display aislado: Code no maneja la UI, la prueba Mini.
+- Lo que se cambie en un sistema y no se haya podido comprobar en el otro va anotado en `docs/PROGRESS.md`.
 - No declares que algo funciona sin compilarlo y correr los tests. Lo de UI que no pudiste comprobar visualmente va en "Sin verificar".
 - `docs/PROGRESS.md` siempre al día: fase actual, qué está hecho, **el siguiente paso exacto** y los bloqueos. Si la sesión se puede cortar por límite de uso, primero hacé commit y actualizá PROGRESS.md, para que una sesión nueva retome sin perder nada.
 - Las decisiones importantes van en `docs/DECISIONS.md` (qué se decidió, por qué y qué alternativas se descartaron).

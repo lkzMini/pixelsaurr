@@ -43,7 +43,7 @@ public class LocalizationTests
         var source = Path.GetFullPath(Path.Combine(ResourceFolder, ".."));
         var used = Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories)
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".axaml", StringComparison.Ordinal))
-                && !f.Contains("/obj/", StringComparison.Ordinal) && !f.Contains("/bin/", StringComparison.Ordinal))
+                && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f),
                 @"(?:Tr |Loc\[""|Loc\.Format\(""|Instance\[""|Instance\.Format\(""|loc\[""|loc\.Format\("")([A-Z][A-Za-z0-9]+_[A-Za-z0-9_]+)")
                 .Select(m => m.Groups[1].Value))

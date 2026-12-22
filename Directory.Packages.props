@@ -18,6 +18,7 @@
     <!-- Must match the bundled FFmpeg libraries fetched by tools/fetch-ffmpeg.* (see docs/DECISIONS.md D-002). -->
     <PackageVersion Include="FFmpeg.AutoGen" Version="8.1.0" />
     <PackageVersion Include="Silk.NET.OpenAL" Version="2.23.0" />
+    <PackageVersion Include="Silk.NET.OpenAL.Soft.Native" Version="1.23.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>

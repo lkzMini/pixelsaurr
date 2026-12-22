@@ -11,22 +11,22 @@ public class AppPathsTests
     public void Linux_uses_xdg_cache_home_when_set()
     {
         var paths = new AppPaths(Env(("HOME", "/home/u"), ("XDG_CACHE_HOME", "/tmp/xdgcache")), isWindows: false);
-        Assert.Equal("/tmp/xdgcache/lienzo", paths.CacheDirectory);
+        Assert.Equal(Path.Combine("/tmp/xdgcache", "lienzo"), paths.CacheDirectory);
     }
 
     [Fact]
     public void Linux_falls_back_to_home_dot_cache()
     {
         var paths = new AppPaths(Env(("HOME", "/home/u")), isWindows: false);
-        Assert.Equal("/home/u/.cache/lienzo", paths.CacheDirectory);
-        Assert.Equal("/home/u/.config/lienzo", paths.ConfigDirectory);
+        Assert.Equal(Path.Combine("/home/u", ".cache", "lienzo"), paths.CacheDirectory);
+        Assert.Equal(Path.Combine("/home/u", ".config", "lienzo"), paths.ConfigDirectory);
     }
 
     [Fact]
     public void Linux_ignores_relative_xdg_value()
     {
         var paths = new AppPaths(Env(("HOME", "/home/u"), ("XDG_CACHE_HOME", "relative/path")), isWindows: false);
-        Assert.Equal("/home/u/.cache/lienzo", paths.CacheDirectory);
+        Assert.Equal(Path.Combine("/home/u", ".cache", "lienzo"), paths.CacheDirectory);
     }
 
     [Fact]
@@ -40,8 +40,8 @@ public class AppPathsTests
     [Fact]
     public void Linux_state_uses_xdg_state_home_or_local_state()
     {
-        Assert.Equal("/s/lienzo/autosave", new AppPaths(Env(("HOME", "/home/u"), ("XDG_STATE_HOME", "/s")), isWindows: false).AutosaveDirectory);
-        Assert.Equal("/home/u/.local/state/lienzo/logs", new AppPaths(Env(("HOME", "/home/u")), isWindows: false).LogDirectory);
+        Assert.Equal(Path.Combine("/s", "lienzo", "autosave"), new AppPaths(Env(("HOME", "/home/u"), ("XDG_STATE_HOME", "/s")), isWindows: false).AutosaveDirectory);
+        Assert.Equal(Path.Combine("/home/u", ".local", "state", "lienzo", "logs"), new AppPaths(Env(("HOME", "/home/u")), isWindows: false).LogDirectory);
     }
 
     [Fact]
