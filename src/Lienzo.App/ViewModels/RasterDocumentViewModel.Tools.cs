@@ -14,7 +14,7 @@ using SkiaSharp;
 namespace Lienzo.App.ViewModels;
 
 /// <summary>An entry of the tool bar.</summary>
-public sealed record ToolChoice(RasterToolKind Kind, string Glyph, string Tooltip, Key Shortcut);
+public sealed record ToolChoice(RasterToolKind Kind, string Tooltip, Key Shortcut);
 
 /// <summary>Tools, colors, selection and adjustments of the raster editor.</summary>
 public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
@@ -125,17 +125,17 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     {
         Tools =
         [
-            new(RasterToolKind.Move, "✥", Loc["Tool_Move"] + " (V)", Key.V),
-            new(RasterToolKind.RectangleSelect, "⬚", Loc["Tool_RectangleSelect"] + " (M)", Key.M),
-            new(RasterToolKind.EllipseSelect, "◌", Loc["Tool_EllipseSelect"] + " (O)", Key.O),
-            new(RasterToolKind.Lasso, "➰", Loc["Tool_Lasso"] + " (L)", Key.L),
-            new(RasterToolKind.Brush, "✎", Loc["Tool_Brush"] + " (B)", Key.B),
-            new(RasterToolKind.Eraser, "⌫", Loc["Tool_Eraser"] + " (E)", Key.E),
-            new(RasterToolKind.Fill, "◧", Loc["Tool_Fill"] + " (G)", Key.G),
-            new(RasterToolKind.Eyedropper, "⊙", Loc["Tool_Eyedropper"] + " (I)", Key.I),
-            new(RasterToolKind.Text, "T", Loc["Tool_Text"] + " (T)", Key.T),
-            new(RasterToolKind.Crop, "⌗", Loc["Tool_Crop"] + " (C)", Key.C),
-            new(RasterToolKind.Shape, "▭", Loc["Tool_Shape"] + " (U)", Key.U),
+            new(RasterToolKind.Move, Loc["Tool_Move"] + " (V)", Key.V),
+            new(RasterToolKind.RectangleSelect, Loc["Tool_RectangleSelect"] + " (M)", Key.M),
+            new(RasterToolKind.EllipseSelect, Loc["Tool_EllipseSelect"] + " (O)", Key.O),
+            new(RasterToolKind.Lasso, Loc["Tool_Lasso"] + " (L)", Key.L),
+            new(RasterToolKind.Brush, Loc["Tool_Brush"] + " (B)", Key.B),
+            new(RasterToolKind.Eraser, Loc["Tool_Eraser"] + " (E)", Key.E),
+            new(RasterToolKind.Fill, Loc["Tool_Fill"] + " (G)", Key.G),
+            new(RasterToolKind.Eyedropper, Loc["Tool_Eyedropper"] + " (I)", Key.I),
+            new(RasterToolKind.Text, Loc["Tool_Text"] + " (T)", Key.T),
+            new(RasterToolKind.Crop, Loc["Tool_Crop"] + " (C)", Key.C),
+            new(RasterToolKind.Shape, Loc["Tool_Shape"] + " (U)", Key.U),
         ];
         _tools[RasterToolKind.Move] = new MoveTool(this);
         _tools[RasterToolKind.RectangleSelect] = new SelectionTool(this, RasterToolKind.RectangleSelect);

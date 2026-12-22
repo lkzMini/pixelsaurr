@@ -1,11 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Lienzo.App.ViewModels"
+             xmlns:c="using:Lienzo.App.Controls"
              xmlns:l="using:Lienzo.App.Services"
              x:Class="Lienzo.App.Views.StartView"
-             x:DataType="vm:StartPageViewModel">
+             x:DataType="vm:StartPageViewModel"
+             Background="{DynamicResource Lz.Panel}">
   <ScrollViewer>
-    <StackPanel Margin="48,40" MaxWidth="900" HorizontalAlignment="Left" Spacing="32">
+    <StackPanel Margin="32,40" Width="836" HorizontalAlignment="Center" Spacing="32">
       <StackPanel Spacing="4">
         <TextBlock Classes="h1" Text="Lienzo" />
         <TextBlock Classes="muted" Text="{l:Tr Start_Subtitle}" />
@@ -14,34 +16,64 @@
       <StackPanel>
         <TextBlock Classes="h2" Text="{l:Tr Start_Create}" />
         <WrapPanel ItemSpacing="12" LineSpacing="12">
-          <Button Classes="big accent" Content="{l:Tr Cmd_NewImage}" Command="{Binding Main.NewImageCommand}" />
-          <Button Classes="big" Content="{l:Tr Cmd_NewIllustration}" Command="{Binding Main.NewIllustrationCommand}" />
-          <Button Classes="big" Content="{l:Tr Cmd_NewVideo}" Command="{Binding Main.NewVideoCommand}" />
-          <Button Classes="big" Content="{l:Tr Cmd_Open}" Command="{Binding Main.OpenCommand}" />
+          <Button Classes="big accent" Command="{Binding Main.NewImageCommand}">
+            <StackPanel Spacing="10">
+              <c:Icon Kind="Image" Size="32" />
+              <TextBlock Text="{l:Tr Cmd_NewImage}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="big" Command="{Binding Main.NewIllustrationCommand}">
+            <StackPanel Spacing="10">
+              <c:Icon Kind="Illustration" Size="32" />
+              <TextBlock Text="{l:Tr Cmd_NewIllustration}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="big" Command="{Binding Main.NewVideoCommand}">
+            <StackPanel Spacing="10">
+              <c:Icon Kind="Video" Size="32" />
+              <TextBlock Text="{l:Tr Cmd_NewVideo}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="big" Command="{Binding Main.OpenCommand}">
+            <StackPanel Spacing="10">
+              <c:Icon Kind="Folder" Size="32" />
+              <TextBlock Text="{l:Tr Cmd_Open}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </WrapPanel>
         <TextBlock Classes="muted" Margin="0,12,0,0" Text="{l:Tr Start_DropHint}" />
       </StackPanel>
 
       <StackPanel>
         <TextBlock Classes="h2" Text="{l:Tr Start_Recent}" />
-        <TextBlock Classes="muted" Text="{l:Tr Start_NoRecent}" IsVisible="{Binding !Main.HasRecentFiles}" />
-        <ItemsControl ItemsSource="{Binding Main.RecentFiles}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:RecentFileViewModel">
-              <Button Classes="link" IsEnabled="{Binding Exists}"
-                      Command="{Binding $parent[UserControl].((vm:StartPageViewModel)DataContext).Main.OpenRecentCommand}"
-                      CommandParameter="{Binding Path}">
-                <StackPanel>
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Folder}" />
-                    <TextBlock Classes="muted" FontSize="12" Text="{l:Tr Start_Missing}" IsVisible="{Binding !Exists}" />
-                  </StackPanel>
-                </StackPanel>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <Border Classes="card" Padding="4">
+          <Panel>
+            <StackPanel Margin="24" Spacing="8" IsVisible="{Binding !Main.HasRecentFiles}">
+              <c:Icon Kind="File" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
+              <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{l:Tr Start_NoRecent}" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Main.RecentFiles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecentFileViewModel">
+                  <Button Classes="link" IsEnabled="{Binding Exists}"
+                          Command="{Binding $parent[UserControl].((vm:StartPageViewModel)DataContext).Main.OpenRecentCommand}"
+                          CommandParameter="{Binding Path}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <c:Icon Kind="File" Size="22" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Classes="meta" Text="{Binding Folder}" />
+                          <TextBlock Classes="meta" Text="{l:Tr Start_Missing}" IsVisible="{Binding !Exists}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

@@ -65,7 +65,7 @@ public sealed class VideoViewer : Control
     {
         base.Render(context);
         var bounds = new Rect(Bounds.Size);
-        context.FillRectangle(new SolidColorBrush(Color.FromRgb(24, 24, 26)), bounds);
+        context.FillRectangle(this.ThemeBrush("Lz.Workspace"), bounds);
         if (ViewModel is not { } viewModel)
         {
             return;

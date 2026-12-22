@@ -29,11 +29,11 @@ public sealed partial class MediaItemViewModel : ObservableObject
 
     public bool IsMissing => !Media.Exists;
 
-    public string Glyph => Media.Kind switch
+    public string IconName => Media.Kind switch
     {
-        MediaKind.Video => "🎞",
-        MediaKind.Audio => "♪",
-        _ => "🖼",
+        MediaKind.Video => "Video",
+        MediaKind.Audio => "Audio",
+        _ => "Image",
     };
 
     public string Duration => Media.Kind == MediaKind.Image || Media.Properties is not { } p ? string.Empty : ProjectRate.Timecode(p.Duration);

@@ -111,7 +111,6 @@
   <data name="Shortcuts_GroupFile" xml:space="preserve"><value>File</value></data>
   <data name="Shortcuts_GroupEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="Shortcuts_GroupWindow" xml:space="preserve"><value>Window</value></data>
-  <data name="Shortcuts_Note" xml:space="preserve"><value>Each editor adds its own shortcuts in later phases.</value></data>
   <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>Do you want to save the changes to “{0}” before closing it?</value></data>
   <data name="Dialog_Save" xml:space="preserve"><value>Save</value></data>
@@ -541,8 +540,8 @@ Detail: {1}</value></data>
   <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fade out</value></data>
   <data name="Cmd_Record" xml:space="preserve"><value>Record voice-over</value></data>
   <data name="Track_Arm" xml:space="preserve"><value>Arm for recording</value></data>
-  <data name="Record_Start" xml:space="preserve"><value>● Record</value></data>
-  <data name="Record_Stop" xml:space="preserve"><value>■ Stop</value></data>
+  <data name="Record_Start" xml:space="preserve"><value>Record</value></data>
+  <data name="Record_Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Record_Hint" xml:space="preserve"><value>Record from the playhead onto the armed track</value></data>
   <data name="Record_Device" xml:space="preserve"><value>Microphone</value></data>
   <data name="Record_DefaultDevice" xml:space="preserve"><value>System default</value></data>
@@ -563,4 +562,5 @@ Detail: {1}</value></data>
   <data name="Record_DeviceLost" xml:space="preserve"><value>The microphone stopped working. What was recorded until then has been kept.</value></data>
   <data name="Record_DiskFull" xml:space="preserve"><value>The disk is full. What fit on it has been kept.</value></data>
   <data name="Record_WriteFailed" xml:space="preserve"><value>The recording could not be written. Check that the project folder is writable.</value></data>
+  <data name="Clip_NoSelection" xml:space="preserve"><value>Select a clip to edit its volume and fades.</value></data>
 </root>

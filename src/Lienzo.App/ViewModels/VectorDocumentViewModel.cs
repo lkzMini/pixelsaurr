@@ -12,7 +12,7 @@ using Lienzo.Vector;
 
 namespace Lienzo.App.ViewModels;
 
-public sealed record VectorToolChoice(VectorToolKind Kind, string Glyph, string Tooltip, Key Shortcut);
+public sealed record VectorToolChoice(VectorToolKind Kind, string Tooltip, Key Shortcut);
 
 /// <summary>Illustration editor: scene tree, selection, tools, properties and arrange commands.</summary>
 public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvasInputHandler, ICanvasDocument
@@ -35,15 +35,15 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         document.SceneChanged += (_, _) => OnSceneChanged();
         Tools =
         [
-            new(VectorToolKind.Select, "➤", Loc["VecTool_Select"] + " (V)", Key.V),
-            new(VectorToolKind.DirectSelect, "⌖", Loc["VecTool_DirectSelect"] + " (A)", Key.A),
-            new(VectorToolKind.Pen, "✒", Loc["VecTool_Pen"] + " (P)", Key.P),
-            new(VectorToolKind.Pencil, "✎", Loc["VecTool_Pencil"] + " (N)", Key.N),
-            new(VectorToolKind.Text, "T", Loc["VecTool_Text"] + " (T)", Key.T),
-            new(VectorToolKind.Rectangle, "▭", Loc["VecTool_Rectangle"] + " (M)", Key.M),
-            new(VectorToolKind.Ellipse, "◯", Loc["VecTool_Ellipse"] + " (L)", Key.L),
-            new(VectorToolKind.Line, "╱", Loc["VecTool_Line"] + " (U)", Key.U),
-            new(VectorToolKind.Polygon, "☆", Loc["VecTool_Polygon"] + " (Y)", Key.Y),
+            new(VectorToolKind.Select, Loc["VecTool_Select"] + " (V)", Key.V),
+            new(VectorToolKind.DirectSelect, Loc["VecTool_DirectSelect"] + " (A)", Key.A),
+            new(VectorToolKind.Pen, Loc["VecTool_Pen"] + " (P)", Key.P),
+            new(VectorToolKind.Pencil, Loc["VecTool_Pencil"] + " (N)", Key.N),
+            new(VectorToolKind.Text, Loc["VecTool_Text"] + " (T)", Key.T),
+            new(VectorToolKind.Rectangle, Loc["VecTool_Rectangle"] + " (M)", Key.M),
+            new(VectorToolKind.Ellipse, Loc["VecTool_Ellipse"] + " (L)", Key.L),
+            new(VectorToolKind.Line, Loc["VecTool_Line"] + " (U)", Key.U),
+            new(VectorToolKind.Polygon, Loc["VecTool_Polygon"] + " (Y)", Key.Y),
         ];
         SelectedTool = Tools[0];
         ActiveLayer = document.Layers.OfType<VectorGroup>().LastOrDefault();

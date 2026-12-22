@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:v="using:Lienzo.App.Views"
+        xmlns:c="using:Lienzo.App.Controls"
         xmlns:l="using:Lienzo.App.Services"
         xmlns:img="using:Lienzo.Imaging"
         xmlns:vec="using:Lienzo.Vector"
@@ -28,22 +29,30 @@
   </Window.DataTemplates>
   <Window.Styles>
     <Style Selector="TabControl#Tabs TabItem">
-      <Setter Property="FontSize" Value="14" />
-      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="32" />
       <Setter Property="Padding" Value="12,0,6,0" />
+      <Setter Property="Margin" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Lz.Panel}" />
     </Style>
     <Style Selector="Button.tabclose">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Padding" Value="4,0" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </Window.Styles>
 
   <DockPanel>
     <l:RenderProbe DockPanel.Dock="Bottom" HorizontalAlignment="Left" />
-    <Menu DockPanel.Dock="Top">
+    <Menu DockPanel.Dock="Top" Background="{DynamicResource Lz.Chrome}">
       <MenuItem Header="{l:Tr Menu_File}">
         <MenuItem x:Name="MenuNewImage" Header="{l:Tr Cmd_NewImage}" Command="{Binding NewImageCommand}" />
         <MenuItem x:Name="MenuNewIllustration" Header="{l:Tr Cmd_NewIllustration}" Command="{Binding NewIllustrationCommand}" />
@@ -167,14 +176,16 @@
     </Menu>
 
     <Grid>
-    <TabControl x:Name="Tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0">
+    <TabControl x:Name="Tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" Background="{DynamicResource Lz.Chrome}">
       <TabControl.ItemTemplate>
         <DataTemplate x:DataType="vm:TabViewModel">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Text="{Binding Header}" VerticalAlignment="Center" />
-            <Button Classes="tabclose" Content="✕" IsVisible="{Binding IsClosable}"
+            <Button Classes="tabclose" IsVisible="{Binding IsClosable}"
                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
-                    CommandParameter="{Binding}" />
+                    CommandParameter="{Binding}">
+              <c:Icon Kind="Close" Size="11" />
+            </Button>
           </StackPanel>
         </DataTemplate>
       </TabControl.ItemTemplate>

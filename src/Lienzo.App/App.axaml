@@ -2,33 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Lienzo.App.App"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://lienzo/Styles/Theme.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#3D8BFD" RegionColor="#222327" AltHigh="#1B1C20" AltMediumHigh="#1B1C20"
+                               ChromeMediumLow="#2D2E34" ChromeMedium="#26272C" ChromeLow="#1F2024" />
+        <ColorPaletteResources x:Key="Light" Accent="#1668DC" RegionColor="#F6F7F9" ChromeMediumLow="#FFFFFF"
+                               ChromeMedium="#ECEDF1" ChromeLow="#F6F7F9" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
-    <Style Selector="TextBlock.h1">
-      <Setter Property="FontSize" Value="32" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.h2">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,0,0,8" />
-    </Style>
-    <Style Selector="TextBlock.muted">
-      <Setter Property="Opacity" Value="0.65" />
-    </Style>
-    <Style Selector="Button.link">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="8,4" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
-    </Style>
-    <Style Selector="Button.big">
-      <Setter Property="Width" Value="210" />
-      <Setter Property="Height" Value="56" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
+    <StyleInclude Source="avares://lienzo/Styles/Controls.axaml" />
   </Application.Styles>
 </Application>

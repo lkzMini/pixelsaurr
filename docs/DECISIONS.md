@@ -438,3 +438,10 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Use:** `dotnet run -c Release --project tools/Lienzo.Shots -- shots/after` (ffmpeg in PATH; output ignored by git). A second argument renders one variant, such as `dark-es`.
 - **Limits:** no window manager, menus and pop-ups closed, software rendering. It checks layout and colours, not feel.
 - **Discarded:** capturing the real window on Windows (it would drive Mini's desktop).
+
+## D-034 — Visual design: own theme and icons on top of Fluent
+
+- **Date:** 2026-12-21 (requested by Mini)
+- **Decision:** the rules are in `docs/DESIGN.md`. Fluent stays (compact density, palette set to the same colours); theme brushes are in `Styles/Theme.axaml`, shared styles in `Styles/Controls.axaml`, and icons are path data drawn by `Controls/Icon.cs`. No new package.
+- **Layout changes:** clip properties moved from under the media library to their own panel right of the viewer; panels have splitters; the start page is centred.
+- **Discarded:** an icon package or icon font (another dependency and licence for about sixty glyphs); a third-party theme.

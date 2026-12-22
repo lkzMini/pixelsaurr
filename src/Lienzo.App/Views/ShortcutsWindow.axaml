@@ -8,9 +8,8 @@
         Width="480" Height="560"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="20">
-    <TextBlock DockPanel.Dock="Bottom" Classes="muted" Margin="0,12,0,0" TextWrapping="Wrap" Text="{l:Tr Shortcuts_Note}" />
     <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Groups}">
+      <ItemsControl ItemsSource="{Binding Groups}" Margin="0,0,16,0">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ShortcutGroup">
             <StackPanel Margin="0,0,0,16">

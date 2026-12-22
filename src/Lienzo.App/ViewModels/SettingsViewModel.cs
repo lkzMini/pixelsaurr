@@ -87,7 +87,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial decimal AutosaveIntervalSeconds { get; set; }
 
-    private static Choice<string?> DefaultDevice { get; } = new(null, Localizer.Instance["Settings_AudioDefault"]);
+    private static Choice<string?> DefaultDevice => new(null, Localizer.Instance["Settings_AudioDefault"]);
 
     /// <summary>Lists audio devices in the background. This is the first moment OpenAL gets loaded.</summary>
     public async Task LoadAudioDevicesAsync()

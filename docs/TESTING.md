@@ -368,6 +368,18 @@ Timeline and several projects
 - [ ] Add a long audio file to an empty project, then add a video: the video and its audio go after the audio, without overlapping.
 - [ ] The recording bar in Spanish, and in the light theme.
 
+## Visual design (docs/DESIGN.md)
+
+In both themes and both languages:
+- [ ] Menus, drop-downs and tooltips are readable; hovering an icon button shows a highlight and its tooltip.
+- [ ] Tab through a dialog and a panel: the focus ring is visible.
+- [ ] Every icon-only button does what its tooltip says (layers, illustration toolbar, timeline toolbar, transport).
+- [ ] Drag each splitter (layers, properties and tree, library, inspector, timeline): the panels resize and the canvas follows.
+- [ ] After dragging a splitter, the keyboard shortcuts still work (Space, S, tool letters).
+- [ ] The two colour swatches of the image editor open the colour picker.
+- [ ] At the smallest window size nothing is unreachable.
+- [ ] Record a take: the button turns into Stop, the level meter and the countdown show.
+
 ## Windows 11 (port, D-028)
 
 Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, `build Release` and `publish` without warnings. Code **did not open the app**: there is no isolated display on Windows. Mini opened it on Windows and reported that it works (2026-12-21); the items below have not been marked one by one.

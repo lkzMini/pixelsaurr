@@ -27,22 +27,24 @@ public sealed class TimelineCanvas : Control
     public static readonly StyledProperty<VideoDocumentViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<TimelineCanvas, VideoDocumentViewModel?>(nameof(ViewModel));
 
-    private static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(30, 30, 33));
-    private static readonly IBrush LaneA = new SolidColorBrush(Color.FromRgb(38, 38, 42));
-    private static readonly IBrush LaneB = new SolidColorBrush(Color.FromRgb(33, 33, 37));
-    private static readonly IBrush HeaderBrush = new SolidColorBrush(Color.FromRgb(46, 46, 52));
     private static readonly IBrush VideoClip = new SolidColorBrush(Color.FromRgb(58, 110, 170));
     private static readonly IBrush AudioClip = new SolidColorBrush(Color.FromRgb(52, 136, 96));
     private static readonly IBrush StillClip = new SolidColorBrush(Color.FromRgb(130, 92, 170));
     private static readonly IBrush MissingClip = new SolidColorBrush(Color.FromRgb(150, 60, 60));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.FromRgb(225, 225, 230));
-    private static readonly IBrush DimText = new SolidColorBrush(Color.FromRgb(150, 150, 160));
-    private static readonly IBrush PlayheadBrush = new SolidColorBrush(Color.FromRgb(240, 80, 70));
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromRgb(70, 70, 78)), 1);
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
     private static readonly IPen WaveformPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 210, 255, 225)), 1);
     private static readonly IPen WaveformCenterPen = new Pen(new SolidColorBrush(Color.FromArgb(70, 220, 255, 230)), 1);
     private static readonly Typeface Face = new(FontFamily.Default);
+
+    // Theme brushes, looked up on every render.
+    private IBrush _laneA = Brushes.Transparent;
+    private IBrush _laneB = Brushes.Transparent;
+    private IBrush _headerBrush = Brushes.Transparent;
+    private IBrush _headerText = Brushes.Transparent;
+    private IBrush _dimText = Brushes.Transparent;
+    private IBrush _playheadBrush = Brushes.Transparent;
+    private IPen _gridPen = new Pen(Brushes.Transparent, 1);
 
     private const double EdgeGrab = 7;
     private const double DragThreshold = 4;
@@ -69,6 +71,8 @@ public sealed class TimelineCanvas : Control
         AffectsRender<TimelineCanvas>(ViewModelProperty);
         FocusableProperty.OverrideDefaultValue<TimelineCanvas>(true);
     }
+
+    public TimelineCanvas() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
 
     public VideoDocumentViewModel? ViewModel
     {
@@ -191,7 +195,14 @@ public sealed class TimelineCanvas : Control
     {
         base.Render(context);
         var bounds = new Rect(Bounds.Size);
-        context.FillRectangle(Background, bounds);
+        _laneA = this.ThemeBrush("Lz.Panel");
+        _laneB = this.ThemeBrush("Lz.Chrome");
+        _headerBrush = this.ThemeBrush("Lz.Raised");
+        _headerText = this.ThemeBrush("Lz.Text");
+        _dimText = this.ThemeBrush("Lz.TextMuted");
+        _playheadBrush = this.ThemeBrush("Lz.Danger");
+        _gridPen = new Pen(this.ThemeBrush("Lz.Border"), 1);
+        context.FillRectangle(this.ThemeBrush("Lz.Workspace"), bounds);
         if (ViewModel is not { } viewModel)
         {
             return;
@@ -206,7 +217,7 @@ public sealed class TimelineCanvas : Control
             {
                 for (var i = 0; i < rows.Count; i++)
                 {
-                    context.FillRectangle(i % 2 == 0 ? LaneA : LaneB, new Rect(HeaderWidth, rows[i].Top, area.Width, rows[i].Height));
+                    context.FillRectangle(i % 2 == 0 ? _laneA : _laneB, new Rect(HeaderWidth, rows[i].Top, area.Width, rows[i].Height));
                 }
 
                 foreach (var row in rows)
@@ -228,7 +239,7 @@ public sealed class TimelineCanvas : Control
             DrawRuler(context, viewModel, area);
 
             var playheadX = HeaderWidth + viewport.ToX(viewModel.Playhead);
-            context.DrawLine(new Pen(PlayheadBrush, 1.5), new Point(playheadX, 0), new Point(playheadX, bounds.Height));
+            context.DrawLine(new Pen(_playheadBrush, 1.5), new Point(playheadX, 0), new Point(playheadX, bounds.Height));
             var head = new StreamGeometry();
             using (var g = head.Open())
             {
@@ -238,28 +249,28 @@ public sealed class TimelineCanvas : Control
                 g.EndFigure(true);
             }
 
-            context.DrawGeometry(PlayheadBrush, null, head);
+            context.DrawGeometry(_playheadBrush, null, head);
         }
 
         using (context.PushClip(new Rect(0, RulerHeight, HeaderWidth, Math.Max(0, bounds.Height - RulerHeight))))
         {
             foreach (var row in rows)
             {
-                context.FillRectangle(HeaderBrush, new Rect(0, row.Top, HeaderWidth - 2, row.Height));
-                DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, TextBrush, HeaderWidth - 16);
+                context.FillRectangle(_headerBrush, new Rect(0, row.Top, HeaderWidth - 2, row.Height));
+                DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, _headerText, HeaderWidth - 16);
                 if (row.Track.Kind == TrackKind.Video)
                 {
-                    DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, DimText, 30);
+                    DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, _dimText, 30);
                 }
             }
         }
 
-        context.FillRectangle(HeaderBrush, new Rect(0, 0, HeaderWidth - 2, RulerHeight));
+        context.FillRectangle(_headerBrush, new Rect(0, 0, HeaderWidth - 2, RulerHeight));
     }
 
-    private static void DrawRuler(DrawingContext context, VideoDocumentViewModel viewModel, Rect area)
+    private void DrawRuler(DrawingContext context, VideoDocumentViewModel viewModel, Rect area)
     {
-        context.FillRectangle(HeaderBrush, new Rect(area.X, 0, area.Width, RulerHeight));
+        context.FillRectangle(_headerBrush, new Rect(area.X, 0, area.Width, RulerHeight));
         var viewport = viewModel.Viewport;
         var step = NiceStepSeconds(viewport.PixelsPerSecond);
         var first = Math.Floor(viewport.Origin.TotalSeconds / step) * step;
@@ -267,8 +278,8 @@ public sealed class TimelineCanvas : Control
         for (var seconds = first; seconds <= last + step; seconds += step)
         {
             var x = HeaderWidth + viewport.ToX(MediaTime.FromSeconds(seconds));
-            context.DrawLine(GridPen, new Point(x, RulerHeight - 8), new Point(x, RulerHeight));
-            DrawText(context, FormatRuler(seconds, step), new Point(x + 3, 4), 10.5, DimText, 80);
+            context.DrawLine(_gridPen, new Point(x, RulerHeight - 8), new Point(x, RulerHeight));
+            DrawText(context, FormatRuler(seconds, step), new Point(x + 3, 4), 10.5, _dimText, 80);
         }
     }
 

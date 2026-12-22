@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Values and use of each key: docs/DESIGN.md. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Lz.Chrome" Color="#18191C" />
+      <SolidColorBrush x:Key="Lz.Panel" Color="#222327" />
+      <SolidColorBrush x:Key="Lz.Raised" Color="#2D2E34" />
+      <SolidColorBrush x:Key="Lz.Hover" Color="#383A42" />
+      <SolidColorBrush x:Key="Lz.Workspace" Color="#111215" />
+      <SolidColorBrush x:Key="Lz.Border" Color="#34363D" />
+      <SolidColorBrush x:Key="Lz.Text" Color="#E6E7EB" />
+      <SolidColorBrush x:Key="Lz.TextMuted" Color="#9A9DA8" />
+      <SolidColorBrush x:Key="Lz.Accent" Color="#3D8BFD" />
+      <SolidColorBrush x:Key="Lz.Danger" Color="#F0564A" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Lz.Chrome" Color="#E3E4E9" />
+      <SolidColorBrush x:Key="Lz.Panel" Color="#F6F7F9" />
+      <SolidColorBrush x:Key="Lz.Raised" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Lz.Hover" Color="#E8EAF0" />
+      <SolidColorBrush x:Key="Lz.Workspace" Color="#CDD0D7" />
+      <SolidColorBrush x:Key="Lz.Border" Color="#CDD0D7" />
+      <SolidColorBrush x:Key="Lz.Text" Color="#1C1D22" />
+      <SolidColorBrush x:Key="Lz.TextMuted" Color="#5B5F6B" />
+      <SolidColorBrush x:Key="Lz.Accent" Color="#1668DC" />
+      <SolidColorBrush x:Key="Lz.Danger" Color="#C93428" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+</ResourceDictionary>

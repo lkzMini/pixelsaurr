@@ -42,7 +42,7 @@ public sealed partial class VectorNodeItem : ObservableObject
 
     public Thickness Indent => new(Depth * 14, 0, 0, 0);
 
-    public string Arrow => IsExpanded ? "▾" : "▸";
+    public string Arrow => IsExpanded ? "ChevronDown" : "ChevronRight";
 
     public string Name => Node.Name;
 
@@ -50,18 +50,17 @@ public sealed partial class VectorNodeItem : ObservableObject
 
     public bool IsLocked => Node.IsLocked;
 
-    public string Glyph => Node switch
+    public string IconName => Node switch
     {
-        VectorGroup when IsLayer => "▤",
-        VectorGroup => "⧉",
-        VectorShape { Geometry: RectangleGeometry } => "▭",
-        VectorShape { Geometry: EllipseGeometry } => "◯",
-        VectorShape { Geometry: LineGeometry } => "╱",
-        VectorShape { Geometry: PolygonGeometry { IsStar: true } } => "☆",
-        VectorShape { Geometry: PolygonGeometry } => "⬠",
-        VectorShape { Geometry: TextGeometry } => "T",
-        VectorShape { Geometry: ImageGeometry } => "▣",
-        _ => "✎",
+        VectorGroup when IsLayer => "Layer",
+        VectorGroup => "Group",
+        VectorShape { Geometry: RectangleGeometry } => "Rectangle",
+        VectorShape { Geometry: EllipseGeometry } => "Ellipse",
+        VectorShape { Geometry: LineGeometry } => "Line",
+        VectorShape { Geometry: PolygonGeometry } => "Polygon",
+        VectorShape { Geometry: TextGeometry } => "Text",
+        VectorShape { Geometry: ImageGeometry } => "Image",
+        _ => "Pencil",
     };
 
     partial void OnIsExpandedChanged(bool value)
@@ -84,7 +83,7 @@ public sealed partial class VectorNodeItem : ObservableObject
                 OnPropertyChanged(nameof(IsLocked));
                 break;
             case nameof(VectorShape.Geometry):
-                OnPropertyChanged(nameof(Glyph));
+                OnPropertyChanged(nameof(IconName));
                 break;
         }
     }

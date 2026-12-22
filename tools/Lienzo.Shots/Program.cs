@@ -132,6 +132,15 @@ void Capture(AppTheme theme, string language, string folder)
     Settle(60);
     Shot("video-editor");
 
+    // The smallest size the window allows.
+    (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+    Shot("min-video");
+    main.SelectedTab = main.Tabs.First(t => t == vector);
+    Shot("min-illustration");
+    main.SelectedTab = main.Tabs.First(t => t == raster);
+    Shot("min-image");
+    (window.Width, window.Height) = (1366, 768);
+
     var recent = services.Settings.Clone();
     recent.AddRecentFile(Path.Combine(work, "missing-project.lienzo"));
     recent.AddRecentFile(svg);

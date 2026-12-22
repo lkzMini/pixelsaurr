@@ -5,24 +5,9 @@
              xmlns:l="using:Lienzo.App.Services"
              xmlns:vec="using:Lienzo.Vector"
              x:Class="Lienzo.App.Views.VectorEditorView"
-             x:DataType="vm:VectorDocumentViewModel">
+             x:DataType="vm:VectorDocumentViewModel"
+             Background="{DynamicResource Lz.Panel}">
   <UserControl.Styles>
-    <Style Selector="Button.small">
-      <Setter Property="Padding" Value="7,3" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="MinWidth" Value="0" />
-    </Style>
-    <Style Selector="ListBox.tools ListBoxItem">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="38" />
-      <Setter Property="Height" Value="34" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="WrapPanel.options TextBlock">
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="FontSize" Value="12" />
-    </Style>
     <Style Selector="Grid.props > TextBlock">
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="FontSize" Value="12" />
@@ -30,51 +15,87 @@
     <Style Selector="Grid.props NumericUpDown">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="TextBlock.section">
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,10,0,4" />
-    </Style>
-    <Style Selector="ToggleButton.flag:unchecked">
-      <Setter Property="Opacity" Value="0.35" />
-    </Style>
-    <Style Selector="ToggleButton.flag">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="22" />
-      <Setter Property="Height" Value="20" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
     <Style Selector="ListBox#ObjectTree ListBoxItem">
       <Setter Property="MinHeight" Value="26" />
       <Setter Property="Padding" Value="4,2" />
     </Style>
-    <Style Selector="ToggleButton.expander">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="20" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
   </UserControl.Styles>
 
-  <DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="10,3" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
-        <TextBlock Classes="muted" FontSize="12" Text="{Binding ZoomText}" />
-        <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Summary}" />
-        <TextBlock Grid.Column="2" Classes="muted" FontSize="12" Text="{Binding CursorText}" MinWidth="110" />
-        <TextBlock Grid.Column="3" Classes="muted" FontSize="12" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="4" Classes="muted" FontSize="12" Text="{Binding HistoryText}" />
-      </Grid>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" MinWidth="240" />
+      <ColumnDefinition Width="4" />
+      <ColumnDefinition Width="288" MinWidth="248" MaxWidth="460" />
+    </Grid.ColumnDefinitions>
+
+    <Border Grid.ColumnSpan="4" Classes="toolbar">
+      <WrapPanel ItemSpacing="2" LineSpacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <ToggleButton Classes="icon" IsChecked="{Binding SnapToObjects}" ToolTip.Tip="{l:Tr Vec_SnapObjects}"><c:Icon Kind="SnapObjects" /></ToggleButton>
+          <ToggleButton Classes="icon" IsChecked="{Binding SnapToGrid}" ToolTip.Tip="{l:Tr Vec_SnapGrid}"><c:Icon Kind="SnapGrid" /></ToggleButton>
+          <ToggleButton Classes="icon" IsChecked="{Binding ShowGrid}" ToolTip.Tip="{l:Tr Vec_ShowGrid}"><c:Icon Kind="Grid" /></ToggleButton>
+          <NumericUpDown Minimum="1" Maximum="1000" Increment="1" Width="124" Margin="4,0,0,0" VerticalAlignment="Center" FormatString="0.## 'pt'" Value="{Binding GridSize}" ToolTip.Tip="{l:Tr Vec_GridSize}" />
+        </StackPanel>
+        <Border Classes="vsep" />
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_Group}" Command="{Binding GroupCommand}"><c:Icon Kind="Group" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_Ungroup}" Command="{Binding UngroupCommand}"><c:Icon Kind="Ungroup" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_BringToFront}" Command="{Binding BringToFrontCommand}"><c:Icon Kind="BringToFront" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_BringForward}" Command="{Binding BringForwardCommand}"><c:Icon Kind="BringForward" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_SendBackward}" Command="{Binding SendBackwardCommand}"><c:Icon Kind="SendBackward" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_SendToBack}" Command="{Binding SendToBackCommand}"><c:Icon Kind="SendToBack" /></Button>
+        </StackPanel>
+        <Border Classes="vsep" />
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_Left}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Left}"><c:Icon Kind="AlignLeft" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_CenterHorizontal}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterHorizontal}"><c:Icon Kind="AlignCenterHorizontal" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_Right}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Right}"><c:Icon Kind="AlignRight" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_Top}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Top}"><c:Icon Kind="AlignTop" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_CenterVertical}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterVertical}"><c:Icon Kind="AlignCenterVertical" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Align_Bottom}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Bottom}"><c:Icon Kind="AlignBottom" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Distribute_Horizontal}" Command="{Binding DistributeCommand}" CommandParameter="H"><c:Icon Kind="DistributeHorizontal" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Distribute_Vertical}" Command="{Binding DistributeCommand}" CommandParameter="V"><c:Icon Kind="DistributeVertical" /></Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Height="30" IsVisible="{Binding ShowPencilOptions}">
+          <Border Classes="vsep" />
+          <TextBlock Classes="label" Text="{l:Tr Vec_Smoothing}" />
+          <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding PencilSmoothing}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6" Height="30" IsVisible="{Binding ShowNodeOptions}">
+          <Border Classes="vsep" />
+          <Button Classes="command" Content="{l:Tr Vec_ToggleNodes}" ToolTip.Tip="{l:Tr Vec_ToggleNodesHint}" Command="{Binding ToggleNodesCommand}" />
+          <Button Classes="command" Content="{l:Tr Vec_DeleteNodes}" Command="{Binding DeleteNodesCommand}" />
+        </StackPanel>
+      </WrapPanel>
     </Border>
 
-    <Border DockPanel.Dock="Right" Width="290" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <Grid RowDefinitions="*,Auto,Auto,260">
-        <ScrollViewer Padding="10,6">
+    <Border Grid.Row="1" Classes="panel" Padding="6" Width="46">
+      <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:VectorToolChoice">
+            <Panel Background="Transparent" Width="34" Height="34" ToolTip.Tip="{Binding Tooltip}">
+              <c:Icon Kind="{Binding Kind}" />
+            </Panel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <c:VectorCanvas Grid.Row="1" Grid.Column="1" x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Display.Viewport}" InputHandler="{Binding}" />
+
+    <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" />
+
+    <Border Grid.Row="1" Grid.Column="3" Classes="panel">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="160" />
+          <RowDefinition Height="4" />
+          <RowDefinition Height="230" MinHeight="120" />
+        </Grid.RowDefinitions>
+        <ScrollViewer Padding="12,8">
           <StackPanel Spacing="4">
-            <TextBlock Classes="h2" Text="{l:Tr Vec_Properties}" />
+            <TextBlock Classes="title" Text="{l:Tr Vec_Properties}" />
 
             <TextBlock Classes="section" Text="{l:Tr Vec_Fill}" />
             <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding FillKinds}" SelectedItem="{Binding SelectedFillKind}" DisplayMemberBinding="{ReflectionBinding Label}" />
@@ -156,77 +177,55 @@
           </StackPanel>
         </ScrollViewer>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="10,8,10,4">
-          <TextBlock Classes="h2" Text="{l:Tr Vec_LayersAndObjects}" />
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-            <Button Classes="small" Content="+" ToolTip.Tip="{l:Tr Cmd_NewLayer}" Command="{Binding AddLayerCommand}" />
-            <Button Classes="small" Content="✕" ToolTip.Tip="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}" />
-          </StackPanel>
-        </Grid>
-        <TextBox Grid.Row="2" Margin="10,0,10,4" Text="{Binding RenameText, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{l:Tr Vec_RenameHint}" />
-        <ListBox Grid.Row="3" x:Name="ObjectTree" Margin="4,0,4,6" ItemsSource="{Binding Rows}" SelectionMode="Multiple">
-          <ListBox.ItemTemplate>
-            <DataTemplate DataType="vm:VectorNodeItem">
-              <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="4" Margin="{Binding Indent}">
-                <ToggleButton Classes="expander" Content="{Binding Arrow}" IsChecked="{Binding IsExpanded}" IsVisible="{Binding HasChildren}" />
-                <ToggleButton Grid.Column="1" Classes="flag" Content="👁" IsChecked="{Binding IsVisible, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Visible}"
-                              Command="{Binding #ObjectTree.((vm:VectorDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}" />
-                <ToggleButton Grid.Column="2" Classes="flag" Content="🔒" IsChecked="{Binding IsLocked, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Locked}"
-                              Command="{Binding #ObjectTree.((vm:VectorDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" />
-                <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding Glyph}" Opacity="0.7" />
-                <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-              </Grid>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+        <DockPanel Grid.Row="2">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="12,6,12,4">
+            <TextBlock Classes="title" Text="{l:Tr Vec_LayersAndObjects}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+              <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_NewLayer}" Command="{Binding AddLayerCommand}"><c:Icon Kind="Add" /></Button>
+              <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}"><c:Icon Kind="Trash" /></Button>
+            </StackPanel>
+          </Grid>
+          <TextBox DockPanel.Dock="Top" Margin="12,0,12,4" Text="{Binding RenameText, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="{l:Tr Vec_RenameHint}" />
+          <ListBox x:Name="ObjectTree" Margin="4,0,4,6" ItemsSource="{Binding Rows}" SelectionMode="Multiple">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:VectorNodeItem">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="4" Margin="{Binding Indent}">
+                  <ToggleButton Classes="flag" Width="16" IsChecked="{Binding IsExpanded}" IsVisible="{Binding HasChildren}">
+                    <c:Icon Kind="{Binding Arrow}" Size="12" />
+                  </ToggleButton>
+                  <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding IsVisible, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Visible}"
+                                Command="{Binding #ObjectTree.((vm:VectorDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}">
+                    <Panel>
+                      <c:Icon Kind="Eye" Size="15" IsVisible="{Binding IsVisible}" />
+                      <c:Icon Kind="EyeOff" Size="15" Opacity="0.4" IsVisible="{Binding !IsVisible}" />
+                    </Panel>
+                  </ToggleButton>
+                  <ToggleButton Grid.Column="2" Classes="flag" IsChecked="{Binding IsLocked, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Locked}"
+                                Command="{Binding #ObjectTree.((vm:VectorDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}">
+                    <Panel>
+                      <c:Icon Kind="Lock" Size="14" IsVisible="{Binding IsLocked}" />
+                      <c:Icon Kind="Unlock" Size="14" Opacity="0.4" IsVisible="{Binding !IsLocked}" />
+                    </Panel>
+                  </ToggleButton>
+                  <c:Icon Grid.Column="3" Kind="{Binding IconName}" Size="15" Opacity="0.7" />
+                  <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
       </Grid>
     </Border>
 
-    <Border DockPanel.Dock="Top" Padding="10,4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <WrapPanel Classes="options" ItemSpacing="6" LineSpacing="4">
-        <ToggleButton IsChecked="{Binding SnapToObjects}" Content="{l:Tr Vec_SnapObjects}" FontSize="12" />
-        <ToggleButton IsChecked="{Binding SnapToGrid}" Content="{l:Tr Vec_SnapGrid}" FontSize="12" />
-        <ToggleButton IsChecked="{Binding ShowGrid}" Content="{l:Tr Vec_ShowGrid}" FontSize="12" />
-        <NumericUpDown Minimum="1" Maximum="1000" Increment="1" Width="130" FormatString="0.## 'pt'" Value="{Binding GridSize}" ToolTip.Tip="{l:Tr Vec_GridSize}" />
-        <Separator Width="1" Height="20" Background="Gray" Margin="4,0" />
-        <Button Classes="small" Content="⊟" ToolTip.Tip="{l:Tr Cmd_Group}" Command="{Binding GroupCommand}" />
-        <Button Classes="small" Content="⊞" ToolTip.Tip="{l:Tr Cmd_Ungroup}" Command="{Binding UngroupCommand}" />
-        <Button Classes="small" Content="⤒" ToolTip.Tip="{l:Tr Cmd_BringToFront}" Command="{Binding BringToFrontCommand}" />
-        <Button Classes="small" Content="↑" ToolTip.Tip="{l:Tr Cmd_BringForward}" Command="{Binding BringForwardCommand}" />
-        <Button Classes="small" Content="↓" ToolTip.Tip="{l:Tr Cmd_SendBackward}" Command="{Binding SendBackwardCommand}" />
-        <Button Classes="small" Content="⤓" ToolTip.Tip="{l:Tr Cmd_SendToBack}" Command="{Binding SendToBackCommand}" />
-        <Separator Width="1" Height="20" Background="Gray" Margin="4,0" />
-        <Button Classes="small" Content="⇤" ToolTip.Tip="{l:Tr Align_Left}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Left}" />
-        <Button Classes="small" Content="⇹" ToolTip.Tip="{l:Tr Align_CenterHorizontal}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterHorizontal}" />
-        <Button Classes="small" Content="⇥" ToolTip.Tip="{l:Tr Align_Right}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Right}" />
-        <Button Classes="small" Content="⤒" ToolTip.Tip="{l:Tr Align_Top}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Top}" />
-        <Button Classes="small" Content="⇳" ToolTip.Tip="{l:Tr Align_CenterVertical}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterVertical}" />
-        <Button Classes="small" Content="⤓" ToolTip.Tip="{l:Tr Align_Bottom}" Command="{Binding AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Bottom}" />
-        <Button Classes="small" Content="↔" ToolTip.Tip="{l:Tr Distribute_Horizontal}" Command="{Binding DistributeCommand}" CommandParameter="H" />
-        <Button Classes="small" Content="↕" ToolTip.Tip="{l:Tr Distribute_Vertical}" Command="{Binding DistributeCommand}" CommandParameter="V" />
-        <StackPanel Orientation="Horizontal" Spacing="6" Height="32" IsVisible="{Binding ShowPencilOptions}">
-          <Separator Width="1" Height="20" Background="Gray" Margin="4,0" />
-          <TextBlock Text="{l:Tr Vec_Smoothing}" VerticalAlignment="Center" FontSize="12" />
-          <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding PencilSmoothing}" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6" Height="32" IsVisible="{Binding ShowNodeOptions}">
-          <Separator Width="1" Height="20" Background="Gray" Margin="4,0" />
-          <Button Classes="small" Content="{l:Tr Vec_ToggleNodes}" ToolTip.Tip="{l:Tr Vec_ToggleNodesHint}" Command="{Binding ToggleNodesCommand}" />
-          <Button Classes="small" Content="{l:Tr Vec_DeleteNodes}" Command="{Binding DeleteNodesCommand}" />
-        </StackPanel>
-      </WrapPanel>
+    <Border Grid.Row="2" Grid.ColumnSpan="4" Classes="status">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
+        <TextBlock Classes="meta" Text="{Binding ZoomText}" />
+        <TextBlock Grid.Column="1" Classes="meta" Text="{Binding Summary}" />
+        <TextBlock Grid.Column="2" Classes="meta" Text="{Binding CursorText}" MinWidth="110" />
+        <TextBlock Grid.Column="3" Classes="meta" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="4" Classes="meta" Text="{Binding HistoryText}" />
+      </Grid>
     </Border>
-
-    <Border DockPanel.Dock="Left" Padding="4,6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Background="Transparent">
-        <ListBox.ItemTemplate>
-          <DataTemplate DataType="vm:VectorToolChoice">
-            <TextBlock Text="{Binding Glyph}" FontSize="17" ToolTip.Tip="{Binding Tooltip}" HorizontalAlignment="Center" />
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </Border>
-
-    <c:VectorCanvas x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Display.Viewport}" InputHandler="{Binding}" />
-  </DockPanel>
+  </Grid>
 </UserControl>

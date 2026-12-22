@@ -23,11 +23,11 @@ public sealed class Ruler : Control
         AvaloniaProperty.Register<Ruler, double>(nameof(Origin));
 
     private static readonly int[] Steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
-    private static readonly IBrush Background = new SolidColorBrush(Color.FromArgb(255, 0x2B, 0x2B, 0x2B));
-    private static readonly Pen Tick = new Pen(new SolidColorBrush(Color.FromArgb(255, 0x8A, 0x8A, 0x8A)), 1);
     private static readonly Typeface Font = new(FontFamily.Default);
 
     static Ruler() => AffectsRender<Ruler>(ViewportProperty, OrientationProperty, OriginProperty);
+
+    public Ruler() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
 
     public Viewport? Viewport
     {
@@ -68,7 +68,8 @@ public sealed class Ruler : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Background, new Rect(Bounds.Size));
+        context.FillRectangle(this.ThemeBrush("Lz.Panel"), new Rect(Bounds.Size));
+        var tick = new Pen(this.ThemeBrush("Lz.TextMuted"), 1);
         if (Viewport is not { } viewport)
         {
             return;
@@ -88,17 +89,17 @@ public sealed class Ruler : Control
             var size = isMajor ? Thickness : Thickness * 0.3;
             if (horizontal)
             {
-                context.DrawLine(Tick, new Point(position, Thickness - size), new Point(position, Thickness));
+                context.DrawLine(tick, new Point(position, Thickness - size), new Point(position, Thickness));
             }
             else
             {
-                context.DrawLine(Tick, new Point(Thickness - size, position), new Point(Thickness, position));
+                context.DrawLine(tick, new Point(Thickness - size, position), new Point(Thickness, position));
             }
 
             if (isMajor)
             {
                 var text = new FormattedText(((int)Math.Round(value)).ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture,
-                    FlowDirection.LeftToRight, Font, 10, Tick.Brush);
+                    FlowDirection.LeftToRight, Font, 10, tick.Brush);
                 if (horizontal)
                 {
                     context.DrawText(text, new Point(position + 3, 1));

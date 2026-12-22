@@ -11,6 +11,8 @@ namespace Lienzo.App.Controls;
 /// <summary>Illustration surface: pasteboard, artboard, optional grid, the scene pictures and tool overlays.</summary>
 public sealed class VectorCanvas : ZoomPanCanvas
 {
+    public VectorCanvas() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+
     public static readonly StyledProperty<VectorDisplay?> DisplayProperty =
         AvaloniaProperty.Register<VectorCanvas, VectorDisplay?>(nameof(Display));
 
@@ -47,6 +49,12 @@ public sealed class VectorCanvas : ZoomPanCanvas
 
     private void OnDisplayChanged(object? sender, EventArgs e) => InvalidateVisual();
 
+    private SKColor Workspace()
+    {
+        var color = (this.ThemeBrush("Lz.Workspace") as ISolidColorBrush)?.Color ?? Colors.Gray;
+        return new SKColor(color.R, color.G, color.B);
+    }
+
     protected override void Placed()
     {
         if (Display is not { } display || Viewport is not { } viewport || Bounds.Width < 2 || Bounds.Height < 2)
@@ -75,10 +83,10 @@ public sealed class VectorCanvas : ZoomPanCanvas
         var overlay = InputHandler?.CreateOverlay(viewport);
         var toScreen = SKMatrix.CreateScaleTranslation((float)viewport.Zoom, (float)viewport.Zoom, (float)viewport.OffsetX, (float)viewport.OffsetY);
         context.Custom(new DrawOperation(new Rect(Bounds.Size), toScreen, display.Document.Artboard, still, live,
-            display.ShowGrid ? display.GridSize : 0, overlay));
+            display.ShowGrid ? display.GridSize : 0, overlay, Workspace()));
     }
 
-    private sealed class DrawOperation(Rect bounds, SKMatrix toScreen, Artboard artboard, SKPicture still, SKPicture? live, double grid, ICanvasOverlay? overlay)
+    private sealed class DrawOperation(Rect bounds, SKMatrix toScreen, Artboard artboard, SKPicture still, SKPicture? live, double grid, ICanvasOverlay? overlay, SKColor workspace)
         : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
@@ -103,7 +111,7 @@ public sealed class VectorCanvas : ZoomPanCanvas
             var canvas = lease.SkCanvas;
             canvas.Save();
             canvas.ClipRect(SKRect.Create(0, 0, (float)bounds.Width, (float)bounds.Height));
-            canvas.Clear(new SKColor(0x3A, 0x3A, 0x3E));
+            canvas.Clear(workspace);
             var page = toScreen.MapRect(SKRect.Create((float)artboard.Width, (float)artboard.Height));
             using (var shadow = new SKPaint { Color = new SKColor(0, 0, 0, 90), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 4) })
             {

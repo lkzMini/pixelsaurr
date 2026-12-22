@@ -6,94 +6,30 @@
              xmlns:v="using:Lienzo.App.Views"
              xmlns:l="using:Lienzo.App.Services"
              x:Class="Lienzo.App.Views.RasterEditorView"
-             x:DataType="vm:RasterDocumentViewModel">
+             x:DataType="vm:RasterDocumentViewModel"
+             Background="{DynamicResource Lz.Panel}">
   <UserControl.Styles>
-    <Style Selector="Button.layerbtn">
-      <Setter Property="Padding" Value="8,3" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinWidth" Value="0" />
-    </Style>
-    <Style Selector="ListBox.tools ListBoxItem">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="38" />
-      <Setter Property="Height" Value="34" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
     <Style Selector="StackPanel.options > TextBlock">
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="FontSize" Value="12" />
     </Style>
     <Style Selector="StackPanel.options NumericUpDown">
-      <Setter Property="Width" Value="136" />
-    </Style>
-    <Style Selector="ToggleButton.layerflag:unchecked">
-      <Setter Property="Opacity" Value="0.35" />
-    </Style>
-    <Style Selector="ToggleButton.layerflag">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="24" />
-      <Setter Property="Height" Value="22" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Width" Value="128" />
     </Style>
   </UserControl.Styles>
 
-  <DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="10,3" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
-        <TextBlock Classes="muted" FontSize="12" Text="{Binding ZoomText}" />
-        <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Summary}" />
-        <TextBlock Grid.Column="2" Classes="muted" FontSize="12" Text="{Binding CursorText}" MinWidth="90" />
-        <TextBlock Grid.Column="3" Classes="muted" FontSize="12" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="4" Classes="muted" FontSize="12" Text="{Binding HistoryText}" />
-      </Grid>
-    </Border>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" MinWidth="240" />
+      <ColumnDefinition Width="4" />
+      <ColumnDefinition Width="272" MinWidth="232" MaxWidth="460" />
+    </Grid.ColumnDefinitions>
 
-    <Border DockPanel.Dock="Right" Width="270" Padding="10" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="0,0,0,6" Text="{l:Tr Doc_Layers}" />
-        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedLayer}">
-          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" />
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{l:Tr Layer_Opacity}" />
-            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" />
-            <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="12" MinWidth="36" Text="{Binding SelectedOpacity, StringFormat='{}{0:0} %'}" />
-          </Grid>
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{l:Tr Layer_Blend}" />
-            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BlendModes}" SelectedItem="{Binding SelectedBlend}"
-                      DisplayMemberBinding="{ReflectionBinding Label}" />
-          </Grid>
-        </StackPanel>
-        <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" ItemSpacing="4" LineSpacing="4">
-          <Button Classes="layerbtn" Content="+" ToolTip.Tip="{l:Tr Cmd_NewLayer}" Command="{Binding AddLayerCommand}" />
-          <Button Classes="layerbtn" Content="{l:Tr Layer_Duplicate}" ToolTip.Tip="{l:Tr Cmd_DuplicateLayer}" Command="{Binding DuplicateLayerCommand}" />
-          <Button Classes="layerbtn" Content="↑" ToolTip.Tip="{l:Tr Cmd_MoveLayerUp}" Command="{Binding MoveLayerUpCommand}" />
-          <Button Classes="layerbtn" Content="↓" ToolTip.Tip="{l:Tr Cmd_MoveLayerDown}" Command="{Binding MoveLayerDownCommand}" />
-          <Button Classes="layerbtn" Content="{l:Tr Layer_Merge}" ToolTip.Tip="{l:Tr Cmd_MergeDown}" Command="{Binding MergeDownCommand}" />
-          <Button Classes="layerbtn" Content="{l:Tr Layer_Flatten}" ToolTip.Tip="{l:Tr Cmd_Flatten}" Command="{Binding FlattenCommand}" />
-          <Button Classes="layerbtn" Content="✕" ToolTip.Tip="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}" />
-        </WrapPanel>
-        <ListBox x:Name="LayerList" ItemsSource="{Binding LayersTopFirst}" SelectedItem="{Binding SelectedLayer}">
-          <ListBox.ItemTemplate>
-            <DataTemplate DataType="doc:RasterLayer">
-              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
-                <ToggleButton Classes="layerflag" Content="👁" IsChecked="{Binding IsVisible, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Visible}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}" />
-                <ToggleButton Grid.Column="1" Classes="layerflag" Content="🔒" IsChecked="{Binding IsLocked, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Locked}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" />
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-              </Grid>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </DockPanel>
-    </Border>
-
-    <Border DockPanel.Dock="Top" Padding="10,4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <StackPanel Classes="options" Orientation="Horizontal" Spacing="10" Height="32">
+    <Border Grid.ColumnSpan="4" Classes="toolbar">
+      <StackPanel Classes="options" Orientation="Horizontal" Spacing="10">
+        <TextBlock Classes="title" MinWidth="150" Text="{Binding SelectedTool.Tooltip}" />
+        <Border Classes="vsep" />
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
           <TextBlock Text="{l:Tr Opt_Size}" />
           <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" />
@@ -125,29 +61,96 @@
       </StackPanel>
     </Border>
 
-    <Border DockPanel.Dock="Left" Padding="4,6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+    <Border Grid.Row="1" Classes="panel" Padding="6" Width="52">
       <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" HorizontalAlignment="Center">
-          <ColorPicker Color="{Binding Foreground}" ToolTip.Tip="{l:Tr Color_Foreground}" />
-          <ColorPicker Color="{Binding Background}" ToolTip.Tip="{l:Tr Color_Background}" />
-          <Button Classes="layerbtn" HorizontalAlignment="Center" Content="⇅" ToolTip.Tip="{l:Tr Cmd_SwapColors}" Command="{Binding SwapColorsCommand}" />
+          <ColorPicker Classes="swatch" Color="{Binding Foreground}" ToolTip.Tip="{l:Tr Color_Foreground}" />
+          <ColorPicker Classes="swatch" Color="{Binding Background}" ToolTip.Tip="{l:Tr Color_Background}" />
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_SwapColors}" Command="{Binding SwapColorsCommand}" HorizontalAlignment="Center"><c:Icon Kind="Swap" /></Button>
         </StackPanel>
-        <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Background="Transparent">
+        <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:ToolChoice">
-              <TextBlock Text="{Binding Glyph}" FontSize="17" ToolTip.Tip="{Binding Tooltip}" HorizontalAlignment="Center" />
+              <Panel Background="Transparent" Width="34" Height="34" ToolTip.Tip="{Binding Tooltip}">
+                <c:Icon Kind="{Binding Kind}" />
+              </Panel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
     </Border>
 
-    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Background="#FF3A3A3A">
-      <Border Grid.Row="0" Grid.Column="0" Width="20" Height="20" Background="#FF2B2B2B" IsVisible="{Binding ShowRulers}" />
+    <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Background="{DynamicResource Lz.Workspace}">
+      <Border Grid.Row="0" Grid.Column="0" Width="20" Height="20" Background="{DynamicResource Lz.Panel}" IsVisible="{Binding ShowRulers}" />
       <c:Ruler Grid.Row="0" Grid.Column="1" Height="20" Orientation="Horizontal" Viewport="{Binding Viewport}" IsVisible="{Binding ShowRulers}" />
       <c:Ruler Grid.Row="1" Grid.Column="0" Width="20" Orientation="Vertical" Viewport="{Binding Viewport}" IsVisible="{Binding ShowRulers}" />
       <c:RasterCanvas Grid.Row="1" Grid.Column="1" x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Viewport}" InputHandler="{Binding}" />
       <v:BusyOverlay Grid.RowSpan="2" Grid.ColumnSpan="2" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
     </Grid>
-  </DockPanel>
+
+    <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" />
+
+    <Border Grid.Row="1" Grid.Column="3" Classes="panel" Padding="12,8">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+          <TextBlock Classes="title" Text="{l:Tr Doc_Layers}" />
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_NewLayer}" Command="{Binding AddLayerCommand}" Grid.Column="1"><c:Icon Kind="Add" /></Button>
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedLayer}">
+          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" />
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="{l:Tr Layer_Opacity}" />
+            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" />
+            <TextBlock Grid.Column="2" Classes="label" MinWidth="36" Text="{Binding SelectedOpacity, StringFormat='{}{0:0} %'}" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="{l:Tr Layer_Blend}" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BlendModes}" SelectedItem="{Binding SelectedBlend}"
+                      DisplayMemberBinding="{ReflectionBinding Label}" />
+          </Grid>
+        </StackPanel>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" ItemSpacing="2" LineSpacing="2">
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_DuplicateLayer}" Command="{Binding DuplicateLayerCommand}"><c:Icon Kind="Duplicate" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MoveLayerUp}" Command="{Binding MoveLayerUpCommand}"><c:Icon Kind="Up" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MoveLayerDown}" Command="{Binding MoveLayerDownCommand}"><c:Icon Kind="Down" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MergeDown}" Command="{Binding MergeDownCommand}"><c:Icon Kind="MergeDown" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_Flatten}" Command="{Binding FlattenCommand}"><c:Icon Kind="Flatten" /></Button>
+          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}"><c:Icon Kind="Trash" /></Button>
+        </WrapPanel>
+        <ListBox x:Name="LayerList" ItemsSource="{Binding LayersTopFirst}" SelectedItem="{Binding SelectedLayer}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="doc:RasterLayer">
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
+                <ToggleButton Classes="flag" IsChecked="{Binding IsVisible, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Visible}"
+                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}">
+                  <Panel>
+                    <c:Icon Kind="Eye" Size="16" IsVisible="{Binding IsVisible}" />
+                    <c:Icon Kind="EyeOff" Size="16" Opacity="0.4" IsVisible="{Binding !IsVisible}" />
+                  </Panel>
+                </ToggleButton>
+                <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding IsLocked, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Locked}"
+                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}">
+                  <Panel>
+                    <c:Icon Kind="Lock" Size="15" IsVisible="{Binding IsLocked}" />
+                    <c:Icon Kind="Unlock" Size="15" Opacity="0.4" IsVisible="{Binding !IsLocked}" />
+                  </Panel>
+                </ToggleButton>
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="2" Grid.ColumnSpan="4" Classes="status">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
+        <TextBlock Classes="meta" Text="{Binding ZoomText}" />
+        <TextBlock Grid.Column="1" Classes="meta" Text="{Binding Summary}" />
+        <TextBlock Grid.Column="2" Classes="meta" Text="{Binding CursorText}" MinWidth="90" />
+        <TextBlock Grid.Column="3" Classes="meta" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="4" Classes="meta" Text="{Binding HistoryText}" />
+      </Grid>
+    </Border>
+  </Grid>
 </UserControl>

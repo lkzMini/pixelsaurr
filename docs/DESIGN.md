@@ -1,0 +1,65 @@
+# Visual design
+
+Rules for every screen. References: DaVinci Resolve, CapCut and Kdenlive — dense, quiet chrome around the work, one accent colour, icons for tools.
+
+## Where things go
+
+| Zone | Content | Surface |
+|---|---|---|
+| Top bar | Menu and document tabs | `Chrome` |
+| Options bar | Settings of the current tool, grouped, under the tabs | `Panel` |
+| Tool rail | One column of 34 px icon buttons at the left (image, illustration) | `Panel` |
+| Work area | Canvas or viewer. Never holds permanent controls | `Workspace` |
+| Properties | Right panel: inspector on top, layers/objects under it | `Panel` |
+| Media library | Left panel (video) | `Panel` |
+| Timeline | Full width at the bottom, with its own toolbar (video) | `Panel` |
+| Status bar | Zoom, size, cursor, messages, history | `Chrome` |
+
+Panels are separated by a 4 px splitter that can be dragged; splitters never take keyboard focus. Sizes are not saved between sessions. Every editor must stay usable at the smallest window (800 × 500): toolbars wrap, panels scroll.
+
+## Colour
+
+Brushes live in `src/Lienzo.App/Styles/Theme.axaml`, one set per theme. Views and custom controls use these keys and no literal colours (content colours, such as clips or the checkerboard, are the exception).
+
+| Key | Dark | Light | Use |
+|---|---|---|---|
+| `Lz.Chrome` | #18191C | #E3E4E9 | Window frame: menu, tabs, status |
+| `Lz.Panel` | #222327 | #F6F7F9 | Panels, toolbars, dialogs |
+| `Lz.Raised` | #2D2E34 | #FFFFFF | Cards, inputs, track headers |
+| `Lz.Hover` | #383A42 | #E8EAF0 | Hover |
+| `Lz.Workspace` | #111215 | #CDD0D7 | Around the canvas and the viewer |
+| `Lz.Border` | #34363D | #CDD0D7 | 1 px separators |
+| `Lz.Text` | #E6E7EB | #1C1D22 | Text and icons |
+| `Lz.TextMuted` | #9A9DA8 | #5B5F6B | Secondary text |
+| `Lz.Accent` | #3D8BFD | #1668DC | Primary action, selection, active tool |
+| `Lz.Danger` | #F0564A | #C93428 | Record, playhead |
+
+The Fluent palette is set to the same values (`App.axaml`), so stock controls match.
+
+## Type
+
+Inter. Sizes: 28 (product name), 15 (dialog and start headings), 13 (controls and text), 12 (panel titles, toolbar labels), 11 (metadata, status). Panel titles are SemiBold; section headings are SemiBold and muted. Timecodes and shortcuts are monospaced.
+
+## Space and shape
+
+Steps of 4: 4 inside a group, 8 between controls, 12 inside panels, 16–24 between blocks. Corner radius 4 for controls, 8 for cards. Controls use Fluent's compact density.
+
+## Icons
+
+Own line icons on a 24 × 24 grid, stroke 1.7, drawn by `Controls/Icon.cs` in the current text colour. No icon font, no emoji, no extra package. Every icon-only button has a tooltip with its name (and shortcut where it has one).
+
+## Grouping
+
+Controls sit in groups by function, divided by a 1 px separator: in the video toolbar, tracks · editing · zoom · recording; in the illustration bar, snapping · arrange · align · contextual.
+
+## States
+
+- **Hover:** `Lz.Hover` background.
+- **Active / checked:** accent background, white icon.
+- **Focus:** Fluent's keyboard focus ring is kept.
+- **Disabled:** 35 % opacity, no background change.
+- **Empty:** a muted icon or line of text that says what to do (start page without recent files, empty media library, inspector without a selected clip).
+
+## What this pass does not change
+
+Behaviour, commands and keyboard shortcuts.

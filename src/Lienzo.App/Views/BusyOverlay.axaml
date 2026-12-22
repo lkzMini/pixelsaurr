@@ -6,7 +6,7 @@
              x:DataType="v:BusyOverlay">
   <Border Background="#99000000">
     <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,18" CornerRadius="6" MinWidth="320"
-            Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
+            Background="{DynamicResource Lz.Raised}" BorderBrush="{DynamicResource Lz.Border}" BorderThickness="1">
       <StackPanel Spacing="12">
         <TextBlock Text="{Binding $parent[v:BusyOverlay].Text}" TextWrapping="Wrap" MaxWidth="420" />
         <ProgressBar IsIndeterminate="True" />
