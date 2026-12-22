@@ -547,9 +547,6 @@ Detail: {1}</value></data>
   <data name="Record_DefaultDevice" xml:space="preserve"><value>System default</value></data>
   <data name="Record_Countdown" xml:space="preserve"><value>Countdown</value></data>
   <data name="Record_MuteOthers" xml:space="preserve"><value>Mute other tracks</value></data>
-  <data name="Record_Latency" xml:space="preserve"><value>Latency (ms)</value></data>
-  <data name="Record_LatencyHint" xml:space="preserve"><value>Raise it if recordings sound late</value></data>
-  <data name="Record_Level" xml:space="preserve"><value>Input level</value></data>
   <data name="Record_CountingDown" xml:space="preserve"><value>Recording in {0}…</value></data>
   <data name="Record_Recording" xml:space="preserve"><value>Recording {0}</value></data>
   <data name="Record_FileStem" xml:space="preserve"><value>{0} - voice</value></data>
@@ -732,7 +729,6 @@ Detail: {1}</value></data>
   <data name="Tip_TimelineIn" xml:space="preserve"><value>See the timeline closer, for precise cuts (Ctrl + wheel).</value></data>
   <data name="Tip_TimelineFit" xml:space="preserve"><value>Show the whole video in the timeline.</value></data>
   <data name="Tip_Record" xml:space="preserve"><value>Record your voice from the red line while the video plays. No setup needed.</value></data>
-  <data name="Tip_Level" xml:space="preserve"><value>How loud the microphone hears you. It should move when you speak.</value></data>
   <data name="Tip_Device" xml:space="preserve"><value>Which microphone records.</value></data>
   <data name="Tip_Countdown" xml:space="preserve"><value>Seconds to get ready before recording starts.</value></data>
   <data name="Tip_MuteOthers" xml:space="preserve"><value>Silence the other rows while you record, so the microphone does not pick them up.</value></data>
@@ -888,4 +884,19 @@ Detail: {1}</value></data>
   <data name="Next_Cut" xml:space="preserve"><value>Space plays. To soften a cut, click the + on it.</value></data>
   <data name="Cmd_Transition" xml:space="preserve"><value>Transition</value></data>
   <data name="Cmd_RemoveTransition" xml:space="preserve"><value>Remove transition</value></data>
+  <data name="Level_Silent" xml:space="preserve"><value>No sound yet: speak</value></data>
+  <data name="Level_Low" xml:space="preserve"><value>Too quiet</value></data>
+  <data name="Level_Good" xml:space="preserve"><value>Good level</value></data>
+  <data name="Level_TooLoud" xml:space="preserve"><value>Too loud: turn it down</value></data>
+  <data name="Level_Distorted" xml:space="preserve"><value>Distorting: move away from the mic</value></data>
+  <data name="Live_GetReady" xml:space="preserve"><value>Get ready…</value></data>
+  <data name="Live_Recording" xml:space="preserve"><value>● Recording…</value></data>
+  <data name="Record_Microphone" xml:space="preserve"><value>Microphone</value></data>
+  <data name="Record_Level" xml:space="preserve"><value>Your voice</value></data>
+  <data name="Record_InputVolume" xml:space="preserve"><value>Microphone volume</value></data>
+  <data name="Tip_Microphone" xml:space="preserve"><value>Check your microphone before recording: shows how loud you sound. Press again to turn it off.</value></data>
+  <data name="Tip_Level" xml:space="preserve"><value>How loud the microphone hears you. Aim for the green part.</value></data>
+  <data name="Tip_InputVolume" xml:space="preserve"><value>Makes your recording louder or softer. Move it until your voice reaches the green part; you can move it while recording.</value></data>
+  <data name="Record_Latency" xml:space="preserve"><value>If your voice sounds late, move it earlier (thousandths of a second)</value></data>
+  <data name="Record_LatencyHint" xml:space="preserve"><value>Raise the number until it matches the picture.</value></data>
 </root>

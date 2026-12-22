@@ -228,42 +228,62 @@
           <Border Classes="vsep" />
           <!-- Voice-over recording -->
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <Button Classes="command" Command="{Binding ToggleRecordingCommand}" c:Hint.Tip="{l:Tr Tip_Record}">
+            <Button Classes="command record" Command="{Binding ToggleRecordingCommand}" c:Hint.Tip="{l:Tr Tip_Record}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Panel>
                   <c:Icon Kind="Record" Size="16" Foreground="{DynamicResource Lz.Danger}" IsVisible="{Binding !IsRecordingBusy}" />
                   <c:Icon Kind="Stop" Size="16" Foreground="{DynamicResource Lz.Danger}" IsVisible="{Binding IsRecordingBusy}" />
                 </Panel>
-                <TextBlock Text="{Binding RecordButtonText}" />
+                <TextBlock Text="{Binding RecordButtonText}" FontWeight="SemiBold" />
               </StackPanel>
             </Button>
-            <ProgressBar Minimum="0" Maximum="1" Value="{Binding InputLevel}" Width="64" MinWidth="64" Height="8" Margin="4,0" VerticalAlignment="Center"
-                         IsVisible="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Level}" />
-            <Button Classes="command" c:Hint.Tip="{l:Tr Tip_RecordOptions}">
+            <ToggleButton Classes="command" IsChecked="{Binding IsMicrophoneOn}" c:Hint.Tip="{l:Tr Tip_Microphone}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="Microphone" Size="16" />
-                <TextBlock Text="{l:Tr Record_Options}" />
-                <c:Icon Kind="ChevronDown" Size="12" />
+                <TextBlock Text="{l:Tr Record_Microphone}" />
               </StackPanel>
-              <Button.Flyout>
-                <Flyout Placement="TopEdgeAlignedLeft">
-                  <StackPanel Width="280" Spacing="6">
-                    <TextBlock Classes="title" Text="{l:Tr Record_Options}" />
-                    <TextBlock Classes="label" Text="{l:Tr Record_Device}" />
-                    <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
-                      HorizontalAlignment="Stretch" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Device}" c:Hint.Why="{l:Tr Why_Recording}" />
-                    <TextBlock Classes="label" Margin="0,4,0,0" Text="{l:Tr Record_Countdown}" />
-                    <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Countdown}" c:Hint.Why="{l:Tr Why_Recording}" />
-                    <CheckBox Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_MuteOthers}" c:Hint.Why="{l:Tr Why_Recording}" />
-                    <TextBlock Classes="label" Text="{l:Tr Record_Latency}" />
-                    <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="130" HorizontalAlignment="Left" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Latency}" c:Hint.Why="{l:Tr Why_Recording}" />
-                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Record_LatencyHint}" />
-                  </StackPanel>
-                </Flyout>
-              </Button.Flyout>
-            </Button>
-            <TextBlock VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
+            </ToggleButton>
           </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- Recording bar: only while the microphone is open -->
+      <Border DockPanel.Dock="Top" Classes="panel" Padding="8,6" IsVisible="{Binding IsMicrophoneOn}">
+        <WrapPanel ItemSpacing="14" LineSpacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
+            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Record_Level}" />
+            <c:LevelMeter Width="200" Height="14" VerticalAlignment="Center" Level="{Binding InputLevel}" c:Hint.Tip="{l:Tr Tip_Level}" />
+            <TextBlock MinWidth="120" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding LevelText}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
+            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Record_InputVolume}" />
+            <Slider Classes="compact" Width="130" Maximum="300" VerticalAlignment="Center" Value="{Binding InputVolumePercent}" c:Hint.Tip="{l:Tr Tip_InputVolume}" />
+            <TextBlock MinWidth="40" VerticalAlignment="Center" Text="{Binding InputVolumeText}" />
+          </StackPanel>
+          <Button Classes="command" c:Hint.Tip="{l:Tr Tip_RecordOptions}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="Settings" Size="16" />
+              <TextBlock Text="{l:Tr Record_Options}" />
+              <c:Icon Kind="ChevronDown" Size="12" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Width="280" Spacing="6">
+                  <TextBlock Classes="title" Text="{l:Tr Record_Options}" />
+                  <TextBlock Classes="label" Text="{l:Tr Record_Device}" />
+                  <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
+                    HorizontalAlignment="Stretch" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Device}" c:Hint.Why="{l:Tr Why_Recording}" />
+                  <TextBlock Classes="label" Margin="0,4,0,0" Text="{l:Tr Record_Countdown}" />
+                  <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Countdown}" c:Hint.Why="{l:Tr Why_Recording}" />
+                  <CheckBox Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_MuteOthers}" c:Hint.Why="{l:Tr Why_Recording}" />
+                  <TextBlock Classes="label" Text="{l:Tr Record_Latency}" />
+                  <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="130" HorizontalAlignment="Left" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Latency}" c:Hint.Why="{l:Tr Why_Recording}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Record_LatencyHint}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Height="30" LineHeight="30" MaxWidth="260" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
         </WrapPanel>
       </Border>
 

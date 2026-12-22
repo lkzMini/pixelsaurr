@@ -39,6 +39,12 @@ public sealed class VoiceRecorder : IDisposable
     private const int AnchorTimeoutFrames = 2 * SampleRate;
     private const int PollIntervalMilliseconds = 10;
     private const int MaxFileNumber = 9999;
+    private const int FullScale = 32700;
+
+    /// <summary>Waveform buckets per second of what is being written, for drawing it while it grows.</summary>
+    public const int PeaksPerSecond = 50;
+
+    private const int PeakFrames = SampleRate / PeaksPerSecond;
 
     private readonly IAudioInput _input;
     private readonly Func<string, Stream> _createFile;
@@ -56,6 +62,12 @@ public sealed class VoiceRecorder : IDisposable
     private long _skip;
     private long _compensation;
     private int _peak;
+    private int _inputClipped;
+    private int _gainPercent = 100;
+    private readonly List<(float Min, float Max)> _peaks = [];
+    private int _bucketFrames;
+    private int _bucketMin;
+    private int _bucketMax;
     private IPlaybackClock? _clock;
     private MediaTime _from;
     private WavWriter? _writer;
@@ -130,8 +142,31 @@ public sealed class VoiceRecorder : IDisposable
         }
     }
 
-    /// <summary>Loudest sample (0–1) captured since the last call, for a level meter.</summary>
+    /// <summary>Loudest sample (0–1) captured since the last call, after the gain, for a level meter.</summary>
     public float TakePeak() => Math.Min(1f, Interlocked.Exchange(ref _peak, 0) / 32767f);
+
+    /// <summary>Whether the microphone itself delivered samples at full scale since the last call: no gain can repair that.</summary>
+    public bool TakeInputClipped() => Interlocked.Exchange(ref _inputClipped, 0) != 0;
+
+    /// <summary>Volume applied to what the microphone delivers, from now on; 1 leaves it as it comes.</summary>
+    public double Gain
+    {
+        get => Volatile.Read(ref _gainPercent) / 100.0;
+        set => Volatile.Write(ref _gainPercent, (int)Math.Round(Math.Clamp(value, 0, 4) * 100));
+    }
+
+    /// <summary>Appends to <paramref name="peaks"/> the waveform buckets written since it was last filled.</summary>
+    public void CopyPeaks(List<(float Min, float Max)> peaks)
+    {
+        ArgumentNullException.ThrowIfNull(peaks);
+        lock (_gate)
+        {
+            for (var i = peaks.Count; i < _peaks.Count; i++)
+            {
+                peaks.Add(_peaks[i]);
+            }
+        }
+    }
 
     /// <summary>
     /// Creates "<paramref name="stem"/> 001.wav" (or the next free number) in <paramref name="folder"/> and records
@@ -194,7 +229,10 @@ public sealed class VoiceRecorder : IDisposable
             var frames = rate.TimeToFrame(length);
             if (!failed && writer.Frames > 0 && rate.FrameToTime(frames) < length)
             {
-                if (TryPad(writer, rate.FrameToTime(frames + 1).ToRational(1, SampleRate)))
+                _writer = writer;
+                var padded = TryPad(rate.FrameToTime(frames + 1).ToRational(1, SampleRate));
+                _writer = null;
+                if (padded)
                 {
                     frames++;
                 }
@@ -249,6 +287,7 @@ public sealed class VoiceRecorder : IDisposable
                 int read;
                 while ((read = _input.Read(_chunk)) > 0)
                 {
+                    ApplyGain(_chunk.AsSpan(0, read));
                     Process(_chunk.AsSpan(0, read));
                 }
 
@@ -300,6 +339,38 @@ public sealed class VoiceRecorder : IDisposable
         return error;
     }
 
+    private void ApplyGain(Span<short> samples)
+    {
+        var percent = Volatile.Read(ref _gainPercent);
+        for (var i = 0; i < samples.Length; i++)
+        {
+            if (Math.Abs((int)samples[i]) >= FullScale)
+            {
+                Interlocked.Exchange(ref _inputClipped, 1);
+            }
+
+            if (percent != 100)
+            {
+                samples[i] = (short)Math.Clamp(samples[i] * percent / 100, short.MinValue, short.MaxValue);
+            }
+        }
+    }
+
+    private void Store(ReadOnlySpan<short> samples)
+    {
+        _writer!.Write(samples);
+        foreach (var sample in samples)
+        {
+            _bucketMin = Math.Min(_bucketMin, sample);
+            _bucketMax = Math.Max(_bucketMax, sample);
+            if (++_bucketFrames == PeakFrames)
+            {
+                _peaks.Add((_bucketMin / 32768f, _bucketMax / 32768f));
+                (_bucketFrames, _bucketMin, _bucketMax) = (0, 0, 0);
+            }
+        }
+    }
+
     private void Process(ReadOnlySpan<short> samples)
     {
         var peak = 0;
@@ -325,7 +396,7 @@ public sealed class VoiceRecorder : IDisposable
 
         var skipped = (int)Math.Min(_skip, samples.Length);
         _skip -= skipped;
-        _writer!.Write(samples[skipped..]);
+        Store(samples[skipped..]);
     }
 
     private void TryAnchor()
@@ -360,7 +431,7 @@ public sealed class VoiceRecorder : IDisposable
 
         if (first < oldest)
         {
-            WriteSilence(_writer!, oldest - first);
+            WriteSilence(oldest - first);
             first = oldest;
         }
 
@@ -368,27 +439,27 @@ public sealed class VoiceRecorder : IDisposable
         {
             var index = (int)(first % PreRollFrames);
             var count = (int)Math.Min(_captured - first, PreRollFrames - index);
-            _writer!.Write(_preRoll.AsSpan(index, count));
+            Store(_preRoll.AsSpan(index, count));
             first += count;
         }
     }
 
-    private static void WriteSilence(WavWriter writer, long frames)
+    private void WriteSilence(long frames)
     {
         var silence = new short[ChunkFrames];
         while (frames > 0)
         {
             var count = (int)Math.Min(frames, silence.Length);
-            writer.Write(silence.AsSpan(0, count));
+            Store(silence.AsSpan(0, count));
             frames -= count;
         }
     }
 
-    private bool TryPad(WavWriter writer, long totalFrames)
+    private bool TryPad(long totalFrames)
     {
         try
         {
-            WriteSilence(writer, totalFrames - writer.Frames);
+            WriteSilence(totalFrames - _writer!.Frames);
             return true;
         }
         catch (RecordingException ex)

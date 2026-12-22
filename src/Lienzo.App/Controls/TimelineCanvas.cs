@@ -10,6 +10,7 @@ using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
 using Lienzo.Media.Audio;
 using Lienzo.Media.Library;
+using Lienzo.Media.Recording;
 
 namespace Lienzo.App.Controls;
 
@@ -36,6 +37,10 @@ public sealed class TimelineCanvas : Control
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
     private static readonly IPen WaveformPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 210, 255, 225)), 1);
     private static readonly IPen WaveformCenterPen = new Pen(new SolidColorBrush(Color.FromArgb(70, 220, 255, 230)), 1);
+    private static readonly IBrush LiveFill = new SolidColorBrush(Color.FromRgb(160, 48, 48));
+    private static readonly IBrush LiveWaiting = new SolidColorBrush(Color.FromArgb(150, 160, 48, 48));
+    private static readonly IPen LiveBorder = new Pen(new SolidColorBrush(Color.FromRgb(255, 120, 110)), 2);
+    private static readonly IPen LiveWave = new Pen(new SolidColorBrush(Color.FromRgb(255, 225, 220)), 1);
     private static readonly Typeface Face = new(FontFamily.Default);
 
     // Theme brushes, looked up on every render.
@@ -197,6 +202,12 @@ public sealed class TimelineCanvas : Control
             playing.Viewport.Reveal(playing.Playhead, TrackAreaWidth);
         }
 
+        if (e.PropertyName == nameof(VideoDocumentViewModel.LiveTake) && ViewModel is { } recording)
+        {
+            FollowLiveTake(recording);
+            InvalidateVisual();
+        }
+
         if (e.PropertyName is nameof(VideoDocumentViewModel.Playhead) or nameof(VideoDocumentViewModel.Tracks))
         {
             InvalidateVisual();
@@ -247,6 +258,10 @@ public sealed class TimelineCanvas : Control
                     }
 
                     DrawTransitions(context, viewModel, row);
+                    if (viewModel.LiveTake is { } take && take.Track == row.Track)
+                    {
+                        DrawLiveTake(context, viewModel, row, take);
+                    }
                 }
             }
 
@@ -502,6 +517,61 @@ public sealed class TimelineCanvas : Control
     {
         _dropSpot = null;
         InvalidateVisual();
+    }
+
+    /// <summary>The take being recorded: red, growing to the right, with the sound captured so far.</summary>
+    private void DrawLiveTake(DrawingContext context, VideoDocumentViewModel viewModel, Row row, LiveTake take)
+    {
+        var x0 = HeaderWidth + viewModel.Viewport.ToX(take.Start);
+        var x1 = HeaderWidth + viewModel.Viewport.ToX(take.Start + take.Duration);
+        var rect = new Rect(x0, row.Top + 1, Math.Max(take.IsRecording ? 2 : 140, x1 - x0), row.Height - 2);
+        context.DrawRectangle(take.IsRecording ? LiveFill : LiveWaiting, LiveBorder, rect, 3, 3);
+        var top = rect.Y + WaveformTop;
+        var mid = (top + rect.Bottom - 2) / 2;
+        var half = (rect.Bottom - 2 - top) / 2;
+        var right = Math.Min(x1, HeaderWidth + TrackAreaWidth);
+        for (var x = Math.Floor(Math.Max(x0, HeaderWidth)); x < right; x += 1)
+        {
+            // Each pixel shows the loudest of the buckets it covers.
+            var first = (int)(viewModel.Viewport.SpanOf(x - x0).TotalSeconds * VoiceRecorder.PeaksPerSecond);
+            var last = (int)(viewModel.Viewport.SpanOf(x + 1 - x0).TotalSeconds * VoiceRecorder.PeaksPerSecond);
+            var (low, high) = (0f, 0f);
+            for (var i = Math.Max(0, first); i <= last && i < take.Peaks.Count; i++)
+            {
+                low = Math.Min(low, take.Peaks[i].Min);
+                high = Math.Max(high, take.Peaks[i].Max);
+            }
+
+            context.DrawLine(LiveWave, new Point(x + 0.5, mid - high * half), new Point(x + 0.5, mid - low * half + 1));
+        }
+
+        using (context.PushClip(rect.Deflate(1)))
+        {
+            DrawText(context, take.Label, new Point(Math.Max(rect.X, HeaderWidth) + 5, rect.Y + 2), 12, Brushes.White, Math.Max(20, rect.Width - 8));
+        }
+    }
+
+    /// <summary>Brings the row and the growing end of the take into view.</summary>
+    private void FollowLiveTake(VideoDocumentViewModel viewModel)
+    {
+        if (viewModel.LiveTake is not { } take)
+        {
+            return;
+        }
+
+        viewModel.Viewport.Reveal(take.Start + take.Duration, TrackAreaWidth);
+        if (Rows().Where(r => r.Track == take.Track).Select(r => (Row?)r).FirstOrDefault() is { } row)
+        {
+            var below = row.Top + row.Height - Bounds.Height;
+            if (below > 0)
+            {
+                viewModel.TimelineScroll += below;
+            }
+            else if (row.Top < RulerHeight)
+            {
+                viewModel.TimelineScroll -= RulerHeight - row.Top;
+            }
+        }
     }
 
     private void DrawThumbnails(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, Filmstrip strip)

@@ -17,6 +17,19 @@ public enum RecordingState
     Recording,
 }
 
+/// <summary>What the meter says about the microphone over the last moment.</summary>
+public enum MicrophoneLevel
+{
+    Silent,
+    Low,
+    Good,
+    TooLoud,
+}
+
+/// <summary>The clip the timeline draws while a take is being made: <see cref="Peaks"/> grows as it is recorded.</summary>
+public sealed record LiveTake(
+    Track Track, MediaTime Start, MediaTime Duration, bool IsRecording, string Label, IReadOnlyList<(float Min, float Max)> Peaks);
+
 /// <summary>
 /// Voice-over recording (docs/DECISIONS.md D-031). Recording arms the voice track by itself, plays the timeline from the
 /// playhead and adds the take as one undoable clip when it stops. Arming by hand opens the microphone to check its level.
@@ -25,6 +38,10 @@ public sealed partial class VideoDocumentViewModel
 {
     private const double MeterFloorDecibels = -60;
     private const double MeterFall = 0.85;
+    private const int MeterHoldTicks = 45;
+    private const double SilentBelowDecibels = -50;
+    private const double LowBelowDecibels = -30;
+    private const double LoudAboveDecibels = -1;
 
     private static readonly int[] Countdowns = [0, 3, 5];
 
@@ -34,6 +51,12 @@ public sealed partial class VideoDocumentViewModel
     private int _microphoneVersion;
     private CancellationTokenSource? _countdown;
     private MediaTime _recordStart;
+    private bool _checkingMicrophone;
+    private double _heldPeak;
+    private int _heldTicks;
+    private bool _inputClipped;
+    private List<(float Min, float Max)> _livePeaks = [];
+    private string _countdownLabel = string.Empty;
 
     public Track? ArmedTrack { get; private set; }
 
@@ -50,7 +73,7 @@ public sealed partial class VideoDocumentViewModel
     public partial Choice<string?>? SelectedInputDevice { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRecordingBusy), nameof(RecordButtonText))]
+    [NotifyPropertyChangedFor(nameof(IsRecordingBusy), nameof(RecordButtonText), nameof(IsMicrophoneOn))]
     public partial RecordingState RecordingState { get; set; }
 
     [ObservableProperty]
@@ -59,6 +82,79 @@ public sealed partial class VideoDocumentViewModel
     /// <summary>Level of the microphone on a decibel scale, 0 to 1.</summary>
     [ObservableProperty]
     public partial double InputLevel { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LevelText))]
+    public partial MicrophoneLevel Level { get; set; }
+
+    public string LevelText => Level switch
+    {
+        MicrophoneLevel.Silent => Loc["Level_Silent"],
+        MicrophoneLevel.Low => Loc["Level_Low"],
+        MicrophoneLevel.Good => Loc["Level_Good"],
+        _ => Loc[_inputClipped ? "Level_Distorted" : "Level_TooLoud"],
+    };
+
+    /// <summary>The clip being recorded, or about to be; null otherwise.</summary>
+    [ObservableProperty]
+    public partial LiveTake? LiveTake { get; set; }
+
+    /// <summary>The microphone is open (to check it, or because a row is set to record), so the recording bar shows.</summary>
+    public bool IsMicrophoneOn
+    {
+        get => IsArmed || _checkingMicrophone || IsRecordingBusy;
+        set
+        {
+            if (value == IsMicrophoneOn || IsRecordingBusy)
+            {
+                OnPropertyChanged();
+                return;
+            }
+
+            _checkingMicrophone = value;
+            if (value)
+            {
+                _microphone = OpenMicrophoneAsync();
+            }
+            else
+            {
+                if (IsArmed)
+                {
+                    Disarm();
+                }
+
+                ReleaseMicrophone();
+                RecordStatus = string.Empty;
+            }
+
+            OnPropertyChanged();
+        }
+    }
+
+    public double InputVolumePercent
+    {
+        get => _services.Settings.RecordInputGainPercent;
+        set
+        {
+            var percent = (int)Math.Clamp(Math.Round(value), 0, 300);
+            if (percent == _services.Settings.RecordInputGainPercent)
+            {
+                return;
+            }
+
+            _services.Settings.RecordInputGainPercent = percent;
+            _services.SaveSettings();
+            if (_recorder is { } recorder)
+            {
+                recorder.Gain = percent / 100.0;
+            }
+
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(InputVolumeText));
+        }
+    }
+
+    public string InputVolumeText => $"{InputVolumePercent:0} %";
 
     /// <summary>Counting down or recording: the transport only stops.</summary>
     public bool IsRecordingBusy => RecordingState != RecordingState.Idle;
@@ -127,6 +223,15 @@ public sealed partial class VideoDocumentViewModel
         }
     }
 
+    /// <summary>Shows the take where it will land, from the moment Record is pressed.</summary>
+    private void ShowLiveTake(string label, bool recording, MediaTime duration)
+    {
+        if (ArmedTrack is { } track)
+        {
+            LiveTake = new LiveTake(track, _recordStart, duration, recording, label, _livePeaks);
+        }
+    }
+
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ToggleRecording()
     {
@@ -146,6 +251,10 @@ public sealed partial class VideoDocumentViewModel
         RecordingState = RecordingState.Countdown;
         RecordStatus = string.Empty;
         PausePlayback();
+        _recordStart = Playhead;
+        _livePeaks = [];
+        _countdownLabel = Loc["Live_GetReady"];
+        ShowLiveTake(_countdownLabel, recording: false, MediaTime.Zero);
         try
         {
             await _microphone;
@@ -160,6 +269,7 @@ public sealed partial class VideoDocumentViewModel
             for (var left = _services.Settings.RecordCountdownSeconds; left > 0; left--)
             {
                 RecordStatus = Loc.Format("Record_CountingDown", left);
+                ShowLiveTake(RecordStatus, recording: false, MediaTime.Zero);
                 await Task.Delay(1000, countdown.Token);
             }
 
@@ -261,6 +371,7 @@ public sealed partial class VideoDocumentViewModel
             _countdown = null;
             RecordingState = RecordingState.Idle;
             RecordStatus = status;
+            LiveTake = null;
         }
     }
 
@@ -332,6 +443,7 @@ public sealed partial class VideoDocumentViewModel
 
         var result = recorder.Stop(Rate);
         ReleaseMicrophone();
+        LiveTake = null;
         RecordingState = RecordingState.Idle;
         PausePlayback();
         UpdateAudioTimeline();
@@ -342,7 +454,7 @@ public sealed partial class VideoDocumentViewModel
             ShowRecordingError(result.Error);
             Disarm();
         }
-        else if (IsArmed)
+        else if (IsArmed || _checkingMicrophone)
         {
             _microphone = OpenMicrophoneAsync();
         }
@@ -382,9 +494,7 @@ public sealed partial class VideoDocumentViewModel
             return;
         }
 
-        var peak = recorder.TakePeak();
-        var level = peak <= 0 ? 0 : Math.Clamp(1 - 20 * Math.Log10(peak) / MeterFloorDecibels, 0, 1);
-        InputLevel = Math.Max(level, InputLevel * MeterFall);
+        UpdateMeter(recorder);
         if (RecordingState != RecordingState.Recording)
         {
             return;
@@ -392,10 +502,32 @@ public sealed partial class VideoDocumentViewModel
 
         var recorded = recorder.Recorded;
         RecordStatus = Loc.Format("Record_Recording", Rate.Timecode(recorded));
+        recorder.CopyPeaks(_livePeaks);
+        ShowLiveTake(Loc["Live_Recording"], recording: true, recorded);
         if (!_player.IsPlaying)
         {
             Playhead = Rate.FloorToFrame(_recordStart + recorded);
         }
+    }
+
+    private void UpdateMeter(VoiceRecorder recorder)
+    {
+        var peak = recorder.TakePeak();
+        var level = peak <= 0 ? 0 : Math.Clamp(1 - 20 * Math.Log10(peak) / MeterFloorDecibels, 0, 1);
+        InputLevel = Math.Max(level, InputLevel * MeterFall);
+
+        // The words between pauses count, not each instant: keep the loudest of the last second and a half.
+        var clipped = recorder.TakeInputClipped();
+        if (peak >= _heldPeak || clipped || --_heldTicks <= 0)
+        {
+            (_heldPeak, _heldTicks, _inputClipped) = (peak, MeterHoldTicks, clipped);
+        }
+
+        var decibels = 20 * Math.Log10(Math.Max(_heldPeak, 1e-6));
+        Level = _inputClipped || decibels >= LoudAboveDecibels ? MicrophoneLevel.TooLoud
+            : decibels < SilentBelowDecibels ? MicrophoneLevel.Silent
+            : decibels < LowBelowDecibels ? MicrophoneLevel.Low
+            : MicrophoneLevel.Good;
     }
 
     private void DisarmRemovedTrack()
@@ -450,7 +582,7 @@ public sealed partial class VideoDocumentViewModel
 
         _services.Settings.AudioInputDevice = newValue.Value;
         _services.SaveSettings();
-        if (IsArmed && !IsRecordingBusy)
+        if (IsMicrophoneOn && !IsRecordingBusy)
         {
             ReleaseMicrophone();
             _microphone = OpenMicrophoneAsync();
@@ -463,6 +595,8 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(CountdownIndex));
         OnPropertyChanged(nameof(MuteOtherTracks));
         OnPropertyChanged(nameof(LatencyMilliseconds));
+        OnPropertyChanged(nameof(InputVolumePercent));
+        OnPropertyChanged(nameof(InputVolumeText));
     }
 
     private async Task OpenMicrophoneAsync()
@@ -480,6 +614,7 @@ public sealed partial class VideoDocumentViewModel
             if (version == _microphoneVersion && !_closed)
             {
                 StopRecording();
+                _checkingMicrophone = false;
                 Disarm();
                 ShowRecordingError(ex.Error);
             }
@@ -494,6 +629,7 @@ public sealed partial class VideoDocumentViewModel
         }
 
         recorder.Failed += (_, error) => PostToUi(() => OnRecorderFailed(recorder, error));
+        recorder.Gain = _services.Settings.RecordInputGainPercent / 100.0;
         _recorder = recorder;
         if (recorder.Error != RecordingError.None)
         {
@@ -515,6 +651,7 @@ public sealed partial class VideoDocumentViewModel
         }
 
         StopRecording();
+        _checkingMicrophone = false;
         Disarm();
         ShowRecordingError(error);
     }
@@ -525,6 +662,8 @@ public sealed partial class VideoDocumentViewModel
         _recorder?.Dispose();
         _recorder = null;
         InputLevel = 0;
+        Level = MicrophoneLevel.Silent;
+        _heldPeak = 0;
     }
 
     private void Disarm()
@@ -538,6 +677,7 @@ public sealed partial class VideoDocumentViewModel
     {
         OnPropertyChanged(nameof(ArmedTrack));
         OnPropertyChanged(nameof(IsArmed));
+        OnPropertyChanged(nameof(IsMicrophoneOn));
         foreach (var header in TrackHeaders)
         {
             header.RefreshArmed();
