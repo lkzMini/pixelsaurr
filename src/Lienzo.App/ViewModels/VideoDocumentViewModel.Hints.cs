@@ -15,6 +15,7 @@ public sealed partial class VideoDocumentViewModel
         _ when IsTimelineEmpty => "Next_AddClip",
         _ when ShowsTransitionProperties => "Next_Transition",
         _ when HasSelection => "Next_Clip",
+        _ when ShowsEnhancement => IsImproved ? "Next_Compare" : "Next_Improve",
         _ when HasCut => "Next_Cut",
         _ => "Next_Play",
     }];
@@ -26,7 +27,8 @@ public sealed partial class VideoDocumentViewModel
         _document.TimelineChanged += (_, _) => RaiseHints();
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(HasSelection) or nameof(ShowsTransitionProperties) or nameof(HasMedia) or nameof(RecordingState))
+            if (e.PropertyName is nameof(HasSelection) or nameof(ShowsTransitionProperties) or nameof(HasMedia) or nameof(RecordingState)
+                or nameof(ShowsEnhancement) or nameof(IsImproved))
             {
                 RaiseHints();
             }

@@ -947,4 +947,8 @@ Detail: {1}</value></data>
   <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Add voice row</value></data>
   <data name="Record_MuteOthers" xml:space="preserve"><value>Silence the other rows</value></data>
   <data name="Tip_Mute" xml:space="preserve"><value>Silence: this row is not heard.</value></data>
+  <data name="Guide_VoiceTitle" xml:space="preserve"><value>Your voice</value></data>
+  <data name="Guide_VoiceText" xml:space="preserve"><value>In a video, “Record” captures your voice while it plays: watch the meter stay green. “Improve voice” then makes it sound better.</value></data>
+  <data name="Next_Improve" xml:space="preserve"><value>Press “Improve voice” on the right: your recording is not changed, and you can take it off whenever you want.</value></data>
+  <data name="Next_Compare" xml:space="preserve"><value>Press Space to listen. “Hear it without changes” lets you compare.</value></data>
 </root>

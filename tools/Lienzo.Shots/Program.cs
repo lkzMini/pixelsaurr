@@ -166,6 +166,9 @@ void Capture(AppTheme theme, string language, string folder)
     void Open(string path) => Wait(main.OpenPathAsync(path));
 
     Shot("start-guide");
+    main.Guide.NextCommand.Execute(null);
+    main.Guide.NextCommand.Execute(null);
+    Shot("start-guide-voice");
     main.Guide.CloseCommand.Execute(null);
     Shot("start-empty");
     Menu("file-nothing-open", "Menu_File");

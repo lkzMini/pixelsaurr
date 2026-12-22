@@ -947,4 +947,8 @@ Detalle: {1}</value></data>
   <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Agregar fila de voz</value></data>
   <data name="Record_MuteOthers" xml:space="preserve"><value>Silenciar las demás filas</value></data>
   <data name="Tip_Mute" xml:space="preserve"><value>Silenciar: esta fila no se oye.</value></data>
+  <data name="Guide_VoiceTitle" xml:space="preserve"><value>Tu voz</value></data>
+  <data name="Guide_VoiceText" xml:space="preserve"><value>En un video, «Grabar» toma tu voz mientras se reproduce: fijate que el medidor quede en verde. Después, «Mejorar voz» hace que suene mejor.</value></data>
+  <data name="Next_Improve" xml:space="preserve"><value>Apretá «Mejorar voz» a la derecha: tu grabación no se modifica y podés sacarlo cuando quieras.</value></data>
+  <data name="Next_Compare" xml:space="preserve"><value>Apretá Espacio para escuchar. Con «Escuchar sin cambios» podés comparar.</value></data>
 </root>

@@ -7,7 +7,7 @@ namespace Lienzo.App.ViewModels;
 /// <summary>The short guide shown the first time, in a corner of the window: it never blocks the work.</summary>
 public sealed partial class GuideViewModel : ObservableObject
 {
-    private static readonly string[] Steps = ["Welcome", "Start", "Help", "Undo", "Again"];
+    private static readonly string[] Steps = ["Welcome", "Start", "Voice", "Help", "Undo", "Again"];
 
     private readonly AppServices _services;
 
