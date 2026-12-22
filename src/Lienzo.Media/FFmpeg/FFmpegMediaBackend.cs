@@ -96,14 +96,69 @@ internal sealed unsafe class FormatInput : IDisposable
         var frameRate = rate.num > 0 && rate.den > 0 ? new FrameRate(rate.num, rate.den) : FrameRate.Fps30;
         var variable = stream->r_frame_rate.den > 0 && average.den > 0
             && Math.Abs(ffmpeg.av_q2d(stream->r_frame_rate) - ffmpeg.av_q2d(average)) > 0.01 * ffmpeg.av_q2d(average);
+        var (width, height) = DisplaySize(stream);
         return new VideoStreamInfo(
             index,
             ffmpeg.avcodec_get_name(parameters->codec_id),
-            parameters->width,
-            parameters->height,
+            width,
+            height,
             frameRate,
             StreamDuration(stream),
             variable);
+    }
+
+    /// <summary>Quarter turns clockwise needed to show the picture upright; phones record sideways and say so.</summary>
+    public static int QuarterTurns(AVStream* stream)
+    {
+        var parameters = stream->codecpar;
+        var data = ffmpeg.av_packet_side_data_get(
+            parameters->coded_side_data, parameters->nb_coded_side_data, AVPacketSideDataType.AV_PKT_DATA_DISPLAYMATRIX);
+        if (data is null || data->size < (ulong)sizeof(int_array9))
+        {
+            return 0;
+        }
+
+        // The angle is counterclockwise, and not a number when the matrix is broken.
+        var angle = ffmpeg.av_display_rotation_get(in *(int_array9*)data->data);
+        return double.IsFinite(angle) ? (((int)Math.Round(-angle / 90) % 4) + 4) % 4 : 0;
+    }
+
+    /// <summary>The size the picture is shown at: with square pixels and upright.</summary>
+    private (int Width, int Height) DisplaySize(AVStream* stream)
+    {
+        var (width, height) = (stream->codecpar->width, stream->codecpar->height);
+        var aspect = ffmpeg.av_guess_sample_aspect_ratio(_context, stream, null);
+        if (aspect.num > 0 && aspect.den > 0 && aspect.num != aspect.den)
+        {
+            width = Math.Max(1, (int)Math.Round(width * ffmpeg.av_q2d(aspect)));
+        }
+
+        return QuarterTurns(stream) % 2 == 0 ? (width, height) : (height, width);
+    }
+
+    /// <summary>
+    /// Where the time of an audio stream starts: with the first picture when the file has video, so that a sound stored
+    /// to start before or after it stays in sync, and with its own first sample otherwise.
+    /// </summary>
+    public long AudioOrigin(int index)
+    {
+        var stream = _context->streams[index];
+        var own = stream->start_time != ffmpeg.AV_NOPTS_VALUE ? stream->start_time : 0;
+        var videoIndex = ffmpeg.av_find_best_stream(_context, AVMediaType.AVMEDIA_TYPE_VIDEO, -1, -1, null, 0);
+        if (videoIndex < 0 || stream->start_time == ffmpeg.AV_NOPTS_VALUE)
+        {
+            return own;
+        }
+
+        var video = _context->streams[videoIndex];
+        if ((video->disposition & ffmpeg.AV_DISPOSITION_ATTACHED_PIC) != 0 || video->start_time == ffmpeg.AV_NOPTS_VALUE)
+        {
+            return own;
+        }
+
+        // Below a millisecond it is only the rounding of the container's clock.
+        var picture = ffmpeg.av_rescale_q(video->start_time, video->time_base, stream->time_base);
+        return Math.Abs((own - picture) * ffmpeg.av_q2d(stream->time_base)) > 0.001 ? picture : own;
     }
 
     public AudioStreamInfo AudioInfo(int index)

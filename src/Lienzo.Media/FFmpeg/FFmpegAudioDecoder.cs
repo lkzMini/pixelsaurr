@@ -30,10 +30,17 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     /// <summary>Upper bound for silence inserted at a timestamp gap, so a malformed file cannot exhaust memory.</summary>
     private const int MaxGapFrames = 10 * OutputSampleRate;
 
+    /// <summary>A hole in the timestamps this long is silence that was never stored, not the rounding of a clock.</summary>
+    private const int SmallestGapFrames = OutputSampleRate / 10;
+
+    /// <summary>Damaged packets in a row that are skipped before giving the file up.</summary>
+    internal const int MaxBadPackets = 500;
+
     private readonly FormatInput _input;
     private readonly int _streamIndex;
     private readonly AVRational _timeBase;
     private readonly long _startTimestamp;
+    private readonly MediaTime? _end;
     private AVCodecContext* _codec;
     private AVPacket* _packet;
     private AVFrame* _frame;
@@ -48,6 +55,8 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     private bool _flushing;
     private bool _endOfStream;
     private bool _drained;
+    private int _badPackets;
+    private (int SampleRate, int Format, int Channels, ulong Layout) _resamplerInput;
     private AudioBlock? _lastBlock;
     private long _lastBlockStart;
     private readonly Dictionary<long, int> _skipSamplesByPts = [];
@@ -59,8 +68,13 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
         _codec = codec;
         var stream = input.Context->streams[streamIndex];
         _timeBase = stream->time_base;
-        _startTimestamp = stream->start_time != ffmpeg.AV_NOPTS_VALUE ? stream->start_time : 0;
+        _startTimestamp = input.AudioOrigin(streamIndex);
         Stream = input.AudioInfo(streamIndex);
+        if (Stream.Duration > MediaTime.Zero)
+        {
+            _end = Stream.Duration + FormatInput.ToTime((stream->start_time != ffmpeg.AV_NOPTS_VALUE ? stream->start_time : 0) - _startTimestamp, _timeBase);
+        }
+
         _packet = ffmpeg.av_packet_alloc();
         _frame = ffmpeg.av_frame_alloc();
     }
@@ -111,7 +125,7 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
     public AudioBlock? ReadAt(MediaTime position, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (Stream.Duration > MediaTime.Zero && position >= Stream.Duration)
+        if (position >= _end)
         {
             return null;
         }
@@ -243,6 +257,7 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
             var received = ffmpeg.avcodec_receive_frame(_codec, _frame);
             if (received == 0)
             {
+                _badPackets = 0;
                 AppendFrame(_frame);
                 ffmpeg.av_frame_unref(_frame);
                 return true;
@@ -254,7 +269,7 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
                 break;
             }
 
-            if (received != ffmpeg.AVERROR(ffmpeg.EAGAIN))
+            if (received != ffmpeg.AVERROR(ffmpeg.EAGAIN) && !IsSkippable(received))
             {
                 throw new MediaException(MediaError.DecodeFailed, FFmpegLibraries.ErrorText(received));
             }
@@ -337,6 +352,10 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
 
             _needAnchor = false;
         }
+        else if (start - BufferEnd >= SmallestGapFrames && start - BufferEnd <= MaxGapFrames)
+        {
+            AppendSilence((int)(start - BufferEnd));
+        }
 
         Append(samples, frames);
     }
@@ -411,10 +430,26 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
 
     private void EnsureResampler(AVFrame* frame)
     {
+        var input = (frame->sample_rate, frame->format, frame->ch_layout.nb_channels, frame->ch_layout.u.mask);
         if (_resampler is not null)
         {
-            return;
+            if (input == _resamplerInput)
+            {
+                return;
+            }
+
+            // The sound changes format halfway, as in files joined end to end: finish what the old one holds.
+            var rest = new float[Math.Max(256, ffmpeg.swr_get_out_samples(_resampler, 0)) * OutputChannels];
+            var frames = Convert(null, rest, rest.Length / OutputChannels);
+            if (!_needAnchor)
+            {
+                Append(rest, frames);
+            }
+
+            FreeResampler();
         }
+
+        _resamplerInput = input;
 
         var outputLayout = default(AVChannelLayout);
         ffmpeg.av_channel_layout_default(&outputLayout, OutputChannels);
@@ -558,7 +593,7 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
                 {
                     RecordSkipSamples(_packet);
                     var sent = ffmpeg.avcodec_send_packet(_codec, _packet);
-                    if (sent < 0 && sent != ffmpeg.AVERROR(ffmpeg.EAGAIN))
+                    if (sent < 0 && sent != ffmpeg.AVERROR(ffmpeg.EAGAIN) && !IsSkippable(sent))
                     {
                         throw new MediaException(MediaError.DecodeFailed, FFmpegLibraries.ErrorText(sent));
                     }
@@ -572,6 +607,9 @@ internal sealed unsafe class FFmpegAudioDecoder : IAudioDecoder
             }
         }
     }
+
+    /// <summary>One damaged packet costs its few milliseconds, not the rest of the file.</summary>
+    private bool IsSkippable(int error) => error == ffmpeg.AVERROR_INVALIDDATA && ++_badPackets <= MaxBadPackets;
 
     private void RecordSkipSamples(AVPacket* packet)
     {

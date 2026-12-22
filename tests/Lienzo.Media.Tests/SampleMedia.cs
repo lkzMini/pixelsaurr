@@ -89,7 +89,7 @@ public sealed class SampleMedia : IDisposable
         }
     }
 
-    private static void Run(string arguments)
+    internal static void Run(string arguments)
     {
         var ffmpeg = FFmpegExecutable.Detect() ?? throw new InvalidOperationException("ffmpeg not found in PATH");
         using var process = Process.Start(new ProcessStartInfo(ffmpeg, "-hide_banner -loglevel error -y " + arguments)

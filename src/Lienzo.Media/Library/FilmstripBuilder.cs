@@ -42,7 +42,7 @@ public sealed class FilmstripBuilder(IMediaBackend backend, string cacheDirector
 
         var count = Filmstrip.CountFor(duration);
         var interval = Filmstrip.IntervalFor(duration);
-        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{info.FullName}|{info.Length}|{info.LastWriteTimeUtc.Ticks}|{count}")))[..32];
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"v2|{info.FullName}|{info.Length}|{info.LastWriteTimeUtc.Ticks}|{count}")))[..32];
         var file = System.IO.Path.Combine(_directory, key + ".png");
         if (File.Exists(file) && ReadSize(file) is { } cached)
         {

@@ -36,7 +36,7 @@ public sealed class MediaAnalyzer(IMediaBackend backend, IStillImageLoader still
             throw new MediaException(MediaError.FileNotFound, path);
         }
 
-        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{info.FullName}|{info.Length}|{info.LastWriteTimeUtc.Ticks}")))[..32];
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"v2|{info.FullName}|{info.Length}|{info.LastWriteTimeUtc.Ticks}")))[..32];
         var dataFile = Path.Combine(_directory, key + ".json");
         var thumbFile = Path.Combine(_directory, key + ".png");
 

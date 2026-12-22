@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using FFmpeg.AutoGen;
 using Lienzo.Core.Timeline;
 
@@ -25,6 +26,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
     private readonly long _startTimestamp;
     private readonly int _outputWidth;
     private readonly int _outputHeight;
+    private readonly int _quarterTurns;
     private readonly bool _hardware;
     private AVCodecContext* _codec;
     private AVBufferRef* _hardwareDevice;
@@ -42,6 +44,9 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
     private MediaTime _aheadTime;
     private VideoFrame? _curConverted;
     private MediaTime _lastTimestamp;
+    private (MediaTime From, MediaTime To) _hole;
+    private int _badPackets;
+    private (nint Scaler, int Matrix, int FullRange) _colors;
 
     private FFmpegVideoDecoder(FormatInput input, int streamIndex, AVCodecContext* codec, AVBufferRef* hardwareDevice, VideoDecodeOptions options)
     {
@@ -55,6 +60,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
         _startTimestamp = stream->start_time != ffmpeg.AV_NOPTS_VALUE ? stream->start_time : 0;
         Stream = input.VideoInfo(streamIndex);
         (_outputWidth, _outputHeight) = OutputSize(Stream.Width, Stream.Height, options);
+        _quarterTurns = FormatInput.QuarterTurns(stream);
         _packet = ffmpeg.av_packet_alloc();
         _scratch = ffmpeg.av_frame_alloc();
         _cur = ffmpeg.av_frame_alloc();
@@ -123,16 +129,21 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             _curConverted = null;
         }
 
-        if ((position < _curTime && _curTime > MediaTime.Zero) || position - _curTime > ForwardLimit)
+        if ((position < _curTime && _curTime > MediaTime.Zero && !(_curTime == _hole.To && position >= _hole.From)) || position - _curTime > ForwardLimit)
         {
             Seek(position, cancellationToken);
-            if (!DecodeInto(_cur, out _curTime, cancellationToken))
+            if (!DecodeInto(_cur, out _curTime, cancellationToken) && !(Rewind() && DecodeInto(_cur, out _curTime, cancellationToken)))
             {
                 return null;
             }
 
             _hasCur = true;
             _curConverted = null;
+            if (_curTime > position)
+            {
+                // There is no picture in between: seeking again would only repeat the work.
+                _hole = (position, _curTime);
+            }
         }
 
         while (true)
@@ -208,7 +219,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
                 }
 
                 codec->hw_device_ctx = ffmpeg.av_buffer_ref(device);
-                codec->get_format = new AVCodecContext_get_format_func { Pointer = System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(HardwareFormatCallback) };
+                codec->get_format = new AVCodecContext_get_format_func { Pointer = Marshal.GetFunctionPointerForDelegate(HardwareFormatCallback) };
             }
             else
             {
@@ -330,6 +341,26 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             throw new MediaException(MediaError.DecodeFailed, $"seek: {FFmpegLibraries.ErrorText(result)}");
         }
 
+        StartOver();
+    }
+
+    /// <summary>
+    /// Goes back to the first byte. In a damaged file, or one without an index, looking for a time may land where there
+    /// is nothing left to decode.
+    /// </summary>
+    private bool Rewind()
+    {
+        if (ffmpeg.av_seek_frame(_input.Context, -1, 0, ffmpeg.AVSEEK_FLAG_BYTE) < 0)
+        {
+            return false;
+        }
+
+        StartOver();
+        return true;
+    }
+
+    private void StartOver()
+    {
         ffmpeg.avcodec_flush_buffers(_codec);
         ffmpeg.av_frame_unref(_cur);
         ffmpeg.av_frame_unref(_ahead);
@@ -350,6 +381,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             var received = ffmpeg.avcodec_receive_frame(_codec, _scratch);
             if (received == 0)
             {
+                _badPackets = 0;
                 var timestamp = _scratch->best_effort_timestamp;
                 time = timestamp == ffmpeg.AV_NOPTS_VALUE
                     ? _lastTimestamp + Stream.FrameRate.FrameDuration
@@ -366,7 +398,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
                 break;
             }
 
-            if (received != ffmpeg.AVERROR(ffmpeg.EAGAIN))
+            if (received != ffmpeg.AVERROR(ffmpeg.EAGAIN) && !IsSkippable(received))
             {
                 throw new MediaException(MediaError.DecodeFailed, FFmpegLibraries.ErrorText(received));
             }
@@ -400,7 +432,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
                 if (_packet->stream_index == _streamIndex)
                 {
                     var sent = ffmpeg.avcodec_send_packet(_codec, _packet);
-                    if (sent < 0 && sent != ffmpeg.AVERROR(ffmpeg.EAGAIN))
+                    if (sent < 0 && sent != ffmpeg.AVERROR(ffmpeg.EAGAIN) && !IsSkippable(sent))
                     {
                         throw new MediaException(MediaError.DecodeFailed, FFmpegLibraries.ErrorText(sent));
                     }
@@ -413,6 +445,39 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
                 ffmpeg.av_packet_unref(_packet);
             }
         }
+    }
+
+    /// <summary>A damaged packet leaves the picture before it on screen, it does not end the video.</summary>
+    private bool IsSkippable(int error) => error == ffmpeg.AVERROR_INVALIDDATA && ++_badPackets <= FFmpegAudioDecoder.MaxBadPackets;
+
+    /// <summary>
+    /// Tells the scaler how the colours are stored, which it would otherwise take for those of a standard definition
+    /// video. Files that do not say are HD (BT.709) or not (BT.601) by their size, as players do.
+    /// </summary>
+    private void SetColors(AVFrame* source)
+    {
+        var matrix = source->colorspace switch
+        {
+            AVColorSpace.AVCOL_SPC_BT709 => ffmpeg.SWS_CS_ITU709,
+            AVColorSpace.AVCOL_SPC_FCC => ffmpeg.SWS_CS_FCC,
+            AVColorSpace.AVCOL_SPC_BT470BG or AVColorSpace.AVCOL_SPC_SMPTE170M => ffmpeg.SWS_CS_ITU601,
+            AVColorSpace.AVCOL_SPC_SMPTE240M => ffmpeg.SWS_CS_SMPTE240M,
+            AVColorSpace.AVCOL_SPC_BT2020_NCL or AVColorSpace.AVCOL_SPC_BT2020_CL => ffmpeg.SWS_CS_BT2020,
+            _ => source->width >= 1280 || source->height > 576 ? ffmpeg.SWS_CS_ITU709 : ffmpeg.SWS_CS_ITU601,
+        };
+        var isFull = source->color_range == AVColorRange.AVCOL_RANGE_JPEG
+            || (AVPixelFormat)source->format is AVPixelFormat.AV_PIX_FMT_YUVJ420P or AVPixelFormat.AV_PIX_FMT_YUVJ422P or AVPixelFormat.AV_PIX_FMT_YUVJ444P;
+        var colors = ((nint)_scaler, matrix, isFull ? 1 : 0);
+        if (colors == _colors)
+        {
+            return;
+        }
+
+        _colors = colors;
+        const int Unchanged = 1 << 16;
+        var coefficients = *(int_array4*)ffmpeg.sws_getCoefficients(matrix);
+        // Fails for sources that are already RGB, where there is nothing to set.
+        ffmpeg.sws_setColorspaceDetails(_scaler, in coefficients, isFull ? 1 : 0, in coefficients, 1, 0, Unchanged, Unchanged);
     }
 
     private VideoFrame Convert(AVFrame* source, MediaTime timestamp)
@@ -429,18 +494,20 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             source = _readback;
         }
 
+        var (width, height) = _quarterTurns % 2 == 0 ? (_outputWidth, _outputHeight) : (_outputHeight, _outputWidth);
         _scaler = ffmpeg.sws_getCachedContext(
             _scaler,
             source->width, source->height, (AVPixelFormat)source->format,
-            _outputWidth, _outputHeight, OutputFormat,
+            width, height, OutputFormat,
             SwsBilinear, null, null, null);
         if (_scaler is null)
         {
             throw new MediaException(MediaError.DecodeFailed, $"no scaler for pixel format {(AVPixelFormat)source->format}");
         }
 
-        var stride = _outputWidth * 4;
-        var pixels = new byte[stride * _outputHeight];
+        SetColors(source);
+        var stride = width * 4;
+        var pixels = GC.AllocateUninitializedArray<byte>(stride * height);
         fixed (byte* destination = pixels)
         {
             var planes = new byte*[] { destination, null, null, null };
@@ -448,7 +515,34 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             ffmpeg.sws_scale(_scaler, source->data, source->linesize, 0, source->height, planes, strides);
         }
 
-        return new VideoFrame(_outputWidth, _outputHeight, stride, pixels, timestamp);
+        return new VideoFrame(_outputWidth, _outputHeight, _outputWidth * 4, Turn(pixels, width, height), timestamp);
+    }
+
+    /// <summary>The picture turned upright.</summary>
+    private byte[] Turn(byte[] pixels, int width, int height)
+    {
+        if (_quarterTurns == 0)
+        {
+            return pixels;
+        }
+
+        var turned = GC.AllocateUninitializedArray<byte>(pixels.Length);
+        var from = MemoryMarshal.Cast<byte, int>(pixels.AsSpan());
+        var to = MemoryMarshal.Cast<byte, int>(turned.AsSpan());
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                to[_quarterTurns switch
+                {
+                    1 => (x * height) + (height - 1 - y),
+                    2 => ((height - 1 - y) * width) + (width - 1 - x),
+                    _ => ((width - 1 - x) * height) + y,
+                }] = from[(y * width) + x];
+            }
+        }
+
+        return turned;
     }
 
     private static void FreeFrame(ref AVFrame* frame)
