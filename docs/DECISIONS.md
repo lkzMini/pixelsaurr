@@ -410,11 +410,11 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 ## D-031 — Voice-over recording in the editor
 
 - **Date:** 2026-12-21 (phase 5g)
-- **Arming:** one audio track at a time, with the "R" button of its header. Arming opens the microphone (so the level meter works before recording) and disarming releases it. It is not saved in the project and is not an undo step.
-- **Saving first:** the WAV goes next to the project, so recording on a project that was never saved asks to save it; cancelling that does not record. Recording into the extraction folder of embedded media was discarded: that folder is deleted when the tab closes.
+- **One click (changed the same day, requested by Mini):** Record needs no setup and opens no dialog. With no track armed it arms the voice track, creating it (one undo step) only if the project has none. The project remembers that track; arming another by hand ("R") makes it the voice track. Arming opens the microphone and disarming releases it; it is not saved and is not an undo step.
+- **Unsaved projects:** the take is written to the app's recordings folder (`AppPaths.RecordingsDirectory`, one subfolder per document). Saving copies the takes next to the project, including those only reachable through undo, points the references at the copies and removes the originals once the project file is written; a failed save leaves everything as it was. Nothing else deletes them: closing without saving keeps the files.
 - **Referenced, not embedded:** the take is an ordinary external media reference.
-- **Placement:** existing clips are never trimmed or replaced. If the armed track is occupied where the take falls, it goes to another free audio track, or a new one.
-- **Undo:** one step removes the clip, the library entry and the track if it was created. The WAV file stays on disk.
+- **Placement:** the take goes to the voice track and replaces only the stretch it overlaps (clips there are cut, split or removed, and a cut clip is unlinked from its video). No audio file is changed or deleted.
+- **Undo:** one step removes the take (clip and library entry) and restores what it replaced. The WAV file stays on disk.
 - **While recording:** the transport only stops (Space, K, play and pause); seeking, stepping and J/L are ignored. The recording goes on past the end of the timeline. Closing the tab or the app ends the take first, then asks to save.
 - **Mute other tracks:** only the armed track stays audible. With nothing left to hear, the preview follows the system clock.
 - **Not added:** a keyboard shortcut for recording (no existing shortcut changes).

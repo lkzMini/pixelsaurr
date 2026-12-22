@@ -35,6 +35,11 @@ public sealed class AppPaths
         ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "state")
         : Path.Combine(XdgBase("XDG_STATE_HOME", Path.Combine(".local", "state")), AppFolderName);
 
+    /// <summary>Voice recordings of projects that were never saved. Nothing deletes them on its own.</summary>
+    public string RecordingsDirectory => _isWindows
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "recordings")
+        : Path.Combine(XdgBase("XDG_DATA_HOME", Path.Combine(".local", "share")), AppFolderName, "recordings");
+
     public string AutosaveDirectory => Path.Combine(StateDirectory, "autosave");
 
     public string LogDirectory => Path.Combine(StateDirectory, "logs");

@@ -555,12 +555,12 @@ Detalle: {1}</value></data>
   <data name="Record_FileStem" xml:space="preserve"><value>{0} - voz</value></data>
   <data name="Record_Saved" xml:space="preserve"><value>“{0}” guardado en {1}</value></data>
   <data name="Record_Nothing" xml:space="preserve"><value>No se grabó nada</value></data>
-  <data name="Record_ArmFirst" xml:space="preserve"><value>Primero arma una pista de audio (R)</value></data>
-  <data name="Record_SaveFirst" xml:space="preserve"><value>Guarda primero el proyecto: las grabaciones se guardan a su lado</value></data>
   <data name="Record_Title" xml:space="preserve"><value>Grabación</value></data>
   <data name="Record_NoMicrophone" xml:space="preserve"><value>No se pudo abrir el micrófono. Comprueba que haya uno conectado y que Lienzo tenga permiso para usarlo.</value></data>
   <data name="Record_DeviceLost" xml:space="preserve"><value>El micrófono dejó de funcionar. Se conservó lo grabado hasta ese momento.</value></data>
   <data name="Record_DiskFull" xml:space="preserve"><value>El disco está lleno. Se conservó lo que cupo.</value></data>
   <data name="Record_WriteFailed" xml:space="preserve"><value>No se pudo escribir la grabación. Comprueba que se pueda escribir en la carpeta del proyecto.</value></data>
   <data name="Clip_NoSelection" xml:space="preserve"><value>Seleccioná un clip para editar su volumen y fundidos.</value></data>
+  <data name="Doc_VoiceTrack" xml:space="preserve"><value>Voz</value></data>
+  <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Agregar pista de voz</value></data>
 </root>

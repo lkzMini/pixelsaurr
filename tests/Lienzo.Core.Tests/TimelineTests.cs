@@ -92,25 +92,25 @@ public class TimelineEditorTests
     }
 
     [Fact]
-    public void A_recording_never_overlaps_existing_clips()
+    public void A_recording_replaces_only_what_it_overlaps_and_unlinks_the_cut_clip()
     {
-        var (document, _, audio, _) = NewDocument();
-        var first = document.Tracks[1];
+        var (document, video, audio, _) = NewDocument();
+        var track = document.Tracks[1];
+        Apply(document, TimelineEditor.AddMedia(document, video));
+        var linked = Assert.Single(track.Clips);
 
-        var (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 10, Frame * 30, "A2");
-        Assert.Null(created);
-        Apply(document, edit);
+        Apply(document, TimelineEditor.PlaceRecording(document, audio.Id, track, Frame * 100, Frame * 50));
 
-        (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 39, Frame * 5, "A2");
-        Assert.NotNull(created);
-        document.Tracks.Add(created);
-        Apply(document, edit);
-        Assert.Equal(Frame * 39, Assert.Single(created.Clips).Start);
-        Assert.Single(first.Clips);
+        Assert.Equal(
+            [(Frame * 0, Frame * 100), (Frame * 100, Frame * 50), (Frame * 150, Frame * 150)],
+            track.Clips.Select(c => (c.Start, c.Duration)));
+        Assert.Equal((linked.Id, Frame * 150), (track.Clips[0].Id, track.Clips[2].SourceIn));
+        Assert.All(track.Clips, c => Assert.Null(c.LinkedClipId));
+        var picture = Assert.Single(document.Tracks[0].Clips);
+        Assert.Equal((Frame * 300, (Guid?)null), (picture.Duration, picture.LinkedClipId));
 
-        (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 40, Frame * 5, "A3");
-        Assert.Null(created);
-        Assert.Same(first, Assert.Single(edit.Changes).Track);
+        Apply(document, TimelineEditor.PlaceRecording(document, audio.Id, track, Frame * 0, Frame * 400));
+        Assert.Equal(Frame * 400, Assert.Single(track.Clips).Duration);
     }
 
     [Fact]

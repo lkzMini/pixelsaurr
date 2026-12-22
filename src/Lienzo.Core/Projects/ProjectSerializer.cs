@@ -76,6 +76,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId)).ToList())).ToList();
             var settings = video.Settings;
+            var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
                 settings.Width, settings.Height, new FrameRateEntry(settings.FrameRate.Numerator, settings.FrameRate.Denominator), null, settings.SampleRate);
 
@@ -84,7 +85,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 media.Select(m => m.IsEmbedded
                     ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
                     : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : Path.GetRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
-                tracks));
+                tracks,
+                voiceTrack));
         }
     }
 
@@ -302,7 +304,11 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         var frameRate = stored.FrameRate is { } rate && rate.Num > 0 && rate.Den > 0
             ? new FrameRate(rate.Num, rate.Den)
             : FrameRate.FromDouble(stored.FramesPerSecond is > 0 ? stored.FramesPerSecond.Value : 30);
-        var document = new VideoDocument(manifest.Title, new VideoSettings(stored.Width, stored.Height, frameRate, stored.SampleRate)) { Id = manifest.Id };
+        var document = new VideoDocument(manifest.Title, new VideoSettings(stored.Width, stored.Height, frameRate, stored.SampleRate))
+        {
+            Id = manifest.Id,
+            VoiceTrackId = content.VoiceTrackId,
+        };
 
         foreach (var media in content.Media)
         {

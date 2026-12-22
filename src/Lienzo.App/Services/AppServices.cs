@@ -43,6 +43,9 @@ public sealed class AppServices : IDisposable
     /// <summary>Where embedded recordings of an open project are extracted.</summary>
     public string EmbeddedMediaDirectory(Guid documentId) => Path.Combine(CacheDirectory, "projects", documentId.ToString("N"));
 
+    /// <summary>Where the takes of a project that was never saved are recorded.</summary>
+    public string RecordingsDirectory(Guid documentId) => Path.Combine(Paths.RecordingsDirectory, documentId.ToString("N"));
+
     public event EventHandler? SettingsChanged;
 
     public void UpdateSettings(AppSettings settings)

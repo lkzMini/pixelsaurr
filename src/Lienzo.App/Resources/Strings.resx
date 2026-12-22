@@ -555,12 +555,12 @@ Detail: {1}</value></data>
   <data name="Record_FileStem" xml:space="preserve"><value>{0} - voice</value></data>
   <data name="Record_Saved" xml:space="preserve"><value>Saved “{0}” on {1}</value></data>
   <data name="Record_Nothing" xml:space="preserve"><value>Nothing was recorded</value></data>
-  <data name="Record_ArmFirst" xml:space="preserve"><value>Arm an audio track (R) first</value></data>
-  <data name="Record_SaveFirst" xml:space="preserve"><value>Save the project first: recordings are stored next to it</value></data>
   <data name="Record_Title" xml:space="preserve"><value>Recording</value></data>
   <data name="Record_NoMicrophone" xml:space="preserve"><value>Could not open the microphone. Check that one is connected and that Lienzo may use it.</value></data>
   <data name="Record_DeviceLost" xml:space="preserve"><value>The microphone stopped working. What was recorded until then has been kept.</value></data>
   <data name="Record_DiskFull" xml:space="preserve"><value>The disk is full. What fit on it has been kept.</value></data>
   <data name="Record_WriteFailed" xml:space="preserve"><value>The recording could not be written. Check that the project folder is writable.</value></data>
   <data name="Clip_NoSelection" xml:space="preserve"><value>Select a clip to edit its volume and fades.</value></data>
+  <data name="Doc_VoiceTrack" xml:space="preserve"><value>Voice</value></data>
+  <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Add voice track</value></data>
 </root>

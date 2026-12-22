@@ -147,6 +147,9 @@ public sealed class VideoDocument : Document
     /// <summary>Video tracks first (top track is drawn last), then audio tracks.</summary>
     public ObservableCollection<Track> Tracks { get; } = [];
 
+    /// <summary>The audio track voice-over takes go to; null until the first one.</summary>
+    public Guid? VoiceTrackId { get; set; }
+
     /// <summary>Raised after clips, tracks or their properties change (an edit, an undo or a redo).</summary>
     public event EventHandler? TimelineChanged;
 

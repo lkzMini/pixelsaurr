@@ -41,7 +41,7 @@ internal sealed record VectorObjectEntry(Guid Id, string Name, bool Visible, boo
     : VectorNodeEntry(Id, Name, Visible, Locked, Opacity, Transform);
 
 /// <param name="Settings">Format 3 writes <c>frameRate</c>; format 1-2 files only have <c>framesPerSecond</c>.</param>
-internal sealed record VideoContent(VideoSettingsEntry Settings, List<MediaEntry> Media, List<TrackEntry> Tracks);
+internal sealed record VideoContent(VideoSettingsEntry Settings, List<MediaEntry> Media, List<TrackEntry> Tracks, Guid? VoiceTrackId = null);
 
 internal sealed record VideoSettingsEntry(int Width, int Height, FrameRateEntry? FrameRate, double? FramesPerSecond, int SampleRate = 48000);
 

@@ -78,11 +78,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs, _services);
         document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
         document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
-        if (viewModel is VideoDocumentViewModel video)
-        {
-            video.SaveProject = () => SaveDocumentAsync(video, saveAs: false);
-        }
-
         Tabs.Add(viewModel);
         SelectedTab = viewModel;
         return viewModel;
@@ -149,15 +144,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
             model.Title = Path.GetFileNameWithoutExtension(path);
         }
 
-        var snapshot = ProjectSerializer.CreateSnapshot(model);
         var savePoint = model.History.CaptureSavePoint();
+        var pending = PendingSave.Nothing;
         document.IsSaving = true;
         try
         {
-            await _services.Serializer.SaveAsync(snapshot, path);
+            pending = await document.PrepareSaveAsync(path);
+            await _services.Serializer.SaveAsync(ProjectSerializer.CreateSnapshot(model), path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
+            pending.Rollback();
             Log.Error($"Saving {path}", ex);
             await _dialogs.ShowMessageAsync(Localizer.Instance["Error_SaveTitle"], ErrorMessages.ForFile(ex, path));
             return false;
@@ -167,6 +164,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             document.IsSaving = false;
         }
 
+        pending.Commit();
         model.MarkSaved(Path.GetFullPath(path), savePoint);
         Autosave.Forget(model.Id);
         RememberRecent(path);

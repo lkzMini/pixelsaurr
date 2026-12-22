@@ -133,6 +133,9 @@ public abstract partial class DocumentViewModel : TabViewModel
     {
     }
 
+    /// <summary>Gets the files of the document ready to be saved as <paramref name="projectPath"/>.</summary>
+    public virtual Task<PendingSave> PrepareSaveAsync(string projectPath) => Task.FromResult(PendingSave.Nothing);
+
     /// <summary>Releases what the tab owns (display caches); called when the tab closes.</summary>
     public virtual void Close()
     {

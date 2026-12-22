@@ -18,8 +18,8 @@ public enum RecordingState
 }
 
 /// <summary>
-/// Voice-over recording (docs/DECISIONS.md D-031). Arming an audio track opens the microphone, so its level can be checked;
-/// recording plays the timeline from the playhead and adds the take as one undoable clip when it stops.
+/// Voice-over recording (docs/DECISIONS.md D-031). Recording arms the voice track by itself, plays the timeline from the
+/// playhead and adds the take as one undoable clip when it stops. Arming by hand opens the microphone to check its level.
 /// </summary>
 public sealed partial class VideoDocumentViewModel
 {
@@ -28,14 +28,12 @@ public sealed partial class VideoDocumentViewModel
 
     private static readonly int[] Countdowns = [0, 3, 5];
 
+    private readonly List<MediaReference> _takes = [];
     private VoiceRecorder? _recorder;
     private Task _microphone = Task.CompletedTask;
     private int _microphoneVersion;
     private CancellationTokenSource? _countdown;
     private MediaTime _recordStart;
-
-    /// <summary>Set by the shell: saves the project, asking for a name if needed; false if it was not saved.</summary>
-    public Func<Task<bool>>? SaveProject { get; set; }
 
     public Track? ArmedTrack { get; private set; }
 
@@ -117,6 +115,7 @@ public sealed partial class VideoDocumentViewModel
 
         StopRecording();
         ArmedTrack = armed ? track : null;
+        _document.VoiceTrackId = armed ? track.Id : _document.VoiceTrackId;
         ArmingChanged();
         if (!armed)
         {
@@ -139,8 +138,7 @@ public sealed partial class VideoDocumentViewModel
 
         if (ArmedTrack is null)
         {
-            RecordStatus = Loc["Record_ArmFirst"];
-            return;
+            SetArmed(VoiceTrack(), true);
         }
 
         var countdown = new CancellationTokenSource();
@@ -150,12 +148,6 @@ public sealed partial class VideoDocumentViewModel
         PausePlayback();
         try
         {
-            if (Document.FilePath is null && (SaveProject is null || !await SaveProject()))
-            {
-                CancelCountdown(countdown, Loc["Record_SaveFirst"]);
-                return;
-            }
-
             await _microphone;
             countdown.Token.ThrowIfCancellationRequested();
             if (_recorder is null)
@@ -182,6 +174,86 @@ public sealed partial class VideoDocumentViewModel
         }
     }
 
+    /// <summary>The track of earlier takes (or the one armed by hand before), created on the first recording.</summary>
+    private Track VoiceTrack()
+    {
+        if (Tracks.FirstOrDefault(t => t.Id == _document.VoiceTrackId && t.Kind == TrackKind.Audio) is { } existing)
+        {
+            return existing;
+        }
+
+        var track = new Track(TrackKind.Audio, Loc["Doc_VoiceTrack"]);
+        Execute(new InsertItemCommand<Track>(Tracks, Tracks.Count, track, "Cmd_AddVoiceTrack"));
+        return track;
+    }
+
+    public override async Task<PendingSave> PrepareSaveAsync(string projectPath)
+    {
+        var unsaved = Path.GetFullPath(_services.Paths.RecordingsDirectory) + Path.DirectorySeparatorChar;
+        var takes = _document.Media.Concat(_takes).Distinct()
+            .Where(m => Path.GetFullPath(m.Path).StartsWith(unsaved, StringComparison.OrdinalIgnoreCase) && m.Exists)
+            .ToList();
+        if (takes.Count == 0)
+        {
+            return PendingSave.Nothing;
+        }
+
+        var folder = Path.GetDirectoryName(Path.GetFullPath(projectPath))!;
+        var stem = Loc.Format("Record_FileStem", Path.GetFileNameWithoutExtension(projectPath));
+        var moved = new List<(MediaReference Media, string From, string To)>();
+        var pending = new PendingSave(
+            () => moved.ForEach(m => TryDelete(m.From)),
+            () => moved.ForEach(m =>
+            {
+                m.Media.Path = m.From;
+                TryDelete(m.To);
+            }));
+        try
+        {
+            foreach (var media in takes)
+            {
+                var from = media.Path;
+                var to = await Task.Run(() => CopyToFreeName(from, folder, stem));
+                media.Path = to;
+                moved.Add((media, from, to));
+            }
+        }
+        catch
+        {
+            pending.Rollback();
+            throw;
+        }
+
+        return pending;
+    }
+
+    private static string CopyToFreeName(string source, string folder, string stem)
+    {
+        Directory.CreateDirectory(folder);
+        for (var number = 1; ; number++)
+        {
+            var target = Path.Combine(folder, $"{stem} {number:000}.wav");
+            if (!File.Exists(target))
+            {
+                File.Copy(source, target, overwrite: false);
+                return target;
+            }
+        }
+    }
+
+    /// <summary>A leftover copy is harmless, so failing to delete one is only logged.</summary>
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"Deleting {path}", ex);
+        }
+    }
+
     private void CancelCountdown(CancellationTokenSource countdown, string status)
     {
         if (_countdown == countdown && RecordingState == RecordingState.Countdown)
@@ -194,18 +266,24 @@ public sealed partial class VideoDocumentViewModel
 
     private void StartRecording()
     {
-        if (_recorder is not { } recorder || ArmedTrack is null || Document.FilePath is not { } project)
+        if (_recorder is not { } recorder || ArmedTrack is null)
         {
             CancelCountdown(_countdown!, string.Empty);
             return;
         }
 
-        var folder = Path.GetDirectoryName(Path.GetFullPath(project))!;
-        var stem = Loc.Format("Record_FileStem", Path.GetFileNameWithoutExtension(project));
+        var folder = Document.FilePath is { } project
+            ? Path.GetDirectoryName(Path.GetFullPath(project))!
+            : _services.RecordingsDirectory(Document.Id);
+        var name = Document.FilePath is { } saved
+            ? Path.GetFileNameWithoutExtension(saved)
+            : string.Join('_', Document.Title.Split(Path.GetInvalidFileNameChars()));
+        var stem = Loc.Format("Record_FileStem", name);
         var playing = _document.Duration > MediaTime.Zero;
         _recordStart = Playhead;
         try
         {
+            Directory.CreateDirectory(folder);
             recorder.Begin(folder, stem, _recordStart, playing ? _audioClock : null, TimeSpan.FromMilliseconds(_services.Settings.RecordLatencyMilliseconds));
         }
         catch (RecordingException ex)
@@ -213,6 +291,13 @@ public sealed partial class VideoDocumentViewModel
             Log.Error("Starting a recording", ex);
             CancelCountdown(_countdown!, string.Empty);
             ShowRecordingError(ex.Error);
+            return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error($"Creating {folder}", ex);
+            CancelCountdown(_countdown!, string.Empty);
+            ShowRecordingError(RecordingError.WriteFailed);
             return;
         }
 
@@ -274,17 +359,18 @@ public sealed partial class VideoDocumentViewModel
         var properties = new MediaProperties(
             result.Duration, "wav", null, new AudioStreamProperties("pcm_s16le", VoiceRecorder.SampleRate, 1));
         var media = new MediaReference(MediaKind.Audio, result.Path, properties: properties);
-        var name = Loc.Format("Doc_AudioTrackN", Tracks.Count(t => t.Kind == TrackKind.Audio) + 1);
-        var (edit, newTrack) = TimelineEditor.PlaceRecording(_document, media.Id, armed, result.Start, result.Duration, name);
+        _takes.Add(media);
         var steps = new List<IUndoableCommand> { new InsertItemCommand<MediaReference>(_document.Media, _document.Media.Count, media, "Cmd_Record") };
-        if (newTrack is not null)
+        if (!Tracks.Contains(armed))
         {
-            steps.Add(new InsertItemCommand<Track>(Tracks, Tracks.Count, newTrack, "Cmd_Record"));
+            // Its creation was undone while recording.
+            steps.Add(new InsertItemCommand<Track>(Tracks, Tracks.Count, armed, "Cmd_Record"));
         }
 
+        var edit = TimelineEditor.PlaceRecording(_document, media.Id, armed, result.Start, result.Duration);
         steps.Add(new TimelineEditCommand(_document, edit, "Cmd_Record"));
         Execute(new CompositeCommand("Cmd_Record", steps));
-        RecordStatus = Loc.Format("Record_Saved", media.Name, edit.Changes[0].Track.Name);
+        RecordStatus = Loc.Format("Record_Saved", media.Name, armed.Name);
         SeekTo(result.Start + result.Duration);
     }
 
@@ -312,8 +398,17 @@ public sealed partial class VideoDocumentViewModel
         }
     }
 
+    private void DisarmRemovedTrack()
+    {
+        if (ArmedTrack is not null && !IsRecordingBusy && !Tracks.Contains(ArmedTrack))
+        {
+            Disarm();
+        }
+    }
+
     private void InitializeRecording()
     {
+        Tracks.CollectionChanged += (_, _) => DisarmRemovedTrack();
         InputDevices.Add(new Choice<string?>(null, Loc["Record_DefaultDevice"]));
         SelectInputDevice(_services.Settings.AudioInputDevice);
         _services.SettingsChanged += OnSettingsChanged;

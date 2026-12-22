@@ -101,19 +101,56 @@ public static class TimelineEditor
     }
 
     /// <summary>
-    /// Places a recording without touching existing clips: on <paramref name="preferred"/> if it is free there, else on
-    /// another free audio track, else on a new one, returned so the caller can add it to the document.
+    /// Places a recording on <paramref name="track"/>. It replaces only the stretch it overlaps: clips there are cut back,
+    /// split or removed. A cut clip loses the link to its video, which is left as it was. No media file is touched.
     /// </summary>
-    public static (TimelineEdit Edit, Track? NewTrack) PlaceRecording(
-        VideoDocument document, Guid mediaId, Track preferred, MediaTime start, MediaTime duration, string newTrackName)
+    public static TimelineEdit PlaceRecording(VideoDocument document, Guid mediaId, Track track, MediaTime start, MediaTime duration)
     {
-        bool IsFree(Track track) => !track.Clips.Any(c => c.Start < start + duration && start < c.End);
+        var end = start + duration;
+        var after = new List<Clip>();
+        var unlinked = new HashSet<Guid>();
+        foreach (var clip in track.Clips)
+        {
+            if (clip.End <= start || clip.Start >= end)
+            {
+                after.Add(clip);
+                continue;
+            }
 
-        var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
-        var target = audioTracks.Contains(preferred) && IsFree(preferred) ? preferred : audioTracks.FirstOrDefault(IsFree);
-        var created = target is null ? new Track(TrackKind.Audio, newTrackName) : null;
-        var clip = new Clip(Guid.NewGuid(), mediaId, start, MediaTime.Zero, duration);
-        return (new TimelineEdit([Insert(target ?? created!, clip)]) { ResultingClipIds = [clip.Id] }, created);
+            if (clip.LinkedClipId is { } partner)
+            {
+                unlinked.Add(partner);
+            }
+
+            if (clip.Start < start)
+            {
+                after.Add(clip with { Duration = start - clip.Start, FadeOut = MediaTime.Zero, LinkedClipId = null });
+            }
+
+            if (clip.End > end)
+            {
+                var cut = end - clip.Start;
+                after.Add(clip with
+                {
+                    Id = clip.Start < start ? Guid.NewGuid() : clip.Id,
+                    Start = end,
+                    SourceIn = clip.SourceIn + cut,
+                    Duration = clip.Duration - cut,
+                    FadeIn = MediaTime.Zero,
+                    LinkedClipId = null,
+                });
+            }
+        }
+
+        var take = new Clip(Guid.NewGuid(), mediaId, start, MediaTime.Zero, duration);
+        after.Add(take);
+        var changes = new List<TrackChange> { new(track, track.Clips, Sorted(after)) };
+        foreach (var other in document.Tracks.Where(t => t != track && t.Clips.Any(c => unlinked.Contains(c.Id))))
+        {
+            changes.Add(new TrackChange(other, other.Clips, [.. other.Clips.Select(c => unlinked.Contains(c.Id) ? c with { LinkedClipId = null } : c)]));
+        }
+
+        return new TimelineEdit(changes) { ResultingClipIds = [take.Id] };
     }
 
     /// <summary>Splits every clip that straddles <paramref name="at"/> (or only <paramref name="onlyClips"/> and their linked partners).</summary>

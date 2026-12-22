@@ -43,17 +43,17 @@ public sealed partial class VideoDocumentViewModelTests
     }
 
     [Fact]
-    public async Task A_take_becomes_one_undoable_clip_saved_next_to_the_project()
+    public async Task A_take_of_a_saved_project_is_one_undoable_clip_next_to_it()
     {
         var viewModel = NewProject();
         await Arm(viewModel);
 
+        Assert.True(await _main.SaveDocumentAsync(viewModel, saveAs: false));
         await Record(viewModel, Second);
         viewModel.StopRecording();
 
         var wav = Path.Combine(_root, "demo - voice 001.wav");
         Assert.True(File.Exists(wav));
-        Assert.True(File.Exists(ProjectPath));
         var media = Assert.Single(viewModel.Project.Media);
         Assert.Equal(wav, media.Path);
         var clip = Assert.Single(viewModel.Project.Tracks[1].Clips);
@@ -72,41 +72,110 @@ public sealed partial class VideoDocumentViewModelTests
     }
 
     [Fact]
-    public async Task A_take_over_existing_clips_goes_to_another_track()
+    public async Task One_click_records_on_a_voice_track_created_once_and_never_asks_to_save()
     {
         var viewModel = NewProject();
-        await Arm(viewModel);
+        _dialogs.SavePath = null;
+
         await Record(viewModel, Second);
         viewModel.StopRecording();
-        var first = Assert.Single(viewModel.Project.Tracks[1].Clips);
-
         viewModel.SeekTo(MediaTime.Zero);
         await viewModel.MicrophoneReady;
+        await Record(viewModel, Second);
+        viewModel.StopRecording();
+
+        Assert.Equal(3, viewModel.Project.Tracks.Count);
+        Assert.Equal(viewModel.Project.Tracks[2].Id, viewModel.Project.VoiceTrackId);
+        Assert.Empty(viewModel.Project.Tracks[1].Clips);
+        Assert.Null(viewModel.Document.FilePath);
+        Assert.Empty(_dialogs.Messages);
+        Assert.All(viewModel.Project.Media, m => Assert.StartsWith(_services.Paths.RecordingsDirectory, m.Path, StringComparison.OrdinalIgnoreCase));
+        Assert.All(viewModel.Project.Media, m => Assert.True(m.Exists));
+    }
+
+    [Fact]
+    public async Task A_new_take_replaces_only_the_stretch_it_overlaps()
+    {
+        var viewModel = NewProject();
+        await Record(viewModel, 3 * Second);
+        viewModel.StopRecording();
+        var track = viewModel.Project.Tracks[2];
+        var first = Assert.Single(track.Clips);
+        var files = viewModel.Project.Media.Select(m => m.Path).ToList();
+
+        viewModel.SeekTo(MediaTime.FromSeconds(1));
+        await viewModel.MicrophoneReady;
+        // Over existing audio the take is aligned with the playback clock, so what arrives before it moves is dropped.
         await viewModel.ToggleRecordingCommand.ExecuteAsync(null);
         await Task.Delay(200, TestContext.Current.CancellationToken);
         _audio.Microphone.Capture(Second);
         viewModel.StopRecording();
 
-        Assert.Equal(first, Assert.Single(viewModel.Project.Tracks[1].Clips));
-        Assert.Equal(3, viewModel.Project.Tracks.Count);
-        Assert.Single(viewModel.Project.Tracks[2].Clips);
-        Assert.True(File.Exists(Path.Combine(_root, "demo - voice 002.wav")));
+        // The take lasts what arrived, a frame more or less than a second.
+        Assert.Equal(3, track.Clips.Length);
+        var (before, take, after) = (track.Clips[0], track.Clips[1], track.Clips[2]);
+        Assert.Equal((MediaTime.Zero, MediaTime.FromSeconds(1)), (before.Start, before.Duration));
+        Assert.Equal((MediaTime.FromSeconds(1), MediaTime.Zero), (take.Start, take.SourceIn));
+        Assert.InRange(take.Duration.TotalSeconds, 0.9, 1.2);
+        Assert.Equal((take.End, take.End, MediaTime.FromSeconds(3)), (after.Start, after.SourceIn, after.End));
+        Assert.All(files, f => Assert.True(File.Exists(f)));
         viewModel.Document.History.Undo();
-        Assert.Equal(2, viewModel.Project.Tracks.Count);
+        Assert.Equal(first, Assert.Single(track.Clips));
+        viewModel.Document.History.Redo();
+        Assert.Equal(3, track.Clips.Length);
     }
 
     [Fact]
-    public async Task Recording_needs_a_saved_project()
+    public async Task Saving_moves_the_takes_next_to_the_project_including_undone_ones()
     {
         var viewModel = NewProject();
-        _dialogs.SavePath = null;
+        await Record(viewModel, Second);
+        viewModel.StopRecording();
+        await viewModel.MicrophoneReady;
+        await Record(viewModel, Second);
+        viewModel.StopRecording();
+        var originals = viewModel.Project.Media.Select(m => m.Path).ToList();
+        viewModel.Document.History.Undo();
+
+        Assert.True(await _main.SaveDocumentAsync(viewModel, saveAs: false));
+        viewModel.Document.History.Redo();
+
+        Assert.Equal(
+            [Path.Combine(_root, "demo - voice 001.wav"), Path.Combine(_root, "demo - voice 002.wav")],
+            viewModel.Project.Media.Select(m => m.Path));
+        Assert.All(viewModel.Project.Media, m => Assert.True(m.Exists));
+        Assert.All(originals, f => Assert.False(File.Exists(f)));
+        var saved = Assert.IsType<VideoDocument>(_services.Serializer.Load(ProjectPath, Path.Combine(_root, "extracted")));
+        Assert.Equal(viewModel.Project.VoiceTrackId, saved.VoiceTrackId);
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_leaves_the_takes_where_they_were()
+    {
+        var viewModel = NewProject();
+        await Record(viewModel, Second);
+        viewModel.StopRecording();
+        var original = Assert.Single(viewModel.Project.Media).Path;
+        Directory.CreateDirectory(ProjectPath);
+
+        Assert.False(await _main.SaveDocumentAsync(viewModel, saveAs: false));
+
+        Assert.Equal(original, Assert.Single(viewModel.Project.Media).Path);
+        Assert.True(File.Exists(original));
+        Assert.False(File.Exists(Path.Combine(_root, "demo - voice 001.wav")));
+    }
+
+    [Fact]
+    public async Task A_track_armed_by_hand_becomes_the_voice_track()
+    {
+        var viewModel = NewProject();
         await Arm(viewModel);
 
-        await viewModel.ToggleRecordingCommand.ExecuteAsync(null);
+        await Record(viewModel, Second);
+        viewModel.StopRecording();
 
-        Assert.Equal(RecordingState.Idle, viewModel.RecordingState);
-        Assert.Contains("Save the project", viewModel.RecordStatus, StringComparison.Ordinal);
-        Assert.DoesNotContain(Directory.EnumerateFiles(_root, "*.wav*"), f => f != _tone);
+        Assert.Equal(2, viewModel.Project.Tracks.Count);
+        Assert.Equal(viewModel.Project.Tracks[1].Id, viewModel.Project.VoiceTrackId);
     }
 
     [Fact]
