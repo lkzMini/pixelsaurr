@@ -534,7 +534,7 @@ Detail: {1}</value></data>
   <data name="Why_NoDocument" xml:space="preserve"><value>Disabled: nothing is open. Create or open an image, illustration or video project first.</value></data>
   <data name="Why_NothingToUndo" xml:space="preserve"><value>Disabled: there is nothing to undo yet. It turns on after your first change.</value></data>
   <data name="Why_NothingToRedo" xml:space="preserve"><value>Disabled: there is nothing to redo. It turns on after you undo something.</value></data>
-  <data name="Why_Export" xml:space="preserve"><value>Disabled: export works with images and illustrations. Open one first. Video export arrives in a later version.</value></data>
+  <data name="Why_Export" xml:space="preserve"><value>Disabled: there is nothing to export. Open an image, an illustration or a video, and put something in it.</value></data>
   <data name="Why_NoMenuSelection" xml:space="preserve"><value>Disabled: nothing is selected. Select an area of the image or an object first.</value></data>
   <data name="Why_NoObject" xml:space="preserve"><value>Disabled: select one or more objects first (click them with the Select tool, V).</value></data>
   <data name="Why_NoGroup" xml:space="preserve"><value>Disabled: select a group first. Make one by selecting several objects and pressing Ctrl+G.</value></data>
@@ -560,7 +560,7 @@ Detail: {1}</value></data>
   <data name="Tip_Import" xml:space="preserve"><value>Bring videos, audio or pictures into the library of this project (Ctrl+I).</value></data>
   <data name="Tip_Save" xml:space="preserve"><value>Save your work as a Lienzo project, to keep editing it later.</value></data>
   <data name="Tip_SaveAs" xml:space="preserve"><value>Save a copy of the project with another name or in another folder.</value></data>
-  <data name="Tip_Export" xml:space="preserve"><value>Make a finished file (PNG, JPG, SVG, PDF…) to share or print.</value></data>
+  <data name="Tip_Export" xml:space="preserve"><value>Make a finished file (PNG, JPG, SVG, PDF, MP4…) to share or print.</value></data>
   <data name="Tip_CloseTab" xml:space="preserve"><value>Close this tab. Lienzo asks first if there are unsaved changes.</value></data>
   <data name="Tip_Exit" xml:space="preserve"><value>Close Lienzo.</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Take back the last change.</value></data>
@@ -788,7 +788,7 @@ Detail: {1}</value></data>
   <data name="Next_Countdown" xml:space="preserve"><value>Get ready: recording starts when the countdown ends.</value></data>
   <data name="Next_Recording" xml:space="preserve"><value>Speak now. Press Stop (or Space) when you finish.</value></data>
   <data name="Next_Clip" xml:space="preserve"><value>Drag the clip to move it, or its ends to trim it. S cuts it at the red line; Delete removes it.</value></data>
-  <data name="Next_Play" xml:space="preserve"><value>Space plays. Click the time ruler to move the red line, or a clip to edit it. Record adds your voice.</value></data>
+  <data name="Next_Play" xml:space="preserve"><value>Space plays. Click the time ruler to move the red line, or a clip to edit it. Record adds your voice; Export makes the final file.</value></data>
   <data name="Timeline_Empty" xml:space="preserve"><value>The timeline is your video, from left to right. It is empty for now.</value></data>
   <data name="Vec_NothingSelected" xml:space="preserve"><value>Nothing selected. These settings apply to what you draw next.</value></data>
   <data name="Start_NoRecentHint" xml:space="preserve"><value>Pick one of the options above to start.</value></data>
@@ -964,4 +964,89 @@ Detail: {1}</value></data>
   <data name="Enhance_AlreadyEven" xml:space="preserve"><value>Your sound is already very even, so there is little to even out.</value></data>
   <data name="Enhance_AlreadyThere" xml:space="preserve"><value>It is already at that volume, so it hardly changes. Move “How loud” to hear a difference.</value></data>
   <data name="Enhance_TooQuiet" xml:space="preserve"><value>The recording is very quiet: it can only be raised so much. Record again closer to the microphone.</value></data>
+  <data name="Intro_VideoExport" xml:space="preserve"><value>Turns your project into one video file that you can share. Your project stays as it is.</value></data>
+  <data name="VideoExport_Title" xml:space="preserve"><value>Export the video</value></data>
+  <data name="VideoExport_Button" xml:space="preserve"><value>Export</value></data>
+  <data name="VideoExport_FullTitle" xml:space="preserve"><value>To share or keep · Full HD</value></data>
+  <data name="VideoExport_FullText" xml:space="preserve"><value>MP4 1080p. The usual choice: it looks sharp and plays on any phone, computer, TV or social network.</value></data>
+  <data name="VideoExport_LightTitle" xml:space="preserve"><value>Light, to send · HD</value></data>
+  <data name="VideoExport_LightText" xml:space="preserve"><value>MP4 720p. A smaller file, ready sooner. Good for WhatsApp or email; a little less sharp on a big screen.</value></data>
+  <data name="VideoExport_WebTitle" xml:space="preserve"><value>For a web page</value></data>
+  <data name="VideoExport_WebText" xml:space="preserve"><value>WebM 1080p. Made for browsers. Some TVs and older devices cannot play it: if in doubt, choose MP4.</value></data>
+  <data name="VideoExport_SoundTitle" xml:space="preserve"><value>Only the sound</value></data>
+  <data name="VideoExport_SoundText" xml:space="preserve"><value>MP3, without the picture. For a podcast, a voice message or a song.</value></data>
+  <data name="VideoExportFormat_Mp4" xml:space="preserve"><value>MP4 video (H.264)</value></data>
+  <data name="VideoExportFormat_WebM" xml:space="preserve"><value>WebM video (VP9)</value></data>
+  <data name="VideoExportFormat_Mp3" xml:space="preserve"><value>MP3 sound</value></data>
+  <data name="VideoExportFormat_Wav" xml:space="preserve"><value>WAV sound (uncompressed)</value></data>
+  <data name="VideoExport_Advanced" xml:space="preserve"><value>Advanced options</value></data>
+  <data name="VideoExport_Size" xml:space="preserve"><value>Picture size</value></data>
+  <data name="VideoExport_SameSize" xml:space="preserve"><value>Same as the project ({0} × {1})</value></data>
+  <data name="VideoExport_CustomSize" xml:space="preserve"><value>Another height…</value></data>
+  <data name="VideoExport_Height" xml:space="preserve"><value>Height in pixels</value></data>
+  <data name="VideoExport_Rate" xml:space="preserve"><value>Pictures per second</value></data>
+  <data name="VideoExport_SameRate" xml:space="preserve"><value>Same as the project ({0})</value></data>
+  <data name="VideoExport_Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="VideoExportQuality_Best" xml:space="preserve"><value>Best (large file)</value></data>
+  <data name="VideoExportQuality_Good" xml:space="preserve"><value>Good (recommended)</value></data>
+  <data name="VideoExportQuality_Small" xml:space="preserve"><value>Small file (some detail is lost)</value></data>
+  <data name="VideoExport_QualityFixed" xml:space="preserve"><value>Fixed bit rate…</value></data>
+  <data name="VideoExport_Megabits" xml:space="preserve"><value>Megabits per second</value></data>
+  <data name="VideoExport_Sound" xml:space="preserve"><value>Sound quality</value></data>
+  <data name="VideoExport_Hardware" xml:space="preserve"><value>Use the graphics card if it can (may be faster)</value></data>
+  <data name="VideoExport_Next" xml:space="preserve"><value>Choose where to save…</value></data>
+  <data name="VideoExport_Summary" xml:space="preserve"><value>It will be {0} × {1}, at {2} pictures per second, and last {3}.</value></data>
+  <data name="VideoExport_SummarySound" xml:space="preserve"><value>It will have only sound and last {0}.</value></data>
+  <data name="VideoExport_NoSound" xml:space="preserve"><value>Nothing is heard in this project, so there is no sound to export. Check that no row is muted.</value></data>
+  <data name="VideoExport_Enlarged" xml:space="preserve"><value>Your project is {0} × {1}: it will be enlarged, which does not make it sharper.</value></data>
+  <data name="VideoExport_Preparing" xml:space="preserve"><value>Preparing the export…</value></data>
+  <data name="VideoExport_MakingSound" xml:space="preserve"><value>Making the sound…</value></data>
+  <data name="VideoExport_MakingPicture" xml:space="preserve"><value>Exporting: {0} %</value></data>
+  <data name="VideoExport_MinutesLeft" xml:space="preserve"><value>about {0} min left</value></data>
+  <data name="VideoExport_LessThanAMinute" xml:space="preserve"><value>less than a minute left</value></data>
+  <data name="VideoExport_Done" xml:space="preserve"><value>Your file is ready: {0}</value></data>
+  <data name="VideoExport_ByCard" xml:space="preserve"><value>made with the graphics card</value></data>
+  <data name="VideoExport_ByProcessor" xml:space="preserve"><value>made with the processor</value></data>
+  <data name="VideoExport_Cancelled" xml:space="preserve"><value>Export cancelled. No file was left behind.</value></data>
+  <data name="VideoExport_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="VideoExport_Watch" xml:space="preserve"><value>Open it</value></data>
+  <data name="VideoExport_Folder" xml:space="preserve"><value>Show the folder</value></data>
+  <data name="VideoExport_NoRecording" xml:space="preserve"><value>Your video is being exported. Wait until it ends, or cancel it, to record.</value></data>
+  <data name="VideoExport_Unreadable" xml:space="preserve"><value>The file was made, but these could not be read completely. Where they failed there is black or silence:
+
+{0}</value></data>
+  <data name="ExportError_FfmpegMissing" xml:space="preserve"><value>Exporting needs the ffmpeg program and it was not found, or it does not run. Install it (docs/SETUP.md says how) or write where it is in Edit → Settings.</value></data>
+  <data name="ExportError_EncoderMissing" xml:space="preserve"><value>The ffmpeg on this computer cannot make this format (it lacks {0}). Try another format, or install a complete ffmpeg.</value></data>
+  <data name="ExportError_NothingToExport" xml:space="preserve"><value>There is nothing to export: the timeline is empty or silent.</value></data>
+  <data name="ExportError_DestinationInUse" xml:space="preserve"><value>“{0}” is one of the files your project uses. Choose another name so it is not lost.</value></data>
+  <data name="ExportError_DiskFull" xml:space="preserve"><value>The disk is full. Free some space or save it on another disk. Nothing was left half written.</value></data>
+  <data name="ExportError_EncodingFailed" xml:space="preserve"><value>ffmpeg could not finish the file. Nothing was left half written. Details:
+
+{0}</value></data>
+  <data name="ExportError_MissingFiles" xml:space="preserve"><value>These files of your project are missing. Put them back where they were, or press Export again to locate them:
+
+{0}</value></data>
+  <data name="Dialog_StopExportTitle" xml:space="preserve"><value>A video is being exported</value></data>
+  <data name="Dialog_StopExportMessage" xml:space="preserve"><value>“{0}” is still being exported. If you close it now, the export stops and no file is made.</value></data>
+  <data name="Dialog_KeepExporting" xml:space="preserve"><value>Keep exporting</value></data>
+  <data name="Dialog_StopExport" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="Tip_DialogKeepExporting" xml:space="preserve"><value>Go back and let the export finish.</value></data>
+  <data name="Tip_DialogStopExport" xml:space="preserve"><value>Close now. The video is not made; your project is not affected.</value></data>
+  <data name="Tip_ExportVideo" xml:space="preserve"><value>Turn your project into a video file to watch or share (Ctrl+Shift+E).</value></data>
+  <data name="Why_ExportVideo" xml:space="preserve"><value>Disabled: the timeline is empty, or you are already exporting or recording.</value></data>
+  <data name="Tip_VideoPreset" xml:space="preserve"><value>Choose what the video is for. If in doubt, leave the one that is marked.</value></data>
+  <data name="Tip_VideoAdvanced" xml:space="preserve"><value>Size, quality and other settings. You do not need them for a good result.</value></data>
+  <data name="Tip_VideoFormat" xml:space="preserve"><value>The kind of file. MP4 is the one that plays everywhere.</value></data>
+  <data name="Tip_VideoSize" xml:space="preserve"><value>How many pixels the picture has. More is sharper on a big screen, and heavier.</value></data>
+  <data name="Tip_VideoHeight" xml:space="preserve"><value>Height of the picture; the width follows to keep its shape.</value></data>
+  <data name="Tip_VideoRate" xml:space="preserve"><value>How smooth the movement is. The project's own is almost always best.</value></data>
+  <data name="Tip_VideoQuality" xml:space="preserve"><value>How much detail is kept. Better quality makes a larger file.</value></data>
+  <data name="Tip_VideoMegabits" xml:space="preserve"><value>Data per second, only if you were asked for an exact number. YouTube suggests 8 for 1080p.</value></data>
+  <data name="Tip_VideoSound" xml:space="preserve"><value>Data per second of the sound. 192 is already very good.</value></data>
+  <data name="Tip_VideoHardware" xml:space="preserve"><value>The graphics card may compress faster and leaves the processor freer. If it cannot, the processor does it instead. Without it the file may be a little smaller.</value></data>
+  <data name="Tip_VideoNext" xml:space="preserve"><value>Choose the name and folder of the file; then the export starts.</value></data>
+  <data name="Tip_CancelExport" xml:space="preserve"><value>Stop the export. No half-made file is left.</value></data>
+  <data name="Tip_PlayExported" xml:space="preserve"><value>Open the file with your usual player.</value></data>
+  <data name="Tip_OpenExportFolder" xml:space="preserve"><value>Open the folder where the file is.</value></data>
+  <data name="Tip_CloseExportMessage" xml:space="preserve"><value>Hide this message. The file stays where it is.</value></data>
 </root>

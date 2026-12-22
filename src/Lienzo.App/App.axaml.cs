@@ -55,6 +55,17 @@ public partial class App : Application
                     return;
                 }
 
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        services.UnfinishedExports.CleanUp();
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        Log.Error("Cleaning up unfinished exports", ex);
+                    }
+                });
                 viewModel.Autosave.Start(services.Settings.AutosaveIntervalSeconds);
                 await viewModel.ShowStartupWarningsAsync();
                 await viewModel.RecoverAsync();

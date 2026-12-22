@@ -112,6 +112,24 @@ public sealed class DialogService(Window owner) : IDialogService
         return result;
     }
 
+    public Task<bool> AskStopExportAsync(string documentTitle)
+    {
+        var loc = Localizer.Instance;
+        return MessageWindow.ShowAsync(
+            owner,
+            loc["Dialog_StopExportTitle"],
+            loc.Format("Dialog_StopExportMessage", documentTitle),
+            [
+                (loc["Dialog_KeepExporting"], loc["Tip_DialogKeepExporting"], false, true),
+                (loc["Dialog_StopExport"], loc["Tip_DialogStopExport"], true, false),
+            ],
+            false);
+    }
+
+    public async Task<bool> OpenWithSystemAsync(string path) =>
+        Directory.Exists(path) ? await owner.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path))
+            : File.Exists(path) && await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));
+
     public async Task ShowMessageAsync(string title, string message)
     {
         await MessageWindow.ShowAsync(owner, title, message);
@@ -155,6 +173,7 @@ public sealed class DialogService(Window owner) : IDialogService
             TextToolViewModel => new TextToolWindow(),
             VectorExportViewModel => new VectorExportWindow(),
             RelinkViewModel => new RelinkWindow(),
+            ExportVideoViewModel => new ExportVideoWindow(),
             _ => throw new NotSupportedException(viewModel.GetType().Name),
         };
         window.DataContext = viewModel;

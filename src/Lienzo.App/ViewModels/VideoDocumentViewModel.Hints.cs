@@ -46,5 +46,6 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(NextStep));
         OnPropertyChanged(nameof(DistortionWarning));
         OnPropertyChanged(nameof(HasDistortion));
+        ExportCommand.NotifyCanExecuteChanged();
     }
 }

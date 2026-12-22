@@ -108,7 +108,7 @@ public partial class MainWindow : Window
             [ShortcutCommand.NextTab] = viewModel.NextTabCommand,
             [ShortcutCommand.PreviousTab] = viewModel.PreviousTabCommand,
             [ShortcutCommand.Shortcuts] = viewModel.ShowShortcutsCommand,
-            [ShortcutCommand.Export] = Canvas(c => c.ExportCommand),
+            [ShortcutCommand.Export] = new ForwardCommand(() => viewModel.ActiveExport),
             [ShortcutCommand.ZoomIn] = Canvas(c => c.ZoomInCommand),
             [ShortcutCommand.ZoomOut] = Canvas(c => c.ZoomOutCommand),
             [ShortcutCommand.FitToScreen] = Canvas(c => c.FitToScreenCommand),

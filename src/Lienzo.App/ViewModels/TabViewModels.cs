@@ -136,6 +136,12 @@ public abstract partial class DocumentViewModel : TabViewModel
     {
     }
 
+    /// <summary>Something that closing the tab would interrupt is running.</summary>
+    public virtual bool HasBackgroundWork => false;
+
+    /// <summary>Stops it and waits until it has left nothing behind.</summary>
+    public virtual Task StopBackgroundWorkAsync() => Task.CompletedTask;
+
     /// <summary>Gets the files of the document ready to be saved as <paramref name="projectPath"/>.</summary>
     public virtual Task<PendingSave> PrepareSaveAsync(string projectPath) => Task.FromResult(PendingSave.Nothing);
 

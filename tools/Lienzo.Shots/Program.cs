@@ -22,6 +22,7 @@ using Lienzo.Core.Documents;
 using Lienzo.Core.Settings;
 using Lienzo.Imaging;
 using Lienzo.Media.Audio;
+using Lienzo.Media.Export;
 using Lienzo.Media.FFmpeg;
 using SkiaSharp;
 
@@ -395,12 +396,30 @@ void Capture(AppTheme theme, string language, string folder)
     Settle(10);
     Shot("video-transition-refused");
 
+    var export = new ExportVideoViewModel(video.Project.Settings, video.Project.Duration, isAudible: true);
+    Dialog("export-video", new ExportVideoWindow { DataContext = export });
+    export.ShowsAdvanced = true;
+    export.Size = export.Sizes[^1];
+    export.Quality = export.Qualities[^1];
+    Dialog("export-video-advanced", new ExportVideoWindow { DataContext = export });
+    var exporting = video.ExportToAsync(
+        new ExportSettings(Lienzo.Media.Export.ExportFormat.WebM, 1920, 1080, video.Rate, UseHardware: false), FFmpegExecutable.Detect()!, Path.Combine(work, "holiday-final.webm"));
+    while (video.ExportPercent < 30)
+    {
+        Settle(1);
+    }
+
+    Shot("video-exporting");
+    Wait(exporting);
+    Shot("video-exported");
+
     // The smallest size the window allows.
     (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
     Shot("min-video");
     video.TimelineScroll = TimelineCanvas.VideoTrackHeight;
     Shot("min-video-rows");
     video.TimelineScroll = 0;
+    video.CloseExportMessageCommand.Execute(null);
     var countdown = video.CountdownIndex;
     video.CountdownIndex = 0;
     Wait(video.ToggleRecordingCommand.ExecuteAsync(null));

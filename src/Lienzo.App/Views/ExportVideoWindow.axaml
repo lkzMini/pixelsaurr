@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Lienzo.App.Controls"
+        xmlns:vm="using:Lienzo.App.ViewModels"
+        xmlns:l="using:Lienzo.App.Services"
+        x:Class="Lienzo.App.Views.ExportVideoWindow"
+        x:DataType="vm:ExportVideoViewModel"
+        Title="{l:Tr VideoExport_Title}"
+        Width="640" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Styles>
+    <Style Selector="ListBox.cards">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem">
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem /template/ ContentPresenter, ListBox.cards ListBoxItem:selected /template/ ContentPresenter, ListBox.cards ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:pointerover Border.card">
+      <Setter Property="Background" Value="{DynamicResource Lz.Hover}" />
+    </Style>
+    <Style Selector="ListBox.cards Border.card">
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem:selected Border.card">
+      <Setter Property="BorderBrush" Value="{DynamicResource Lz.Accent}" />
+    </Style>
+    <Style Selector="Grid.form > ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </Window.Styles>
+
+  <StackPanel Margin="20" Spacing="6">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_VideoExport}" />
+    <ListBox Classes="cards" Margin="-4,0" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" c:Hint.Tip="{l:Tr Tip_VideoPreset}">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="vm:ExportPreset">
+          <Border Classes="card" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <c:Icon Kind="{Binding Icon}" Size="20" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding Description}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Summary}" />
+    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <ToggleButton Classes="flag" Width="NaN" Height="28" Padding="6,0" Margin="-6,6,0,0" HorizontalAlignment="Left" IsChecked="{Binding ShowsAdvanced}" c:Hint.Tip="{l:Tr Tip_VideoAdvanced}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Panel>
+          <c:Icon Kind="ChevronRight" Size="12" IsVisible="{Binding !ShowsAdvanced}" />
+          <c:Icon Kind="ChevronDown" Size="12" IsVisible="{Binding ShowsAdvanced}" />
+        </Panel>
+        <TextBlock Text="{l:Tr VideoExport_Advanced}" />
+      </StackPanel>
+    </ToggleButton>
+    <Border Classes="card" Padding="12" IsVisible="{Binding ShowsAdvanced}">
+      <Grid Classes="form" ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+        <TextBlock Text="{l:Tr Export_Format}" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_VideoFormat}" />
+        <TextBlock Grid.Row="1" Text="{l:Tr VideoExport_Size}" IsVisible="{Binding HasVideo}" />
+        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" DisplayMemberBinding="{ReflectionBinding Label}" IsVisible="{Binding HasVideo}" c:Hint.Tip="{l:Tr Tip_VideoSize}" />
+        <TextBlock Grid.Row="2" Text="{l:Tr VideoExport_Height}" IsVisible="{Binding HasCustomHeight}" />
+        <NumericUpDown Grid.Row="2" Grid.Column="1" Width="150" HorizontalAlignment="Left" Minimum="16" Maximum="4320" Increment="10" FormatString="0" Value="{Binding CustomHeight}" IsVisible="{Binding HasCustomHeight}" c:Hint.Tip="{l:Tr Tip_VideoHeight}" />
+        <TextBlock Grid.Row="3" Text="{l:Tr VideoExport_Rate}" IsVisible="{Binding HasVideo}" />
+        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Rates}" SelectedItem="{Binding Rate}" DisplayMemberBinding="{ReflectionBinding Label}" IsVisible="{Binding HasVideo}" c:Hint.Tip="{l:Tr Tip_VideoRate}" />
+        <TextBlock Grid.Row="4" Text="{l:Tr VideoExport_Quality}" IsVisible="{Binding HasVideo}" />
+        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" DisplayMemberBinding="{ReflectionBinding Label}" IsVisible="{Binding HasVideo}" c:Hint.Tip="{l:Tr Tip_VideoQuality}" />
+        <TextBlock Grid.Row="5" Text="{l:Tr VideoExport_Megabits}" IsVisible="{Binding HasFixedRate}" />
+        <NumericUpDown Grid.Row="5" Grid.Column="1" Width="150" HorizontalAlignment="Left" Minimum="0.1" Maximum="200" Increment="1" FormatString="0.#" Value="{Binding VideoMegabits}" IsVisible="{Binding HasFixedRate}" c:Hint.Tip="{l:Tr Tip_VideoMegabits}" />
+        <TextBlock Grid.Row="6" Text="{l:Tr VideoExport_Sound}" IsVisible="{Binding HasSoundQuality}" />
+        <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{Binding SoundQualities}" SelectedItem="{Binding SoundQuality}" DisplayMemberBinding="{ReflectionBinding Label}" IsVisible="{Binding HasSoundQuality}" c:Hint.Tip="{l:Tr Tip_VideoSound}" />
+        <CheckBox Grid.Row="7" Grid.ColumnSpan="2" IsChecked="{Binding UseHardware}" IsVisible="{Binding HasVideo}" c:Hint.Tip="{l:Tr Tip_VideoHardware}"><TextBlock TextWrapping="Wrap" Text="{l:Tr VideoExport_Hardware}" /></CheckBox>
+      </Grid>
+    </Border>
+
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr VideoExport_Next}" Command="{Binding AcceptCommand}" IsEnabled="{Binding CanExport}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_VideoNext}" c:Hint.Why="{l:Tr VideoExport_NoSound}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -136,6 +136,10 @@
       <!-- Viewer -->
       <DockPanel Grid.Column="2" Background="{DynamicResource Lz.Workspace}">
         <Border DockPanel.Dock="Bottom" Classes="panel" Padding="8,4">
+          <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="command accent" VerticalAlignment="Top" Command="{Binding ExportCommand}" c:Hint.Tip="{l:Tr Tip_ExportVideo}" c:Hint.Why="{l:Tr Why_ExportVideo}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Export" Size="16" /><TextBlock Text="{l:Tr VideoExport_Button}" /></StackPanel>
+          </Button>
           <WrapPanel ItemSpacing="12" LineSpacing="4">
             <StackPanel Orientation="Horizontal" Spacing="2">
               <Button Classes="icon" Command="{Binding GoToStartCommand}" c:Hint.Tip="{l:Tr Tip_GoStart}"><c:Icon Kind="SkipStart" /></Button>
@@ -158,6 +162,7 @@
               <ComboBox VerticalAlignment="Center" ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="80" c:Hint.Tip="{l:Tr Tip_Resolution}" />
             </StackPanel>
           </WrapPanel>
+          </DockPanel>
         </Border>
         <Panel>
           <c:VideoViewer ViewModel="{Binding}" />
@@ -393,6 +398,35 @@
           </Button>
           <TextBlock Height="30" LineHeight="30" MaxWidth="260" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
         </WrapPanel>
+      </Border>
+
+      <!-- Export bar: while a file is being made, and until its message is closed -->
+      <Border DockPanel.Dock="Top" Classes="panel" Padding="12,6" IsVisible="{Binding ShowsExport}">
+        <Panel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsExporting}">
+            <StackPanel Spacing="4" VerticalAlignment="Center">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock FontWeight="SemiBold" Text="{Binding ExportText}" />
+                <TextBlock Grid.Column="1" Classes="meta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
+              </Grid>
+              <ProgressBar Minimum="0" Maximum="100" MinWidth="0" Value="{Binding ExportPercent}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="command" VerticalAlignment="Center" Content="{l:Tr VideoExport_Cancel}" Command="{Binding CancelExportCommand}" c:Hint.Tip="{l:Tr Tip_CancelExport}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding HasExportedFile}">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding ExportText}" />
+              <TextBlock Classes="meta" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="command" Command="{Binding PlayExportedCommand}" c:Hint.Tip="{l:Tr Tip_PlayExported}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Play" Size="16" /><TextBlock Text="{l:Tr VideoExport_Watch}" /></StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="command" Command="{Binding OpenExportFolderCommand}" c:Hint.Tip="{l:Tr Tip_OpenExportFolder}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Folder" Size="16" /><TextBlock Text="{l:Tr VideoExport_Folder}" /></StackPanel>
+            </Button>
+            <Button Grid.Column="3" Classes="icon" Command="{Binding CloseExportMessageCommand}" c:Hint.Tip="{l:Tr Tip_CloseExportMessage}"><c:Icon Kind="Close" /></Button>
+          </Grid>
+        </Panel>
       </Border>
 
       <Border DockPanel.Dock="Top" Classes="hintbar">

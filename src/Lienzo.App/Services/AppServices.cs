@@ -3,6 +3,7 @@ using Lienzo.Core;
 using Lienzo.Core.Autosave;
 using Lienzo.Core.Projects;
 using Lienzo.Core.Settings;
+using Lienzo.Media.Export;
 
 namespace Lienzo.App.Services;
 
@@ -18,6 +19,7 @@ public sealed class AppServices : IDisposable
         CorruptSettingsBackup = loaded.CorruptFileBackup;
         Serializer = new ProjectSerializer(rasterCodec, AppVersion);
         Autosave = new AutosaveStore(paths.AutosaveDirectory);
+        UnfinishedExports = new UnfinishedExports(paths.ExportNotesDirectory);
         Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice, audio);
     }
 
@@ -37,6 +39,10 @@ public sealed class AppServices : IDisposable
     public AutosaveStore Autosave { get; }
 
     public MediaServices Media { get; }
+
+    public UnfinishedExports UnfinishedExports { get; }
+
+    public VideoExporter CreateExporter() => new(Media.Backend, Media.Stills, UnfinishedExports, Log.Info);
 
     public string CacheDirectory => Settings.CacheDirectory ?? Paths.CacheDirectory;
 

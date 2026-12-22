@@ -160,6 +160,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         }
 
         CloseRecording();
+        CancelExport();
         _closed = true;
         _lifetime.Cancel();
         _lifetime.Dispose();

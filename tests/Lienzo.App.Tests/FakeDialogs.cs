@@ -41,6 +41,24 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(SaveChoices.Dequeue());
     }
 
+    public bool StopsExport { get; set; }
+
+    public int StopExportQuestions { get; private set; }
+
+    public Task<bool> AskStopExportAsync(string documentTitle)
+    {
+        StopExportQuestions++;
+        return Task.FromResult(StopsExport);
+    }
+
+    public List<string> Opened { get; } = [];
+
+    public Task<bool> OpenWithSystemAsync(string path)
+    {
+        Opened.Add(path);
+        return Task.FromResult(true);
+    }
+
     public Task ShowMessageAsync(string title, string message)
     {
         Messages.Add((title, message));

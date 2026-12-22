@@ -47,7 +47,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool HasRecentFiles => RecentFiles.Count > 0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(ActiveCanvas), nameof(ActiveVector), nameof(ActiveVideo), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
+    [NotifyPropertyChangedFor(nameof(ActiveDocument), nameof(ActiveRaster), nameof(ActiveCanvas), nameof(ActiveVector), nameof(ActiveVideo), nameof(ActiveExport), nameof(WindowTitle), nameof(UndoHeader), nameof(RedoHeader))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(CloseTabCommand), nameof(UndoCommand), nameof(RedoCommand))]
     public partial TabViewModel? SelectedTab { get; set; }
 
@@ -60,6 +60,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public VideoDocumentViewModel? ActiveVideo => SelectedTab as VideoDocumentViewModel;
 
     public ICanvasDocument? ActiveCanvas => SelectedTab as ICanvasDocument;
+
+    /// <summary>File → Export of whatever is open; null when there is nothing to export.</summary>
+    public System.Windows.Input.ICommand? ActiveExport => ActiveCanvas?.ExportCommand ?? ActiveVideo?.ExportCommand;
 
     public string WindowTitle => ActiveDocument is { } document ? $"{document.Header} — Lienzo" : "Lienzo";
 
@@ -197,6 +200,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             document.FinishPendingWork();
         }
 
+        foreach (var document in Documents.ToList())
+        {
+            if (!await ConfirmStopAsync(document))
+            {
+                return false;
+            }
+        }
+
         foreach (var document in Documents.Where(d => d.Document.IsDirty).ToList())
         {
             if (!await ConfirmCloseAsync(document))
@@ -205,7 +216,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         }
 
+        await Task.WhenAll(Documents.Select(d => d.StopBackgroundWorkAsync()));
         return true;
+    }
+
+    private async Task<bool> ConfirmStopAsync(DocumentViewModel document)
+    {
+        if (!document.HasBackgroundWork)
+        {
+            return true;
+        }
+
+        SelectedTab = document;
+        return await _dialogs.AskStopExportAsync(document.Document.Title);
     }
 
     /// <summary>Offers to recover documents left by a session that did not exit cleanly.</summary>
@@ -319,11 +342,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         document.FinishPendingWork();
-        if (document.Document.IsDirty && !await ConfirmCloseAsync(document))
+        if (!await ConfirmStopAsync(document) || (document.Document.IsDirty && !await ConfirmCloseAsync(document)))
         {
             return;
         }
 
+        await document.StopBackgroundWorkAsync();
         var index = Tabs.IndexOf(document);
         Tabs.Remove(document);
         document.Close();

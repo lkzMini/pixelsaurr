@@ -223,6 +223,12 @@ public sealed partial class VideoDocumentViewModel
             return;
         }
 
+        if (IsExporting)
+        {
+            TimelineNotice = Loc["VideoExport_NoRecording"];
+            return;
+        }
+
         if (ArmedTrack is null)
         {
             SetArmed(VoiceTrack(), true);
@@ -294,7 +300,7 @@ public sealed partial class VideoDocumentViewModel
         var stem = Loc.Format("Record_FileStem", Path.GetFileNameWithoutExtension(projectPath));
         var moved = new List<(MediaReference Media, string From, string To)>();
         var pending = new PendingSave(
-            () => moved.ForEach(m => TryDelete(m.From)),
+            () => AfterExport(() => moved.ForEach(m => TryDelete(m.From))),
             () => moved.ForEach(m =>
             {
                 m.Media.Path = m.From;

@@ -29,6 +29,12 @@ public interface IDialogService
 
     Task<SaveChangesChoice> AskSaveChangesAsync(string documentTitle);
 
+    /// <summary>Whether to give up an export that is running, because its project is being closed.</summary>
+    Task<bool> AskStopExportAsync(string documentTitle);
+
+    /// <summary>Opens a file with its usual program, or a folder in the file manager. False if it is not there or nothing opens it.</summary>
+    Task<bool> OpenWithSystemAsync(string path);
+
     Task ShowMessageAsync(string title, string message);
 
     Task<Document?> AskNewDocumentAsync(DocumentKind kind);

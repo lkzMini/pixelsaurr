@@ -534,7 +534,7 @@ Detalle: {1}</value></data>
   <data name="Why_NoDocument" xml:space="preserve"><value>Desactivado: no hay nada abierto. Primero creá o abrí una imagen, una ilustración o un proyecto de video.</value></data>
   <data name="Why_NothingToUndo" xml:space="preserve"><value>Desactivado: todavía no hay nada para deshacer. Se activa con tu primer cambio.</value></data>
   <data name="Why_NothingToRedo" xml:space="preserve"><value>Desactivado: no hay nada para rehacer. Se activa después de deshacer algo.</value></data>
-  <data name="Why_Export" xml:space="preserve"><value>Desactivado: la exportación funciona con imágenes e ilustraciones. Primero abrí una. La exportación de video llega en una versión posterior.</value></data>
+  <data name="Why_Export" xml:space="preserve"><value>Desactivado: no hay nada para exportar. Abrí una imagen, una ilustración o un video, y ponele algo.</value></data>
   <data name="Why_NoMenuSelection" xml:space="preserve"><value>Desactivado: no hay nada seleccionado. Primero seleccioná una zona de la imagen o un objeto.</value></data>
   <data name="Why_NoObject" xml:space="preserve"><value>Desactivado: primero seleccioná uno o más objetos (hacé clic con la herramienta Selección, V).</value></data>
   <data name="Why_NoGroup" xml:space="preserve"><value>Desactivado: primero seleccioná un grupo. Se crea seleccionando varios objetos y apretando Ctrl+G.</value></data>
@@ -560,7 +560,7 @@ Detalle: {1}</value></data>
   <data name="Tip_Import" xml:space="preserve"><value>Traé videos, audios o imágenes a la biblioteca de este proyecto (Ctrl+I).</value></data>
   <data name="Tip_Save" xml:space="preserve"><value>Guardá tu trabajo como proyecto de Lienzo, para seguir editándolo después.</value></data>
   <data name="Tip_SaveAs" xml:space="preserve"><value>Guardá una copia del proyecto con otro nombre o en otra carpeta.</value></data>
-  <data name="Tip_Export" xml:space="preserve"><value>Generá un archivo terminado (PNG, JPG, SVG, PDF…) para compartir o imprimir.</value></data>
+  <data name="Tip_Export" xml:space="preserve"><value>Generá un archivo terminado (PNG, JPG, SVG, PDF, MP4…) para compartir o imprimir.</value></data>
   <data name="Tip_CloseTab" xml:space="preserve"><value>Cerrá esta pestaña. Si hay cambios sin guardar, Lienzo pregunta antes.</value></data>
   <data name="Tip_Exit" xml:space="preserve"><value>Cerrá Lienzo.</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Deshacé el último cambio.</value></data>
@@ -788,7 +788,7 @@ Detalle: {1}</value></data>
   <data name="Next_Countdown" xml:space="preserve"><value>Preparate: la grabación empieza cuando termina la cuenta atrás.</value></data>
   <data name="Next_Recording" xml:space="preserve"><value>Hablá ahora. Apretá Detener (o Espacio) cuando termines.</value></data>
   <data name="Next_Clip" xml:space="preserve"><value>Arrastrá el clip para moverlo, o sus extremos para recortarlo. S lo corta en la línea roja; Supr lo quita.</value></data>
-  <data name="Next_Play" xml:space="preserve"><value>Espacio reproduce. Clic en la regla de tiempo mueve la línea roja; clic en un clip lo edita. Grabar suma tu voz.</value></data>
+  <data name="Next_Play" xml:space="preserve"><value>Espacio reproduce. Clic en la regla de tiempo mueve la línea roja; clic en un clip lo edita. Grabar suma tu voz; Exportar hace el archivo final.</value></data>
   <data name="Timeline_Empty" xml:space="preserve"><value>La línea de tiempo es tu video, de izquierda a derecha. Por ahora está vacía.</value></data>
   <data name="Vec_NothingSelected" xml:space="preserve"><value>No hay nada seleccionado. Estos ajustes valen para lo próximo que dibujes.</value></data>
   <data name="Start_NoRecentHint" xml:space="preserve"><value>Elegí una de las opciones de arriba para empezar.</value></data>
@@ -964,4 +964,89 @@ Detalle: {1}</value></data>
   <data name="Enhance_AlreadyEven" xml:space="preserve"><value>Tu sonido ya es muy parejo, así que hay poco para emparejar.</value></data>
   <data name="Enhance_AlreadyThere" xml:space="preserve"><value>Ya está en ese volumen, así que casi no cambia. Mové «Qué tan fuerte» para notar la diferencia.</value></data>
   <data name="Enhance_TooQuiet" xml:space="preserve"><value>La grabación está muy baja: solo se puede subir hasta cierto punto. Volvé a grabar más cerca del micrófono.</value></data>
+  <data name="Intro_VideoExport" xml:space="preserve"><value>Convierte tu proyecto en un archivo de video que podés compartir. Tu proyecto queda como está.</value></data>
+  <data name="VideoExport_Title" xml:space="preserve"><value>Exportar el video</value></data>
+  <data name="VideoExport_Button" xml:space="preserve"><value>Exportar</value></data>
+  <data name="VideoExport_FullTitle" xml:space="preserve"><value>Para compartir o guardar · Full HD</value></data>
+  <data name="VideoExport_FullText" xml:space="preserve"><value>MP4 1080p. Lo más usado: se ve nítido y anda en cualquier celular, computadora, tele o red social.</value></data>
+  <data name="VideoExport_LightTitle" xml:space="preserve"><value>Liviano, para mandar · HD</value></data>
+  <data name="VideoExport_LightText" xml:space="preserve"><value>MP4 720p. Pesa menos y está listo antes. Bueno para WhatsApp o mail; algo menos nítido en pantalla grande.</value></data>
+  <data name="VideoExport_WebTitle" xml:space="preserve"><value>Para una página web</value></data>
+  <data name="VideoExport_WebText" xml:space="preserve"><value>WebM 1080p. Pensado para navegadores. Algunas teles y equipos viejos no lo abren: si dudás, elegí MP4.</value></data>
+  <data name="VideoExport_SoundTitle" xml:space="preserve"><value>Solo el sonido</value></data>
+  <data name="VideoExport_SoundText" xml:space="preserve"><value>MP3, sin la imagen. Para un podcast, un mensaje de voz o una canción.</value></data>
+  <data name="VideoExportFormat_Mp4" xml:space="preserve"><value>Video MP4 (H.264)</value></data>
+  <data name="VideoExportFormat_WebM" xml:space="preserve"><value>Video WebM (VP9)</value></data>
+  <data name="VideoExportFormat_Mp3" xml:space="preserve"><value>Sonido MP3</value></data>
+  <data name="VideoExportFormat_Wav" xml:space="preserve"><value>Sonido WAV (sin comprimir)</value></data>
+  <data name="VideoExport_Advanced" xml:space="preserve"><value>Opciones avanzadas</value></data>
+  <data name="VideoExport_Size" xml:space="preserve"><value>Tamaño de la imagen</value></data>
+  <data name="VideoExport_SameSize" xml:space="preserve"><value>Igual que el proyecto ({0} × {1})</value></data>
+  <data name="VideoExport_CustomSize" xml:space="preserve"><value>Otra altura…</value></data>
+  <data name="VideoExport_Height" xml:space="preserve"><value>Altura en píxeles</value></data>
+  <data name="VideoExport_Rate" xml:space="preserve"><value>Imágenes por segundo</value></data>
+  <data name="VideoExport_SameRate" xml:space="preserve"><value>Igual que el proyecto ({0})</value></data>
+  <data name="VideoExport_Quality" xml:space="preserve"><value>Calidad</value></data>
+  <data name="VideoExportQuality_Best" xml:space="preserve"><value>La mejor (archivo grande)</value></data>
+  <data name="VideoExportQuality_Good" xml:space="preserve"><value>Buena (recomendada)</value></data>
+  <data name="VideoExportQuality_Small" xml:space="preserve"><value>Archivo chico (se pierde algo de detalle)</value></data>
+  <data name="VideoExport_QualityFixed" xml:space="preserve"><value>Tasa de bits fija…</value></data>
+  <data name="VideoExport_Megabits" xml:space="preserve"><value>Megabits por segundo</value></data>
+  <data name="VideoExport_Sound" xml:space="preserve"><value>Calidad del sonido</value></data>
+  <data name="VideoExport_Hardware" xml:space="preserve"><value>Usar la placa de video si se puede (puede ser más rápido)</value></data>
+  <data name="VideoExport_Next" xml:space="preserve"><value>Elegir dónde guardar…</value></data>
+  <data name="VideoExport_Summary" xml:space="preserve"><value>Va a ser de {0} × {1}, a {2} imágenes por segundo, y durar {3}.</value></data>
+  <data name="VideoExport_SummarySound" xml:space="preserve"><value>Va a tener solo sonido y durar {0}.</value></data>
+  <data name="VideoExport_NoSound" xml:space="preserve"><value>En este proyecto no se escucha nada, así que no hay sonido para exportar. Fijate que no haya filas silenciadas.</value></data>
+  <data name="VideoExport_Enlarged" xml:space="preserve"><value>Tu proyecto es de {0} × {1}: se va a agrandar, y eso no lo hace más nítido.</value></data>
+  <data name="VideoExport_Preparing" xml:space="preserve"><value>Preparando la exportación…</value></data>
+  <data name="VideoExport_MakingSound" xml:space="preserve"><value>Armando el sonido…</value></data>
+  <data name="VideoExport_MakingPicture" xml:space="preserve"><value>Exportando: {0} %</value></data>
+  <data name="VideoExport_MinutesLeft" xml:space="preserve"><value>faltan unos {0} min</value></data>
+  <data name="VideoExport_LessThanAMinute" xml:space="preserve"><value>falta menos de un minuto</value></data>
+  <data name="VideoExport_Done" xml:space="preserve"><value>Tu archivo está listo: {0}</value></data>
+  <data name="VideoExport_ByCard" xml:space="preserve"><value>hecho con la placa de video</value></data>
+  <data name="VideoExport_ByProcessor" xml:space="preserve"><value>hecho con el procesador</value></data>
+  <data name="VideoExport_Cancelled" xml:space="preserve"><value>Exportación cancelada. No quedó ningún archivo a medias.</value></data>
+  <data name="VideoExport_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="VideoExport_Watch" xml:space="preserve"><value>Abrirlo</value></data>
+  <data name="VideoExport_Folder" xml:space="preserve"><value>Ver la carpeta</value></data>
+  <data name="VideoExport_NoRecording" xml:space="preserve"><value>Se está exportando tu video. Esperá a que termine, o cancelalo, para grabar.</value></data>
+  <data name="VideoExport_Unreadable" xml:space="preserve"><value>El archivo se hizo, pero estos no se pudieron leer completos. Donde fallaron quedó negro o silencio:
+
+{0}</value></data>
+  <data name="ExportError_FfmpegMissing" xml:space="preserve"><value>Para exportar hace falta el programa ffmpeg y no se encontró, o no arranca. Instalalo (docs/SETUP.md dice cómo) o indicá dónde está en Editar → Ajustes.</value></data>
+  <data name="ExportError_EncoderMissing" xml:space="preserve"><value>El ffmpeg de esta computadora no puede hacer este formato (le falta {0}). Probá otro formato o instalá un ffmpeg completo.</value></data>
+  <data name="ExportError_NothingToExport" xml:space="preserve"><value>No hay nada para exportar: la línea de tiempo está vacía o en silencio.</value></data>
+  <data name="ExportError_DestinationInUse" xml:space="preserve"><value>«{0}» es uno de los archivos que usa tu proyecto. Elegí otro nombre para no perderlo.</value></data>
+  <data name="ExportError_DiskFull" xml:space="preserve"><value>El disco está lleno. Liberá espacio o guardalo en otro disco. No quedó nada a medias.</value></data>
+  <data name="ExportError_EncodingFailed" xml:space="preserve"><value>ffmpeg no pudo terminar el archivo. No quedó nada a medias. Detalles:
+
+{0}</value></data>
+  <data name="ExportError_MissingFiles" xml:space="preserve"><value>Faltan estos archivos de tu proyecto. Devolvelos a su lugar o volvé a apretar Exportar para buscarlos:
+
+{0}</value></data>
+  <data name="Dialog_StopExportTitle" xml:space="preserve"><value>Se está exportando un video</value></data>
+  <data name="Dialog_StopExportMessage" xml:space="preserve"><value>«{0}» se está exportando. Si lo cerrás ahora, la exportación se corta y no se hace ningún archivo.</value></data>
+  <data name="Dialog_KeepExporting" xml:space="preserve"><value>Seguir exportando</value></data>
+  <data name="Dialog_StopExport" xml:space="preserve"><value>Cortar y cerrar</value></data>
+  <data name="Tip_DialogKeepExporting" xml:space="preserve"><value>Volvé y dejá que la exportación termine.</value></data>
+  <data name="Tip_DialogStopExport" xml:space="preserve"><value>Cerrá ahora. El video no se hace; tu proyecto no cambia.</value></data>
+  <data name="Tip_ExportVideo" xml:space="preserve"><value>Convertí tu proyecto en un archivo de video para ver o compartir (Ctrl+Shift+E).</value></data>
+  <data name="Why_ExportVideo" xml:space="preserve"><value>Desactivado: la línea de tiempo está vacía, o ya estás exportando o grabando.</value></data>
+  <data name="Tip_VideoPreset" xml:space="preserve"><value>Elegí para qué es el video. Si dudás, dejá el que está marcado.</value></data>
+  <data name="Tip_VideoAdvanced" xml:space="preserve"><value>Tamaño, calidad y otros ajustes. No hacen falta para un buen resultado.</value></data>
+  <data name="Tip_VideoFormat" xml:space="preserve"><value>El tipo de archivo. MP4 es el que anda en todos lados.</value></data>
+  <data name="Tip_VideoSize" xml:space="preserve"><value>Cuántos píxeles tiene la imagen. Con más se ve más nítida en pantalla grande, y pesa más.</value></data>
+  <data name="Tip_VideoHeight" xml:space="preserve"><value>Altura de la imagen; el ancho la acompaña para no deformarla.</value></data>
+  <data name="Tip_VideoRate" xml:space="preserve"><value>Qué tan fluido es el movimiento. Casi siempre conviene el del proyecto.</value></data>
+  <data name="Tip_VideoQuality" xml:space="preserve"><value>Cuánto detalle se conserva. Con más calidad, el archivo pesa más.</value></data>
+  <data name="Tip_VideoMegabits" xml:space="preserve"><value>Datos por segundo, solo si te pidieron un número exacto. YouTube sugiere 8 para 1080p.</value></data>
+  <data name="Tip_VideoSound" xml:space="preserve"><value>Datos por segundo del sonido. Con 192 ya suena muy bien.</value></data>
+  <data name="Tip_VideoHardware" xml:space="preserve"><value>La placa de video puede comprimir más rápido y deja más libre al procesador. Si no puede, lo hace el procesador. Sin ella el archivo puede pesar un poco menos.</value></data>
+  <data name="Tip_VideoNext" xml:space="preserve"><value>Elegí el nombre y la carpeta del archivo; después empieza la exportación.</value></data>
+  <data name="Tip_CancelExport" xml:space="preserve"><value>Cortá la exportación. No queda ningún archivo a medias.</value></data>
+  <data name="Tip_PlayExported" xml:space="preserve"><value>Abrí el archivo con tu reproductor de siempre.</value></data>
+  <data name="Tip_OpenExportFolder" xml:space="preserve"><value>Abrí la carpeta donde está el archivo.</value></data>
+  <data name="Tip_CloseExportMessage" xml:space="preserve"><value>Ocultá este mensaje. El archivo queda donde está.</value></data>
 </root>

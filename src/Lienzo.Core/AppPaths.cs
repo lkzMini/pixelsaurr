@@ -42,6 +42,9 @@ public sealed class AppPaths
 
     public string AutosaveDirectory => Path.Combine(StateDirectory, "autosave");
 
+    /// <summary>Notes about the exports that are running, to clean up after one that a crash cut short.</summary>
+    public string ExportNotesDirectory => Path.Combine(StateDirectory, "exports");
+
     public string LogDirectory => Path.Combine(StateDirectory, "logs");
 
     public string SettingsFile => Path.Combine(ConfigDirectory, "settings.json");

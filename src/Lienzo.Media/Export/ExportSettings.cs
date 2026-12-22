@@ -60,9 +60,16 @@ public sealed record ExportSettings(
         }
 
         return (Even(projectWidth * scale), Even(projectHeight * scale));
-
-        static int Even(double value) => Math.Clamp((int)Math.Round(value / 2) * 2, MinSide, MaxSide);
     }
+
+    /// <summary>The size that keeps the project's shape for an exact height.</summary>
+    public static (int Width, int Height) SizeForHeight(int projectWidth, int projectHeight, int height)
+    {
+        var scale = Math.Min(Math.Clamp(height, MinSide, MaxSide) / (double)projectHeight, MaxSide / (double)projectWidth);
+        return (Even(projectWidth * scale), Even(projectHeight * scale));
+    }
+
+    private static int Even(double value) => Math.Clamp((int)Math.Round(value / 2) * 2, MinSide, MaxSide);
 }
 
 /// <summary>An immutable copy of everything an export reads, so that the project can go on being edited meanwhile.</summary>

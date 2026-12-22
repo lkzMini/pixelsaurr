@@ -306,7 +306,7 @@ public sealed partial class VideoDocumentViewModel
             _profiles[path] = null;
         }
 
-        ProfilesReady = Task.WhenAll(missing.Select(MeasureAsync));
+        ProfilesReady = Task.WhenAll([ProfilesReady, .. missing.Select(MeasureAsync)]);
     }
 
     private async Task MeasureAsync(string path)

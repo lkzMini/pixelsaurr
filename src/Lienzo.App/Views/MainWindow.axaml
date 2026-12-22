@@ -76,8 +76,10 @@
         <Separator />
         <MenuItem x:Name="MenuSave" Header="{l:Tr Cmd_Save}" Command="{Binding SaveCommand}" c:Hint.Tip="{l:Tr Tip_Save}" c:Hint.Why="{l:Tr Why_NoDocument}" />
         <MenuItem x:Name="MenuSaveAs" Header="{l:Tr Cmd_SaveAs}" Command="{Binding SaveAsCommand}" c:Hint.Tip="{l:Tr Tip_SaveAs}" c:Hint.Why="{l:Tr Why_NoDocument}" />
-        <MenuItem x:Name="MenuExport" Header="{l:Tr Cmd_Export}" Command="{Binding ActiveCanvas.ExportCommand}"
-                  IsEnabled="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Export}" c:Hint.Why="{l:Tr Why_Export}" />
+        <MenuItem x:Name="MenuExport" Header="{l:Tr Cmd_Export}" Command="{Binding ActiveExport}"
+                  IsEnabled="{Binding ActiveExport, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Export}" c:Hint.Why="{l:Tr Why_Export}">
+          <MenuItem.Icon><c:Icon Kind="Export" /></MenuItem.Icon>
+        </MenuItem>
         <Separator />
         <MenuItem x:Name="MenuCloseTab" Header="{l:Tr Cmd_CloseTab}" Command="{Binding CloseTabCommand}" c:Hint.Tip="{l:Tr Tip_CloseTab}" c:Hint.Why="{l:Tr Why_NoDocument}" />
         <MenuItem x:Name="MenuExit" Header="{l:Tr Cmd_Exit}" Command="{Binding ExitCommand}" c:Hint.Tip="{l:Tr Tip_Exit}" />

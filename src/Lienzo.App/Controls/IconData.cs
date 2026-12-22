@@ -98,6 +98,7 @@ public static class IconData
         ["ZoomOut"] = new("M10,3 A7,7 0 1 1 9.99,3 M15,15 L21,21 M7,10 H13"),
         ["Fit"] = new("M3,8 V3 H8 M16,3 H21 V8 M21,16 V21 H16 M8,21 H3 V16 M7,12 H17 M10,9 L7,12 L10,15 M14,9 L17,12 L14,15"),
         ["Import"] = new("M12,3 V15 M7,10 L12,15 L17,10 M4,17 V21 H20 V17"),
+        ["Export"] = new("M12,15 V3 M7,8 L12,3 L17,8 M4,17 V21 H20 V17"),
         ["AddToTimeline"] = new("M3,15 H21 V20 H3 Z M12,3 V12 M8,8 L12,12 L16,8"),
 
         // Kinds of file and document.

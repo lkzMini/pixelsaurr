@@ -1,6 +1,7 @@
 using Lienzo.Core.Projects;
 using Lienzo.Imaging;
 using Lienzo.Media;
+using Lienzo.Media.Export;
 
 namespace Lienzo.App.Services;
 
@@ -38,6 +39,16 @@ public static class ErrorMessages
             _ => Unexpected(exception),
         };
     }
+
+    /// <summary>Why the video in <paramref name="path"/> could not be made.</summary>
+    public static string ForExport(Exception exception, string path) => exception switch
+    {
+        ExportException { Error: ExportError.EncodingFailed or ExportError.EncoderMissing } e =>
+            Localizer.Instance.Format("ExportError_" + e.Error, e.Detail),
+        ExportException { Error: ExportError.DestinationInUse } => Localizer.Instance.Format("ExportError_DestinationInUse", Path.GetFileName(path)),
+        ExportException e => Localizer.Instance["ExportError_" + e.Error],
+        _ => ForFile(exception, path),
+    };
 
     public static string Unexpected(Exception exception) =>
         Localizer.Instance.Format("Error_Unexpected", Log.FilePath ?? "-", exception.Message);
