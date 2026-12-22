@@ -74,7 +74,7 @@ public sealed class RasterToolTests : IDisposable
 
         Assert.Equal((255, 255, 255, 255), At(70, 50));
         Assert.Equal(0, _document.History.UndoCount);
-        Assert.Equal("The layer is locked.", _viewModel.StatusMessage);
+        Assert.StartsWith("The layer is locked.", _viewModel.StatusMessage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -211,8 +211,196 @@ public sealed class RasterToolTests : IDisposable
 
         await _viewModel.AddTextAsync(10, 10);
 
-        Assert.Contains(Enumerable.Range(10, 80), x => At(x, 40).R < 50);
+        Assert.Equal(["Background", "HH"], _document.Layers.Select(l => l.Name));
+        Assert.Equal((255, 255, 255, 255), At(20, 40));
+        Assert.Contains(Enumerable.Range(10, 80), x => _document.Layers[1].Pixels.Pixels[(40 * Pixels.Stride) + (x * 4) + 3] > 200);
         Assert.Equal(1, _document.History.UndoCount);
+        _document.History.Undo();
+        Assert.Single(_document.Layers);
+    }
+
+    [Fact]
+    public async Task Text_near_the_edge_is_brought_inside()
+    {
+        _dialogs.DialogAnswers[typeof(TextToolViewModel)] = vm =>
+            new TextRequest("HHH", ((TextToolViewModel)vm).FontFamily, 30, true, false, Colors.Black);
+
+        await _viewModel.AddTextAsync(195, 95);
+
+        var (_, x, y) = RasterOps.Extract(_document.Layers[1].Pixels, null)!.Value;
+        Assert.InRange(x, 100, 175);
+        Assert.InRange(y, 60, 90);
+    }
+
+    [Fact]
+    public void A_stroke_cut_off_by_undo_or_a_new_press_stays_in_the_history()
+    {
+        Use(RasterToolKind.Brush);
+        _viewModel.Foreground = Colors.Red;
+
+        _input.PointerPressed(new CanvasPointer(20, 20, false, KeyModifiers.None, 1));
+        _input.PointerPressed(new CanvasPointer(120, 50, false, KeyModifiers.None, 1));
+        Assert.Equal(1, _document.History.UndoCount);
+
+        _viewModel.Undo();
+        Assert.Equal((255, 255, 255, 255), At(120, 50));
+        Assert.Equal((255, 0, 0, 255), At(20, 20));
+        _viewModel.Undo();
+        Assert.Equal((255, 255, 255, 255), At(20, 20));
+
+        _input.PointerPressed(new CanvasPointer(20, 20, false, KeyModifiers.None, 1));
+        _viewModel.FinishPendingWork();
+        Assert.True(_document.IsDirty);
+        Assert.Equal(1, _document.History.UndoCount);
+    }
+
+    [Fact]
+    public async Task Undo_and_layer_edits_wait_for_an_operation_that_is_running()
+    {
+        _viewModel.AddLayerCommand.Execute(null);
+        var working = _viewModel.RotateClockwiseCommand.ExecuteAsync(null);
+
+        _viewModel.Undo();
+        _viewModel.AddLayerCommand.Execute(null);
+        _viewModel.DeleteLayerCommand.Execute(null);
+        await working;
+
+        Assert.Equal(2, _document.Layers.Count);
+        Assert.Equal(2, _document.History.UndoCount);
+    }
+
+    [Fact]
+    public async Task Nudging_is_one_undo_step_and_erases_nothing_on_the_way()
+    {
+        Use(RasterToolKind.RectangleSelect);
+        Drag(0, 0, 20, 20);
+        var steps = _document.History.UndoCount;
+
+        for (var i = 0; i < 5; i++)
+        {
+            await _viewModel.MoveContentAsync(_document.Layers[0], 10, 0, isNudge: true);
+        }
+
+        Assert.Equal(steps + 1, _document.History.UndoCount);
+        Assert.Equal(new Core.Raster.PixelRect(50, 0, 20, 20), _document.Selection!.Bounds);
+        Assert.Equal(255, At(30, 10).A);
+        Assert.Equal(0, At(10, 10).A);
+        _viewModel.Undo();
+        Assert.Equal(255, At(10, 10).A);
+        Assert.Equal(new Core.Raster.PixelRect(0, 0, 20, 20), _document.Selection!.Bounds);
+    }
+
+    [Fact]
+    public async Task The_selection_follows_the_image_and_comes_back_on_undo()
+    {
+        Use(RasterToolKind.RectangleSelect);
+        Drag(0, 0, 50, 20);
+
+        await _viewModel.FlipHorizontalCommand.ExecuteAsync(null);
+        Assert.Equal(new Core.Raster.PixelRect(150, 0, 50, 20), _document.Selection!.Bounds);
+        await _viewModel.RotateClockwiseCommand.ExecuteAsync(null);
+        Assert.Equal(new Core.Raster.PixelRect(80, 150, 20, 50), _document.Selection!.Bounds);
+        await _viewModel.RotateCounterClockwiseCommand.ExecuteAsync(null);
+        await _viewModel.Rotate180Command.ExecuteAsync(null);
+        Assert.Equal(new Core.Raster.PixelRect(0, 80, 50, 20), _document.Selection!.Bounds);
+        await _viewModel.CropAsync(new Core.Raster.PixelRect(0, 0, 100, 100));
+        Assert.Null(_document.Selection);
+
+        _viewModel.Undo();
+        Assert.Equal(new Core.Raster.PixelRect(0, 80, 50, 20), _document.Selection!.Bounds);
+    }
+
+    [Fact]
+    public void Right_button_does_not_paint()
+    {
+        Use(RasterToolKind.Brush);
+        _input.PointerPressed(new CanvasPointer(20, 20, true, KeyModifiers.None, 1));
+        _input.PointerReleased(new CanvasPointer(20, 20, true, KeyModifiers.None, 0));
+
+        Assert.Equal(0, _document.History.UndoCount);
+    }
+
+    [Fact]
+    public void The_crop_frame_starts_whole_and_its_edges_and_inside_can_be_dragged()
+    {
+        Use(RasterToolKind.Crop);
+        Assert.False(_viewModel.HasCropFrame);
+
+        Drag(200, 50, 150, 50);
+        Assert.True(_viewModel.HasCropFrame);
+        Drag(75, 0, 75, 40);
+        Drag(75, 70, 95, 60);
+        _viewModel.ApplyCropCommand.Execute(null);
+
+        Assert.True(SpinWait.SpinUntil(() => _document.Width != 200, 5000));
+        Assert.Equal((150, 60), (_document.Width, _document.Height));
+    }
+
+    [Fact]
+    public void A_ratio_holds_at_the_edge_of_the_image()
+    {
+        Use(RasterToolKind.Crop);
+        _viewModel.CropRatio = _viewModel.CropRatios.Single(r => r.Value == "16:9");
+        Drag(189, 100, 200, 100);
+        _viewModel.ApplyCropCommand.Execute(null);
+
+        Assert.True(SpinWait.SpinUntil(() => _document.Width != 200, 5000));
+        Assert.Equal((178, 100), (_document.Width, _document.Height));
+    }
+
+    [Fact]
+    public async Task Copy_cut_and_paste_make_a_new_layer_in_place()
+    {
+        Use(RasterToolKind.RectangleSelect);
+        Drag(10, 10, 40, 30);
+
+        await _viewModel.CutCommand.ExecuteAsync(null);
+        Assert.Equal(0, At(20, 20).A);
+        await _viewModel.PasteCommand.ExecuteAsync(null);
+
+        Assert.Equal(2, _document.Layers.Count);
+        Assert.Equal((10, 10), RasterOps.Extract(_document.Layers[1].Pixels, null) is { } p ? (p.X, p.Y) : default);
+        Assert.Equal(RasterToolKind.Move, _viewModel.ActiveTool);
+
+        _dialogs.Clipboard = new ClipboardContent(null);
+        await _viewModel.PasteCommand.ExecuteAsync(null);
+        Assert.Equal(2, _document.Layers.Count);
+        Assert.Contains("clipboard", _viewModel.StatusMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_picture_becomes_a_layer_that_fits_and_can_be_resized()
+    {
+        var file = Path.Combine(_dir, "big.png");
+        var big = new PixelBuffer(800, 200);
+        big.Fill(0, 0, 255, 255);
+        ImageExporter.Export(big, null, file, new ExportOptions(ExportFormat.Png), TestContext.Current.CancellationToken);
+        _dialogs.Pictures = [file];
+
+        await _viewModel.AddPictureCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Background", "big"], _document.Layers.Select(l => l.Name));
+        var placed = RasterOps.Extract(_document.Layers[1].Pixels, null)!.Value;
+        Assert.Equal((0, 25, 200, 50), (placed.X, placed.Y, placed.Pixels.Width, placed.Pixels.Height));
+
+        _dialogs.DialogAnswers[typeof(ResizeViewModel)] = _ => new ResizeRequest(100, 26, ResampleMethod.Nearest);
+        await _viewModel.ResizeLayerCommand.ExecuteAsync(null);
+        placed = RasterOps.Extract(_document.Layers[1].Pixels, null)!.Value;
+        Assert.Equal((50, 37, 100, 26), (placed.X, placed.Y, placed.Pixels.Width, placed.Pixels.Height));
+        _viewModel.Undo();
+        _viewModel.Undo();
+        Assert.Single(_document.Layers);
+    }
+
+    [Fact]
+    public async Task An_adjustment_that_changes_nothing_leaves_no_undo_step()
+    {
+        _dialogs.DialogAnswers[typeof(AdjustmentViewModel)] = vm => ((AdjustmentViewModel)vm).Values;
+
+        await _viewModel.AdjustCommand.ExecuteAsync(AdjustmentKind.Levels);
+
+        Assert.Equal(0, _document.History.UndoCount);
+        Assert.Equal((255, 255, 255, 255), At(50, 50));
     }
 
     [Fact]

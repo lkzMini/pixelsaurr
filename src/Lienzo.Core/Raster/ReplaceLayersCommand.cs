@@ -5,15 +5,17 @@ namespace Lienzo.Core.Raster;
 
 /// <summary>
 /// Swaps the whole layer stack (and optionally the canvas size): merge down, flatten, resize,
-/// canvas size, rotate, flip, crop. The new layers are new objects, so undo only swaps lists.
+/// canvas size, rotate, flip, crop, move. The new layers are new objects, so undo only swaps lists.
 /// </summary>
-public sealed class ReplaceLayersCommand : IUndoableCommand
+public sealed class ReplaceLayersCommand : IMergeableCommand
 {
     private readonly RasterDocument _document;
     private readonly RasterLayer[] _before;
-    private readonly RasterLayer[] _after;
+    private readonly RasterSelection? _selectionBefore;
     private readonly (int Width, int Height) _sizeBefore;
     private readonly (int Width, int Height) _sizeAfter;
+    private RasterLayer[] _after;
+    private RasterSelection? _selectionAfter;
 
     public ReplaceLayersCommand(RasterDocument document, IReadOnlyList<RasterLayer> after, int width, int height, string description)
     {
@@ -22,16 +24,50 @@ public sealed class ReplaceLayersCommand : IUndoableCommand
         _after = [.. after];
         _sizeBefore = (document.Width, document.Height);
         _sizeAfter = (width, height);
+        _selectionBefore = document.Selection;
+        _selectionAfter = _sizeBefore == _sizeAfter ? _selectionBefore : null;
         Description = description;
-        var kept = _before.Select(l => l.Pixels).ToHashSet();
-        EstimatedBytes = _after.Where(l => !kept.Contains(l.Pixels)).Sum(l => l.Pixels.ByteCount);
     }
 
     public string Description { get; }
 
-    public long EstimatedBytes { get; }
+    /// <summary>What is selected afterwards. Unless given, a change that keeps the canvas size keeps the selection.</summary>
+    public RasterSelection? SelectionAfter
+    {
+        init => _selectionAfter = value;
+    }
 
-    public void Execute() => _document.ReplaceLayers(_after, _sizeAfter.Width, _sizeAfter.Height);
+    /// <summary>Consecutive commands with the same key (nudging one thing with the arrows) are one undo step.</summary>
+    public object? MergeKey { get; init; }
 
-    public void Undo() => _document.ReplaceLayers(_before, _sizeBefore.Width, _sizeBefore.Height);
+    public long EstimatedBytes
+    {
+        get
+        {
+            var kept = _before.Select(l => l.Pixels).ToHashSet();
+            return _after.Where(l => !kept.Contains(l.Pixels)).Sum(l => l.Pixels.ByteCount);
+        }
+    }
+
+    public void Execute() => Apply(_after, _sizeAfter, _selectionAfter);
+
+    public void Undo() => Apply(_before, _sizeBefore, _selectionBefore);
+
+    public bool TryMerge(IUndoableCommand following)
+    {
+        if (following is not ReplaceLayersCommand other || MergeKey is null || !ReferenceEquals(other.MergeKey, MergeKey))
+        {
+            return false;
+        }
+
+        _after = other._after;
+        _selectionAfter = other._selectionAfter;
+        return true;
+    }
+
+    private void Apply(RasterLayer[] layers, (int Width, int Height) size, RasterSelection? selection)
+    {
+        _document.ReplaceLayers(layers, size.Width, size.Height);
+        _document.Selection = selection;
+    }
 }

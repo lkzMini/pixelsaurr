@@ -15,6 +15,8 @@ namespace Lienzo.App.Services;
 
 public sealed class DialogService(Window owner) : IDialogService
 {
+    private readonly ClipboardService _clipboard = new(() => owner.Clipboard);
+
     /// <summary>After a dialog closes, keyboard focus goes back to the visible document canvas, never to a panel field.</summary>
     private void FocusCanvas()
     {
@@ -65,6 +67,23 @@ public sealed class DialogService(Window owner) : IDialogService
         FocusCanvas();
         return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
+
+    public async Task<IReadOnlyList<string>> PickPicturesAsync()
+    {
+        var loc = Localizer.Instance;
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = loc["Cmd_AddPicture"].TrimEnd('…'),
+            AllowMultiple = true,
+            FileTypeFilter = [new FilePickerFileType(loc["FileType_Images"]) { Patterns = [.. FileTypes.RasterExtensions.Concat(FileTypes.VectorExtensions).Select(e => "*" + e)] }],
+        });
+        FocusCanvas();
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    public Task CopyAsync(ClipboardContent content) => _clipboard.SetAsync(content);
+
+    public Task<ClipboardContent?> PasteAsync() => _clipboard.GetAsync();
 
     public async Task<string?> PickReplacementFileAsync(string missingName)
     {

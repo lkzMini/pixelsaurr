@@ -31,6 +31,20 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task<IReadOnlyList<string>> PickMediaFilesAsync() => Task.FromResult(MediaToImport);
 
+    public IReadOnlyList<string> Pictures { get; set; } = [];
+
+    public ClipboardContent? Clipboard { get; set; }
+
+    public Task<IReadOnlyList<string>> PickPicturesAsync() => Task.FromResult(Pictures);
+
+    public Task CopyAsync(ClipboardContent content)
+    {
+        Clipboard = content;
+        return Task.CompletedTask;
+    }
+
+    public Task<ClipboardContent?> PasteAsync() => Task.FromResult(Clipboard);
+
     public Task<string?> PickReplacementFileAsync(string missingName) => Task.FromResult(ReplacementFile);
 
     public Task<string?> PickFolderAsync(string title) => Task.FromResult(Folder);
@@ -80,7 +94,13 @@ internal sealed class FakeDialogs : IDialogService
         where TResult : class =>
         Task.FromResult(DialogAnswers.TryGetValue(viewModel.GetType(), out var answer) ? (TResult?)answer(viewModel) : null);
 
-    public Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format) => Task.FromResult(ExportPath);
+    public Action<string>? OnPickExport { get; set; }
+
+    public Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format)
+    {
+        OnPickExport?.Invoke(suggestedName);
+        return Task.FromResult(ExportPath);
+    }
 
     public Task<string?> PickSaveFileAsync(string suggestedName, string extension, string typeLabel) => Task.FromResult(ExportPath);
 

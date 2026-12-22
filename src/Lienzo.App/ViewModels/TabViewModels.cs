@@ -69,9 +69,9 @@ public abstract partial class DocumentViewModel : TabViewModel
 
     /// <summary>
     /// Runs <paramref name="work"/> off the UI thread with the busy overlay. Returns null if it was cancelled
-    /// or failed (the error is shown to the user). Only one operation runs at a time.
+    /// or failed (the error is shown to the user, about <paramref name="file"/>). Only one operation runs at a time.
     /// </summary>
-    protected async Task<T?> RunBusyAsync<T>(string text, Func<CancellationToken, T> work)
+    protected async Task<T?> RunBusyAsync<T>(string text, Func<CancellationToken, T> work, string? file = null)
         where T : class
     {
         if (IsBusy)
@@ -94,7 +94,7 @@ public abstract partial class DocumentViewModel : TabViewModel
         catch (Exception e) when (e is Imaging.ImageException or IOException or UnauthorizedAccessException or ImageMagick.MagickException or Media.MediaException)
         {
             Log.Error("Background operation failed", e);
-            await Dialogs.ShowMessageAsync(Loc["Error_Title"], ErrorMessages.ForFile(e, Document.Title));
+            await Dialogs.ShowMessageAsync(Loc["Error_Title"], ErrorMessages.ForFile(e, file ?? Document.Title));
             return null;
         }
         finally
@@ -103,6 +103,7 @@ public abstract partial class DocumentViewModel : TabViewModel
             _busy = null;
         }
     }
+
     /// <summary>Folder where embedded recordings were extracted; deleted when the tab closes.</summary>
     public string EmbeddedMediaDirectory { get; }
 
@@ -132,9 +133,16 @@ public abstract partial class DocumentViewModel : TabViewModel
     protected void Execute(IUndoableCommand command) => Document.History.Execute(command);
 
     /// <summary>Completes anything in progress that would change the document, before asking to save or closing it.</summary>
-    public virtual void FinishPendingWork()
+    public virtual void FinishPendingWork() => FinishGesture();
+
+    /// <summary>Completes what the pointer is drawing (a brush stroke, an open path), so that saving or undoing sees it.</summary>
+    public virtual void FinishGesture()
     {
     }
+
+    public virtual void Undo() => Document.History.Undo();
+
+    public virtual void Redo() => Document.History.Redo();
 
     /// <summary>Something that closing the tab would interrupt is running.</summary>
     public virtual bool HasBackgroundWork => false;

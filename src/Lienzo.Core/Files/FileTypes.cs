@@ -25,6 +25,13 @@ public static class FileTypes
 
     public static readonly IReadOnlyList<string> AudioExtensions = [".mp3", ".wav", ".flac", ".ogg", ".m4a", ".opus", ".aac"];
 
+    /// <summary>Whether a file and an extension are the same format under any of its spellings (.jpg and .jpeg, .tif and .tiff).</summary>
+    public static bool AreSameFormat(string path, string extension)
+    {
+        static string Canonical(string e) => e.ToLowerInvariant() switch { ".jpeg" or ".jpe" => ".jpg", ".tiff" => ".tif", var other => other };
+        return Canonical(Path.GetExtension(path)) == Canonical(extension);
+    }
+
     public static FileCategory Classify(string path)
     {
         var extension = Path.GetExtension(path).ToLowerInvariant();

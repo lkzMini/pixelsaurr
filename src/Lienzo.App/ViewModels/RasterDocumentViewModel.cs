@@ -7,8 +7,10 @@ using Lienzo.App.Controls;
 using Lienzo.App.Services;
 using Lienzo.Core.Commands;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Files;
 using Lienzo.Core.Raster;
 using Lienzo.Imaging;
+using SkiaSharp;
 
 namespace Lienzo.App.ViewModels;
 
@@ -143,9 +145,30 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         _syncingLayer = false;
     }
 
+    /// <summary>False while an operation works on the layers in the background: an edit made now would be lost when it ends.</summary>
+    private bool CanEdit => !IsBusy && !_working;
+
+    public override void FinishGesture() => Tool.Finish();
+
+    public override void Undo() => StepHistory(_document.History.Undo);
+
+    public override void Redo() => StepHistory(_document.History.Redo);
+
+    private void StepHistory(Action step)
+    {
+        if (CanEdit)
+        {
+            Tool.Interrupt();
+            step();
+        }
+    }
+
+    /// <summary>Tells the user something in the status bar.</summary>
+    public void Say(string key) => StatusMessage = Loc[key];
+
     partial void OnSelectedOpacityChanged(double value)
     {
-        if (!_syncingLayer && SelectedLayer is { } layer && Math.Abs(layer.Opacity - (value / 100)) > 1e-9)
+        if (!_syncingLayer && CanEdit && SelectedLayer is { } layer && Math.Abs(layer.Opacity - (value / 100)) > 1e-9)
         {
             Execute(new SetPropertyCommand<double>(layer, nameof(RasterLayer.Opacity), v => layer.Opacity = v, layer.Opacity, Math.Clamp(value / 100, 0, 1), "Doc_LayerOpacity"));
         }
@@ -153,7 +176,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
     partial void OnSelectedBlendChanged(Choice<BlendMode>? value)
     {
-        if (!_syncingLayer && SelectedLayer is { } layer && value is not null && layer.BlendMode != value.Value)
+        if (!_syncingLayer && CanEdit && SelectedLayer is { } layer && value is not null && layer.BlendMode != value.Value)
         {
             Execute(new SetPropertyCommand<BlendMode>(layer, nameof(RasterLayer.BlendMode), v => layer.BlendMode = v, layer.BlendMode, value.Value, "Doc_LayerBlend"));
         }
@@ -161,7 +184,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
     partial void OnSelectedNameChanged(string value)
     {
-        if (!_syncingLayer && SelectedLayer is { } layer && !string.IsNullOrWhiteSpace(value) && layer.Name != value)
+        if (!_syncingLayer && CanEdit && SelectedLayer is { } layer && !string.IsNullOrWhiteSpace(value) && layer.Name != value)
         {
             Execute(new SetPropertyCommand<string>(layer, nameof(RasterLayer.Name), v => layer.Name = v, layer.Name, value, "Doc_LayerRename"));
         }
@@ -170,16 +193,26 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     [RelayCommand]
     private void AddLayer()
     {
+        if (CanEdit)
+        {
+            InsertAboveSelected(new RasterLayer(NewLayerName(), new PixelBuffer(_document.Width, _document.Height)), "Doc_AddLayer");
+        }
+    }
+
+    private string NewLayerName() => Enumerable.Range(Layers.Count + 1, Layers.Count + 1)
+        .Select(n => Loc.Format("Doc_LayerN", n)).First(name => Layers.All(l => l.Name != name));
+
+    private void InsertAboveSelected(RasterLayer layer, string description)
+    {
         var index = SelectedLayer is { } selected ? Layers.IndexOf(selected) + 1 : Layers.Count;
-        var layer = new RasterLayer(Loc.Format("Doc_LayerN", Layers.Count + 1), new PixelBuffer(_document.Width, _document.Height));
-        Execute(new InsertItemCommand<RasterLayer>(Layers, index, layer, "Doc_AddLayer", layer.Pixels.ByteCount));
+        Execute(new InsertItemCommand<RasterLayer>(Layers, index, layer, description, layer.Pixels.ByteCount));
         SelectedLayer = layer;
     }
 
     [RelayCommand(CanExecute = nameof(HasSelectedLayer))]
     private void DuplicateLayer()
     {
-        if (SelectedLayer is not { } source)
+        if (SelectedLayer is not { } source || !CanEdit)
         {
             return;
         }
@@ -194,8 +227,14 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     [RelayCommand(CanExecute = nameof(CanDeleteLayer))]
     private void DeleteLayer()
     {
-        if (SelectedLayer is not { } layer)
+        if (SelectedLayer is not { } layer || !CanEdit)
         {
+            return;
+        }
+
+        if (layer.IsLocked)
+        {
+            Say("Status_LayerLocked");
             return;
         }
 
@@ -216,7 +255,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
     private void MoveSelected(int delta)
     {
-        if (SelectedLayer is not { } layer)
+        if (SelectedLayer is not { } layer || !CanEdit)
         {
             return;
         }
@@ -227,23 +266,45 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     }
 
     [RelayCommand]
-    private void ToggleVisible(RasterLayer layer) =>
-        Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsVisible), v => layer.IsVisible = v, layer.IsVisible, !layer.IsVisible, "Doc_LayerVisibility"));
+    private void ToggleVisible(RasterLayer layer)
+    {
+        if (CanEdit)
+        {
+            Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsVisible), v => layer.IsVisible = v, layer.IsVisible, !layer.IsVisible, "Doc_LayerVisibility"));
+        }
+    }
 
     [RelayCommand]
-    private void ToggleLocked(RasterLayer layer) =>
-        Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsLocked), v => layer.IsLocked = v, layer.IsLocked, !layer.IsLocked, "Doc_LayerLock"));
+    private void ToggleLocked(RasterLayer layer)
+    {
+        if (CanEdit)
+        {
+            Execute(new SetPropertyCommand<bool>(layer, nameof(RasterLayer.IsLocked), v => layer.IsLocked = v, layer.IsLocked, !layer.IsLocked, "Doc_LayerLock"));
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private async Task MergeDown()
     {
-        if (SelectedLayer is not { } upper || Layers.IndexOf(upper) is var index && index < 1)
+        if (!CanEdit || SelectedLayer is not { } upper || Layers.IndexOf(upper) is var index && index < 1)
         {
             return;
         }
 
         var lower = Layers[index - 1];
-        var merged = await RunBusyAsync(Loc["Busy_Working"], _ => lower.WithPixels(Compositor.MergeDown(upper, lower)));
+        if (upper.IsLocked || lower.IsLocked)
+        {
+            Say("Status_MergeLocked");
+            return;
+        }
+
+        if (!upper.IsVisible || !lower.IsVisible)
+        {
+            Say("Status_MergeHidden");
+            return;
+        }
+
+        var merged = await RunBusyAsync(Loc["Busy_Working"], _ => Compositor.MergeDown(upper, lower));
         if (merged is null)
         {
             return;
@@ -259,8 +320,14 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     [RelayCommand(CanExecute = nameof(CanFlatten))]
     private async Task Flatten()
     {
+        if (!CanEdit)
+        {
+            return;
+        }
+
         var states = Layers.Select(LayerState.Of).ToArray();
         var name = Layers[0].Name;
+        var hidden = states.Any(s => !s.IsVisible);
         var flat = await RunBusyAsync(Loc["Busy_Working"], _ => new RasterLayer(name, Compositor.Flatten(states, _document.Width, _document.Height)));
         if (flat is null)
         {
@@ -269,11 +336,23 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
         Execute(new ReplaceLayersCommand(_document, [flat], _document.Width, _document.Height, "Doc_Flatten"));
         SelectedLayer = flat;
+        if (hidden)
+        {
+            Say("Status_FlattenHidden");
+        }
     }
 
-    /// <summary>Applies the same buffer transform to every layer as one undo step.</summary>
-    private async Task TransformAllAsync(string description, Func<PixelBuffer, int, CancellationToken, PixelBuffer> transform)
+    /// <summary>
+    /// Applies the same buffer transform to every layer as one undo step. <paramref name="selection"/> takes the
+    /// selected area to its new place; without it, nothing stays selected.
+    /// </summary>
+    private async Task TransformAllAsync(string description, Func<PixelBuffer, int, CancellationToken, PixelBuffer> transform, SKMatrix? selection = null)
     {
+        if (!CanEdit)
+        {
+            return;
+        }
+
         var layers = Layers.ToArray();
         var result = await RunBusyAsync(Loc["Busy_Working"], token =>
             layers.Select((layer, index) =>
@@ -287,25 +366,34 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         }
 
         var selectedIndex = SelectedLayer is { } selected ? Array.IndexOf(layers, selected) : -1;
-        Execute(new ReplaceLayersCommand(_document, result, result[0].Pixels.Width, result[0].Pixels.Height, description));
+        var (width, height) = (result[0].Pixels.Width, result[0].Pixels.Height);
+        Execute(new ReplaceLayersCommand(_document, result, width, height, description)
+        {
+            SelectionAfter = selection is { } matrix ? Selections.Transform(_document.Selection, matrix, width, height) : null,
+        });
         SelectedLayer = selectedIndex >= 0 ? result[selectedIndex] : result[^1];
         FitToScreen();
     }
 
     [RelayCommand]
-    private Task RotateClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Clockwise90));
+    private Task RotateClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Clockwise90),
+        new SKMatrix(0, -1, _document.Height, 1, 0, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task RotateCounterClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90));
+    private Task RotateCounterClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90),
+        new SKMatrix(0, 1, 0, -1, 0, _document.Width, 0, 0, 1));
 
     [RelayCommand]
-    private Task Rotate180() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Half));
+    private Task Rotate180() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Half),
+        new SKMatrix(-1, 0, _document.Width, 0, -1, _document.Height, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipHorizontal() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipHorizontal(b));
+    private Task FlipHorizontal() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipHorizontal(b),
+        new SKMatrix(-1, 0, _document.Width, 0, 1, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipVertical() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipVertical(b));
+    private Task FlipVertical() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipVertical(b),
+        new SKMatrix(1, 0, 0, 0, -1, _document.Height, 0, 0, 1));
 
     [RelayCommand]
     private async Task ResizeImage()
@@ -316,7 +404,8 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             return;
         }
 
-        await TransformAllAsync("Doc_Resize", (b, _, token) => RasterTransforms.Resize(b, request.Width, request.Height, request.Method, token));
+        await TransformAllAsync("Doc_Resize", (b, _, token) => RasterTransforms.Resize(b, request.Width, request.Height, request.Method, token),
+            SKMatrix.CreateScale((float)request.Width / _document.Width, (float)request.Height / _document.Height));
     }
 
     [RelayCommand]
@@ -337,7 +426,8 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             _ => null,
         };
         await TransformAllAsync("Doc_CanvasSize", (b, index, _) =>
-            RasterTransforms.Reframe(b, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null));
+            RasterTransforms.Reframe(b, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null),
+            SKMatrix.CreateTranslation(offsetX, offsetY));
     }
 
     [RelayCommand]
@@ -350,8 +440,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             return;
         }
 
-        var name = Path.GetFileNameWithoutExtension(_document.SourceFile ?? _document.FilePath ?? _document.Title);
-        if (await Dialogs.PickExportPathAsync(name, options.Format) is not { } path)
+        if (await Dialogs.PickExportPathAsync(ExportName(options.Format), options.Format) is not { } path)
         {
             return;
         }
@@ -362,15 +451,28 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             var flat = Compositor.Flatten(states, _document.Width, _document.Height);
             ImageExporter.Export(flat, metadata, path, options, token);
             return path;
-        });
+        }, path);
         if (done is not null)
         {
             StatusMessage = Loc.Format("Status_Exported", done);
         }
     }
 
-    private bool HasTransparency() =>
-        Layers.Any(l => l.IsVisible && (l.Opacity < 1 || l.BlendMode != BlendMode.Normal)) || !Layers.Any(l => l.IsVisible && IsOpaque(l.Pixels));
+    /// <summary>Never proposes the name of the original photo, which would be one click away from being replaced.</summary>
+    private string ExportName(ExportFormat format)
+    {
+        var name = _document.FilePath is { } project ? Path.GetFileNameWithoutExtension(project) : _document.Title;
+        if (_document.SourceFile is not { } source)
+        {
+            return name;
+        }
+
+        var sameName = string.Equals(Path.GetFileNameWithoutExtension(source), name, StringComparison.OrdinalIgnoreCase);
+        return sameName && FileTypes.AreSameFormat(source, ImageFormats.Extension(format)) ? Loc.Format("Export_EditedName", name) : name;
+    }
+
+    /// <summary>A solid layer at full opacity covers everything below, whatever its blend mode.</summary>
+    private bool HasTransparency() => !Layers.Any(l => l.IsVisible && l.Opacity >= 1 && IsOpaque(l.Pixels));
 
     private static bool IsOpaque(PixelBuffer buffer)
     {

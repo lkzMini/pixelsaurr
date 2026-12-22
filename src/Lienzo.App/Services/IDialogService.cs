@@ -21,6 +21,14 @@ public interface IDialogService
     /// <summary>Choose media files to import into a video project; empty if cancelled.</summary>
     Task<IReadOnlyList<string>> PickMediaFilesAsync();
 
+    /// <summary>Choose pictures (or SVG drawings) to add to the open document; empty if cancelled.</summary>
+    Task<IReadOnlyList<string>> PickPicturesAsync();
+
+    Task CopyAsync(ClipboardContent content);
+
+    /// <summary>What is on the clipboard; null when it holds nothing the app can use.</summary>
+    Task<ClipboardContent?> PasteAsync();
+
     /// <summary>Choose one file to replace a missing one; null if cancelled.</summary>
     Task<string?> PickReplacementFileAsync(string missingName);
 

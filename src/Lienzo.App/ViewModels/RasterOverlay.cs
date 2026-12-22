@@ -98,6 +98,20 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
 
             using var border = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
             canvas.DrawRect(rect, border);
+            using var edge = new SKPaint { Color = new SKColor(0, 0, 0, 160), Style = SKPaintStyle.Stroke, StrokeWidth = 1 };
+            using var handle = new SKPaint { Color = SKColors.White };
+            foreach (var x in (ReadOnlySpan<float>)[rect.Left, rect.MidX, rect.Right])
+            {
+                foreach (var y in (ReadOnlySpan<float>)[rect.Top, rect.MidY, rect.Bottom])
+                {
+                    if (x != rect.MidX || y != rect.MidY)
+                    {
+                        var square = SKRect.Create(x - 4, y - 4, 8, 8);
+                        canvas.DrawRect(square, handle);
+                        canvas.DrawRect(square, edge);
+                    }
+                }
+            }
         });
     }
 }

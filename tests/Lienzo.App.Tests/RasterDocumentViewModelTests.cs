@@ -105,6 +105,44 @@ public sealed class RasterDocumentViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Merging_or_deleting_never_loses_locked_or_hidden_layers()
+    {
+        _viewModel.AddLayerCommand.Execute(null);
+        _document.Layers[1].IsLocked = true;
+        await _viewModel.MergeDownCommand.ExecuteAsync(null);
+        _viewModel.DeleteLayerCommand.Execute(null);
+        Assert.Equal(2, _document.Layers.Count);
+        Assert.Contains("locked", _viewModel.StatusMessage, StringComparison.Ordinal);
+
+        _document.Layers[1].IsLocked = false;
+        _document.Layers[0].IsVisible = false;
+        await _viewModel.MergeDownCommand.ExecuteAsync(null);
+        Assert.Equal(2, _document.Layers.Count);
+        Assert.Contains("hidden", _viewModel.StatusMessage, StringComparison.Ordinal);
+
+        await _viewModel.FlattenCommand.ExecuteAsync(null);
+        Assert.Single(_document.Layers);
+        Assert.Contains("Hidden layers", _viewModel.StatusMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Export_does_not_propose_the_name_of_the_original_photo()
+    {
+        var photo = Path.Combine(_dir, "beach.JPEG");
+        var suggested = new List<string>();
+        _dialogs.OnPickExport = suggested.Add;
+        _document.Title = "beach";
+        _document.SourceFile = photo;
+
+        _dialogs.DialogAnswers[typeof(ExportImageViewModel)] = _ => new ExportOptions(ExportFormat.Jpeg);
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+        _dialogs.DialogAnswers[typeof(ExportImageViewModel)] = _ => new ExportOptions(ExportFormat.Png);
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(["beach edited", "beach"], suggested);
+    }
+
+    [Fact]
     public async Task Rotate_resize_and_canvas_size_change_the_document_size()
     {
         await _viewModel.RotateClockwiseCommand.ExecuteAsync(null);

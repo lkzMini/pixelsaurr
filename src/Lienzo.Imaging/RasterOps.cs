@@ -151,6 +151,53 @@ public static class RasterOps
         return result;
     }
 
+    /// <summary>Copy of what is painted inside the selection (or anywhere), cut to its size; null when there is nothing.</summary>
+    public static (PixelBuffer Pixels, int X, int Y)? Extract(PixelBuffer source, RasterSelection? selection)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var area = selection?.Bounds ?? new PixelRect(0, 0, source.Width, source.Height);
+        var alpha = new byte[area.Width * area.Height];
+        for (var y = 0; y < area.Height; y++)
+        {
+            for (var x = 0; x < area.Width; x++)
+            {
+                var a = source.Pixels[((area.Y + y) * source.Stride) + ((area.X + x) * 4) + 3];
+                alpha[(y * area.Width) + x] = selection is null ? a : PixelMath.Mul(a, selection.At(area.X + x, area.Y + y));
+            }
+        }
+
+        var painted = RasterSelection.ComputeBounds(alpha, area.Width, area.Height);
+        if (painted.IsEmpty)
+        {
+            return null;
+        }
+
+        var rect = painted with { X = painted.X + area.X, Y = painted.Y + area.Y };
+        var result = PixelBuffer.CopyOf(rect.Width, rect.Height, PixelCopy.Read(source, rect));
+        if (selection is not null)
+        {
+            for (var y = 0; y < rect.Height; y++)
+            {
+                for (var x = 0; x < rect.Width; x++)
+                {
+                    var m = selection.At(rect.X + x, rect.Y + y);
+                    if (m == 255)
+                    {
+                        continue;
+                    }
+
+                    var i = (y * result.Stride) + (x * 4);
+                    for (var c = 0; c < 4; c++)
+                    {
+                        result.Pixels[i + c] = PixelMath.Mul(result.Pixels[i + c], m);
+                    }
+                }
+            }
+        }
+
+        return (result, rect.X, rect.Y);
+    }
+
     /// <summary>Makes the selected pixels transparent (weighted by the mask) inside an undo recorder.</summary>
     public static PixelRect ClearSelected(PixelEditRecorder recorder, RasterSelection selection)
     {

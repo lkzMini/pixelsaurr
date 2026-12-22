@@ -160,6 +160,50 @@ public sealed class ImportExportTests : IDisposable
     }
 
     [Fact]
+    public void Psd_layers_keep_their_opacity_and_stay_hidden()
+    {
+        var path = PathOf("hidden.psd");
+        using (var collection = new MagickImageCollection())
+        {
+            collection.Add(new MagickImage(MagickColors.Red, 40, 30));
+            collection.Add(new MagickImage(MagickColors.Red, 40, 30) { Label = "Faded" });
+            collection.Add(new MagickImage(MagickColors.Blue, 40, 30) { Label = "Hidden" });
+            collection.Write(path, MagickFormat.Psd);
+        }
+
+        // Each layer record says "8BIM", blend mode, opacity, clipping and flags (bit 1 = hidden).
+        var bytes = File.ReadAllBytes(path);
+        var first = bytes.AsSpan().IndexOf("8BIMmron"u8);
+        var second = first + 8 + bytes.AsSpan(first + 8).IndexOf("8BIMmron"u8);
+        bytes[first + 8] = 51;
+        bytes[second + 10] |= 2;
+        File.WriteAllBytes(path, bytes);
+
+        var layers = ImageImporter.Import(path).Layers;
+
+        Assert.Equal(("Faded", true, 0.2), (layers[0].Name, layers[0].IsVisible, layers[0].Opacity));
+        Assert.Equal(("Hidden", false, 1), (layers[1].Name, layers[1].IsVisible, layers[1].Opacity));
+    }
+
+    [Fact]
+    public void A_file_cut_short_opens_with_a_notice()
+    {
+        var path = PathOf("whole.jpg");
+        using (var image = new MagickImage("plasma:red-blue", new MagickReadSettings { Width = 400, Height = 300 }))
+        {
+            image.Write(path, MagickFormat.Jpeg);
+        }
+
+        var bytes = File.ReadAllBytes(path);
+        File.WriteAllBytes(path, bytes[..(bytes.Length / 2)]);
+
+        var result = ImageImporter.Import(path);
+
+        Assert.Equal((400, 300), (result.Width, result.Height));
+        Assert.Contains(ImportWarning.Truncated, result.Warnings);
+    }
+
+    [Fact]
     public void Svg_is_rasterized_at_the_requested_size()
     {
         var path = PathOf("logo.svg");

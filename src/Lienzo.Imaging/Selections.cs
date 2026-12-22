@@ -41,8 +41,12 @@ public static class Selections
     }
 
     /// <summary>The selection's outline as a path (empty path for no selection).</summary>
-    public static SKPath ToPath(RasterSelection? selection) =>
-        selection is null ? new SKPath() : SKPath.ParseSvgPathData(selection.Outline) ?? new SKPath();
+    public static SKPath ToPath(RasterSelection? selection)
+    {
+        var path = selection is null ? new SKPath() : SKPath.ParseSvgPathData(selection.Outline) ?? new SKPath();
+        path.FillType = SKPathFillType.EvenOdd;
+        return path;
+    }
 
     /// <summary>Combines <paramref name="shape"/> with the current selection; null when the result selects nothing.</summary>
     public static RasterSelection? Combine(RasterSelection? current, SKPath shape, SelectionMode mode, int width, int height)
@@ -82,10 +86,20 @@ public static class Selections
         return FromPath(path, width, height);
     }
 
-    /// <summary>Rasterizes the path (antialiased) into a coverage mask clipped to the image.</summary>
-    public static RasterSelection? FromPath(SKPath path, int width, int height)
+    /// <summary>The selection after the whole image went through <paramref name="matrix"/> (rotate, flip, resize…).</summary>
+    public static RasterSelection? Transform(RasterSelection? selection, SKMatrix matrix, int width, int height)
     {
-        ArgumentNullException.ThrowIfNull(path);
+        using var path = ToPath(selection);
+        path.Transform(matrix);
+        return FromPath(path, width, height);
+    }
+
+    /// <summary>Rasterizes the path (antialiased) into a coverage mask clipped to the image.</summary>
+    public static RasterSelection? FromPath(SKPath shape, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        // SVG data does not carry the fill rule, so outlines are always kept as even-odd: holes stay holes.
+        using var path = shape.FillType == SKPathFillType.EvenOdd ? new SKPath(shape) : shape.Simplify() ?? new SKPath(shape);
         var clip = SKRect.Create(0, 0, width, height);
         if (path.IsEmpty || !path.Bounds.IntersectsWith(clip))
         {

@@ -299,9 +299,9 @@ Detalle: {1}</value></data>
   <data name="Text_Bold" xml:space="preserve"><value>Negrita</value></data>
   <data name="Text_Italic" xml:space="preserve"><value>Cursiva</value></data>
   <data name="Text_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Status_NoLayer" xml:space="preserve"><value>No hay una capa seleccionada.</value></data>
-  <data name="Status_LayerLocked" xml:space="preserve"><value>La capa está bloqueada.</value></data>
-  <data name="Status_LayerHidden" xml:space="preserve"><value>La capa está oculta.</value></data>
+  <data name="Status_NoLayer" xml:space="preserve"><value>No hay ninguna capa elegida. Hacé clic en una de la lista de la derecha.</value></data>
+  <data name="Status_LayerLocked" xml:space="preserve"><value>La capa está bloqueada. Hacé clic en su candado para desbloquearla.</value></data>
+  <data name="Status_LayerHidden" xml:space="preserve"><value>La capa está oculta. Hacé clic en su ojo para mostrarla.</value></data>
   <data name="Doc_Paint" xml:space="preserve"><value>Pincel</value></data>
   <data name="Doc_Erase" xml:space="preserve"><value>Borrador</value></data>
   <data name="Doc_Fill" xml:space="preserve"><value>Relleno</value></data>
@@ -1049,4 +1049,28 @@ Detalle: {1}</value></data>
   <data name="Tip_PlayExported" xml:space="preserve"><value>Abrí el archivo con tu reproductor de siempre.</value></data>
   <data name="Tip_OpenExportFolder" xml:space="preserve"><value>Abrí la carpeta donde está el archivo.</value></data>
   <data name="Tip_CloseExportMessage" xml:space="preserve"><value>Ocultá este mensaje. El archivo queda donde está.</value></data>
+  <data name="Status_DragToSelect" xml:space="preserve"><value>Mantené apretado el botón y arrastrá para marcar una zona.</value></data>
+  <data name="Status_DragToDraw" xml:space="preserve"><value>Mantené apretado el botón y arrastrá para dibujar la forma.</value></data>
+  <data name="Status_MergeLocked" xml:space="preserve"><value>Una de las dos capas está bloqueada. Hacé clic en su candado para desbloquearla primero.</value></data>
+  <data name="Status_MergeHidden" xml:space="preserve"><value>Una de las dos capas está oculta y al unirlas se perdería. Hacé clic en su ojo para mostrarla primero.</value></data>
+  <data name="Status_FlattenHidden" xml:space="preserve"><value>Las capas ocultas no quedaron en el resultado. Ctrl+Z las recupera.</value></data>
+  <data name="Status_OutsideSelection" xml:space="preserve"><value>Estás fuera de la zona seleccionada, así que ahí no cambia nada. Ctrl+D quita la selección.</value></data>
+  <data name="Status_TextAdded" xml:space="preserve"><value>El texto tiene su propia capa. Para ubicarlo, apretá V y arrastrá.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>La imagen tiene su propia capa. Arrastrá para ubicarla.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>La imagen era más grande que el lienzo y se achicó para que entre. Arrastrá para ubicarla.</value></data>
+  <data name="Status_NothingToCopy" xml:space="preserve"><value>En la capa elegida no hay nada pintado ahí.</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copiado. Ctrl+V lo pega.</value></data>
+  <data name="Status_NothingToPaste" xml:space="preserve"><value>No hay ninguna imagen en el portapapeles. Copiá una primero.</value></data>
+  <data name="Status_LayerEmpty" xml:space="preserve"><value>Esta capa está vacía.</value></data>
+  <data name="Doc_AddPicture" xml:space="preserve"><value>Agregar imagen</value></data>
+  <data name="Doc_Cut" xml:space="preserve"><value>Cortar</value></data>
+  <data name="Doc_Paste" xml:space="preserve"><value>Pegar</value></data>
+  <data name="Doc_ResizeLayer" xml:space="preserve"><value>Tamaño de la capa</value></data>
+  <data name="Cmd_AddPicture" xml:space="preserve"><value>Agregar imagen…</value></data>
+  <data name="Cmd_Cut" xml:space="preserve"><value>Cortar</value></data>
+  <data name="Cmd_Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Cmd_Paste" xml:space="preserve"><value>Pegar</value></data>
+  <data name="Cmd_ResizeLayer" xml:space="preserve"><value>Tamaño de la capa…</value></data>
+  <data name="Export_EditedName" xml:space="preserve"><value>{0} editada</value></data>
+  <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” está incompleto: falta el final del archivo, quizá porque se cortó una copia o una descarga. La parte que falta quedó vacía.</value></data>
 </root>

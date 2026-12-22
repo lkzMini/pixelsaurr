@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Lienzo.Core.Files;
 
 namespace Lienzo.Core.Settings;
 
@@ -91,21 +92,19 @@ public sealed class AppSettings
         AutosaveIntervalSeconds = AutosaveIntervalSeconds <= 0 ? 0 : Math.Clamp(AutosaveIntervalSeconds, 15, 3600);
         FfmpegPath = string.IsNullOrWhiteSpace(FfmpegPath) ? null : FfmpegPath;
         CacheDirectory = string.IsNullOrWhiteSpace(CacheDirectory) ? null : CacheDirectory;
-        RecentFiles = [.. (RecentFiles ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(PathComparer).Take(MaxRecentFiles)];
+        RecentFiles = [.. (RecentFiles ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(FilePaths.Comparer).Take(MaxRecentFiles)];
     }
 
     public void AddRecentFile(string path)
     {
         var fullPath = Path.GetFullPath(path);
-        RecentFiles.RemoveAll(p => PathComparer.Equals(p, fullPath));
+        RecentFiles.RemoveAll(p => FilePaths.AreSame(p, fullPath));
         RecentFiles.Insert(0, fullPath);
         if (RecentFiles.Count > MaxRecentFiles)
         {
             RecentFiles.RemoveRange(MaxRecentFiles, RecentFiles.Count - MaxRecentFiles);
         }
     }
-
-    private static StringComparer PathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true)]

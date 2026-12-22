@@ -1,3 +1,4 @@
+using System.Globalization;
 using ImageMagick;
 using Lienzo.Core.Documents;
 using SkiaSharp;
@@ -9,6 +10,11 @@ public sealed record ImportedLayer(string? Name, PixelBuffer Pixels, bool IsVisi
 
 public sealed record ImportResult(int Width, int Height, IReadOnlyList<ImportedLayer> Layers, ImageMetadata? Metadata, IReadOnlyList<ImportWarning> Warnings)
 {
+    /// <summary>The whole picture as one layer.</summary>
+    public PixelBuffer Flatten() => Layers is [{ IsVisible: true, Opacity: 1, BlendMode: BlendMode.Normal } only]
+        ? only.Pixels
+        : Compositor.Flatten([.. Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode))], Width, Height);
+
     public RasterDocument ToDocument(string title, string defaultLayerName)
     {
         var document = new RasterDocument(title, Width, Height) { Metadata = Metadata };
@@ -80,9 +86,10 @@ public static class ImageImporter
         var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
         CheckSize(info.Width, info.Height);
         var buffer = new PixelBuffer(info.Width, info.Height);
+        SKCodecResult result;
         using (var pinned = new PinnedPixels(buffer))
         {
-            var result = codec.GetPixels(info, pinned.Address, buffer.Stride, new SKCodecOptions(0));
+            result = codec.GetPixels(info, pinned.Address, buffer.Stride, new SKCodecOptions(0));
             if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
             {
                 return null;
@@ -94,6 +101,11 @@ public static class ImageImporter
         if (codec.FrameCount > 1)
         {
             warnings.Add(ImportWarning.FirstFrameOnly);
+        }
+
+        if (result == SKCodecResult.IncompleteInput)
+        {
+            warnings.Add(ImportWarning.Truncated);
         }
 
         buffer = RasterTransforms.ApplyOrigin(buffer, origin);
@@ -207,7 +219,7 @@ public static class ImageImporter
                 string.IsNullOrWhiteSpace(layer.Label) ? null : layer.Label,
                 full,
                 layer.GetArtifact("psd:layer.visible") != "0",
-                1,
+                byte.TryParse(layer.GetArtifact("psd:layer.opacity"), CultureInfo.InvariantCulture, out var opacity) ? opacity / 255.0 : 1,
                 BlendFromCompose(layer.Compose)));
         }
 

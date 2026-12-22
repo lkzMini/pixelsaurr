@@ -70,18 +70,22 @@ public static class Compositor
     }
 
     /// <summary>
-    /// Pixels of <paramref name="lower"/> with <paramref name="upper"/> blended on top using the upper layer's mode and opacity.
-    /// The lower layer's own opacity and mode stay on the merged layer.
+    /// <paramref name="lower"/> with <paramref name="upper"/> blended on top using the upper layer's mode and opacity.
+    /// The opacity of a Normal lower layer goes into the pixels, so it does not fade the upper one too;
+    /// another blend mode needs its backdrop, so it stays on the merged layer with its opacity.
     /// </summary>
-    public static PixelBuffer MergeDown(RasterLayer upper, RasterLayer lower)
+    public static RasterLayer MergeDown(RasterLayer upper, RasterLayer lower)
     {
         ArgumentNullException.ThrowIfNull(upper);
         ArgumentNullException.ThrowIfNull(lower);
+        var bakes = lower.BlendMode == BlendMode.Normal;
         var layers = new[]
         {
-            new LayerState(lower.Pixels, true, 1, BlendMode.Normal),
+            new LayerState(lower.Pixels, true, bakes ? lower.Opacity : 1, BlendMode.Normal),
             new LayerState(upper.Pixels, upper.IsVisible, upper.Opacity, upper.BlendMode),
         };
-        return Flatten(layers, lower.Pixels.Width, lower.Pixels.Height);
+        var merged = lower.WithPixels(Flatten(layers, lower.Pixels.Width, lower.Pixels.Height));
+        merged.Opacity = bakes ? 1 : lower.Opacity;
+        return merged;
     }
 }

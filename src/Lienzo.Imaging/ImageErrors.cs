@@ -47,4 +47,6 @@ public enum ImportWarning
     FirstFrameOnly,
     /// <summary>PSD without readable layers: opened as one flattened layer.</summary>
     PsdFlattened,
+    /// <summary>The file ends early (an interrupted copy or download): the missing part is blank.</summary>
+    Truncated,
 }

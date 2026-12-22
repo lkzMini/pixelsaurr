@@ -449,7 +449,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
                 continue;
             }
 
-            var media = _document.Media.FirstOrDefault(m => string.Equals(m.Path, path, StringComparison.Ordinal));
+            var media = _document.Media.FirstOrDefault(m => Core.Files.FilePaths.AreSame(m.Path, path));
             var steps = new List<IUndoableCommand>();
             if (media is null)
             {

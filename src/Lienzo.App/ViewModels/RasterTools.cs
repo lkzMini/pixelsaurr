@@ -57,10 +57,23 @@ public abstract class RasterTool(RasterDocumentViewModel host)
     {
     }
 
+    /// <summary>The user picked this tool.</summary>
+    public virtual void Activate()
+    {
+    }
+
     /// <summary>The user switched to another tool: drop any unfinished interaction.</summary>
     public virtual void Deactivate()
     {
     }
+
+    /// <summary>Something else is about to change the document: record what is already painted.</summary>
+    public virtual void Finish()
+    {
+    }
+
+    /// <summary>Undo or redo in the middle of a drag: what the drag was working on may be gone.</summary>
+    public virtual void Interrupt() => Deactivate();
 
     protected static (double X, double Y) Constrain(double x0, double y0, double x1, double y1, double? ratio)
     {
@@ -135,6 +148,10 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
             {
                 Host.SetSelection(null, "Doc_Deselect");
             }
+            else
+            {
+                Host.Say("Status_DragToSelect");
+            }
 
             Host.RedrawOverlay();
             return;
@@ -184,6 +201,8 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
             return;
         }
 
+        Finish();
+        Host.WarnOutsideSelection(input.X, input.Y);
         _recorder = new PixelEditRecorder(Document, layer);
         _stroke = new PaintStroke(_recorder, Document.Selection, erase ? SKColors.Black : Host.ForegroundSk, Host.BrushOpacity / 100, erase);
         if (input.Modifiers.HasFlag(KeyModifiers.Shift) && _lastEnd is { } from)
@@ -205,7 +224,9 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
         Host.RedrawOverlay();
     }
 
-    public override void Released(CanvasPointer input)
+    public override void Released(CanvasPointer input) => Finish();
+
+    public override void Finish()
     {
         if (_stroke is null || _recorder is null)
         {
@@ -214,10 +235,11 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
 
         _stroke.Dispose();
         _stroke = null;
-        _lastEnd = (input.X, input.Y);
         Host.Record(_recorder.Finish(erase ? "Doc_Erase" : "Doc_Paint"));
         _recorder = null;
     }
+
+    public override void Interrupt() => Finish();
 
     public override void DrawOverlay(RasterOverlay overlay)
     {
@@ -229,11 +251,7 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
 
     public override void Deactivate()
     {
-        if (_stroke is not null)
-        {
-            Released(new CanvasPointer(_lastEnd?.X ?? 0, _lastEnd?.Y ?? 0, false, KeyModifiers.None, 0));
-        }
-
+        Finish();
         _pointer = null;
         _lastEnd = null;
     }
@@ -244,6 +262,7 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
 
     private void Paint(double x, double y)
     {
+        _lastEnd = (x, y);
         var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
         if (!rect.IsEmpty)
         {
@@ -317,7 +336,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
             return false;
         }
 
-        _ = Host.MoveContentAsync(layer, d.X, d.Y);
+        _ = Host.MoveContentAsync(layer, d.X, d.Y, isNudge: true);
         return true;
     }
 
@@ -370,54 +389,94 @@ public sealed class TextTool(RasterDocumentViewModel host) : RasterTool(host)
     public override void Pressed(CanvasPointer input) => _ = Host.AddTextAsync(input.X, input.Y);
 }
 
-/// <summary>Crop: drag a frame (free or with a ratio); Enter or double-click applies it, Escape cancels.</summary>
+/// <summary>
+/// Crop: starts with a frame around the whole image. Drag its edges, drag inside to move it, or drag elsewhere to
+/// draw another one. Enter or double-click applies it, Escape starts over.
+/// </summary>
 public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
 {
-    private (double X, double Y)? _start;
-    private SKRect? _frame;
+    private const double Reach = 9;
 
-    public bool HasFrame => _frame is not null;
+    private SKRect? _frame;
+    private Grip _grip;
+    private (double X, double Y) _anchor;
+    private (SKRect Frame, double X, double Y) _from;
+    private StandardCursorType _cursor = StandardCursorType.Cross;
+
+    [Flags]
+    private enum Grip
+    {
+        None = 0,
+        Left = 1,
+        Top = 2,
+        Right = 4,
+        Bottom = 8,
+        Inside = 16,
+        New = 32,
+    }
+
+    public override StandardCursorType Cursor => _cursor;
+
+    /// <summary>The frame leaves something out, so there is something to apply.</summary>
+    public bool HasFrame => _frame is { } frame && frame != Whole;
+
+    private SKRect Whole => SKRect.Create(0, 0, Document.Width, Document.Height);
+
+    public override void Activate() => Show(Fitted(Whole));
 
     public override void Pressed(CanvasPointer input)
     {
-        if (input.ClickCount == 2 && _frame is not null)
+        if (input.ClickCount == 2 && HasFrame)
         {
             Apply();
             return;
         }
 
-        _start = (Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height));
-        _frame = null;
-        Host.CropChanged();
+        _grip = GripAt(input);
+        _from = (_frame ?? Whole, input.X, input.Y);
+        if (_grip == Grip.New)
+        {
+            _anchor = (Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height));
+        }
+        else if (IsCorner(_grip))
+        {
+            _anchor = (_grip.HasFlag(Grip.Left) ? _from.Frame.Right : _from.Frame.Left, _grip.HasFlag(Grip.Top) ? _from.Frame.Bottom : _from.Frame.Top);
+        }
     }
 
     public override void Moved(CanvasPointer input, bool isPressed)
     {
-        if (_start is not { } start || !isPressed)
+        if (!isPressed || _grip == Grip.None)
         {
+            _cursor = CursorFor(GripAt(input));
             return;
         }
 
-        var (x, y) = Constrain(start.X, start.Y, Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height), Host.CropRatioValue(start, input));
-        var rect = new SKRect((float)Math.Round(Math.Min(start.X, x)), (float)Math.Round(Math.Min(start.Y, y)),
-            (float)Math.Round(Math.Max(start.X, x)), (float)Math.Round(Math.Max(start.Y, y)));
-        rect.Intersect(SKRect.Create(0, 0, Document.Width, Document.Height));
-        _frame = rect.Width >= 1 && rect.Height >= 1 ? rect : null;
-        Host.CropChanged();
-        Host.RedrawOverlay();
+        var (x, y) = (Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height));
+        SKRect? next = _grip switch
+        {
+            Grip.Inside => Shifted(input.X - _from.X, input.Y - _from.Y),
+            Grip.New => Between(_anchor, x, y),
+            _ when IsCorner(_grip) => Between(_anchor, x, y),
+            _ => WithEdge(x, y),
+        };
+        if (next is { } frame)
+        {
+            Show(frame);
+        }
     }
 
-    public override void Released(CanvasPointer input) => _start = null;
+    public override void Released(CanvasPointer input) => _grip = Grip.None;
 
     public override bool Key(Key key, KeyModifiers modifiers)
     {
         switch (key)
         {
-            case Avalonia.Input.Key.Enter when _frame is not null:
+            case Avalonia.Input.Key.Enter when HasFrame:
                 Apply();
                 return true;
-            case Avalonia.Input.Key.Escape when _frame is not null:
-                Deactivate();
+            case Avalonia.Input.Key.Escape when HasFrame:
+                Reset();
                 return true;
             default:
                 return false;
@@ -426,13 +485,29 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
 
     public void Apply()
     {
-        if (_frame is not { } frame)
+        if (!HasFrame || _frame is not { } frame)
         {
             return;
         }
 
-        Deactivate();
+        _grip = Grip.None;
         _ = Host.CropAsync(PixelRect.Enclosing(frame.Left, frame.Top, frame.Right, frame.Bottom));
+    }
+
+    /// <summary>Back to a frame around the whole image (Escape, a new image size).</summary>
+    public void Reset()
+    {
+        _grip = Grip.None;
+        Show(Whole);
+    }
+
+    /// <summary>The proportion changed: the frame takes it without moving its centre.</summary>
+    public void Refit()
+    {
+        if (_frame is { } frame)
+        {
+            Show(Fitted(frame));
+        }
     }
 
     public override void DrawOverlay(RasterOverlay overlay)
@@ -443,12 +518,118 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
         }
     }
 
+    public override void Interrupt() => _grip = Grip.None;
+
     public override void Deactivate()
     {
-        _start = null;
+        _grip = Grip.None;
         _frame = null;
         Host.CropChanged();
         Host.RedrawOverlay();
+    }
+
+    private void Show(SKRect frame)
+    {
+        _frame = frame;
+        Host.CropChanged();
+        Host.RedrawOverlay();
+    }
+
+    private static bool IsCorner(Grip grip) => (grip & (Grip.Left | Grip.Right)) != 0 && (grip & (Grip.Top | Grip.Bottom)) != 0;
+
+    private Grip GripAt(CanvasPointer input)
+    {
+        if (_frame is not { } frame)
+        {
+            return Grip.New;
+        }
+
+        // Thin frames keep a middle to grab.
+        var reachX = Math.Min(Reach / Host.Viewport.Zoom, Math.Max(1, frame.Width / 3));
+        var reachY = Math.Min(Reach / Host.Viewport.Zoom, Math.Max(1, frame.Height / 3));
+        if (input.X < frame.Left - reachX || input.X > frame.Right + reachX || input.Y < frame.Top - reachY || input.Y > frame.Bottom + reachY)
+        {
+            return Grip.New;
+        }
+
+        var grip = Grip.None;
+        grip |= Math.Abs(input.X - frame.Left) <= reachX ? Grip.Left : Math.Abs(input.X - frame.Right) <= reachX ? Grip.Right : Grip.None;
+        grip |= Math.Abs(input.Y - frame.Top) <= reachY ? Grip.Top : Math.Abs(input.Y - frame.Bottom) <= reachY ? Grip.Bottom : Grip.None;
+        return grip != Grip.None ? grip : HasFrame ? Grip.Inside : Grip.New;
+    }
+
+    private static StandardCursorType CursorFor(Grip grip) => grip switch
+    {
+        Grip.Inside => StandardCursorType.SizeAll,
+        Grip.Left or Grip.Right => StandardCursorType.SizeWestEast,
+        Grip.Top or Grip.Bottom => StandardCursorType.SizeNorthSouth,
+        Grip.Left | Grip.Top => StandardCursorType.TopLeftCorner,
+        Grip.Right | Grip.Bottom => StandardCursorType.BottomRightCorner,
+        Grip.Right | Grip.Top => StandardCursorType.TopRightCorner,
+        Grip.Left | Grip.Bottom => StandardCursorType.BottomLeftCorner,
+        _ => StandardCursorType.Cross,
+    };
+
+    private SKRect Shifted(double dx, double dy)
+    {
+        var frame = _from.Frame;
+        var x = Math.Round(Math.Clamp(frame.Left + dx, 0, Document.Width - frame.Width));
+        var y = Math.Round(Math.Clamp(frame.Top + dy, 0, Document.Height - frame.Height));
+        return SKRect.Create((float)x, (float)y, frame.Width, frame.Height);
+    }
+
+    /// <summary>Frame between a fixed corner and the pointer, in the chosen proportion and inside the image.</summary>
+    private SKRect? Between((double X, double Y) anchor, double x, double y)
+    {
+        var (dx, dy) = (x - anchor.X, y - anchor.Y);
+        var (w, h) = (Math.Abs(dx), Math.Abs(dy));
+        if (Host.CropRatioValue(h > w) is { } ratio)
+        {
+            w = Math.Max(w, h * ratio);
+            var roomX = dx < 0 ? anchor.X : Document.Width - anchor.X;
+            var roomY = dy < 0 ? anchor.Y : Document.Height - anchor.Y;
+            w = Math.Min(w, Math.Min(roomX, roomY * ratio));
+            h = w / ratio;
+        }
+
+        var (left, top) = (Math.Round(dx < 0 ? anchor.X - w : anchor.X), Math.Round(dy < 0 ? anchor.Y - h : anchor.Y));
+        var (right, bottom) = (Math.Round(dx < 0 ? anchor.X : anchor.X + w), Math.Round(dy < 0 ? anchor.Y : anchor.Y + h));
+        return right - left >= 1 && bottom - top >= 1 ? new SKRect((float)left, (float)top, (float)right, (float)bottom) : null;
+    }
+
+    private SKRect? WithEdge(double x, double y)
+    {
+        var frame = _from.Frame;
+        if (Host.CropRatioValue(frame.Height > frame.Width) is { } ratio)
+        {
+            return _grip switch
+            {
+                Grip.Left => Between((frame.Right, frame.Top), x, frame.Top + ((frame.Right - x) / ratio)),
+                Grip.Right => Between((frame.Left, frame.Top), x, frame.Top + ((x - frame.Left) / ratio)),
+                Grip.Top => Between((frame.Left, frame.Bottom), frame.Left + ((frame.Bottom - y) * ratio), y),
+                _ => Between((frame.Left, frame.Top), frame.Left + ((y - frame.Top) * ratio), y),
+            };
+        }
+
+        return _grip switch
+        {
+            Grip.Left => frame with { Left = (float)Math.Round(Math.Min(x, frame.Right - 1)) },
+            Grip.Right => frame with { Right = (float)Math.Round(Math.Max(x, frame.Left + 1)) },
+            Grip.Top => frame with { Top = (float)Math.Round(Math.Min(y, frame.Bottom - 1)) },
+            _ => frame with { Bottom = (float)Math.Round(Math.Max(y, frame.Top + 1)) },
+        };
+    }
+
+    private SKRect Fitted(SKRect frame)
+    {
+        if (Host.CropRatioValue(frame.Height > frame.Width) is not { } ratio)
+        {
+            return frame;
+        }
+
+        var w = Math.Max(1, Math.Round(Math.Min(frame.Width, frame.Height * ratio)));
+        var h = Math.Max(1, Math.Round(w / ratio));
+        return SKRect.Create((float)Math.Round(frame.MidX - (w / 2)), (float)Math.Round(frame.MidY - (h / 2)), (float)w, (float)Math.Min(h, frame.Height));
     }
 }
 
@@ -493,6 +674,7 @@ public sealed class ShapeTool(RasterDocumentViewModel host) : RasterTool(host)
         _start = null;
         if (Math.Abs(_end.X - start.X) < 0.5 && Math.Abs(_end.Y - start.Y) < 0.5)
         {
+            Host.Say("Status_DragToDraw");
             Host.RedrawOverlay();
             return;
         }

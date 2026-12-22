@@ -100,8 +100,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public async Task OpenPathAsync(string path)
     {
         var fullPath = Path.GetFullPath(path);
-        if (Documents.FirstOrDefault(d => string.Equals(d.Document.FilePath, fullPath, StringComparison.Ordinal)
-            || (d.Document is RasterDocument r && !r.IsDirty && string.Equals(r.SourceFile, fullPath, StringComparison.Ordinal))) is { } open)
+        if (Documents.FirstOrDefault(d => FilePaths.AreSame(d.Document.FilePath, fullPath)
+            || (d.Document is RasterDocument r && !r.IsDirty && FilePaths.AreSame(r.SourceFile, fullPath))) is { } open)
         {
             SelectedTab = open;
             return;
@@ -132,6 +132,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Saves <paramref name="document"/>; returns false if the user cancelled or saving failed.</summary>
     public async Task<bool> SaveDocumentAsync(DocumentViewModel document, bool saveAs)
     {
+        document.FinishGesture();
         var model = document.Document;
         var path = model.FilePath;
         if (saveAs || path is null)
@@ -361,10 +362,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => ActiveDocument?.Document.History.Undo();
+    private void Undo() => ActiveDocument?.Undo();
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => ActiveDocument?.Document.History.Redo();
+    private void Redo() => ActiveDocument?.Redo();
 
     [RelayCommand]
     private void NextTab() => SelectedTab = Tabs[(Tabs.IndexOf(SelectedTab!) + 1) % Tabs.Count];

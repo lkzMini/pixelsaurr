@@ -120,6 +120,21 @@ public class CompositorTests
 
         var merged = Compositor.MergeDown(upper, lower);
 
-        AssertClose((merged.Pixels[2], merged.Pixels[1], merged.Pixels[0], merged.Pixels[3]), 78, 59, 49, 255);
+        var pixels = merged.Pixels.Pixels;
+        AssertClose((pixels[2], pixels[1], pixels[0], pixels[3]), 78, 59, 49, 255);
+        Assert.Equal((0.8, BlendMode.Darken), (merged.Opacity, merged.BlendMode));
+    }
+
+    [Fact]
+    public void Merging_onto_a_faded_layer_does_not_fade_the_upper_one()
+    {
+        var backdrop = new RasterLayer("Paper", Pixel(255, 255, 255, 255));
+        var lower = new RasterLayer("Faded", Pixel(200, 100, 50, 255)) { Opacity = 0.4 };
+        var upper = new RasterLayer("Dot", Pixel(100, 150, 250, 180));
+        var before = Compositor.Flatten([LayerState.Of(backdrop), LayerState.Of(lower), LayerState.Of(upper)], 1, 1).Pixels;
+
+        var after = Compositor.Flatten([LayerState.Of(backdrop), LayerState.Of(Compositor.MergeDown(upper, lower))], 1, 1).Pixels;
+
+        AssertClose((after[2], after[1], after[0], after[3]), before[2], before[1], before[0], before[3]);
     }
 }

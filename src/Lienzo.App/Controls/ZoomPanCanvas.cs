@@ -19,6 +19,8 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
 
     private bool _spaceDown;
     private Point? _panFrom;
+    private MouseButton _toolButton;
+    private CanvasPointer _lastInput;
 
     protected ZoomPanCanvas()
     {
@@ -126,10 +128,23 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
         }
     }
 
+    /// <summary>The key release goes to whatever took the focus, so panning must not wait for it.</summary>
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        _spaceDown = false;
+    }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         Focus();
+        if (_toolButton != MouseButton.None || _panFrom is not null)
+        {
+            e.Handled = true;
+            return;
+        }
+
         var point = e.GetCurrentPoint(this);
         if (point.Properties.IsMiddleButtonPressed || (_spaceDown && point.Properties.IsLeftButtonPressed))
         {
@@ -143,7 +158,9 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
         {
             var (x, y) = viewport.ToImage(point.Position.X, point.Position.Y);
             e.Pointer.Capture(this);
-            handler.PointerPressed(new CanvasPointer(x, y, point.Properties.IsRightButtonPressed, e.KeyModifiers, e.ClickCount));
+            _toolButton = point.Properties.PointerUpdateKind.GetMouseButton();
+            _lastInput = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, e.ClickCount);
+            handler.PointerPressed(_lastInput);
             e.Handled = true;
         }
     }
@@ -167,7 +184,13 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
             }
 
             var (x, y) = viewport.ToImage(position.X, position.Y);
-            handler.PointerMoved(new CanvasPointer(x, y, false, e.KeyModifiers, 0), e.GetCurrentPoint(this).Properties.IsLeftButtonPressed);
+            var input = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, 0);
+            if (_toolButton != MouseButton.None)
+            {
+                _lastInput = input;
+            }
+
+            handler.PointerMoved(input, _toolButton != MouseButton.None);
         }
     }
 
@@ -181,13 +204,39 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
             return;
         }
 
-        if (Viewport is { } viewport && InputHandler is { } handler)
+        if (_toolButton == MouseButton.None || e.InitialPressMouseButton != _toolButton)
+        {
+            return;
+        }
+
+        if (Viewport is { } viewport)
         {
             var position = e.GetPosition(this);
             var (x, y) = viewport.ToImage(position.X, position.Y);
-            e.Pointer.Capture(null);
-            handler.PointerReleased(new CanvasPointer(x, y, e.InitialPressMouseButton == MouseButton.Right, e.KeyModifiers, 0));
+            _lastInput = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, 0);
         }
+
+        FinishInteraction();
+        e.Pointer.Capture(null);
+    }
+
+    /// <summary>A window or a system gesture took the mouse mid-drag: finish where the pointer was last seen.</summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _panFrom = null;
+        FinishInteraction();
+    }
+
+    private void FinishInteraction()
+    {
+        if (_toolButton == MouseButton.None)
+        {
+            return;
+        }
+
+        _toolButton = MouseButton.None;
+        InputHandler?.PointerReleased(_lastInput with { ClickCount = 0 });
     }
 
     protected override void OnPointerExited(PointerEventArgs e)

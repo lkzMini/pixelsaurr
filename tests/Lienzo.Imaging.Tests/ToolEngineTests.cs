@@ -117,6 +117,81 @@ public class ToolEngineTests
     }
 
     [Fact]
+    public void Holes_of_a_selection_survive_what_comes_next()
+    {
+        var hole = Selections.Invert(Selections.FromPath(Selections.Rectangle(40, 40, 60, 60), 100, 100), 100, 100)!;
+        using var corner = Selections.Rectangle(0, 0, 10, 10);
+
+        var smaller = Selections.Combine(hole, corner, SelectionMode.Subtract, 100, 100)!;
+        var moved = Selections.Translate(hole, 5, 0, 100, 100)!;
+
+        Assert.Equal((0, 0, 255), (smaller.At(50, 50), smaller.At(5, 5), smaller.At(80, 80)));
+        Assert.Equal((0, 255), (moved.At(62, 50), moved.At(42, 50)));
+        Assert.Equal(255, Selections.Invert(hole, 100, 100)!.At(50, 50));
+    }
+
+    [Fact]
+    public void A_lasso_that_crosses_itself_selects_everything_it_surrounds()
+    {
+        using var twice = Selections.Polygon([new(10, 10), new(90, 10), new(90, 90), new(10, 90), new(10, 10), new(90, 10), new(90, 90), new(10, 90)]);
+
+        var selection = Selections.Combine(null, twice, SelectionMode.Replace, 100, 100)!;
+
+        Assert.Equal(255, selection.At(50, 50));
+        Assert.Equal(255, Selections.Translate(selection, 1, 0, 100, 100)!.At(50, 50));
+    }
+
+    [Fact]
+    public void Moving_twice_starts_from_the_original_pixels()
+    {
+        var buffer = new PixelBuffer(30, 10);
+        buffer.Fill(10, 20, 30, 255);
+        var selection = Selections.FromPath(Selections.Rectangle(0, 0, 5, 5), 30, 10)!;
+        var mover = new LayerMover();
+
+        var once = mover.Move(buffer, selection, 10, 0);
+        var twice = mover.Move(once.Pixels, once.Selection, 10, 0);
+
+        Assert.Equal((30, 20, 10, 255), At(twice.Pixels, 12, 2));
+        Assert.Equal((30, 20, 10, 255), At(twice.Pixels, 22, 2));
+        Assert.Equal(0, At(twice.Pixels, 2, 2).A);
+        Assert.Equal(new PixelRect(20, 0, 5, 5), twice.Selection!.Bounds);
+        Assert.Same(once.Origin, twice.Origin);
+    }
+
+    [Fact]
+    public void What_a_move_takes_over_the_edge_comes_back()
+    {
+        var buffer = new PixelBuffer(20, 10);
+        buffer.Fill(10, 20, 30, 255);
+        var mover = new LayerMover();
+
+        var away = mover.Move(buffer, null, 15, 0);
+        var back = mover.Move(away.Pixels, null, -15, 0);
+        Assert.Equal(buffer.Pixels, back.Pixels.Pixels);
+
+        mover.Forget(away.Pixels);
+        Assert.Equal(0, At(mover.Move(away.Pixels, null, -15, 0).Pixels, 10, 5).A);
+    }
+
+    [Fact]
+    public void Extract_cuts_to_what_is_painted()
+    {
+        var buffer = new PixelBuffer(20, 10);
+        Assert.Null(RasterOps.Extract(buffer, null));
+        for (var x = 4; x < 9; x++)
+        {
+            buffer.Pixels[(3 * buffer.Stride) + (x * 4) + 3] = 255;
+        }
+
+        var all = RasterOps.Extract(buffer, null)!.Value;
+        var part = RasterOps.Extract(buffer, Selections.FromPath(Selections.Rectangle(0, 0, 6, 10), 20, 10))!.Value;
+
+        Assert.Equal((4, 3, 5, 1), (all.X, all.Y, all.Pixels.Width, all.Pixels.Height));
+        Assert.Equal((4, 3, 2, 1), (part.X, part.Y, part.Pixels.Width, part.Pixels.Height));
+    }
+
+    [Fact]
     public void Ellipse_selection_has_antialiased_edge()
     {
         using var ellipse = Selections.Ellipse(0, 0, 100, 100);

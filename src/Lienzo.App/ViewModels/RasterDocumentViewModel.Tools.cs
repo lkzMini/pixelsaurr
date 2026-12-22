@@ -27,6 +27,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 {
     private static readonly Dictionary<StandardCursorType, Cursor> Cursors = [];
     private readonly Dictionary<RasterToolKind, RasterTool> _tools = [];
+    private readonly LayerMover _mover = new();
     private bool _working;
 
     public IReadOnlyList<ToolChoice> Tools { get; private set; } = [];
@@ -164,6 +165,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         SelectedShape = ShapeKinds[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
+        _document.PixelsChanged += (_, e) => _mover.Forget(e.Layer.Pixels);
     }
 
     partial void OnSelectedToolChanging(ToolChoice? oldValue, ToolChoice? newValue)
@@ -174,7 +176,15 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         }
     }
 
-    partial void OnSelectedToolChanged(ToolChoice? value) => RedrawOverlay();
+    partial void OnSelectedToolChanged(ToolChoice? value)
+    {
+        Tool.Activate();
+        RedrawOverlay();
+    }
+
+    partial void OnCropRatioChanged(Choice<string>? value) => Crop?.Refit();
+
+    private CropTool? Crop => _tools.GetValueOrDefault(RasterToolKind.Crop) as CropTool;
 
     partial void OnBrushSizeChanged(double value) => RedrawOverlay();
 
@@ -187,6 +197,10 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             DeselectCommand.NotifyCanExecuteChanged();
             ClearSelectionCommand.NotifyCanExecuteChanged();
             RedrawOverlay();
+        }
+        else if (e.PropertyName is nameof(RasterDocument.Width) or nameof(RasterDocument.Height) && ActiveTool == RasterToolKind.Crop)
+        {
+            Crop?.Reset();
         }
     }
 
@@ -216,9 +230,19 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public void SetSelection(RasterSelection? selection, string description)
     {
-        if (selection != _document.Selection)
+        if (CanEdit && selection != _document.Selection)
         {
             Execute(new SetSelectionCommand(_document, selection, description));
+        }
+    }
+
+    /// <summary>Painting outside the selected area does nothing, which looks like a broken tool unless it is said.</summary>
+    public void WarnOutsideSelection(double x, double y)
+    {
+        var (px, py) = ((int)Math.Floor(x), (int)Math.Floor(y));
+        if (_document.Selection is { } selection && _document.Grid.Bounds.Contains(px, py) && selection.At(px, py) == 0)
+        {
+            Say("Status_OutsideSelection");
         }
     }
 
@@ -234,7 +258,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void ClearSelection()
     {
-        if (_document.Selection is not { } selection || PaintableLayer() is not { } layer)
+        if (!CanEdit || _document.Selection is not { } selection || PaintableLayer() is not { } layer)
         {
             return;
         }
@@ -269,11 +293,12 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public async Task FillAtAsync(int x, int y)
     {
-        if (_working || x < 0 || y < 0 || x >= _document.Width || y >= _document.Height || PaintableLayer() is not { } layer)
+        if (!CanEdit || x < 0 || y < 0 || x >= _document.Width || y >= _document.Height || PaintableLayer() is not { } layer)
         {
             return;
         }
 
+        WarnOutsideSelection(x, y);
         _working = true;
         try
         {
@@ -314,9 +339,9 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     }
 
     /// <summary>Moves the layer, or the selected pixels with the selection, as one undo step.</summary>
-    public async Task MoveContentAsync(RasterLayer layer, int dx, int dy)
+    public async Task MoveContentAsync(RasterLayer layer, int dx, int dy, bool isNudge = false)
     {
-        if ((dx == 0 && dy == 0) || _working)
+        if ((dx == 0 && dy == 0) || !CanEdit || !Layers.Contains(layer))
         {
             return;
         }
@@ -326,15 +351,13 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             var selection = _document.Selection;
             var (w, h) = (_document.Width, _document.Height);
-            var pixels = await Task.Run(() => selection is null
-                ? RasterTransforms.Reframe(layer.Pixels, w, h, dx, dy)
-                : RasterOps.MoveSelected(layer.Pixels, selection, dx, dy));
-            var moved = layer.WithPixels(pixels);
-            var replace = new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? moved : l)], w, h, "Doc_Move");
-            IUndoableCommand command = selection is null
-                ? replace
-                : new CompositeCommand("Doc_Move", [replace, new SetSelectionCommand(_document, Selections.Translate(selection, dx, dy, w, h), "Doc_Move")]);
-            Execute(command);
+            var content = await Task.Run(() => _mover.Move(layer.Pixels, selection, dx, dy));
+            var moved = layer.WithPixels(content.Pixels);
+            Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? moved : l)], w, h, "Doc_Move")
+            {
+                SelectionAfter = content.Selection,
+                MergeKey = isNudge ? content.Origin : null,
+            });
             SelectedLayer = moved;
         }
         finally
@@ -345,7 +368,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public async Task AddTextAsync(double x, double y)
     {
-        if (PaintableLayer() is null)
+        if (!CanEdit)
         {
             return;
         }
@@ -371,15 +394,36 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             baseline += font.Spacing;
         }
 
-        using var paint = new SKPaint { Style = SKPaintStyle.Fill, IsAntialias = true };
+        path.Offset(Inside(path.Bounds.Left, path.Bounds.Right, _document.Width), Inside(path.Bounds.Top, path.Bounds.Bottom, _document.Height));
         var c = request.Color;
-        PaintPath(path, paint, "Doc_Text", new SKColor(c.R, c.G, c.B, c.A), 1);
+        var layer = new RasterLayer(LayerNameFor(request.Text), new PixelBuffer(_document.Width, _document.Height));
+        using (var pinned = new PinnedPixels(layer.Pixels))
+        using (var surface = pinned.CreateSurface())
+        using (var paint = new SKPaint { IsAntialias = true, Color = new SKColor(c.R, c.G, c.B, c.A) })
+        {
+            surface.Canvas.DrawPath(path, paint);
+            surface.Flush();
+        }
+
+        InsertAboveSelected(layer, "Doc_Text");
+        Say("Status_TextAdded");
     }
 
-    public void CropChanged() => HasCropFrame = _tools[RasterToolKind.Crop] is CropTool { HasFrame: true };
+    /// <summary>How far to shift something that sticks out of the image, when it is small enough to fit.</summary>
+    private static float Inside(float start, float end, int size) =>
+        end - start > size ? 0 : end > size ? size - end : start < 0 ? -start : 0;
 
-    /// <summary>Width/height ratio for the crop frame; portrait when the drag is taller than wide.</summary>
-    public double? CropRatioValue((double X, double Y) start, CanvasPointer current)
+    private static string LayerNameFor(string text)
+    {
+        const int Longest = 24;
+        var line = text.Trim().Split('\n')[0].Trim();
+        return line.Length <= Longest ? line : line[..Longest].TrimEnd() + "…";
+    }
+
+    public void CropChanged() => HasCropFrame = Crop is { HasFrame: true };
+
+    /// <summary>Width/height ratio for the crop frame, turned for a portrait one; null when it is free.</summary>
+    public double? CropRatioValue(bool portrait)
     {
         double? ratio = CropRatio?.Value switch
         {
@@ -390,15 +434,14 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             "16:9" => 16.0 / 9,
             _ => null,
         };
-        var portrait = Math.Abs(current.Y - start.Y) > Math.Abs(current.X - start.X);
         return ratio is { } r && CropRatio?.Value != "original" && portrait ? 1 / r : ratio;
     }
 
     [RelayCommand(CanExecute = nameof(HasCropFrame))]
-    private void ApplyCrop() => (_tools[RasterToolKind.Crop] as CropTool)?.Apply();
+    private void ApplyCrop() => Crop?.Apply();
 
     [RelayCommand(CanExecute = nameof(HasCropFrame))]
-    private void CancelCrop() => _tools[RasterToolKind.Crop].Deactivate();
+    private void CancelCrop() => Crop?.Reset();
 
     public Task CropAsync(PixelRect rect)
     {
@@ -411,7 +454,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     [RelayCommand]
     private async Task Adjust(AdjustmentKind kind)
     {
-        if (PaintableLayer() is not { } layer)
+        if (!CanEdit || PaintableLayer() is not { } layer)
         {
             return;
         }
@@ -435,6 +478,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
                     _ = preview.RestoreAsync();
                 }
             };
+            preview.Schedule(dialog.Values);
             values = await Dialogs.ShowDialogAsync(dialog);
         }
 
@@ -449,7 +493,10 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         try
         {
             await preview.FinishAsync(values);
-            Record(PixelEditCommand.FromRegion(_document, layer, rect, source, "Adjust_" + kind));
+            if (!PixelCopy.Read(layer.Pixels, rect).AsSpan().SequenceEqual(source.Pixels))
+            {
+                Record(PixelEditCommand.FromRegion(_document, layer, rect, source, "Adjust_" + kind));
+            }
         }
         finally
         {
@@ -460,7 +507,10 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     void ICanvasInputHandler.PointerPressed(CanvasPointer input)
     {
         UpdateCursor(input);
-        Tool.Pressed(input);
+        if (CanEdit && (!input.IsRightButton || ActiveTool == RasterToolKind.Eyedropper))
+        {
+            Tool.Pressed(input);
+        }
     }
 
     void ICanvasInputHandler.PointerMoved(CanvasPointer input, bool isPressed)
@@ -484,7 +534,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     void ICanvasInputHandler.KeyDown(KeyEventArgs e)
     {
-        if (Tool.Key(e.Key, e.KeyModifiers))
+        if (CanEdit && Tool.Key(e.Key, e.KeyModifiers))
         {
             e.Handled = true;
             return;

@@ -299,9 +299,9 @@ Detail: {1}</value></data>
   <data name="Text_Bold" xml:space="preserve"><value>Bold</value></data>
   <data name="Text_Italic" xml:space="preserve"><value>Italic</value></data>
   <data name="Text_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Status_NoLayer" xml:space="preserve"><value>No layer is selected.</value></data>
-  <data name="Status_LayerLocked" xml:space="preserve"><value>The layer is locked.</value></data>
-  <data name="Status_LayerHidden" xml:space="preserve"><value>The layer is hidden.</value></data>
+  <data name="Status_NoLayer" xml:space="preserve"><value>No layer is selected. Click one in the list on the right.</value></data>
+  <data name="Status_LayerLocked" xml:space="preserve"><value>The layer is locked. Click its padlock to unlock it.</value></data>
+  <data name="Status_LayerHidden" xml:space="preserve"><value>The layer is hidden. Click its eye to show it.</value></data>
   <data name="Doc_Paint" xml:space="preserve"><value>Brush</value></data>
   <data name="Doc_Erase" xml:space="preserve"><value>Eraser</value></data>
   <data name="Doc_Fill" xml:space="preserve"><value>Fill</value></data>
@@ -1049,4 +1049,28 @@ Detail: {1}</value></data>
   <data name="Tip_PlayExported" xml:space="preserve"><value>Open the file with your usual player.</value></data>
   <data name="Tip_OpenExportFolder" xml:space="preserve"><value>Open the folder where the file is.</value></data>
   <data name="Tip_CloseExportMessage" xml:space="preserve"><value>Hide this message. The file stays where it is.</value></data>
+  <data name="Status_DragToSelect" xml:space="preserve"><value>Hold the button and drag to mark an area.</value></data>
+  <data name="Status_DragToDraw" xml:space="preserve"><value>Hold the button and drag to draw the shape.</value></data>
+  <data name="Status_MergeLocked" xml:space="preserve"><value>One of the two layers is locked. Click its padlock to unlock it first.</value></data>
+  <data name="Status_MergeHidden" xml:space="preserve"><value>One of the two layers is hidden, and joining them would lose it. Click its eye to show it first.</value></data>
+  <data name="Status_FlattenHidden" xml:space="preserve"><value>Hidden layers are not part of the result. Ctrl+Z brings them back.</value></data>
+  <data name="Status_OutsideSelection" xml:space="preserve"><value>You are outside the selected area, so nothing changes there. Ctrl+D removes the selection.</value></data>
+  <data name="Status_TextAdded" xml:space="preserve"><value>The text has its own layer. To place it, press V and drag.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>The picture has its own layer. Drag to place it.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>The picture was bigger than the image, so it was made to fit. Drag to place it.</value></data>
+  <data name="Status_NothingToCopy" xml:space="preserve"><value>There is nothing painted there on the selected layer.</value></data>
+  <data name="Status_Copied" xml:space="preserve"><value>Copied. Ctrl+V pastes it.</value></data>
+  <data name="Status_NothingToPaste" xml:space="preserve"><value>There is no picture on the clipboard. Copy one first.</value></data>
+  <data name="Status_LayerEmpty" xml:space="preserve"><value>This layer is empty.</value></data>
+  <data name="Doc_AddPicture" xml:space="preserve"><value>Add picture</value></data>
+  <data name="Doc_Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="Doc_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Doc_ResizeLayer" xml:space="preserve"><value>Layer size</value></data>
+  <data name="Cmd_AddPicture" xml:space="preserve"><value>Add picture…</value></data>
+  <data name="Cmd_Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="Cmd_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Cmd_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Cmd_ResizeLayer" xml:space="preserve"><value>Layer size…</value></data>
+  <data name="Export_EditedName" xml:space="preserve"><value>{0} edited</value></data>
+  <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” is incomplete: the end of the file is missing, perhaps because a copy or download was cut short. The missing part is empty.</value></data>
 </root>
