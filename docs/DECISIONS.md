@@ -492,3 +492,13 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Scroll bar:** own control under the tracks, shown when there is more than fits: the handle is the part on screen, a red mark is the playhead, pressing outside the handle jumps there. The stock scroll bar pages on a click instead of jumping.
 - **Following:** during playback and recording the view turns a page when the playhead leaves it, except while the bar is held.
 - **Effect names** carry the usual term next to the plain one, e.g. "Good volume (normalize)".
+
+## D-040 — The waveform shows what will be heard
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Drawing:** clip and row volume and fades are applied while drawing, with the mixer's own fade function. Effects are rendered through the playback chain (`ProcessedAudioDecoder`) into a copy of the file's peaks, on one low priority thread per row and file, the part on screen first. Originals are never written. Discarded: estimating each effect's result from the settings, which would not match the sound.
+- **While dragging** a newer value abandons the off-screen part only, so what is visible keeps updating.
+- **Scale:** heights follow the square root of the level so the noise between words is visible.
+- **Red:** past full scale, or recorded at full scale; the message under the toolbar says which and what to do. The effects end in a limiter, so effects alone rarely turn anything red.
+- **Compare:** "Hear it without changes" draws the original, with the improved sound as a yellow outline. A silenced row is a flat line over a faint ghost.
+- **Noise reduction at 0** now skips the transforms (same output, faster drawing).

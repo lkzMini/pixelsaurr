@@ -943,4 +943,24 @@ Detail: {1}</value></data>
   <data name="Tip_TimelineIn" xml:space="preserve"><value>Zoom in twice as close, around the red line (Ctrl + wheel zooms at the mouse).</value></data>
   <data name="Tip_TimelineOut" xml:space="preserve"><value>Zoom out to half, around the red line.</value></data>
   <data name="Tip_TimelineFit" xml:space="preserve"><value>Show the whole project.</value></data>
+  <data name="Sound_TooLoud" xml:space="preserve"><value>Red parts are too loud and will sound distorted: lower the clip or row volume, or turn down the tone or “Good volume”.</value></data>
+  <data name="Sound_RecordedTooLoud" xml:space="preserve"><value>Red parts were recorded too loud and are distorted. Lower the microphone volume and record them again.</value></data>
+  <data name="Sound_Silenced" xml:space="preserve"><value>Silenced: it will not be heard</value></data>
+  <data name="Sound_Comparing" xml:space="preserve"><value>Hearing the original · yellow line: improved</value></data>
+  <data name="Enhance_RowSilent" xml:space="preserve"><value>This row is silenced or at volume 0, so you will not hear any change.</value></data>
+  <data name="Enhance_HearingOriginal" xml:space="preserve"><value>You are hearing the original: turn off “Hear it without changes” to hear the effects.</value></data>
+  <data name="Enhance_NoiseValue" xml:space="preserve"><value>{0} % · up to {1} dB less noise</value></data>
+  <data name="Enhance_CompressValue" xml:space="preserve"><value>{0} % · {1} to 1</value></data>
+  <data name="Enhance_NoiseSee" xml:space="preserve"><value>Raise it: the drawing gets thinner between words and you hear less hiss. Too much can sound watery.</value></data>
+  <data name="Enhance_BassSee" xml:space="preserve"><value>Up: a fuller, deeper voice and a bigger drawing. Down: less boom.</value></data>
+  <data name="Enhance_MidSee" xml:space="preserve"><value>Up: the voice stands out and the drawing grows. Down: softer and further away.</value></data>
+  <data name="Enhance_TrebleSee" xml:space="preserve"><value>Up: crisper words, more hissing s, sharper points. Down: duller.</value></data>
+  <data name="Enhance_CompressSee" xml:space="preserve"><value>Raise it: tall and short parts of the drawing become alike and the voice sounds steadier.</value></data>
+  <data name="Enhance_LoudnessSee" xml:space="preserve"><value>Right: the whole drawing grows and it sounds louder. Left: smaller and quieter.</value></data>
+  <data name="Enhance_HardlyAnyNoise" xml:space="preserve"><value>Your recording has almost no background noise, so there is little to remove.</value></data>
+  <data name="Enhance_ToneFlat" xml:space="preserve"><value>The three are at 0, so the tone does not change: pick a ready-made one or move a control.</value></data>
+  <data name="Enhance_AtZero" xml:space="preserve"><value>At 0 it changes nothing: raise it.</value></data>
+  <data name="Enhance_AlreadyEven" xml:space="preserve"><value>Your sound is already very even, so there is little to even out.</value></data>
+  <data name="Enhance_AlreadyThere" xml:space="preserve"><value>It is already at that volume, so it hardly changes. Move “How loud” to hear a difference.</value></data>
+  <data name="Enhance_TooQuiet" xml:space="preserve"><value>The recording is very quiet: it can only be raised so much. Record again closer to the microphone.</value></data>
 </root>

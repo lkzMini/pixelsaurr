@@ -40,6 +40,10 @@ public sealed class TimelineCanvas : Control
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.FromRgb(225, 225, 230));
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
     private static readonly IPen WaveformPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 210, 255, 225)), 1);
+    private static readonly IPen SilencedPen = new Pen(new SolidColorBrush(Color.FromArgb(60, 210, 255, 225)), 1);
+    private static readonly IBrush DistortedBrush = new SolidColorBrush(Color.FromRgb(255, 72, 60));
+    private static readonly IPen DistortedPen = new Pen(DistortedBrush, 1);
+    private static readonly IBrush ImprovedBrush = new SolidColorBrush(Color.FromRgb(255, 214, 80));
     private static readonly IPen WaveformCenterPen = new Pen(new SolidColorBrush(Color.FromArgb(70, 220, 255, 230)), 1);
     private static readonly IBrush LiveFill = new SolidColorBrush(Color.FromRgb(160, 48, 48));
     private static readonly IBrush LiveWaiting = new SolidColorBrush(Color.FromArgb(150, 160, 48, 48));
@@ -380,9 +384,10 @@ public sealed class TimelineCanvas : Control
             DrawThumbnails(context, viewModel, clip, rect, strip);
         }
 
-        if (row.Track.Kind == TrackKind.Audio && media is { Exists: true, HasAudio: true } && viewModel.WaveformOf(media) is { } waveform)
+        var sound = row.Track.Kind == TrackKind.Audio ? viewModel.SoundOf(row.Track, clip) : null;
+        if (sound is not null)
         {
-            DrawWaveform(context, viewModel, clip, rect, waveform);
+            DrawWaveform(context, viewModel, clip, rect, sound);
         }
 
         if (dragged)
@@ -394,7 +399,12 @@ public sealed class TimelineCanvas : Control
         {
             using (context.PushClip(rect.Deflate(2)))
             {
-                DrawText(context, media?.Name ?? "?", new Point(rect.X + 5, rect.Y + 3), 11.5, TextBrush, rect.Width - 8);
+                // What is special about the sound goes by the name, where it stays on screen and hides no drawing.
+                var note = sound is null ? null : sound.IsSilenced ? "Sound_Silenced" : sound.Compares ? "Sound_Comparing" : null;
+                var x = note is null ? rect.X : Math.Max(rect.X, HeaderWidth);
+                var name = media?.Name ?? "?";
+                var label = note is null ? name : $"{name} · {Localizer.Instance[note]}";
+                DrawText(context, label, new Point(x + 5, rect.Y + 3), 11.5, TextBrush, Math.Max(20, rect.Right - x - 8));
             }
         }
     }
@@ -631,7 +641,12 @@ public sealed class TimelineCanvas : Control
         }
     }
 
-    private void DrawWaveform(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, Waveform waveform)
+    /// <summary>
+    /// The sound of a clip as it will be heard. Heights follow the square root of the level, so that soft things (the
+    /// noise between words) can be seen; red is what will be distorted. A silenced row shows a flat line over a ghost of
+    /// the file, and while the original is being compared the improved sound is drawn as an outline.
+    /// </summary>
+    private void DrawWaveform(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, ClipSound sound)
     {
         var top = rect.Y + WaveformTop;
         var height = rect.Bottom - 2 - top;
@@ -644,21 +659,35 @@ public sealed class TimelineCanvas : Control
 
         var mid = top + height / 2;
         var half = height / 2 - 1;
-        using (context.PushClip(new Rect(rect.X + 1, top, rect.Width - 2, height)))
+        double Y(float level) => mid - Math.CopySign(Math.Sqrt(Math.Abs(level)), level) * half;
+        using (context.PushClip(new Rect(rect.X + 1, top, Math.Max(0, rect.Width - 2), height)))
         {
             context.DrawLine(WaveformCenterPen, new Point(left, mid), new Point(right, mid));
             for (var x = Math.Floor(left); x < right; x += 1)
             {
-                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + 0.5 - rect.Left);
-                var bucket = waveform.BucketAt(sourceTime);
-                var low = Math.Clamp(waveform.Min[bucket], -1f, 1f);
-                var high = Math.Clamp(waveform.Max[bucket], -1f, 1f);
-                if (low > high)
+                var from = clip.Start + viewModel.Viewport.SpanOf(x - rect.Left);
+                var to = clip.Start + viewModel.Viewport.SpanOf(x + 1 - rect.Left);
+                if (sound.IsSilenced)
                 {
-                    (low, high) = (high, low);
+                    var ghost = sound.Untouched(from, to);
+                    context.DrawLine(SilencedPen, new Point(x + 0.5, Y(ghost.High)), new Point(x + 0.5, Y(ghost.Low)));
+                    continue;
                 }
 
-                context.DrawLine(WaveformPen, new Point(x + 0.5, mid - high * half), new Point(x + 0.5, mid - low * half));
+                var heard = sound.Heard(from, to);
+                var red = heard.Distortion != Distortion.None;
+                context.DrawLine(red ? DistortedPen : WaveformPen, new Point(x + 0.5, Y(heard.High)), new Point(x + 0.5, Y(heard.Low)));
+                if (red)
+                {
+                    context.FillRectangle(DistortedBrush, new Rect(x, top, 1, 3));
+                }
+
+                if (sound.Compares)
+                {
+                    var improved = sound.Improved(from, to);
+                    context.FillRectangle(ImprovedBrush, new Rect(x, Y(improved.High) - 1, 1, 1.5));
+                    context.FillRectangle(ImprovedBrush, new Rect(x, Y(improved.Low), 1, 1.5));
+                }
             }
         }
     }

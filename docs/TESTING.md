@@ -458,3 +458,12 @@ Timeline area:
 - [ ] The bar under the tracks appears only when something is off screen; drag it and click on it.
 - [ ] Zoomed in, press Space: the view follows the red line.
 - [ ] The sound panel names noise reduction, equalizer, compression and normalize, in both languages.
+
+## Waveform that shows what will be heard (D-040)
+
+- [ ] Drag the row volume and the clip volume and fades: the drawing follows at once, also while playing, without cuts.
+- [ ] Mute or solo a row: flat line with "Silenced".
+- [ ] "Improve voice", then drag each control: the drawing changes; the value and its sentence are next to it.
+- [ ] Raise clip and row volume until red shows: the message explains what to do. Undo removes it.
+- [ ] "Hear it without changes": original drawing plus yellow outline.
+- [ ] A long recording (10 min or more) on the laptop: controls stay responsive while the drawing catches up.

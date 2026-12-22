@@ -4,7 +4,7 @@ namespace Lienzo.Media.Audio.Enhancement;
 /// Streaming spectral subtraction of one channel: each frequency is turned down the closer it is to the noise profile.
 /// Output comes in the same order and alignment as the input, a little behind it.
 /// </summary>
-internal sealed class NoiseReducer
+public sealed class NoiseReducer
 {
     private const int Lead = Spectrum.Size - Spectrum.Hop;
 
@@ -16,8 +16,11 @@ internal sealed class NoiseReducer
     private int _filled = Lead;
     private int _toDrop = Lead;
 
+    /// <summary>The most a frequency of pure noise is turned down.</summary>
+    public static double MaxReductionDecibels(double amount) => 8 + 22 * amount;
+
     /// <param name="amount">0 leaves the sound as it is, up to 1.</param>
-    public void Process(float sample, float[] noise, double amount, List<float> output)
+    internal void Process(float sample, float[] noise, double amount, List<float> output)
     {
         _input[_filled++] = sample;
         if (_filled < Spectrum.Size)
@@ -46,6 +49,18 @@ internal sealed class NoiseReducer
 
     private void Frame(float[] noise, double amount)
     {
+        // With nothing to remove the transforms would only give the input back: skip them, the drawing is much faster.
+        if (amount <= 0)
+        {
+            for (var i = 0; i < Spectrum.Size; i++)
+            {
+                _overlap[i] += _input[i] * Spectrum.Window[i] * Spectrum.Window[i] * 0.5f;
+            }
+
+            Array.Fill(_gains, 1f);
+            return;
+        }
+
         for (var i = 0; i < Spectrum.Size; i++)
         {
             _re[i] = _input[i] * Spectrum.Window[i];
@@ -54,11 +69,11 @@ internal sealed class NoiseReducer
 
         Spectrum.Transform(_re, _im);
         var strength = (float)(1 + 1.5 * amount);
-        var floor = amount <= 0 ? 1f : (float)Math.Pow(10, -(8 + 22 * amount) / 20);
+        var floor = (float)Math.Pow(10, -MaxReductionDecibels(amount) / 20);
         for (var k = 0; k < Spectrum.Bins; k++)
         {
             var magnitude = MathF.Sqrt(_re[k] * _re[k] + _im[k] * _im[k]);
-            var gain = amount <= 0 || magnitude <= 0 ? 1f : Math.Max(floor, 1 - strength * noise[k] / magnitude);
+            var gain = magnitude <= 0 ? 1f : Math.Max(floor, 1 - strength * noise[k] / magnitude);
 
             // Opens at once, closes gradually: otherwise the leftover noise warbles.
             _gains[k] = gain >= _gains[k] ? gain : 0.7f * _gains[k] + 0.3f * gain;

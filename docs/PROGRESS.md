@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 5 — Video, part 2 (audio and voice-over): done, waiting for Mini to test it by hand** (`docs/TESTING.md`). Phase 4 is confirmed by Mini (2026-12-20). After the first round of feedback (D-031, D-035), Mini tried recording, reported that it works, and asked for three things, all done (2026-12-22): seeing the take with a level meter and microphone volume (D-036), voice improvement (D-037) and a simpler timeline area (D-038); later, stronger timeline zoom, a horizontal scroll bar and clearer effect names (D-039). 521 tests pass on Windows with fake devices; nothing of it was tried by hand or rebuilt on Linux. Next: Mini tests by hand, then phase 6.
+**Phase 5 — Video, part 2 (audio and voice-over): done, waiting for Mini to test it by hand** (`docs/TESTING.md`). Phase 4 is confirmed by Mini (2026-12-20). After the first round of feedback (D-031, D-035), Mini tried recording, reported that it works, and asked for three things, all done (2026-12-22): seeing the take with a level meter and microphone volume (D-036), voice improvement (D-037) and a simpler timeline area (D-038); later, stronger timeline zoom, a horizontal scroll bar and clearer effect names (D-039); then a waveform that shows what will be heard (D-040). 530 tests pass on Windows with fake devices; nothing of it was tried by hand or rebuilt on Linux. Next: Mini tests by hand, then phase 6.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -131,7 +131,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 
 ## Exact next step
 
-Mini tests by hand "After trying recording (D-036 to D-038)" and "Timeline zoom, scroll bar and effect names (D-039)" in `docs/TESTING.md`; phase 6 (export) does not start before that.
+Mini tests by hand "After trying recording (D-036 to D-038)" and "Timeline zoom, scroll bar and effect names (D-039)", "Waveform that shows what will be heard (D-040)" in `docs/TESTING.md`; phase 6 (export) does not start before that.
 
 ## Plan notes for phase 6
 
@@ -259,6 +259,7 @@ _None._
 
 ## Unverified
 
+- **Waveform of the processed sound** (2026-12-22, D-040): checked with tests and headless captures; dragging with a real mouse during real playback, and its speed with long recordings on the laptop, were not tried. A recording level meter test failed once ("Silent" instead of "Good") and passed in the following runs.
 - **Zoom and scroll bar** (2026-12-22, D-039): the buttons and the bar were driven with simulated input in the headless tool; Ctrl + wheel, a touchpad and following during real playback were not tried by hand.
 - **Recording view, voice improvement and timeline layout** (2026-12-22, D-036 to D-038): tested with fake devices, synthetic sound and headless screenshots. Not tried with a real microphone or real voice: meter thresholds, microphone volume, how much the noise reduction helps and whether it leaves artefacts, how each effect sounds, gapless playback while moving sliders, analysis time on long files and the CPU cost on the reference hardware. Right click on a clip, the row menus and the transition drag from the new tab were not driven with a real mouse. Not built on Linux.
 

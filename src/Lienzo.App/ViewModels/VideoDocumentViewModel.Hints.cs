@@ -4,10 +4,14 @@ namespace Lienzo.App.ViewModels;
 
 public sealed partial class VideoDocumentViewModel
 {
+    public bool HasDistortion => DistortionWarning.Length > 0;
+
     public bool IsTimelineEmpty => _document.Tracks.All(t => t.Clips.IsEmpty);
 
     /// <summary>One line above the timeline saying what to do next.</summary>
-    public string NextStep => RecordingState == RecordingState.Idle && TimelineNotice.Length > 0 ? TimelineNotice : Loc[RecordingState switch
+    public string NextStep => RecordingState == RecordingState.Idle && TimelineNotice.Length > 0 ? TimelineNotice
+        : RecordingState == RecordingState.Idle && DistortionWarning is { Length: > 0 } warning ? warning
+        : Loc[RecordingState switch
     {
         RecordingState.Countdown => "Next_Countdown",
         RecordingState.Recording => "Next_Recording",
@@ -37,7 +41,10 @@ public sealed partial class VideoDocumentViewModel
 
     private void RaiseHints()
     {
+        _distortionWarning = null;
         OnPropertyChanged(nameof(IsTimelineEmpty));
         OnPropertyChanged(nameof(NextStep));
+        OnPropertyChanged(nameof(DistortionWarning));
+        OnPropertyChanged(nameof(HasDistortion));
     }
 }

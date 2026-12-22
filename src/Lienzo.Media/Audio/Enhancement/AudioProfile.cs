@@ -10,6 +10,12 @@ public sealed record AudioProfile(double SpeechDecibels, float[] Noise)
 
     public bool HasNoise => Noise.Any(n => n > 0);
 
+    /// <summary>Level of the quiet moments, in decibels below full scale.</summary>
+    public double NoiseDecibels { get; init; } = -120;
+
+    /// <summary>How far apart the loud and the soft moments of the speech are.</summary>
+    public double SpreadDecibels { get; init; } = 20;
+
     /// <summary>Reads the file twice: first the level of every moment, then the spectrum of the quiet ones.</summary>
     public static AudioProfile Analyze(Func<IAudioDecoder> open, CancellationToken cancellationToken = default)
     {
@@ -26,6 +32,8 @@ public sealed record AudioProfile(double SpeechDecibels, float[] Noise)
         var floor = audible[audible.Count / 10];
         var loud = audible.Where(p => p > floor * 10).ToList();
         var speech = loud.Count > 0 ? loud.Average() : audible.Average();
+        var sorted = (loud.Count > 0 ? loud : audible).Order().ToList();
+        var spread = 10 * Math.Log10(sorted[sorted.Count * 95 / 100] / sorted[sorted.Count / 4]);
         var noise = new float[Spectrum.Bins];
         if (floor * 10 < speech)
         {
@@ -64,7 +72,7 @@ public sealed record AudioProfile(double SpeechDecibels, float[] Noise)
             }
         }
 
-        return new AudioProfile(10 * Math.Log10(speech), noise);
+        return new AudioProfile(10 * Math.Log10(speech), noise) { NoiseDecibels = 10 * Math.Log10(floor), SpreadDecibels = spread };
     }
 
     private static float Power(float[] frame)

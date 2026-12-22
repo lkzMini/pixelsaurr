@@ -141,6 +141,8 @@ public sealed partial class VideoDocumentViewModel
             if (SetProperty(ref _hearOriginal, value))
             {
                 UpdateAudioTimeline();
+                RaiseEnhancementProperties();
+                RaiseSoundDrawing();
             }
         }
     }
@@ -155,14 +157,59 @@ public sealed partial class VideoDocumentViewModel
                 return string.Empty;
             }
 
-            var measured = PathsOf(track).Select(p => _profiles.GetValueOrDefault(p)).ToList();
-            if (measured.Contains(null))
+            if (PathsOf(track).Any(p => _profiles.GetValueOrDefault(p) is null))
             {
                 return Loc["Enhance_Analyzing"];
             }
 
-            return track.Enhancement.ReducesNoise && measured.Any(p => !p!.HasNoise) ? Loc["Enhance_NoQuietMoment"] : string.Empty;
+            // Reasons why none of the effects would be heard.
+            var index = Tracks.Where(t => t.Kind == TrackKind.Audio).ToList().IndexOf(track);
+            var audible = index >= 0 && index < AudioTimeline.Tracks.Count && AudioTimeline.Tracks[index].IsAudible && track.Volume > 0;
+            return !audible ? Loc["Enhance_RowSilent"] : HearOriginal ? Loc["Enhance_HearingOriginal"] : string.Empty;
         }
+    }
+
+    public string NoiseValueText => Loc.Format("Enhance_NoiseValue", NoisePercent, Math.Round(NoiseReducer.MaxReductionDecibels(Enhancement.NoiseAmount)));
+
+    public string BassText => Decibels(Bass);
+
+    public string MidText => Decibels(Mid);
+
+    public string TrebleText => Decibels(Treble);
+
+    public string CompressionValueText =>
+        Loc.Format("Enhance_CompressValue", CompressionPercent, (1 + 3 * Enhancement.CompressionAmount).ToString("0.#", Loc.Culture));
+
+    public string TargetText => Decibels(TargetDecibels);
+
+    /// <summary>Why noise reduction would change little or nothing with this sound.</summary>
+    public string NoiseNote => Note(ReducesNoise, profile =>
+        NoisePercent <= 0 ? null
+        : !profile.HasNoise ? "Enhance_NoQuietMoment"
+        : profile.NoiseDecibels < -65 ? "Enhance_HardlyAnyNoise" : null);
+
+    public string ToneNote => Equalizes && Bass == 0 && Mid == 0 && Treble == 0 ? Loc["Enhance_ToneFlat"] : string.Empty;
+
+    public string CompressionNote => Compresses && CompressionPercent <= 0
+        ? Loc["Enhance_AtZero"]
+        : Note(Compresses, profile => profile.SpreadDecibels < 4 ? "Enhance_AlreadyEven" : null);
+
+    public string LoudnessNote => Note(Normalizes, profile =>
+        Math.Abs(TargetDecibels - profile.SpeechDecibels) < 1 ? "Enhance_AlreadyThere"
+        : TargetDecibels - profile.SpeechDecibels > 30 ? "Enhance_TooQuiet" : null);
+
+    private static string Decibels(double value) => string.Create(Loc.Culture, $"{value:+0;−0;0} dB");
+
+    /// <summary>The note about the first file of the row that has one.</summary>
+    private string Note(bool isOn, Func<AudioProfile, string?> about)
+    {
+        if (!isOn || EnhanceTrack is not { } track)
+        {
+            return string.Empty;
+        }
+
+        var key = PathsOf(track).Select(p => _profiles.GetValueOrDefault(p)).OfType<AudioProfile>().Select(about).FirstOrDefault(k => k is not null);
+        return key is null ? string.Empty : Loc[key];
     }
 
     /// <summary>Opens the sound panel of a track (of the voice track when none is given).</summary>
@@ -225,7 +272,9 @@ public sealed partial class VideoDocumentViewModel
             nameof(EnhanceTrack), nameof(ShowsEnhancement), nameof(EnhanceTitle), nameof(IsImproved), nameof(ReducesNoise),
             nameof(NoisePercent), nameof(Equalizes), nameof(Bass), nameof(Mid), nameof(Treble), nameof(SelectedTonePreset),
             nameof(Compresses), nameof(CompressionPercent), nameof(Normalizes), nameof(TargetDecibels), nameof(EnhanceStatus),
-            nameof(ShowsNoProperties), nameof(ShowsSoundPanels),
+            nameof(ShowsNoProperties), nameof(ShowsSoundPanels), nameof(NoiseValueText), nameof(BassText), nameof(MidText),
+            nameof(TrebleText), nameof(CompressionValueText), nameof(TargetText), nameof(NoiseNote), nameof(ToneNote),
+            nameof(CompressionNote), nameof(LoudnessNote),
         })
         {
             OnPropertyChanged(name);
@@ -265,7 +314,8 @@ public sealed partial class VideoDocumentViewModel
             {
                 _profiles[path] = profile;
                 UpdateAudioTimeline();
-                OnPropertyChanged(nameof(EnhanceStatus));
+                RaiseEnhancementProperties();
+                RaiseSoundDrawing();
             });
         }
         catch (OperationCanceledException)

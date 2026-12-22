@@ -710,6 +710,7 @@ public sealed partial class VideoDocumentViewModel
             RecordingState == RecordingState.Recording && MuteOtherTracks ? ArmedTrack?.Id : null,
             path => _profiles.GetValueOrDefault(path),
             HearOriginal ? EnhanceTrack?.Id : null));
+        RaiseHints();
     }
 
     private void CloseRecording()

@@ -44,6 +44,12 @@
     <Style Selector=":is(UserControl).narrow TextBlock.optional">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <Style Selector="TextBlock.warning, TextBlock.alert">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.alert">
+      <Setter Property="Foreground" Value="{DynamicResource Lz.Danger}" />
+    </Style>
     <Style Selector="Slider.compact">
       <Setter Property="Minimum" Value="0" />
       <Setter Property="Maximum" Value="200" />
@@ -219,35 +225,63 @@
 
                 <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Noise}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseHelp}" />
+                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding NoiseNote}" IsVisible="{Binding NoiseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding NoiseValueText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseSee}" />
                 </StackPanel>
 
                 <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Tone}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_ToneHelp}" />
+                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding ToneNote}" IsVisible="{Binding ToneNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Equalizes}">
                   <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_Bass}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Bass}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding BassText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_Mid}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_BassSee}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Mid}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding MidText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_Treble}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_MidSee}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Treble}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding TrebleText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_TrebleSee}" />
                 </StackPanel>
 
                 <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Compress}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressHelp}" />
+                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding CompressionNote}" IsVisible="{Binding CompressionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding CompressionValueText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressSee}" />
                 </StackPanel>
 
                 <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Loudness}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessHelp}" />
+                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding LoudnessNote}" IsVisible="{Binding LoudnessNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
-                  <TextBlock Classes="label" Text="{l:Tr Enhance_HowLoud}" />
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_HowLoud}" />
+                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding TargetText}" />
+                  </Grid>
                   <Slider Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessSee}" />
                 </StackPanel>
                 <TextBlock Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Enhance_Note}" />
               </StackPanel>
@@ -364,7 +398,7 @@
       <Border DockPanel.Dock="Top" Classes="hintbar">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
           <c:Icon Kind="Info" Size="15" />
-          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" />
+          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" Classes.alert="{Binding HasDistortion}" />
         </Grid>
       </Border>
 

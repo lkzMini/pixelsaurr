@@ -86,6 +86,26 @@ public sealed class AudioMixer : IDisposable
         }
     }
 
+    /// <summary>
+    /// How much of a clip's sound comes through at <paramref name="offset"/> from its start, given its linear fades. All
+    /// four in the same unit.
+    /// </summary>
+    public static double FadeGain(double offset, double length, double fadeIn, double fadeOut)
+    {
+        var gain = 1.0;
+        if (fadeIn > 0 && offset < fadeIn)
+        {
+            gain *= Math.Max(0, offset / fadeIn);
+        }
+
+        if (fadeOut > 0 && length - offset < fadeOut)
+        {
+            gain *= Math.Max(0, (length - offset) / fadeOut);
+        }
+
+        return gain;
+    }
+
     public void Dispose()
     {
         foreach (var slot in _decoders.Values)
@@ -154,19 +174,7 @@ public sealed class AudioMixer : IDisposable
             var samples = block.Samples;
             for (var i = 0; i < take; i++)
             {
-                var offset = clipOffset + i;
-                var envelope = gain;
-                if (fadeIn > 0 && offset < fadeIn)
-                {
-                    envelope *= offset / (double)fadeIn;
-                }
-
-                var remainingInClip = clipFrames - offset;
-                if (fadeOut > 0 && remainingInClip < fadeOut)
-                {
-                    envelope *= remainingInClip / (double)fadeOut;
-                }
-
+                var envelope = gain * FadeGain(clipOffset + i, clipFrames, fadeIn, fadeOut);
                 var target = (outputFrame + i) * AudioFormat.Channels;
                 var source = i * AudioFormat.Channels;
                 var factor = (float)envelope;

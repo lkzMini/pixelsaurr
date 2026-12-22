@@ -157,6 +157,42 @@ public class EnhancementTests
         Assert.True(waiting.HasSameLayout(enhanced));
     }
 
+    private static Waveform Drawn(float[] sound, AudioEnhancement settings, int first = 0, int end = 100)
+    {
+        var seconds = sound.Length / 2 / Rate;
+        var waveform = new Waveform("memory", new MediaTime(seconds * MediaTime.TicksPerSecond), 100, new float[100], new float[100]);
+        var profile = AudioProfile.Analyze(() => new MemoryDecoder(sound), TestContext.Current.CancellationToken);
+        EnhancedWaveform.Render(new MemoryDecoder(sound), new AudioProcessing(settings, profile), waveform, first, end, () => true);
+        return waveform;
+    }
+
+    [Fact]
+    public void The_improved_drawing_shows_every_effect()
+    {
+        var sound = Speech(tone: 0.05f, seconds: 4);
+        var loud = AudioEnhancement.Off with { Normalizes = true };
+
+        var quiet = Drawn(sound, loud with { TargetDecibels = -24 });
+        var louder = Drawn(sound, loud with { TargetDecibels = -14 });
+        var cleaned = Drawn(sound, AudioEnhancement.Off with { ReducesNoise = true, NoiseAmount = 1 });
+        var boosted = Drawn(sound, AudioEnhancement.Off with { Equalizes = true, Mid = 12 });
+
+        // Bucket 37 is inside a second of tone and bucket 12 inside one of hiss alone.
+        Assert.True(louder.Max[37] > quiet.Max[37] * 2);
+        Assert.True(cleaned.Max[12] < 0.008f);
+        Assert.True(boosted.Max[37] > 0.06f);
+    }
+
+    [Fact]
+    public void Drawing_a_stretch_leaves_the_rest_alone()
+    {
+        var drawn = Drawn(Speech(), AudioEnhancement.Voice, first: 25, end: 50);
+
+        Assert.Equal(0, drawn.Max[24]);
+        Assert.True(drawn.Max[30] > 0);
+        Assert.Equal(0, drawn.Max[50]);
+    }
+
     private sealed class MemoryDecoder(float[] samples) : IAudioDecoder
     {
         private long _next;

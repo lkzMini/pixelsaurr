@@ -943,4 +943,24 @@ Detalle: {1}</value></data>
   <data name="Tip_TimelineIn" xml:space="preserve"><value>Acercar al doble, alrededor de la línea roja (Ctrl + rueda acerca donde está el mouse).</value></data>
   <data name="Tip_TimelineOut" xml:space="preserve"><value>Alejar a la mitad, alrededor de la línea roja.</value></data>
   <data name="Tip_TimelineFit" xml:space="preserve"><value>Ver todo el proyecto.</value></data>
+  <data name="Sound_TooLoud" xml:space="preserve"><value>Las partes en rojo están demasiado fuertes y van a sonar distorsionadas: bajá el volumen del clip o de la fila, o bajá el tono o el «Buen volumen».</value></data>
+  <data name="Sound_RecordedTooLoud" xml:space="preserve"><value>Las partes en rojo se grabaron demasiado fuerte y están distorsionadas. Bajá el volumen del micrófono y volvé a grabarlas.</value></data>
+  <data name="Sound_Silenced" xml:space="preserve"><value>Silenciado: no se va a oír</value></data>
+  <data name="Sound_Comparing" xml:space="preserve"><value>Se oye el original · línea amarilla: mejorado</value></data>
+  <data name="Enhance_RowSilent" xml:space="preserve"><value>Esta fila está silenciada o con volumen 0, así que no vas a oír ningún cambio.</value></data>
+  <data name="Enhance_HearingOriginal" xml:space="preserve"><value>Estás oyendo el original: apagá «Escuchar sin cambios» para oír los efectos.</value></data>
+  <data name="Enhance_NoiseValue" xml:space="preserve"><value>{0} % · hasta {1} dB menos de ruido</value></data>
+  <data name="Enhance_CompressValue" xml:space="preserve"><value>{0} % · {1} a 1</value></data>
+  <data name="Enhance_NoiseSee" xml:space="preserve"><value>Al subirlo: el dibujo se afina entre palabra y palabra y se oye menos soplido. Demasiado puede sonar aguado.</value></data>
+  <data name="Enhance_BassSee" xml:space="preserve"><value>Al subir: voz con más cuerpo y dibujo más grande. Al bajar: menos retumbe.</value></data>
+  <data name="Enhance_MidSee" xml:space="preserve"><value>Al subir: la voz se destaca y el dibujo crece. Al bajar: más suave y lejana.</value></data>
+  <data name="Enhance_TrebleSee" xml:space="preserve"><value>Al subir: palabras más nítidas, más silbido en las eses, picos más marcados. Al bajar: más apagada.</value></data>
+  <data name="Enhance_CompressSee" xml:space="preserve"><value>Al subirlo: las partes altas y bajas del dibujo se parecen más y la voz suena más pareja.</value></data>
+  <data name="Enhance_LoudnessSee" xml:space="preserve"><value>A la derecha: todo el dibujo crece y suena más fuerte. A la izquierda: más chico y bajo.</value></data>
+  <data name="Enhance_HardlyAnyNoise" xml:space="preserve"><value>Tu grabación casi no tiene ruido de fondo, así que hay poco para quitar.</value></data>
+  <data name="Enhance_ToneFlat" xml:space="preserve"><value>Los tres están en 0, así que el tono no cambia: elegí uno ya armado o mové un control.</value></data>
+  <data name="Enhance_AtZero" xml:space="preserve"><value>En 0 no cambia nada: subilo.</value></data>
+  <data name="Enhance_AlreadyEven" xml:space="preserve"><value>Tu sonido ya es muy parejo, así que hay poco para emparejar.</value></data>
+  <data name="Enhance_AlreadyThere" xml:space="preserve"><value>Ya está en ese volumen, así que casi no cambia. Mové «Qué tan fuerte» para notar la diferencia.</value></data>
+  <data name="Enhance_TooQuiet" xml:space="preserve"><value>La grabación está muy baja: solo se puede subir hasta cierto punto. Volvé a grabar más cerca del micrófono.</value></data>
 </root>

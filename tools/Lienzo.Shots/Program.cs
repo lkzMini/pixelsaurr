@@ -270,8 +270,31 @@ void Capture(AppTheme theme, string language, string folder)
     video.ImproveVoiceCommand.Execute(null);
     Wait(video.ProfilesReady);
     Settle(30);
+    Wait(video.ImprovedWaveformsReady);
+    Settle(30);
     Shot("video-sound-improved");
     Dropdowns("sound", window);
+    video.HearOriginal = true;
+    Settle(30);
+    Shot("video-sound-compare");
+    video.HearOriginal = false;
+
+    // The improved row too loud, then silenced.
+    var loudRow = video.Project.Tracks.First(t => t.Kind == TrackKind.Audio && !t.Clips.IsEmpty);
+    video.SetTrackVolume(loudRow, 200);
+    video.TargetDecibels = -12;
+    video.SelectClip(loudRow.Clips[^1].Id, additive: false);
+    video.ClipVolumePercent = 200;
+    video.ClearSelection();
+    video.ShowEnhancementCommand.Execute(loudRow);
+    Wait(video.ImprovedWaveformsReady);
+    Settle(30);
+    Shot("video-sound-too-loud");
+    video.SetTrackMuted(loudRow, true);
+    Settle(30);
+    Shot("video-sound-muted");
+    video.SetTrackMuted(loudRow, false);
+    video.SetTrackVolume(loudRow, 100);
     video.RemoveImprovementsCommand.Execute(null);
     video.ClearSelection();
 

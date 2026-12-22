@@ -101,7 +101,7 @@ public sealed partial class VideoDocumentViewModel
             }
 
             _waveforms[media.Id] = waveform;
-            TimelineChanged?.Invoke(this, EventArgs.Empty);
+            RaiseSoundDrawing();
         }
         catch (OperationCanceledException)
         {
@@ -119,7 +119,7 @@ public sealed partial class VideoDocumentViewModel
             UpdateAudioTimeline();
             if (_waveforms.Remove(media.Id))
             {
-                TimelineChanged?.Invoke(this, EventArgs.Empty);
+                RaiseSoundDrawing();
             }
         }
     }
