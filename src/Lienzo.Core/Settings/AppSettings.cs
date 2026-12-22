@@ -51,6 +51,9 @@ public sealed class AppSettings
     /// <summary>0 disables autosave.</summary>
     public int AutosaveIntervalSeconds { get; set; } = 60;
 
+    /// <summary>The first-time guide was closed; it can be reopened from Help.</summary>
+    public bool GuideSeen { get; set; }
+
     public List<string> RecentFiles { get; set; } = [];
 
     [JsonIgnore]

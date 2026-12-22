@@ -19,6 +19,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         _services = services;
         _dialogs = dialogs;
+        Guide = new GuideViewModel(services);
         StartPage = new StartPageViewModel(this);
         Tabs.Add(StartPage);
         SelectedTab = StartPage;
@@ -34,6 +35,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ObservableCollection<TabViewModel> Tabs { get; } = [];
 
     public StartPageViewModel StartPage { get; }
+
+    public GuideViewModel Guide { get; }
 
     public AutosaveService Autosave { get; }
 
@@ -329,6 +332,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private Task ShowShortcuts() => _dialogs.ShowShortcutsAsync();
+
+    [RelayCommand]
+    private void ShowGuide() => Guide.Show();
 
     [RelayCommand]
     private void SetTheme(string theme)

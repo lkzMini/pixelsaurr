@@ -831,4 +831,25 @@ Detalle: {1}</value></data>
   <data name="Timeline_Empty" xml:space="preserve"><value>La línea de tiempo es tu video, de izquierda a derecha. Por ahora está vacía.</value></data>
   <data name="Vec_NothingSelected" xml:space="preserve"><value>No hay nada seleccionado. Estos ajustes valen para lo próximo que dibujes.</value></data>
   <data name="Start_NoRecentHint" xml:space="preserve"><value>Elegí una de las opciones de arriba para empezar.</value></data>
+  <data name="Cmd_ShowGuide" xml:space="preserve"><value>Mostrar la guía</value></data>
+  <data name="Tip_ShowGuide" xml:space="preserve"><value>Volvé a ver la guía corta del principio.</value></data>
+  <data name="Tip_GuideSkip" xml:space="preserve"><value>Cerrá la guía. Después la encontrás en Ayuda.</value></data>
+  <data name="Tip_GuideBack" xml:space="preserve"><value>Paso anterior.</value></data>
+  <data name="Tip_GuideNext" xml:space="preserve"><value>Paso siguiente.</value></data>
+  <data name="Why_FirstStep" xml:space="preserve"><value>Desactivado: este es el primer paso.</value></data>
+  <data name="Guide_Skip" xml:space="preserve"><value>Saltear</value></data>
+  <data name="Guide_Back" xml:space="preserve"><value>Atrás</value></data>
+  <data name="Guide_Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="Guide_Done" xml:space="preserve"><value>Listo</value></data>
+  <data name="Guide_Progress" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Guide_WelcomeTitle" xml:space="preserve"><value>Te damos la bienvenida a Lienzo</value></data>
+  <data name="Guide_WelcomeText" xml:space="preserve"><value>Una sola aplicación para tres cosas: retocar imágenes, dibujar ilustraciones y editar video. No hace falta experiencia.</value></data>
+  <data name="Guide_StartTitle" xml:space="preserve"><value>Elegí qué hacer</value></data>
+  <data name="Guide_StartText" xml:space="preserve"><value>Usá los botones de la pantalla de inicio, o arrastrá a la ventana una imagen, dibujo, video o audio.</value></data>
+  <data name="Guide_HelpTitle" xml:space="preserve"><value>Preguntale a la app</value></data>
+  <data name="Guide_HelpText" xml:space="preserve"><value>Dejá el mouse sobre cualquier cosa para leer qué hace, aunque esté en gris. La línea marcada con ⓘ te dice el paso siguiente.</value></data>
+  <data name="Guide_UndoTitle" xml:space="preserve"><value>Probá sin miedo</value></data>
+  <data name="Guide_UndoText" xml:space="preserve"><value>Ctrl+Z deshace el último cambio. Tu proyecto se guarda aparte: tus archivos originales quedan como están.</value></data>
+  <data name="Guide_AgainTitle" xml:space="preserve"><value>Eso es todo</value></data>
+  <data name="Guide_AgainText" xml:space="preserve"><value>Podés volver a leer esto desde Ayuda → Mostrar la guía.</value></data>
 </root>

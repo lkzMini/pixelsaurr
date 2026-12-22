@@ -171,6 +171,7 @@
         <MenuItem Header="{l:Tr Cmd_DeleteLayer}" Command="{Binding ActiveVector.DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}" />
       </MenuItem>
       <MenuItem Header="{l:Tr Menu_Help}">
+        <MenuItem Header="{l:Tr Cmd_ShowGuide}" Command="{Binding ShowGuideCommand}" c:Hint.Tip="{l:Tr Tip_ShowGuide}" />
         <MenuItem x:Name="MenuShortcuts" Header="{l:Tr Cmd_Shortcuts}" Command="{Binding ShowShortcutsCommand}" c:Hint.Tip="{l:Tr Tip_Shortcuts}" />
       </MenuItem>
     </Menu>
@@ -190,6 +191,21 @@
         </DataTemplate>
       </TabControl.ItemTemplate>
     </TabControl>
+    <Border Classes="card" DataContext="{Binding Guide}" x:DataType="vm:GuideViewModel" IsVisible="{Binding IsVisible}"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="340" Margin="0,0,16,40" Padding="16,12" BoxShadow="0 4 24 0 #80000000">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="h2" Margin="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Title}" />
+          <TextBlock Grid.Column="1" Classes="meta" Margin="8,0,0,0" Text="{Binding Progress}" />
+        </Grid>
+        <TextBlock TextWrapping="Wrap" MinHeight="54" Text="{Binding Text}" />
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+          <Button Content="{l:Tr Guide_Skip}" Command="{Binding CloseCommand}" IsVisible="{Binding !IsLast}" c:Hint.Tip="{l:Tr Tip_GuideSkip}" />
+          <Button Grid.Column="2" Content="{l:Tr Guide_Back}" Command="{Binding BackCommand}" c:Hint.Tip="{l:Tr Tip_GuideBack}" c:Hint.Why="{l:Tr Why_FirstStep}" />
+          <Button Grid.Column="3" Classes="accent" Content="{Binding NextText}" Command="{Binding NextCommand}" c:Hint.Tip="{l:Tr Tip_GuideNext}" />
+        </Grid>
+      </StackPanel>
+    </Border>
     <v:BusyOverlay IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
     </Grid>
   </DockPanel>
