@@ -17,15 +17,6 @@ public enum RecordingState
     Recording,
 }
 
-/// <summary>What the meter says about the microphone over the last moment.</summary>
-public enum MicrophoneLevel
-{
-    Silent,
-    Low,
-    Good,
-    TooLoud,
-}
-
 /// <summary>The clip the timeline draws while a take is being made: <see cref="Peaks"/> grows as it is recorded.</summary>
 public sealed record LiveTake(
     Track Track, MediaTime Start, MediaTime Duration, bool IsRecording, string Label, IReadOnlyList<(float Min, float Max)> Peaks);
@@ -36,13 +27,6 @@ public sealed record LiveTake(
 /// </summary>
 public sealed partial class VideoDocumentViewModel
 {
-    private const double MeterFloorDecibels = -60;
-    private const double MeterFall = 0.85;
-    private const int MeterHoldTicks = 45;
-    private const double SilentBelowDecibels = -50;
-    private const double LowBelowDecibels = -30;
-    private const double LoudAboveDecibels = -1;
-
     private static readonly int[] Countdowns = [0, 3, 5];
 
     private readonly List<MediaReference> _takes = [];
@@ -52,9 +36,7 @@ public sealed partial class VideoDocumentViewModel
     private CancellationTokenSource? _countdown;
     private MediaTime _recordStart;
     private bool _checkingMicrophone;
-    private double _heldPeak;
-    private int _heldTicks;
-    private bool _inputClipped;
+    private readonly MicrophoneMeter _meter = new();
     private List<(float Min, float Max)> _livePeaks = [];
     private string _countdownLabel = string.Empty;
 
@@ -92,7 +74,7 @@ public sealed partial class VideoDocumentViewModel
         MicrophoneLevel.Silent => Loc["Level_Silent"],
         MicrophoneLevel.Low => Loc["Level_Low"],
         MicrophoneLevel.Good => Loc["Level_Good"],
-        _ => Loc[_inputClipped ? "Level_Distorted" : "Level_TooLoud"],
+        _ => Loc[_meter.Clipped ? "Level_Distorted" : "Level_TooLoud"],
     };
 
     /// <summary>The clip being recorded, or about to be; null otherwise.</summary>
@@ -512,22 +494,14 @@ public sealed partial class VideoDocumentViewModel
 
     private void UpdateMeter(VoiceRecorder recorder)
     {
-        var peak = recorder.TakePeak();
-        var level = peak <= 0 ? 0 : Math.Clamp(1 - 20 * Math.Log10(peak) / MeterFloorDecibels, 0, 1);
-        InputLevel = Math.Max(level, InputLevel * MeterFall);
-
-        // The words between pauses count, not each instant: keep the loudest of the last second and a half.
-        var clipped = recorder.TakeInputClipped();
-        if (peak >= _heldPeak || clipped || --_heldTicks <= 0)
+        var clipped = _meter.Clipped;
+        _meter.Add(recorder.TakePeak(), recorder.TakeInputClipped());
+        InputLevel = _meter.Bar;
+        Level = _meter.Level;
+        if (_meter.Clipped != clipped)
         {
-            (_heldPeak, _heldTicks, _inputClipped) = (peak, MeterHoldTicks, clipped);
+            OnPropertyChanged(nameof(LevelText));
         }
-
-        var decibels = 20 * Math.Log10(Math.Max(_heldPeak, 1e-6));
-        Level = _inputClipped || decibels >= LoudAboveDecibels ? MicrophoneLevel.TooLoud
-            : decibels < SilentBelowDecibels ? MicrophoneLevel.Silent
-            : decibels < LowBelowDecibels ? MicrophoneLevel.Low
-            : MicrophoneLevel.Good;
     }
 
     private void DisarmRemovedTrack()
@@ -667,9 +641,9 @@ public sealed partial class VideoDocumentViewModel
         _microphoneVersion++;
         _recorder?.Dispose();
         _recorder = null;
-        InputLevel = 0;
-        Level = MicrophoneLevel.Silent;
-        _heldPeak = 0;
+        _meter.Reset();
+        InputLevel = _meter.Bar;
+        Level = _meter.Level;
     }
 
     private void Disarm()

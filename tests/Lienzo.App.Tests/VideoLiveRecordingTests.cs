@@ -14,7 +14,8 @@ public sealed partial class VideoDocumentViewModelTests
         await Eventually(() =>
         {
             viewModel.Tick();
-            return viewModel.LiveTake is { Peaks.Count: >= 40 };
+            // The recorder may deliver the samples between reading the level and reading the waveform of one tick.
+            return viewModel.LiveTake is { Peaks.Count: >= 40 } && viewModel.InputLevel > 0;
         });
 
         var take = viewModel.LiveTake!;
