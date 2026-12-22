@@ -396,3 +396,13 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Existing settings:** a `settings.json` that already stores `"language": "es"` (written by any earlier run) keeps Spanish. It is not migrated: a stored value cannot be told apart from a deliberate choice.
 - **Discarded:** keeping Spanish as the neutral resource and only changing the default (a missing key would fall back to Spanish in an English-first app); migrating stored settings (would override a user's choice).
 - **Not rewritten:** git history keeps its earlier content.
+
+## D-030 — Voice-over recording: capture, alignment and file safety
+
+- **Date:** 2026-12-21 (phase 5f)
+- **Capture:** OpenAL capture through minimal interop on the same library as D-028 (`OpenAlLibrary`), behind `IAudioInput`. 48 kHz mono 16-bit, one second of ring buffer, read every 10 ms by the `VoiceRecorder` thread. `ALC_EXT_disconnect` detects an unplugged device where the driver reports it. Silk.NET has a capture extension, but the device list already needed direct interop.
+- **Alignment with the video:** the capture starts before playback. When the master clock first reports a position beyond the starting one, the sample of the starting position is computed as `captured − (position − start)`, plus the latency compensation; earlier samples are discarded (they are kept in a two second ring until then) and missing ones are silence. If the clock never advances, the audio is aligned with the request after two seconds. A positive compensation moves the recording earlier.
+- **File safety:** audio is written to `<name>.wav.part`, created with `FileMode.CreateNew`. The RIFF sizes are updated after every block and only once the block is on disk, so the part file is a playable WAV even after a crash. On stop it is renamed with `overwrite: false` to `<name> NNN.wav`, a number that was free. A full disk or a lost device ends the recording and keeps what was captured. Only an empty recording (no frames) is deleted.
+- **Length:** the file is padded with silence to a whole project frame, so the clip and the file have the same length.
+- **Tests:** they use a fake `IAudioInput`. No test opens a real capture device: the null backend of `tests/alsoft.ini` does not cover capture, which still goes to WASAPI.
+- **Not covered:** a crash leaves the `.wav.part` next to the project; it is not imported automatically (renaming it to `.wav` is enough).

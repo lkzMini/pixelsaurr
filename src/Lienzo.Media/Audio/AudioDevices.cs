@@ -17,12 +17,6 @@ public static class AudioDevices
     private const int AlcDefaultAllDevicesSpecifier = 0x1012;
     private const int AlcAllDevicesSpecifier = 0x1013;
 
-    private static readonly string[] LibraryNames = OperatingSystem.IsWindows()
-        ? ["soft_oal.dll", "OpenAL32.dll"]
-        : OperatingSystem.IsMacOS()
-            ? ["libopenal.1.dylib", "libopenal.dylib"]
-            : ["libopenal.so.1", "libopenal.so"];
-
     private static readonly Lazy<Alc?> Library = new(LoadLibrary);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -79,18 +73,13 @@ public static class AudioDevices
 
     private static Alc? LoadLibrary()
     {
-        foreach (var name in LibraryNames)
+        if (OpenAlLibrary.Export<AlcGetString>("alcGetString") is not { } getString)
         {
-            if (NativeLibrary.TryLoad(name, typeof(AudioDevices).Assembly, null, out var handle)
-                && NativeLibrary.TryGetExport(handle, "alcGetString", out var getString))
-            {
-                var enumerateAll = NativeLibrary.TryGetExport(handle, "alcIsExtensionPresent", out var isPresent)
-                    && Marshal.GetDelegateForFunctionPointer<AlcIsExtensionPresent>(isPresent)(0, "ALC_ENUMERATE_ALL_EXT");
-                return new Alc(Marshal.GetDelegateForFunctionPointer<AlcGetString>(getString), enumerateAll);
-            }
+            return null;
         }
 
-        return null;
+        var enumerateAll = OpenAlLibrary.Export<AlcIsExtensionPresent>("alcIsExtensionPresent")?.Invoke(0, "ALC_ENUMERATE_ALL_EXT") == true;
+        return new Alc(getString, enumerateAll);
     }
 
     private sealed record Alc(AlcGetString GetString, bool EnumerateAll);
