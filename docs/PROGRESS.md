@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 6 — Video export: done, waiting for Mini to test it by hand** (`docs/TESTING.md`). Before it, a full audit of the project was made and what it found was fixed (below). 598 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phase 5 also waits for Mini's checklist.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last two sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 658 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -141,15 +141,28 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - App: Export button, File → Export and Ctrl+Shift+E; `ExportVideoWindow` with four presets and advanced options; progress bar with cancel; "Open it" and "Show the folder"; questions when closing.
 - Tests compare exported MP4 and WebM with the preview frame by frame, and the sound sample by sample; also cancel, fallback, full failures, closing and saving during an export.
 
+### Audit of the image and illustration editors (2026-12-22, D-046)
+- **Images, no edit loses pixels:** undo or saving in the middle of a stroke, layers moved out of the image, locked layers, adjustments that change nothing, exporting over the original photo. Pictures as layers, system clipboard and a crop frame that can be adjusted (`RasterToolTests`, `RasterDocumentViewModelTests`).
+- **Illustrations, no edit loses or spoils objects:** a path half drawn when saving or closing, resizing turned objects, stroke width and dashes when scaling, gradients when the colour changes, text and booleans that gave nothing, locked layers, pictures linked from an SVG; export in the background; copy, cut and paste (`VectorSafetyTests`).
+- **Clarity:** shared bar with the frequent actions, messages next to the hint, next step for every state, zoom buttons, explained export formats (`CanvasGuidanceTests`, `HintTests`).
+- **End to end** (`EndToEndTests`): one job in each editor with the buttons' commands: create, edit, save, close, open and export. Layers, objects and clips come back identical, and the files match what was on the screen (and, in video, what was heard).
+
+### Phase 7 — Polish and packaging (D-044 and D-045)
+- `ffmpeg` executable, OpenAL for Linux and the Visual C++ runtime inside the packages; licenses with their notices; icon; `lienzo --check`; `package` command in both build scripts; installer for the current user on Linux.
+- Large illustrations: the still part is kept painted (`SceneCache`).
+- Checked on Windows: the zip, extracted to a folder with spaces and accents and run with an empty environment and without `ffmpeg` in the PATH, passes `--check`, exports included; no native file needs anything outside the package and Windows.
+
 ## Exact next step
 
-Mini tests phases 5 and 6 by hand (`docs/TESTING.md`, from "After trying recording" on). Then rebuild and test on Linux ("Re-check on Linux"), above all VAAPI, and start phase 7.
+Mini tries the Windows package by hand and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
 ## Re-check on Linux (after D-028 and D-029)
 
 - `./build.sh build` without warnings and `./build.sh test` with 454 passing.
-- That the app still loads the system `libopenal` (`Silk.NET.OpenAL.Soft.Native` is only referenced when building on Windows).
-- `./build.sh publish`: the folder must not contain `libopenal.so`.
+- That the app loads the system `libopenal` when there is one, and the one in `openal/` when there is not (D-044). `libopenal.so` must only be in that folder.
+- **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/lienzo --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
+- **Large illustrations (D-045):** `dotnet run -c Release --project tools/Lienzo.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
+- Images and illustrations: clipboard with other programs on X11, dropping files on the canvas from Nemo.
 - Tests touched by D-028: `AppPathsTests`, `SettingsStoreTests`, `LocalizationTests`, `FFmpegLibrariesTests`, `OpenALTests`, `VideoDocumentViewModelTests` and `AudioCompressedTests` (it now allows less than 1024 samples of tail padding).
 - Playback looks the same: `PreviewPlayer` now uses `TimerResolution`, which does nothing outside Windows.
 - The timecode and shortcuts panel font looks the same (`monospace` is still first).
@@ -161,12 +174,13 @@ Mini tests phases 5 and 6 by hand (`docs/TESTING.md`, from "After trying recordi
 - Phase 6: run the tests (they try VAAPI by themselves when there is a card), export on the V330 and read in the log which encoder was used; time it with `dotnet run -c Release --project tools/Lienzo.Bench -- --export video.mp4 14`. "Open it" and "Show the folder" on Cinnamon.
 - Audit: the changes in decoding, saving, recovery and thread priority (Linux ignores the priority without permissions).
 
-## Pending for phase 7
+## Pending
 
-- **Ship an `ffmpeg` executable with the app** (LGPL build, or a clear download step): today a computer without `ffmpeg` cannot export.
-
-- **Dragging and panning with large vector scenes** (requested by Mini after trying it by hand): cache the static part and redraw only the selection.
-- Trim the FFmpeg libraries (~140 MB) with an own build.
+- **License of Lienzo:** there is none in the repository. Mini has to choose one before publishing it.
+- **Goals on the reference hardware** (startup, memory, smoothness) with the phase 7 package: not measured, the laptop is needed.
+- Trim the FFmpeg libraries (~180 MB unpacked) with an own build. The packages weigh about 140 MB.
+- Compositing several raster layers on the GPU, to save the copy of the image (D-017).
+- Signing the Windows program: without it Windows warns the first time.
 
 ## Build to try by hand (phase 4)
 
@@ -235,7 +249,9 @@ Phase 3, same conditions: **120 MB of PSS at idle** (RSS 187 MB, window in ~0.74
 | Selection click | 0.6 ms | — |
 | Marquee over a quarter of the artboard | 17 ms | — |
 
-With the whole scene in view it reaches ~30-40 frames per second; zooming in (fewer visible objects), more than 100.
+Since D-045 panning and dragging copy the still part. On the Windows PC (RX 9070 XT, ANGLE and Direct3D 11, like the app; medians): panning at 60% **0.3 ms** (33 ms painting everything), at 100% 0.6 ms (32 ms); dragging 1 object 0.7 ms and 200 objects 7.6 ms per move. **Not measured on the reference laptop.** The table is from before.
+
+With the whole scene in view it reached ~30-40 frames per second; zooming in (fewer visible objects), more than 100.
 
 Note: since phase 2 `tools/measure.sh` measures on an isolated display (gamescope with the real GPU), not on Mini's session. The earlier rows were measured on the real session.
 
@@ -273,7 +289,7 @@ _None._
 ## Open risks
 
 - **Idle memory:** 121 MB of PSS (goal < 200 MB). The reference RSS is 185 MB, but ~40 MB are the Mesa driver's `libLLVM`, shared with other apps.
-- **Memory with a large photo:** ~250 MB of PSS with 24 MP and one layer, and ~545 MB with 3 layers (breakdown in D-017). With several visible layers, the composition cache still costs a copy of the image; compositing on the GPU is left for phase 7. While an adjustment dialog is open a copy of the region is added (96 MB for 24 MP), freed on closing it; a brush stroke adds a mask of 1 byte per pixel (24 MB) while it lasts.
+- **Memory with a large photo:** ~250 MB of PSS with 24 MP and one layer, and ~545 MB with 3 layers (breakdown in D-017). With several visible layers, the composition cache still costs a copy of the image; compositing on the GPU is pending. While an adjustment dialog is open a copy of the region is added (96 MB for 24 MP), freed on closing it; a brush stroke adds a mask of 1 byte per pixel (24 MB) while it lasts.
 - **FFmpeg on other platforms:** decided (D-002: bundled LGPL 8.1 libraries). Fedora was not tried. The libraries add ~140 MB to the package.
 - **Files in use on Windows:** while the project is open, media cannot be moved or deleted from Explorer (D-028). To "relink" the tab has to be closed first.
 - **VAAPI in the preview:** not usable on Mint 22 with the bundled libraries (it needs libva ≥ 2.21, there is 2.20; D-020). The code path exists but is not verified.
@@ -281,6 +297,8 @@ _None._
 
 ## Unverified
 
+- **Phase 7** (2026-12-22): the Windows package on a computer that really has nothing installed (it was imitated with an empty environment, but this PC has the Visual C++ runtime in the system); the SmartScreen notice; everything on Linux ("Re-check on Linux"). The packaged window was not opened: only `--check`.
+- **Images and illustrations** (2026-12-22): checked with tests and headless captures; not with a real mouse, the system clipboard, real drops or a tablet.
 - **Export** (2026-12-22): checked by tests and headless captures. Not tried by hand: the system save dialog, "Open it", "Show the folder", the files on phones, TVs and social networks, long projects, and speed and temperature on the laptop. VAAPI has never run; AMF was used by the tests on this PC.
 - **Audit fixes** (2026-12-22): covered by tests on Windows; long projects were not tried on the laptop.
 - **Waveform of the processed sound** (2026-12-22, D-040): checked with tests and headless captures; dragging with a real mouse during real playback, and its speed with long recordings on the laptop, were not tried.
@@ -339,4 +357,4 @@ _None._
 | 5e — Audio: controls in the UI | done (2026-12-21) | see `git log --grep "phase 5e"` | 454 tests; mute/solo/volume per track, volume and fades per clip |
 | 5 — Video, part 2 (audio and voice-over) | done, not tested by hand (2026-12-22) | see `git log --grep "video:"` | D-030 to D-040 |
 | 6 — Video export | done, not tested by hand (2026-12-22) | see `git log --grep "export"` | 598 tests; identical to the preview by construction (D-041) |
-| 7 — Polish and packaging | pending | — | |
+| 7 — Polish and packaging | done on Windows, not run on Linux (2026-12-22) | see `git log --grep "phase 7"` | 658 tests; packages for Windows and Linux (D-044) |

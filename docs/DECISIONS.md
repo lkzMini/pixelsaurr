@@ -25,7 +25,7 @@ Format of each entry: what was decided, why, which alternatives were discarded, 
     - Linux: `libavcodec.so.62`, `libavformat.so.62`, `libavutil.so.60`, `libswscale.so.9`, `libswresample.so.6`. Windows: the equivalent DLLs of the `win64` build.
     - They are obtained with `tools/fetch-ffmpeg.sh` (Linux) or `tools/fetch-ffmpeg.ps1` (Windows), which download the pinned file, **verify the SHA-256** and copy the libraries to `third_party/ffmpeg/<platform>` (ignored by git: no binaries are versioned). The `.csproj` of `Lienzo.Media` copies them to `ffmpeg/` next to the executable.
     - SHA-256 Linux `179ac9ed630bb93420b17fd21a4c790cf32e10e6a171ea40decff096d103f727` (verified by downloading); Windows `ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e` (taken from the GitHub digest; the Windows script **was not run**).
-  - **Export:** the system `ffmpeg` executable, or the one chosen in Settings, run as a process with a `filter_complex` generated from the timeline and progress through `-progress pipe:1`. _(The `filter_complex` was replaced by D-041.)_
+  - **Export:** the system `ffmpeg` executable, or the one chosen in Settings, run as a process with a `filter_complex` generated from the timeline and progress through `-progress pipe:1`. _(The `filter_complex` was replaced by D-041, and the app now ships its own executable: D-044.)_
 - **Why:**
   - FFmpeg.AutoGen ties the code to a major version; with a bundled version, Mint, Fedora and Windows run **the same code and the same libraries**.
   - The preview needs frame-by-frame access with low latency; the CLI is the most robust option for codecs and hardware acceleration when exporting, and it keeps its failures separate from the app's.
@@ -147,7 +147,7 @@ Format of each entry: what was decided, why, which alternatives were discarded, 
   - SkiaSharp: **MIT**; native Skia is **BSD-3**.
   - Svg.Skia: **MIT**.
   - Magick.NET-Q8-AnyCPU: **Apache 2.0**. It brings native ImageMagick (ImageMagick license, compatible with Apache 2.0) with its delegates compiled in (libheif, libraw, libjxl, libwebp, etc., each with its own license: several LGPL). Before publishing a package, the Magick.Native license notice has to be copied to `docs/` or the installer.
-  - FFmpeg.AutoGen: **LGPL 3.0**. It is a separate assembly used unmodified, so the app can have another license.
+  - FFmpeg.AutoGen: **LGPL 3.0** _(MIT since the version used now, D-044)_. It is a separate assembly used unmodified, so the app can have another license.
   - System FFmpeg (Mint): Ubuntu's build is **GPL** (`--enable-gpl`, libx264, libx265). Using it on the user's machine is no problem: we do not redistribute it. The `ffmpeg` executable is run as a separate process (not linking). **If the FFmpeg DLLs or `.so` files are ever redistributed** (Windows, AppImage), they have to be an **LGPL** build (without libx264/libx265); the GPL ffmpeg can be offered as a separate download, or the one the user has installed can be used.
   - Silk.NET.OpenAL: **MIT**. OpenAL Soft (system on Linux; `Silk.NET.OpenAL.Soft.Native` 1.23.1 on Windows, phase 5): **LGPL 2.0 or later**, dynamically linked.
   - xUnit v3: **Apache 2.0**, tests only (not distributed).
@@ -527,3 +527,35 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **While it runs:** a bar above the timeline with percentage, time left and Cancel. The project can go on being edited; the file is what the timeline was when the export started. Recording waits: a busy computer could spoil a take. Closing the tab or the app asks first.
 - **No half-made files:** the file is written hidden next to the destination (`.name.xxxxxxxx.part`) and renamed at the end, so an older file with that name survives a cancel or a failure. A note in the state folder (`exports/`) lets the next start delete what a crash left.
 - **Saving meanwhile:** the first save moves the takes next to the project; the old copies are deleted only when the export has finished with them.
+
+## D-044 — A package that works on a computer with nothing installed
+
+- **Date:** 2026-12-22 (phase 7, requested by Mini). Changes the export part of D-002 and the OpenAL part of D-028.
+- **ffmpeg for exporting:** the executable of the same pinned LGPL "shared" build as the preview libraries ships in the `ffmpeg` folder; it only adds `avfilter` and `avdevice` (~40 MB). Order: the path in Settings, any `ffmpeg` in `PATH`, the bundled one; the first that runs is used, so a wrong path no longer stops an export.
+- **Why an installed one goes first:** it is usually a GPL build with libx264, and on Mint it can use VAAPI, which the bundled build cannot (D-020). The bundled one makes H.264 with the graphics card (AMF) or OpenH264, by bit rate instead of constant quality (D-042).
+- **Discarded:** shipping a GPL build (it would impose its license on the package), downloading ffmpeg on first use (needs a connection and one more thing to explain).
+- **OpenAL on Linux:** the system's comes first. The package carries another in `openal/libopenal.so.1`, only loaded when there is none. Silk.NET looks for the same name and gets the one already loaded.
+- **Visual C++ runtime on Windows:** `soft_oal.dll` needs `msvcp140.dll` and `vcruntime140*.dll`, which a clean Windows does not have: the app opened, but without sound or microphone, and no development PC would show it. `build.ps1 package` copies them from the Redist folder of Visual Studio, which its license allows. All other native files were checked: they need nothing outside the package and Windows itself.
+- **`lienzo --check`** uses everything that travels in the package (image codecs, FFmpeg, the four export formats with the bundled ffmpeg, OpenAL) without opening a window, and returns 1 if something fails. The Linux installer runs it.
+- **Licenses:** `packaging/licenses` has the list and the full texts; publishing adds the notices that each NuGet package and the .NET runtime bring. A test fails when a package that ships is not in the list. Corrections to D-004: FFmpeg.AutoGen 8.1 is MIT, and Svg.Custom is MS-PL (it can be shipped as a library with its text). LGPL files are separate and replaceable, with links to their source.
+- **Shape of the packages:** Windows, a zip with a folder. Linux, a `tar.gz` with an installer for the current user (menu entry, icon, no administrator rights), and an AppImage when `appimagetool` is there. The Linux `tar.gz` can also be made on Windows. No Windows installer: it would need another tool and, unsigned, would warn the same.
+- **Pending for Mini:** Lienzo itself has no license file; choose one before publishing it. H.264 patents matter if it is ever sold.
+
+## D-045 — Large illustrations: the still part is kept painted
+
+- **Date:** 2026-12-22 (phase 7, requested by Mini)
+- **Decision:** `SceneCache` paints what does not change into a picture a quarter larger than the screen on each side, in graphics memory when there is any. Dragging and panning copy it and paint only the selection.
+- **When:** from 400 drawing operations, and from the second frame of the same drawing and zoom: while editing or zooming every frame is different and the copy would be wasted. It only moves by whole pixels, so nothing looks blurred.
+- **Memory:** about 9 MB at 1366 × 768, only with large drawings. Graphics memory is freed on the render thread; the copy of a closed tab waits for the next frame of any illustration.
+- **Measured** with `Lienzo.Bench --vector` (now also on Windows, through the ANGLE library Avalonia uses): `docs/PROGRESS.md`.
+
+## D-046 — Images and illustrations for someone who never edited a picture
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **One bar for both:** add picture, undo, redo, cut, copy and paste on the left, Export in the accent colour on the right. Images add light and colour, crop, resize and rotate, which until now were only in menus.
+- **Messages go where the help is.** Refusals ("the layer is locked") were in small grey text in a corner of the status bar. They now take the place of the hint until the next change.
+- **Dropping a picture on an open image or illustration adds it** as a layer or object; dropping it on the tabs or the menu opens it. Before, it always opened another tab, and there was no way to put two photos together.
+- **Saving says what it was for:** a `.lienzo` file is for going on editing; "Export" makes the file to share.
+- **PNG is the first choice** when exporting an illustration: a person who does not know the formats can open and send it. Each format says what it is for.
+- **Copy uses the system clipboard** as a picture, so it works with other programs; inside Lienzo, illustration objects stay editable.
+- **Limit:** a layer moved partly out of the image keeps those pixels while the project is open; the `.lienzo` stores what is inside the image.

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Lienzo.Media.FFmpeg;
 
 namespace Lienzo.Media.Export;
 
@@ -15,14 +16,10 @@ internal sealed class EncoderProcess : IAsyncDisposable
     /// <param name="onFrame">Called with the number of pictures already compressed, as <c>-progress pipe:1</c> tells it.</param>
     public EncoderProcess(string ffmpeg, IEnumerable<string> arguments, Action<long>? onFrame = null)
     {
-        var start = new ProcessStartInfo(ffmpeg, ["-hide_banner", "-nostdin", "-loglevel", "error", .. arguments])
-        {
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
+        var start = FFmpegExecutable.StartInfo(ffmpeg, ["-hide_banner", "-nostdin", "-loglevel", "error", .. arguments]);
+        start.RedirectStandardInput = true;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
         try
         {
             _process = Process.Start(start) ?? throw new ExportException(ExportError.FfmpegMissing, ffmpeg);

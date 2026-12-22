@@ -59,7 +59,7 @@ public sealed partial class VideoDocumentViewModel
     private async Task Export()
     {
         PausePlayback();
-        if ((_services.Settings.FfmpegPath ?? FFmpegExecutable.Detect()) is not { } ffmpeg)
+        if (await FFmpegExecutable.FindWorkingAsync(_services.Settings.FfmpegPath) is not { } ffmpeg)
         {
             await Dialogs.ShowMessageAsync(Loc["Error_ExportTitle"], Loc["ExportError_FfmpegMissing"]);
             return;

@@ -33,6 +33,7 @@ Optional and low priority: `intel-media-va-driver-non-free` adds HEVC encoding t
 ./build.sh run              # opens the app
 ./build.sh build Release    # builds in Release
 ./build.sh publish          # self-contained publish with ReadyToRun into publish/linux-x64
+./build.sh package          # dist/Lienzo-<version>-linux-x64.tar.gz, ready for another computer
 ```
 
 To measure startup and idle memory (needs `wmctrl`, already installed):
@@ -51,15 +52,19 @@ tools/fetch-ffmpeg.sh
 
 They end up in `third_party/ffmpeg/linux-x64` (ignored by git) and the build copies them to `ffmpeg/` next to the executable. If they were not downloaded, the app shows a clear message and the Media tests fail.
 
-The **system `ffmpeg` executable** is still used to export (phase 6) and to generate the test media.
+The script also brings the `ffmpeg` executable that ships with the app (D-044). The **system one** is used first when there is one, and the tests need it, with libx264, to generate their media.
 
 The environment tests (`tests/*/EnvironmentTests.cs`, `FFmpegLibrariesTests`, `OpenALTests`) fail if the FFmpeg libraries, OpenAL or an audio device are missing: they are the quick way to check a new machine.
 
 **VAAPI in the preview:** with these libraries it needs libva ≥ 2.21 (Mint 22 ships 2.20), so there decoding is in software (D-020).
 
+### AppImage (optional)
+
+`./build.sh package` also makes an AppImage when `appimagetool` is in the PATH. It is one file from https://github.com/AppImage/appimagetool/releases (not installed; not tried yet).
+
 ## Fedora KDE (Wayland)
 
-_Not tested yet._ Since the FFmpeg libraries are bundled with the app (D-002), Fedora's FFmpeg version does not matter for the preview: `tools/fetch-ffmpeg.sh` is enough. To export, an `ffmpeg` with libx264 is needed (RPM Fusion: `ffmpeg`), or point to one in Settings.
+_Not tested yet._ Since the FFmpeg libraries are bundled with the app (D-002), Fedora's FFmpeg version does not matter for the preview: `tools/fetch-ffmpeg.sh` is enough. Exporting works with the bundled `ffmpeg`; one with libx264 (RPM Fusion: `ffmpeg`) compresses better.
 
 ## Windows 11
 
@@ -70,9 +75,10 @@ Tested on 2026-12-21 on Windows 11 Pro (build 26300): builds with 0 warnings and
 | Component | Check command | On the development PC |
 |-----------|---------------|-----------------------|
 | .NET 10 SDK | `dotnet --list-sdks` | 10.0.405 (installed with winget) |
-| `ffmpeg.exe` on the PATH (tests and export), with libx264 and libmp3lame | `ffmpeg -version` | BtbN GPL build installed with winget |
-| LGPL FFmpeg 8.1 libraries (preview) | `tools\fetch-ffmpeg.ps1` | in `third_party\ffmpeg\win-x64` |
+| `ffmpeg.exe` on the PATH, with libx264 and libmp3lame (only for the tests; the app has its own) | `ffmpeg -version` | BtbN GPL build installed with winget |
+| LGPL FFmpeg 8.1, libraries and executable | `tools\fetch-ffmpeg.ps1` | in `third_party\ffmpeg\win-x64` |
 | OpenAL Soft | nothing: it comes from NuGet (D-028) | 1.23.1 |
+| Visual C++ runtime to ship (only for `package`) | comes with Visual Studio or its Build Tools | 14.52 |
 
 ### Installation
 
@@ -100,6 +106,17 @@ Without PowerShell 7: `powershell -ExecutionPolicy Bypass -File tools\fetch-ffmp
 .\build.ps1 run              # opens the app
 .\build.ps1 build Release
 .\build.ps1 publish          # self-contained publish into publish\win-x64
+.\build.ps1 package          # dist\Lienzo-<version>-win-x64.zip, ready for another computer
+```
+
+The Linux package can also be made on Windows:
+
+```powershell
+pwsh -File tools\fetch-ffmpeg.ps1 -Platform linux-x64
+```
+
+```powershell
+.\build.ps1 package -Platform linux-x64
 ```
 
 ### Where things are stored

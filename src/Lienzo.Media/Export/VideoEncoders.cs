@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Lienzo.Media.FFmpeg;
 
 namespace Lienzo.Media.Export;
 
@@ -88,12 +89,8 @@ internal static class VideoEncoders
     /// <summary>Names of the encoders this ffmpeg was built with.</summary>
     public static async Task<IReadOnlySet<string>> AvailableAsync(string ffmpeg, CancellationToken cancellationToken)
     {
-        var start = new ProcessStartInfo(ffmpeg, ["-hide_banner", "-loglevel", "error", "-encoders"])
-        {
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
+        var start = FFmpegExecutable.StartInfo(ffmpeg, ["-hide_banner", "-loglevel", "error", "-encoders"]);
+        start.RedirectStandardOutput = true;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TestTimeout);
         Process? process = null;

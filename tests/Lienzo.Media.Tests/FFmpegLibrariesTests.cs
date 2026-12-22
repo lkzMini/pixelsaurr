@@ -24,6 +24,17 @@ public class FFmpegLibrariesTests
     }
 
     [Fact]
+    public async Task The_one_that_ships_with_the_app_is_the_last_resort()
+    {
+        var token = TestContext.Current.CancellationToken;
+        Assert.True(File.Exists(FFmpegExecutable.Bundled), "run tools/fetch-ffmpeg");
+        Assert.Contains("n8.1", await FFmpegExecutable.GetVersionAsync(FFmpegExecutable.Bundled, token), StringComparison.Ordinal);
+
+        Assert.Equal(FFmpegExecutable.Bundled, await FFmpegExecutable.FindWorkingAsync(FFmpegExecutable.Bundled, token));
+        Assert.Equal(FFmpegExecutable.Detect(), await FFmpegExecutable.FindWorkingAsync("/not/there/ffmpeg", token));
+    }
+
+    [Fact]
     public async Task Version_check_rejects_non_ffmpeg_binary()
     {
         var other = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "whoami.exe") : "/bin/true";

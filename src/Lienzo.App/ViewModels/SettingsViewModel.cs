@@ -120,7 +120,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private async Task DetectFfmpeg()
     {
         FfmpegStatus = Localizer.Instance["Settings_Checking"];
-        var path = string.IsNullOrWhiteSpace(FfmpegPath) ? FFmpegExecutable.Detect() : FfmpegPath;
+        var path = string.IsNullOrWhiteSpace(FfmpegPath) ? await FFmpegExecutable.FindWorkingAsync(null) : FfmpegPath;
         var version = path is null ? null : await FFmpegExecutable.GetVersionAsync(path);
         FfmpegStatus = version is null
             ? Localizer.Instance["Settings_FfmpegNotFound"]

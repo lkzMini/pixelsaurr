@@ -54,6 +54,7 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
         var al = (AL?)null;
         try
         {
+            _ = OpenAlLibrary.Handle;
             alc = ALContext.GetApi(soft);
             device = alc.OpenDevice(string.IsNullOrWhiteSpace(deviceName) ? null : deviceName);
             if (device == null)

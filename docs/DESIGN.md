@@ -13,7 +13,7 @@ Rules for every screen. References: DaVinci Resolve, CapCut and Kdenlive — den
 | Properties | Right panel: inspector on top, layers/objects under it | `Panel` |
 | Media library | Left panel (video) | `Panel` |
 | Timeline | Full width at the bottom, with its own toolbar (video) | `Panel` |
-| Status bar | Zoom, size, cursor, messages, history | `Chrome` |
+| Status bar | Zoom buttons, size, cursor, history | `Chrome` |
 
 Panels are separated by a 4 px splitter that can be dragged; splitters never take keyboard focus. Sizes are not saved between sessions. Every editor must stay usable at the smallest window (800 × 500): toolbars wrap, panels scroll.
 
@@ -75,6 +75,9 @@ The person using Lienzo may never have edited a picture or a video.
 - Every control has a tooltip in plain language: what it does and its shortcut. Set it with `c:Hint.Tip`, never `ToolTip.Tip`; `HintTests` fails if one is missing.
 - A control that can be disabled also has `c:Hint.Why`: why it is disabled and how to enable it.
 - Each editor has a hint bar (`Border.hintbar`) with the next step for the current tool or selection (`NextStep` of the view model).
+- In images and illustrations the hint bar (`CanvasHint`) also says what the last action did, or why it could not be done (`StatusMessage`), in semibold and in place of the hint until the next change. Never both: the canvas would change size under the pointer.
+- The first row of each editor has the frequent actions, with **Export** in the accent colour at the right end. Images and illustrations share `CanvasActions` (add, undo, redo, cut, copy, paste) and `CanvasZoom`. Names in `TextBlock.optional` go away when the view has the class `narrow`; buttons never do.
+- A choice of format says in one line what it is for (`ExportHelp_*`), and a button that opens another window says what comes next ("Choose where to save…").
 - Empty areas say what belongs there and how to put it there.
 - Nothing pops up to teach: no dialog interrupts the work.
 

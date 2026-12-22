@@ -247,16 +247,16 @@ public sealed partial class VideoDocumentViewModelTests
         var settings = _services.Settings.Clone();
         settings.FfmpegPath = Path.Combine(_root, "no-ffmpeg");
         _services.UpdateSettings(settings);
-        ExportAs(Quick, "film.mp4");
+        var film = ExportAs(Quick, "another ffmpeg does it.mp4");
         await viewModel.ExportCommand.ExecuteAsync(null);
-        Assert.Contains("Settings", _dialogs.Messages[^1].Message, StringComparison.Ordinal);
+        Assert.Single(_dialogs.Messages);
+        Assert.True(File.Exists(film));
 
-        settings.FfmpegPath = null;
-        _services.UpdateSettings(settings);
+        ExportAs(Quick, "film.mp4");
         viewModel.Project.Media[0].Path = Path.Combine(_root, "away", "clip.mp4");
         await viewModel.ExportCommand.ExecuteAsync(null);
         Assert.Contains("clip.mp4", _dialogs.Messages[^1].Message, StringComparison.Ordinal);
-        Assert.Equal(3, _dialogs.Messages.Count);
+        Assert.Equal(2, _dialogs.Messages.Count);
         Assert.False(File.Exists(Path.Combine(_root, "film.mp4")));
     }
 

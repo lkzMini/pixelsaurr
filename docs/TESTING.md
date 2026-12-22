@@ -480,3 +480,31 @@ Use a project with two cuts, a transition, a fade, a take with "Improve voice" a
 - [ ] The message at the end says whether the graphics card or the processor made it. Turn the graphics card off in the advanced options and compare.
 - [ ] A long project (10 min or more) on the laptop: progress moves, the time left makes sense and the app still responds.
 - [ ] Linux: the same, and the message says "graphics card" (VAAPI) on the V330.
+
+## Images and illustrations, made clear (D-046)
+
+- [ ] Open a photo: the bar under it says where to start. Crop with the button: the frame's edges can be dragged, and Enter crops.
+- [ ] "Light and color" → Brightness: the photo changes while the slider moves; Cancel leaves it as it was.
+- [ ] Drop a second photo on the canvas: it comes in as a layer that can be moved. Drop another on the tabs: it opens apart.
+- [ ] Copy in Lienzo and paste in another program, and the other way round.
+- [ ] Lock a layer and paint: the message says why nothing happens.
+- [ ] Illustration: draw two shapes, select both and align them; copy, paste, group. Double-click a text to change it.
+- [ ] Save: the message explains the difference with exporting. Close, open again: everything is there.
+- [ ] Export both: the dialogs say what each format is for.
+- [ ] With 100 or more objects, drag one and move around with the middle button: it is smooth and sharp.
+
+## Phase 7 — Packages (D-044)
+
+Windows:
+
+- [ ] Copy `dist\Lienzo-0.1.0-win-x64.zip` to a computer without .NET, ffmpeg or Visual Studio, extract it and open `lienzo.exe`.
+- [ ] There: play a video **with sound**, record a voice take and export an MP4.
+- [ ] `.\lienzo.exe --check | Out-Host` ends with "Everything works."
+
+Linux Mint:
+
+- [ ] Extract `Lienzo-0.1.0-linux-x64.tar.gz` and run `./install.sh`: the check ends with "Everything works." and Lienzo is in the menu with its icon.
+- [ ] Open a photo with right click → Open with → Lienzo.
+- [ ] Export a video with the system `ffmpeg`, and again after writing the path of the bundled one (`~/.local/opt/lienzo/ffmpeg/ffmpeg`) in Settings.
+- [ ] `./install.sh --uninstall` removes it and leaves projects and settings.
+- [ ] `./build.sh package` makes the same package there.

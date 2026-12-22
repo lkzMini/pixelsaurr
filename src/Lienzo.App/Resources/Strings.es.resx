@@ -85,12 +85,12 @@
   <data name="Theme_Light" xml:space="preserve"><value>Claro</value></data>
   <data name="Settings_Tools" xml:space="preserve"><value>Herramientas externas</value></data>
   <data name="Settings_Ffmpeg" xml:space="preserve"><value>Ruta de ffmpeg (exportación de video)</value></data>
-  <data name="Settings_FfmpegAuto" xml:space="preserve"><value>Vacío = detección automática</value></data>
+  <data name="Settings_FfmpegAuto" xml:space="preserve"><value>Vacío = se elige solo</value></data>
   <data name="Settings_Detect" xml:space="preserve"><value>Detectar</value></data>
   <data name="Settings_Browse" xml:space="preserve"><value>Examinar…</value></data>
   <data name="Settings_Checking" xml:space="preserve"><value>Comprobando…</value></data>
   <data name="Settings_FfmpegFound" xml:space="preserve"><value>Funciona: {0}</value></data>
-  <data name="Settings_FfmpegNotFound" xml:space="preserve"><value>No se encontró un ffmpeg que funcione. Instalalo (ver docs/SETUP.md) o indicá la ruta.</value></data>
+  <data name="Settings_FfmpegNotFound" xml:space="preserve"><value>Este ffmpeg no funciona. Dejá la ruta vacía para usar el que viene con Lienzo.</value></data>
   <data name="Settings_Cache" xml:space="preserve"><value>Carpeta de caché</value></data>
   <data name="Settings_CacheDefault" xml:space="preserve"><value>Vacío = {0}</value></data>
   <data name="Settings_Audio" xml:space="preserve"><value>Audio</value></data>
@@ -480,7 +480,7 @@ Detalle: {1}</value></data>
   <data name="Viewer_ResQuarter" xml:space="preserve"><value>1/4</value></data>
   <data name="Viewer_MissingFile" xml:space="preserve"><value>No se encuentra el archivo «{0}». Abrí el proyecto de nuevo para volver a vincularlo.</value></data>
   <data name="Viewer_NoCodec" xml:space="preserve"><value>No se pudo abrir «{0}»: falta el códec en las librerías de FFmpeg incluidas.</value></data>
-  <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>Faltan las librerías de FFmpeg incluidas con la app. Corré tools/fetch-ffmpeg.sh (ver docs/SETUP.md).</value></data>
+  <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>Falta o está dañada la carpeta “ffmpeg” que viene con Lienzo, así que no se pueden mostrar videos. Volvé a instalar Lienzo.</value></data>
   <data name="Viewer_CannotDecode" xml:space="preserve"><value>No se pudo decodificar «{0}».</value></data>
   <data name="Error_ImportTitle" xml:space="preserve"><value>No se pudo importar</value></data>
   <data name="Error_MediaUnsupported" xml:space="preserve"><value>«{0}» no es un archivo de audio, video o imagen que se pueda leer. Puede estar dañado o usar un formato que las librerías de FFmpeg incluidas no soportan.</value></data>
@@ -747,7 +747,7 @@ Detalle: {1}</value></data>
   <data name="Tip_Autosave" xml:space="preserve"><value>Cada cuántos segundos se hace una copia de seguridad. 0 la desactiva.</value></data>
   <data name="Tip_AudioOutput" xml:space="preserve"><value>Por dónde se escucha el sonido.</value></data>
   <data name="Tip_AudioInput" xml:space="preserve"><value>Con qué micrófono se graban las voces.</value></data>
-  <data name="Tip_Ffmpeg" xml:space="preserve"><value>Programa que exporta video. Dejalo vacío para encontrarlo solo.</value></data>
+  <data name="Tip_Ffmpeg" xml:space="preserve"><value>Programa que se usa para exportar video. Dejalo vacío: Lienzo usa el que tenga la computadora o, si no hay, el suyo.</value></data>
   <data name="Tip_Browse" xml:space="preserve"><value>Elegilo en tu computadora.</value></data>
   <data name="Tip_Detect" xml:space="preserve"><value>Buscá ffmpeg automáticamente.</value></data>
   <data name="Tip_Cache" xml:space="preserve"><value>Carpeta de miniaturas y datos temporales. Dejala vacía para usar la habitual.</value></data>
@@ -1012,7 +1012,7 @@ Detalle: {1}</value></data>
   <data name="VideoExport_Unreadable" xml:space="preserve"><value>El archivo se hizo, pero estos no se pudieron leer completos. Donde fallaron quedó negro o silencio:
 
 {0}</value></data>
-  <data name="ExportError_FfmpegMissing" xml:space="preserve"><value>Para exportar hace falta el programa ffmpeg y no se encontró, o no arranca. Instalalo (docs/SETUP.md dice cómo) o indicá dónde está en Editar → Ajustes.</value></data>
+  <data name="ExportError_FfmpegMissing" xml:space="preserve"><value>Para exportar hace falta el programa ffmpeg, que viene con Lienzo en la carpeta “ffmpeg”, y falta o no arranca. Volvé a instalar Lienzo, o escribí dónde hay otro en Editar → Ajustes.</value></data>
   <data name="ExportError_EncoderMissing" xml:space="preserve"><value>El ffmpeg de esta computadora no puede hacer este formato (le falta {0}). Probá otro formato o instalá un ffmpeg completo.</value></data>
   <data name="ExportError_NothingToExport" xml:space="preserve"><value>No hay nada para exportar: la línea de tiempo está vacía o en silencio.</value></data>
   <data name="ExportError_DestinationInUse" xml:space="preserve"><value>«{0}» es uno de los archivos que usa tu proyecto. Elegí otro nombre para no perderlo.</value></data>
