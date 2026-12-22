@@ -91,7 +91,7 @@ public sealed class VoiceRecorder : IDisposable
         _input.StartCapture();
         if (startThread)
         {
-            _thread = new Thread(Run) { IsBackground = true, Name = "Lienzo record" };
+            _thread = new Thread(Run) { IsBackground = true, Name = "Lienzo record", Priority = ThreadPriority.AboveNormal };
             _thread.Start();
         }
     }

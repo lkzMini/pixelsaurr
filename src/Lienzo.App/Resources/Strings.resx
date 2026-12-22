@@ -879,6 +879,7 @@ Detail: {1}</value></data>
   <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Brings the whole row to a comfortable volume, however it was recorded.</value></data>
   <data name="Enhance_HowLoud" xml:space="preserve"><value>How loud</value></data>
   <data name="Enhance_Note" xml:space="preserve"><value>Your files are not changed: you can turn all this off at any time.</value></data>
+  <data name="Enhance_Unreadable" xml:space="preserve"><value>This sound could not be read, so it cannot be improved.</value></data>
   <data name="Enhance_Analyzing" xml:space="preserve"><value>Listening to your sound first…</value></data>
   <data name="Enhance_NoQuietMoment" xml:space="preserve"><value>There is no quiet moment to learn the noise from. Next time, stay silent for a second when you start recording.</value></data>
   <data name="Enhance_NothingYet" xml:space="preserve"><value>There is no sound to improve yet. Record your voice or add a sound first.</value></data>

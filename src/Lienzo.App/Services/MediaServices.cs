@@ -17,6 +17,15 @@ public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? au
     private readonly Func<string?> _audioOutputDevice = audioOutputDevice ?? (() => null);
     private readonly AudioDevicePlatform _devices = devices ?? AudioDevicePlatform.Default;
 
+    /// <summary>Thumbnails and waveforms of the timeline.</summary>
+    public WorkLane Drawings { get; } = new(2);
+
+    /// <summary>Listening to whole files for "Improve voice": apart, because until it ends the effect is not heard.</summary>
+    public WorkLane Measurements { get; } = new(1);
+
+    /// <summary>Waveforms redrawn through the effects while the controls are moved.</summary>
+    public WorkLane ImprovedDrawings { get; } = new(2);
+
     public IMediaBackend Backend { get; } = new FFmpegMediaBackend();
 
     public IStillImageLoader Stills { get; } = new ImagingStillLoader();
@@ -34,7 +43,7 @@ public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? au
     /// <exception cref="RecordingException">There is no usable microphone.</exception>
     public VoiceRecorder OpenRecorder(string? device) => VoiceRecorder.Open(() => _devices.OpenInput(device), Log.Info);
 
-    public PreviewPlayer CreatePlayer(IPlaybackClock? clock = null) => new(Backend, Stills, clock);
+    public PreviewPlayer CreatePlayer(IPlaybackClock? clock = null) => new(Backend, Stills, clock, log: Log.Info);
 }
 
 /// <summary>Reads still images with the imaging module (Skia, then Magick) and scales them for the preview.</summary>

@@ -43,7 +43,8 @@ public interface IVideoDecoder : IDisposable
 
 /// <param name="MaxWidth">Output fits inside this box, keeping the aspect ratio. 0 = source size.</param>
 /// <param name="PreferHardware">Try VAAPI first and fall back to software silently.</param>
-public sealed record VideoDecodeOptions(int MaxWidth = 0, int MaxHeight = 0, bool PreferHardware = false);
+/// <param name="Threads">Threads the decoder may use; 0 = as many as there are.</param>
+public sealed record VideoDecodeOptions(int MaxWidth = 0, int MaxHeight = 0, bool PreferHardware = false, int Threads = 0);
 
 /// <summary>A decoded frame as 32-bit BGRA (opaque), row stride = <see cref="Stride"/> bytes. <see cref="Timestamp"/> is the source time of the frame.</summary>
 public sealed record VideoFrame(int Width, int Height, int Stride, byte[] Pixels, MediaTime Timestamp)

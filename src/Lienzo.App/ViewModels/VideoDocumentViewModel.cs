@@ -571,7 +571,6 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         if (steps.Count > 0)
         {
             Execute(new CompositeCommand("Cmd_RelinkMedia", steps));
-            _player.SetTimeline(PreviewTimeline.From(_document));
             await LoadThumbnailsAsync();
         }
     }

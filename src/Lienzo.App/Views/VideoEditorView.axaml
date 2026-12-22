@@ -418,6 +418,7 @@
             </ContextMenu>
           </c:TimelineCanvas.ContextMenu>
         </c:TimelineCanvas>
+        <c:TimelineOverlay Timeline="{Binding #Timeline}" ViewModel="{Binding}" ClipToBounds="True" />
         <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="276,26,20,0"
                    TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
 

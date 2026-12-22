@@ -10,11 +10,10 @@ using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
 using Lienzo.Media.Audio;
 using Lienzo.Media.Library;
-using Lienzo.Media.Recording;
 
 namespace Lienzo.App.Controls;
 
-/// <summary>The timeline: ruler, track rows with their clips, and the playhead. Clicking or dragging on the ruler or an empty spot moves the playhead.</summary>
+/// <summary>The timeline: ruler and track rows with their clips; <see cref="TimelineOverlay"/> draws the playhead. Clicking or dragging on the ruler or an empty spot moves the playhead.</summary>
 public sealed class TimelineCanvas : Control
 {
     public const double HeaderWidth = 256;
@@ -26,7 +25,7 @@ public sealed class TimelineCanvas : Control
     public const double AudioTrackHeight = 52;
     public const double RowSpacing = 2;
     private const double ThumbnailTop = 17;
-    private const double WaveformTop = 17;
+    internal const double WaveformTop = 17;
     public const double WheelRows = 40;
     private const double WheelZoom = 1.5;
 
@@ -45,10 +44,6 @@ public sealed class TimelineCanvas : Control
     private static readonly IPen DistortedPen = new Pen(DistortedBrush, 1);
     private static readonly IBrush ImprovedBrush = new SolidColorBrush(Color.FromRgb(255, 214, 80));
     private static readonly IPen WaveformCenterPen = new Pen(new SolidColorBrush(Color.FromArgb(70, 220, 255, 230)), 1);
-    private static readonly IBrush LiveFill = new SolidColorBrush(Color.FromRgb(160, 48, 48));
-    private static readonly IBrush LiveWaiting = new SolidColorBrush(Color.FromArgb(150, 160, 48, 48));
-    private static readonly IPen LiveBorder = new Pen(new SolidColorBrush(Color.FromRgb(255, 120, 110)), 2);
-    private static readonly IPen LiveWave = new Pen(new SolidColorBrush(Color.FromRgb(255, 225, 220)), 1);
     private static readonly Typeface Face = new(FontFamily.Default);
 
     // Theme brushes, looked up on every render.
@@ -57,7 +52,6 @@ public sealed class TimelineCanvas : Control
     private IBrush _headerBrush = Brushes.Transparent;
     private IBrush _headerText = Brushes.Transparent;
     private IBrush _dimText = Brushes.Transparent;
-    private IBrush _playheadBrush = Brushes.Transparent;
     private IPen _gridPen = new Pen(Brushes.Transparent, 1);
 
     private const double EdgeGrab = 7;
@@ -213,10 +207,9 @@ public sealed class TimelineCanvas : Control
         if (e.PropertyName == nameof(VideoDocumentViewModel.LiveTake) && ViewModel is { } recording)
         {
             FollowLiveTake(recording);
-            InvalidateVisual();
         }
 
-        if (e.PropertyName is nameof(VideoDocumentViewModel.Playhead) or nameof(VideoDocumentViewModel.Tracks))
+        if (e.PropertyName == nameof(VideoDocumentViewModel.Tracks))
         {
             InvalidateVisual();
         }
@@ -231,7 +224,6 @@ public sealed class TimelineCanvas : Control
         _headerBrush = this.ThemeBrush("Lz.Raised");
         _headerText = this.ThemeBrush("Lz.Text");
         _dimText = this.ThemeBrush("Lz.TextMuted");
-        _playheadBrush = this.ThemeBrush("Lz.Danger");
         _gridPen = new Pen(this.ThemeBrush("Lz.Border"), 1);
         context.FillRectangle(this.ThemeBrush("Lz.Workspace"), bounds);
         if (ViewModel is not { } viewModel)
@@ -266,27 +258,10 @@ public sealed class TimelineCanvas : Control
                     }
 
                     DrawTransitions(context, viewModel, row);
-                    if (viewModel.LiveTake is { } take && take.Track == row.Track)
-                    {
-                        DrawLiveTake(context, viewModel, row, take);
-                    }
                 }
             }
 
             DrawRuler(context, viewModel, area);
-
-            var playheadX = HeaderWidth + viewport.ToX(viewModel.Playhead);
-            context.DrawLine(new Pen(_playheadBrush, 1.5), new Point(playheadX, 0), new Point(playheadX, bounds.Height));
-            var head = new StreamGeometry();
-            using (var g = head.Open())
-            {
-                g.BeginFigure(new Point(playheadX - 6, 0), true);
-                g.LineTo(new Point(playheadX + 6, 0));
-                g.LineTo(new Point(playheadX, 10));
-                g.EndFigure(true);
-            }
-
-            context.DrawGeometry(_playheadBrush, null, head);
         }
 
         using (context.PushClip(new Rect(0, RulerHeight, HeaderWidth, Math.Max(0, bounds.Height - RulerHeight))))
@@ -372,14 +347,15 @@ public sealed class TimelineCanvas : Control
     private void DrawClip(DrawingContext context, VideoDocumentViewModel viewModel, Row row, Clip clip, double x0, double x1)
     {
         var media = viewModel.Project.FindMedia(clip.MediaId);
-        var brush = media is null || !media.Exists
+        var isThere = media is not null && viewModel.IsThere(media);
+        var brush = media is null || !isThere
             ? MissingClip
             : media.Kind == MediaKind.Image ? StillClip : row.Track.Kind == TrackKind.Audio ? AudioClip : VideoClip;
         var rect = new Rect(x0, row.Top + 1, Math.Max(2, x1 - x0), row.Height - 2);
         var selected = viewModel.SelectedClips.Contains(clip.Id);
         var dragged = _plan is not null && _drag == Drag.Move && _plan.Value.Edit.ResultingClipIds.Contains(clip.Id);
         context.DrawRectangle(brush, selected ? SelectedPen : new Pen(new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)), 1), rect, 3, 3);
-        if (media is { Kind: MediaKind.Video } && row.Track.Kind == TrackKind.Video && media.Exists && viewModel.FilmstripOf(media) is { } strip)
+        if (media is { Kind: MediaKind.Video } && row.Track.Kind == TrackKind.Video && isThere && viewModel.FilmstripOf(media) is { } strip)
         {
             DrawThumbnails(context, viewModel, clip, rect, strip);
         }
@@ -567,38 +543,6 @@ public sealed class TimelineCanvas : Control
         InvalidateVisual();
     }
 
-    /// <summary>The take being recorded: red, growing to the right, with the sound captured so far.</summary>
-    private void DrawLiveTake(DrawingContext context, VideoDocumentViewModel viewModel, Row row, LiveTake take)
-    {
-        var x0 = HeaderWidth + viewModel.Viewport.ToX(take.Start);
-        var x1 = HeaderWidth + viewModel.Viewport.ToX(take.Start + take.Duration);
-        var rect = new Rect(x0, row.Top + 1, Math.Max(take.IsRecording ? 2 : 140, x1 - x0), row.Height - 2);
-        context.DrawRectangle(take.IsRecording ? LiveFill : LiveWaiting, LiveBorder, rect, 3, 3);
-        var top = rect.Y + WaveformTop;
-        var mid = (top + rect.Bottom - 2) / 2;
-        var half = (rect.Bottom - 2 - top) / 2;
-        var right = Math.Min(x1, HeaderWidth + TrackAreaWidth);
-        for (var x = Math.Floor(Math.Max(x0, HeaderWidth)); x < right; x += 1)
-        {
-            // Each pixel shows the loudest of the buckets it covers.
-            var first = (int)(viewModel.Viewport.SpanOf(x - x0).TotalSeconds * VoiceRecorder.PeaksPerSecond);
-            var last = (int)(viewModel.Viewport.SpanOf(x + 1 - x0).TotalSeconds * VoiceRecorder.PeaksPerSecond);
-            var (low, high) = (0f, 0f);
-            for (var i = Math.Max(0, first); i <= last && i < take.Peaks.Count; i++)
-            {
-                low = Math.Min(low, take.Peaks[i].Min);
-                high = Math.Max(high, take.Peaks[i].Max);
-            }
-
-            context.DrawLine(LiveWave, new Point(x + 0.5, mid - high * half), new Point(x + 0.5, mid - low * half + 1));
-        }
-
-        using (context.PushClip(rect.Deflate(1)))
-        {
-            DrawText(context, take.Label, new Point(Math.Max(rect.X, HeaderWidth) + 5, rect.Y + 2), 12, Brushes.White, Math.Max(20, rect.Width - 8));
-        }
-    }
-
     /// <summary>Brings the row and the growing end of the take into view.</summary>
     private void FollowLiveTake(VideoDocumentViewModel viewModel)
     {
@@ -703,7 +647,7 @@ public sealed class TimelineCanvas : Control
         }
     }
 
-    private static void DrawText(DrawingContext context, string text, Point origin, double size, IBrush brush, double maxWidth)
+    internal static void DrawText(DrawingContext context, string text, Point origin, double size, IBrush brush, double maxWidth)
     {
         var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Face, size, brush)
         {

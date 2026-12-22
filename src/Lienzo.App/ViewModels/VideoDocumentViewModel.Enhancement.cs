@@ -4,7 +4,6 @@ using Lienzo.App.Services;
 using Lienzo.Core.Commands;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
-using Lienzo.Media;
 using Lienzo.Media.Audio.Enhancement;
 
 namespace Lienzo.App.ViewModels;
@@ -16,6 +15,7 @@ public sealed record TonePreset(string Label, double Bass, double Mid, double Tr
 public sealed partial class VideoDocumentViewModel
 {
     private readonly Dictionary<string, AudioProfile?> _profiles = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _unreadable = new(StringComparer.Ordinal);
     private IReadOnlyList<TonePreset>? _tonePresets;
     private Guid? _askedTrack;
     private bool _hearOriginal;
@@ -157,6 +157,11 @@ public sealed partial class VideoDocumentViewModel
                 return string.Empty;
             }
 
+            if (PathsOf(track).Any(_unreadable.Contains))
+            {
+                return Loc["Enhance_Unreadable"];
+            }
+
             if (PathsOf(track).Any(p => _profiles.GetValueOrDefault(p) is null))
             {
                 return Loc["Enhance_Analyzing"];
@@ -282,7 +287,7 @@ public sealed partial class VideoDocumentViewModel
     }
 
     private IEnumerable<string> PathsOf(Track track) =>
-        track.Clips.Select(c => _document.FindMedia(c.MediaId)).OfType<MediaReference>().Where(m => m.Exists).Select(m => m.Path).Distinct();
+        track.Clips.Select(c => _document.FindMedia(c.MediaId)).OfType<MediaReference>().Where(IsThere).Select(m => m.Path).Distinct();
 
     /// <summary>Measures, in the background, the files the effects need and have not been measured.</summary>
     private void MeasureImprovedFiles()
@@ -309,7 +314,7 @@ public sealed partial class VideoDocumentViewModel
         try
         {
             var backend = _services.Media.Backend;
-            var profile = await Task.Run(() => AudioProfile.Analyze(() => backend.OpenAudio(path), _whileOpen), _whileOpen);
+            var profile = await _services.Media.Measurements.RunAsync(() => AudioProfile.Analyze(() => backend.OpenAudio(path), _whileOpen), _whileOpen);
             PostToUi(() =>
             {
                 _profiles[path] = profile;
@@ -321,9 +326,14 @@ public sealed partial class VideoDocumentViewModel
         catch (OperationCanceledException)
         {
         }
-        catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Log.Error($"Measuring the sound of {path}", ex);
+            PostToUi(() =>
+            {
+                _unreadable.Add(path);
+                RaiseEnhancementProperties();
+            });
         }
     }
 }

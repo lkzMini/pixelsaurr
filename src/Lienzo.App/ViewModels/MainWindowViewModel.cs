@@ -147,7 +147,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
             model.Title = Path.GetFileNameWithoutExtension(path);
         }
 
+        // One save at a time, or the older state could be the last one to reach the disk.
         await document.SaveTurn.WaitAsync();
+        try
+        {
+            return await SaveToAsync(document, path);
+        }
+        finally
+        {
+            document.SaveTurn.Release();
+        }
+    }
+
+    private async Task<bool> SaveToAsync(DocumentViewModel document, string path)
+    {
+        var model = document.Document;
         var savePoint = model.History.CaptureSavePoint();
         var pending = PendingSave.Nothing;
         document.IsSaving = true;
@@ -166,7 +180,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         finally
         {
             document.IsSaving = false;
-            document.SaveTurn.Release();
         }
 
         pending.Commit();

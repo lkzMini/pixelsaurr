@@ -6,6 +6,7 @@ using Lienzo.Core.Timeline;
 using Lienzo.Media;
 using Lienzo.Media.Audio;
 using Lienzo.Media.Library;
+using Lienzo.Media.Playback;
 
 namespace Lienzo.App.ViewModels;
 
@@ -38,7 +39,7 @@ public sealed partial class VideoDocumentViewModel
             return ready;
         }
 
-        if (media.Kind != MediaKind.Video || !media.Exists || media.Properties is null)
+        if (media.Kind != MediaKind.Video || !IsThere(media) || media.Properties is null)
         {
             return null;
         }
@@ -53,8 +54,9 @@ public sealed partial class VideoDocumentViewModel
         try
         {
             var builder = _services.Media.CreateFilmstripBuilder();
-            var strip = await builder.BuildAsync(media.Path, media.Properties!.Duration, _whileOpen);
-            if (strip is null || _closed)
+            var (path, duration) = (media.Path, media.Properties!.Duration);
+            var strip = await _services.Media.Drawings.RunAsync(() => builder.Build(path, duration, _whileOpen), _whileOpen);
+            if (strip is null || _closed || !string.Equals(media.Path, path, StringComparison.Ordinal))
             {
                 return;
             }
@@ -79,7 +81,7 @@ public sealed partial class VideoDocumentViewModel
             return ready;
         }
 
-        if (!media.HasAudio || !media.Exists || media.Properties is null)
+        if (!media.HasAudio || !IsThere(media) || media.Properties is null)
         {
             return null;
         }
@@ -94,7 +96,7 @@ public sealed partial class VideoDocumentViewModel
         try
         {
             var builder = _services.Media.CreateWaveformBuilder();
-            var waveform = await builder.BuildAsync(path, duration, _whileOpen);
+            var waveform = await _services.Media.Drawings.RunAsync(() => builder.Build(path, duration, _whileOpen), _whileOpen);
             if (waveform is null || _closed || !string.Equals(media.Path, path, StringComparison.Ordinal))
             {
                 return;
@@ -116,11 +118,11 @@ public sealed partial class VideoDocumentViewModel
     {
         if (sender is MediaReference media && e.PropertyName == nameof(MediaReference.Path))
         {
+            _filmstrips.Remove(media.Id);
+            _waveforms.Remove(media.Id);
             UpdateAudioTimeline();
-            if (_waveforms.Remove(media.Id))
-            {
-                RaiseSoundDrawing();
-            }
+            _player.SetTimeline(PreviewTimeline.From(_document));
+            RaiseSoundDrawing();
         }
     }
 

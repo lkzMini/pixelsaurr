@@ -879,6 +879,7 @@ Detalle: {1}</value></data>
   <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Lleva toda la fila a un volumen cómodo, sin importar cómo se grabó.</value></data>
   <data name="Enhance_HowLoud" xml:space="preserve"><value>Qué tan fuerte</value></data>
   <data name="Enhance_Note" xml:space="preserve"><value>Tus archivos no se modifican: podés apagar todo esto cuando quieras.</value></data>
+  <data name="Enhance_Unreadable" xml:space="preserve"><value>No se pudo leer este sonido, así que no se puede mejorar.</value></data>
   <data name="Enhance_Analyzing" xml:space="preserve"><value>Primero estoy escuchando tu audio…</value></data>
   <data name="Enhance_NoQuietMoment" xml:space="preserve"><value>No hay ningún momento en silencio para aprender el ruido. La próxima, quedate callado un segundo al empezar a grabar.</value></data>
   <data name="Enhance_NothingYet" xml:space="preserve"><value>Todavía no hay sonido para mejorar. Grabá tu voz o agregá un sonido primero.</value></data>

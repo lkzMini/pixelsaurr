@@ -34,6 +34,8 @@ public static class FFmpegExecutable
             CreateNoWindow = true,
         };
 
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
             using var process = Process.Start(startInfo);
@@ -42,13 +44,26 @@ public static class FFmpegExecutable
                 return null;
             }
 
-            var firstLine = await process.StandardOutput.ReadLineAsync(cancellationToken).ConfigureAwait(false);
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(10));
-            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
-            return process.ExitCode == 0 && firstLine?.StartsWith("ffmpeg version", StringComparison.Ordinal) == true
-                ? firstLine
-                : null;
+            try
+            {
+                var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
+                var errors = process.StandardError.ReadToEndAsync(timeout.Token);
+                await Task.WhenAll(output, errors).ConfigureAwait(false);
+                await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                var firstLine = (await output.ConfigureAwait(false)).Split('\n')[0].Trim();
+                return process.ExitCode == 0 && firstLine.StartsWith("ffmpeg version", StringComparison.Ordinal) ? firstLine : null;
+            }
+            finally
+            {
+                if (!process.HasExited)
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return null;
         }
         catch (System.ComponentModel.Win32Exception)
         {

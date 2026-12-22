@@ -53,22 +53,59 @@ public sealed class ClipSound(
         var source = levels.SourceIn + (from - levels.Start);
         var first = waveform.BucketAt(source);
         var last = Math.Max(first, waveform.BucketAt(source + (to - from)));
-        var (low, high, recorded) = (0f, 0f, 0f);
-        for (var i = first; i <= last; i++)
-        {
-            low = Math.Min(low, waveform.Min[i]);
-            high = Math.Max(high, waveform.Max[i]);
-            recorded = Math.Max(recorded, Math.Max(-original.Min[i], original.Max[i]));
-        }
-
+        var (low, high) = waveform.Range(first, last);
+        var recorded = Loudest(original, first, last);
         low = (float)(low * gain);
         high = (float)(high * gain);
-        var loudest = Math.Max(-low, high);
-        var distortion = gain <= 0 ? Distortion.None
-            : loudest > 1 ? Distortion.TooLoud
-            : recorded >= RecordedFull ? Distortion.InTheRecording
-            : loudest >= PlaybackFull ? Distortion.TooLoud
-            : Distortion.None;
-        return new SoundPeak(Math.Max(-1, low), Math.Min(1, high), distortion);
+        return new SoundPeak(Math.Max(-1, low), Math.Min(1, high), DistortionOf(Math.Max(-low, high), recorded, gain));
+    }
+
+    private static float Loudest(Waveform waveform, int first, int last)
+    {
+        var (low, high) = waveform.Range(first, last);
+        return Math.Max(-low, high);
+    }
+
+    private static Distortion DistortionOf(float loudest, float recorded, double gain) =>
+        gain <= 0 ? Distortion.None
+        : loudest > 1 ? Distortion.TooLoud
+        : recorded >= RecordedFull ? Distortion.InTheRecording
+        : loudest >= PlaybackFull ? Distortion.TooLoud
+        : Distortion.None;
+
+    /// <summary>
+    /// The worst distortion anywhere in the clip. Whole blocks that stay clear of it even without their fades are passed
+    /// over, so hours of sound take no time.
+    /// </summary>
+    public Distortion Worst()
+    {
+        if (IsSilenced)
+        {
+            return Distortion.None;
+        }
+
+        var heard = hearsOriginal ? original : improved ?? original;
+        var first = heard.BucketAt(levels.SourceIn);
+        var last = heard.BucketAt(levels.SourceIn + levels.Duration);
+        var most = rowVolume * levels.Volume;
+        var worst = Distortion.None;
+        for (var block = first; block <= last && worst != Distortion.TooLoud; block += Waveform.BlockBuckets)
+        {
+            var end = Math.Min(last, block + Waveform.BlockBuckets - 1);
+            if (DistortionOf((float)(Loudest(heard, block, end) * most), Loudest(original, block, end), most) <= worst)
+            {
+                continue;
+            }
+
+            for (var i = block; i <= end; i++)
+            {
+                var time = levels.Start + new MediaTime((long)((Int128)i * heard.Duration.Ticks / heard.BucketCount)) - levels.SourceIn;
+                var gain = Gain(MediaTime.Max(time, levels.Start));
+                var found = DistortionOf((float)(Loudest(heard, i, i) * gain), Loudest(original, i, i), gain);
+                worst = found > worst ? found : worst;
+            }
+        }
+
+        return worst;
     }
 }

@@ -223,7 +223,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             }
             else
             {
-                codec->thread_count = 0;
+                codec->thread_count = options.Threads;
             }
 
             var result = ffmpeg.avcodec_open2(codec, decoder, null);

@@ -24,6 +24,7 @@ public sealed class RasterDisplay : IDisposable
         document.Layers.CollectionChanged += OnLayersChanged;
         document.PixelsChanged += OnPixelsChanged;
         document.PropertyChanged += OnDocumentPropertyChanged;
+        Cache.Failed += (_, ex) => Log.Error("Compositing the image", ex);
         Cache.TilesReady += (_, _) => PostRedraw();
         Refresh();
     }

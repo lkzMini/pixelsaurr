@@ -14,7 +14,7 @@ public static class EnhancedWaveform
     public static Waveform Copy(Waveform waveform)
     {
         ArgumentNullException.ThrowIfNull(waveform);
-        return waveform with { Min = [.. waveform.Min], Max = [.. waveform.Max] };
+        return new Waveform(waveform.Path, waveform.Duration, waveform.BucketCount, [.. waveform.Min], [.. waveform.Max]);
     }
 
     /// <summary>Fills the buckets from <paramref name="first"/> up to <paramref name="end"/> (not included).</summary>
@@ -75,7 +75,7 @@ public static class EnhancedWaveform
         {
             if (bucket < end)
             {
-                (target.Min[bucket], target.Max[bucket]) = (low, high);
+                target.Set(bucket, low, high);
             }
 
             (low, high) = (0f, 0f);

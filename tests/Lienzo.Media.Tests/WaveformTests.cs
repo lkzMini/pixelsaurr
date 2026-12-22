@@ -95,7 +95,7 @@ public sealed class WaveformTests : IDisposable
         Assert.Equal(0, Waveform.BucketCountFor(MediaTime.Zero));
         Assert.Equal(Waveform.MinBuckets, Waveform.BucketCountFor(MediaTime.FromSeconds(0.01)));
         Assert.Equal(75, Waveform.BucketCountFor(MediaTime.FromSeconds(1.5)));
-        Assert.Equal(Waveform.MaxBuckets, Waveform.BucketCountFor(MediaTime.FromSeconds(1000)));
+        Assert.Equal(Waveform.MaxBuckets, Waveform.BucketCountFor(MediaTime.FromSeconds(3 * 60 * 60)));
         var waveform = new Waveform("x.wave", MediaTime.FromSeconds(1.5), 75, new float[75], new float[75]);
 
         Assert.Equal(0, waveform.BucketAt(MediaTime.FromSeconds(-1)));
@@ -103,6 +103,24 @@ public sealed class WaveformTests : IDisposable
         Assert.Equal(25, waveform.BucketAt(MediaTime.FromSeconds(0.5)));
         Assert.Equal(74, waveform.BucketAt(MediaTime.FromSeconds(1.5)));
         Assert.Equal(74, waveform.BucketAt(MediaTime.FromSeconds(99)));
+    }
+
+    [Fact]
+    public void An_hour_keeps_its_detail_and_any_stretch_of_it_sums_up_exactly()
+    {
+        var random = new Random(3);
+        var count = Waveform.BucketCountFor(MediaTime.FromSeconds(3600));
+        Assert.Equal(3600 * Waveform.BucketsPerSecond, count);
+        var min = Enumerable.Range(0, count).Select(_ => -random.NextSingle()).ToArray();
+        var max = Enumerable.Range(0, count).Select(_ => random.NextSingle()).ToArray();
+        var waveform = new Waveform("x.wave", MediaTime.FromSeconds(3600), count, min, max);
+        waveform.Set(100, 0, 0);
+        waveform.Set(count - 1, -1, 1);
+
+        foreach (var (first, last) in new[] { (0, 0), (0, 63), (1, 64), (63, 200), (64, 127), (100, 100), (500, 5000), (count - 70, count - 1), (0, count - 1) })
+        {
+            Assert.Equal((min[first..(last + 1)].Min(), max[first..(last + 1)].Max()), waveform.Range(first, last));
+        }
     }
 
     private sealed class StubBackend(Func<IAudioDecoder> open) : IMediaBackend

@@ -20,6 +20,7 @@ public sealed class PreviewPlayer : IDisposable
 
     private readonly IMediaBackend _backend;
     private readonly IStillImageLoader? _stills;
+    private readonly Action<string>? _log;
     private readonly IPlaybackClock _clock;
     private readonly FrameCache _cache;
     private readonly Lock _gate = new();
@@ -44,10 +45,11 @@ public sealed class PreviewPlayer : IDisposable
     private long _decodeCount;
     private bool _anyHardware;
 
-    public PreviewPlayer(IMediaBackend backend, IStillImageLoader? stills = null, IPlaybackClock? clock = null, long cacheBytes = 160L << 20)
+    public PreviewPlayer(IMediaBackend backend, IStillImageLoader? stills = null, IPlaybackClock? clock = null, long cacheBytes = 160L << 20, Action<string>? log = null)
     {
         _backend = backend;
         _stills = stills;
+        _log = log;
         _clock = clock ?? new SystemPlaybackClock();
         _cache = new FrameCache(cacheBytes);
         _thread = new Thread(Run) { IsBackground = true, Name = "Lienzo preview" };
@@ -367,8 +369,10 @@ public sealed class PreviewPlayer : IDisposable
             {
                 result = new PreviewFrame(time, null, timeline.Width, timeline.Height, ex.Error, clip.Path);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                // On this thread anything left uncaught would close the app with the user's work in it.
+                _log?.Invoke($"Preview of {clip.Path} at {time}: {ex}");
                 result = new PreviewFrame(time, null, timeline.Width, timeline.Height, MediaError.DecodeFailed, clip.Path);
             }
         }

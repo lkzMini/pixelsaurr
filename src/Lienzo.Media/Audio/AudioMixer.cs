@@ -12,6 +12,8 @@ namespace Lienzo.Media.Audio;
 /// </summary>
 public sealed class AudioMixer : IDisposable
 {
+    private const int AheadFrames = AudioFormat.SampleRate;
+
     private AudioTimeline _timeline;
     private readonly Func<string, IAudioDecoder> _openDecoder;
     private readonly int _maxOpenDecoders;
@@ -82,6 +84,47 @@ public sealed class AudioMixer : IDisposable
                 }
 
                 MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, destination, cancellationToken);
+            }
+        }
+
+        OpenAhead(rangeEnd, cancellationToken);
+    }
+
+    /// <summary>
+    /// Opens one of the clips about to start, and finds its first sound. Several clips starting together would
+    /// otherwise open all their files between two buffers, which on a slow disk is heard as a cut.
+    /// </summary>
+    private void OpenAhead(long from, CancellationToken cancellationToken)
+    {
+        if (_decoders.Count >= _maxOpenDecoders && _decoders.Values.All(d => _clock - d.LastUsed < _maxOpenDecoders))
+        {
+            return;
+        }
+
+        foreach (var track in _timeline.Tracks.Where(t => t.IsAudible && t.Volume > 0))
+        {
+            foreach (var clip in track.Clips)
+            {
+                var start = SampleAt(clip.Start);
+                if (start < from || start >= from + AheadFrames || clip.Volume <= 0 || _decoders.ContainsKey(clip.Id))
+                {
+                    continue;
+                }
+
+                if (DecoderFor(clip) is { } decoder)
+                {
+                    try
+                    {
+                        decoder.Processing = null;
+                        decoder.ReadAt(clip.SourceIn, cancellationToken);
+                    }
+                    catch (MediaException)
+                    {
+                        // Silent when its time comes, like any other file that cannot be read.
+                    }
+                }
+
+                return;
             }
         }
     }

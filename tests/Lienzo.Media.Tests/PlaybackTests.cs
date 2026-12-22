@@ -175,6 +175,21 @@ public sealed class PreviewPlayerTests(SampleMedia sample) : IClassFixture<Sampl
     }
 
     [Fact]
+    public void An_unexpected_failure_reports_the_problem_and_the_viewer_goes_on()
+    {
+        var bad = new PreviewClip(Guid.NewGuid(), MediaTime.Zero, MediaTime.Zero, Rate.FrameToTime(10), "/bad.png", MediaKind.Image);
+        var good = bad with { ClipId = Guid.NewGuid(), Start = Rate.FrameToTime(10), Path = "/good.png" };
+        var still = new VideoFrame(2, 2, 8, new byte[16], MediaTime.Zero);
+        var loader = new FakeStills(path => path == "/bad.png" ? throw new ArgumentException("broken") : still);
+        var player = Start(new PreviewTimeline(320, 240, Rate, [[bad, good]], Rate.FrameToTime(20)), stills: loader);
+
+        player.Seek(Rate.FrameToTime(2));
+        Assert.Equal(MediaError.DecodeFailed, WaitFor(f => f.Time == Rate.FrameToTime(2)).Problem);
+        player.Seek(Rate.FrameToTime(12));
+        Assert.Same(still, WaitFor(f => f.Time == Rate.FrameToTime(12)).Frame);
+    }
+
+    [Fact]
     public void The_topmost_track_wins_and_stills_come_from_the_loader()
     {
         var still = new VideoFrame(2, 2, 8, new byte[16], MediaTime.Zero);

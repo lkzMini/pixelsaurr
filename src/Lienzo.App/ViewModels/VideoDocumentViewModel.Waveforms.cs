@@ -1,7 +1,6 @@
 using Lienzo.App.Services;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
-using Lienzo.Media;
 using Lienzo.Media.Audio;
 using Lienzo.Media.Audio.Enhancement;
 
@@ -11,6 +10,10 @@ namespace Lienzo.App.ViewModels;
 public sealed partial class VideoDocumentViewModel
 {
     private readonly Dictionary<(Guid Track, string Path), ImprovedPeaks> _improved = [];
+    private const int ExistenceMilliseconds = 2000;
+
+    private readonly Dictionary<string, (bool Exists, long At)> _existence = new(StringComparer.Ordinal);
+    private (AudioTimeline? Timeline, Dictionary<Guid, AudioClip> ById) _playedClips = (null, []);
     private string? _distortionWarning;
 
     /// <summary>Completes when the improved waveforms asked for so far are drawn whole.</summary>
@@ -19,20 +22,13 @@ public sealed partial class VideoDocumentViewModel
     /// <summary>What to draw for a clip on an audio row, or null while its file has not been read.</summary>
     public ClipSound? SoundOf(Track track, Clip clip)
     {
-        if (_document.FindMedia(clip.MediaId) is not { Exists: true, HasAudio: true } media || WaveformOf(media) is not { } original)
-        {
-            return null;
-        }
-
-        var row = AudioTimeline.Tracks;
-        var index = Tracks.Where(t => t.Kind == TrackKind.Audio).ToList().IndexOf(track);
-        if (index < 0 || index >= row.Count)
+        if (_document.FindMedia(clip.MediaId) is not { HasAudio: true } media || !IsThere(media) || WaveformOf(media) is not { } original)
         {
             return null;
         }
 
         // The clip as it is played, which a transition may have stretched and faded.
-        var played = row[index].Clips.FirstOrDefault(c => c.Id == clip.Id);
+        var played = PlayedClips.GetValueOrDefault(clip.Id);
         var levels = played is not null && played.Start <= clip.Start && played.Start + played.Duration >= clip.End
             ? played
             : new AudioClip(clip.Id, media.Path, clip.Start, clip.SourceIn, clip.Duration, clip.Volume, clip.FadeIn, clip.FadeOut);
@@ -41,6 +37,32 @@ public sealed partial class VideoDocumentViewModel
         return new ClipSound(
             original, ImprovedOf(track, media.Path, original), levels, track.Volume, isSilenced,
             HearOriginal && EnhanceTrack == track);
+    }
+
+    private Dictionary<Guid, AudioClip> PlayedClips
+    {
+        get
+        {
+            var timeline = AudioTimeline;
+            if (_playedClips.Timeline != timeline)
+            {
+                _playedClips = (timeline, timeline.Tracks.SelectMany(t => t.Clips).ToDictionary(c => c.Id));
+            }
+
+            return _playedClips.ById;
+        }
+    }
+
+    /// <summary>Whether the file is where it should be. Asked for every clip that is drawn, so the disk is only asked now and then.</summary>
+    public bool IsThere(MediaReference media)
+    {
+        var now = Environment.TickCount64;
+        if (!_existence.TryGetValue(media.Path, out var known) || now - known.At > ExistenceMilliseconds)
+        {
+            _existence[media.Path] = known = (media.Exists, now);
+        }
+
+        return known.Exists;
     }
 
     /// <summary>What to say when something is going to sound distorted, or an empty string.</summary>
@@ -53,22 +75,13 @@ public sealed partial class VideoDocumentViewModel
 
     private Distortion WorstDistortion()
     {
-        var step = MediaTime.FromRational(1, 1, Waveform.BucketsPerSecond);
         var worst = Distortion.None;
         foreach (var track in Tracks.Where(t => t.Kind == TrackKind.Audio))
         {
             foreach (var clip in track.Clips)
             {
-                if (SoundOf(track, clip) is not { } sound)
-                {
-                    continue;
-                }
-
-                for (var time = clip.Start; time < clip.End && worst != Distortion.TooLoud; time += step)
-                {
-                    var found = sound.Heard(time, time).Distortion;
-                    worst = found > worst ? found : worst;
-                }
+                var found = SoundOf(track, clip)?.Worst() ?? Distortion.None;
+                worst = found > worst ? found : worst;
             }
         }
 
@@ -102,8 +115,7 @@ public sealed partial class VideoDocumentViewModel
             if (!peaks.IsRunning)
             {
                 peaks.IsRunning = true;
-                peaks.Work = Task.Factory.StartNew(
-                    () => Draw(path, peaks), _whileOpen, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                peaks.Work = DrawAsync(path, peaks);
             }
         }
 
@@ -132,44 +144,49 @@ public sealed partial class VideoDocumentViewModel
     /// Runs on its own low priority thread until the drawing matches the latest settings. While a control is dragged the
     /// part on screen is always finished, and only the rest is abandoned for the newer value.
     /// </summary>
-    private void Draw(string path, ImprovedPeaks peaks)
+    private async Task DrawAsync(string path, ImprovedPeaks peaks)
     {
-        Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
         try
         {
-            AudioProcessing wanted;
-            do
-            {
-                wanted = peaks.Wanted!;
-                Stretch(peaks.FirstShown, peaks.EndShown, () => true);
-                Stretch(0, peaks.FirstShown, () => peaks.Wanted == wanted);
-                Stretch(peaks.EndShown, peaks.Peaks.BucketCount, () => peaks.Wanted == wanted);
-            }
-            while (peaks.Wanted != wanted);
-
-            void Stretch(int first, int end, Func<bool> goOn)
-            {
-                if (first < end && goOn())
-                {
-                    using var source = _services.Media.Backend.OpenAudio(path);
-                    EnhancedWaveform.Render(source, wanted, peaks.Peaks, first, end, () =>
-                    {
-                        PostToUi(RaiseSoundDrawing);
-                        return goOn();
-                    }, _whileOpen);
-                }
-            }
-
-            PostToUi(() => Finished(path, peaks, wanted));
+            var drawn = await _services.Media.ImprovedDrawings.RunAsync(() => Draw(path, peaks), _whileOpen);
+            PostToUi(() => Finished(path, peaks, drawn));
         }
         catch (OperationCanceledException)
         {
         }
-        catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Log.Error($"Drawing the improved sound of {path}", ex);
-            peaks.IsRunning = false;
+            PostToUi(() => peaks.IsRunning = false);
         }
+    }
+
+    private AudioProcessing Draw(string path, ImprovedPeaks peaks)
+    {
+        AudioProcessing wanted;
+        do
+        {
+            wanted = peaks.Wanted!;
+            Stretch(peaks.FirstShown, peaks.EndShown, () => true);
+            Stretch(0, peaks.FirstShown, () => peaks.Wanted == wanted);
+            Stretch(peaks.EndShown, peaks.Peaks.BucketCount, () => peaks.Wanted == wanted);
+        }
+        while (peaks.Wanted != wanted);
+
+        void Stretch(int first, int end, Func<bool> goOn)
+        {
+            if (first < end && goOn())
+            {
+                using var source = _services.Media.Backend.OpenAudio(path);
+                EnhancedWaveform.Render(source, wanted, peaks.Peaks, first, end, () =>
+                {
+                    PostToUi(RaiseSoundDrawing);
+                    return goOn();
+                }, _whileOpen);
+            }
+        }
+
+        return wanted;
     }
 
     // On the UI thread, where settings are changed: one that arrived while the thread was ending starts it again.
@@ -179,7 +196,7 @@ public sealed partial class VideoDocumentViewModel
         if (peaks.Wanted != drawn)
         {
             peaks.IsRunning = true;
-            peaks.Work = Task.Factory.StartNew(() => Draw(path, peaks), _whileOpen, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            peaks.Work = DrawAsync(path, peaks);
         }
 
         RaiseSoundDrawing();

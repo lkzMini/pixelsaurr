@@ -37,7 +37,7 @@ public static class Log
 
                 File.AppendAllText(_file, $"{DateTimeOffset.Now:O} {level} {message}{Environment.NewLine}");
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // Logging must never take the app down.
             }

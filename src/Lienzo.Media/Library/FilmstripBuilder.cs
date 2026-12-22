@@ -51,7 +51,7 @@ public sealed class FilmstripBuilder(IMediaBackend backend, string cacheDirector
 
         try
         {
-            using var decoder = backend.OpenVideo(path, new VideoDecodeOptions(Filmstrip.TileBoxWidth, Filmstrip.TileBoxHeight));
+            using var decoder = backend.OpenVideo(path, new VideoDecodeOptions(Filmstrip.TileBoxWidth, Filmstrip.TileBoxHeight, Threads: 2));
             SKBitmap? strip = null;
             var tileWidth = 0;
             try

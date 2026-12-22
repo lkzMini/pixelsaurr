@@ -315,6 +315,26 @@ public class AudioMixerTests
     }
 
     [Fact]
+    public void Clips_about_to_start_are_opened_one_at_a_time_before_they_are_heard()
+    {
+        var (document, first) = NewDocument();
+        var second = AddAudioTrack(document, "A2");
+        var media = AddMedia(document, PathA, 1000);
+        first.Clips = [MakeClip(media, 4000, 0, 1000)];
+        second.Clips = [MakeClip(media, 4000, 0, 1000), MakeClip(media, 400_000, 0, 1000)];
+        var library = new FakeLibrary().Add(PathA, 1000, 0.5f, 0.5f);
+        using var mixer = CreateMixer(document, library);
+
+        AssertConstant(mixer.Mix(0, 1000), 0f, 0f);
+        Assert.Single(library.Opened);
+        mixer.Mix(1000, 1000);
+        mixer.Mix(2000, 1000);
+        Assert.Equal(2, library.Opened.Count);
+        AssertConstant(mixer.Mix(4000, 1000), 1f, 1f);
+        Assert.Equal(2, library.Opened.Count);
+    }
+
+    [Fact]
     public void Least_recently_used_decoder_is_closed_when_over_the_limit()
     {
         var (document, first) = NewDocument();

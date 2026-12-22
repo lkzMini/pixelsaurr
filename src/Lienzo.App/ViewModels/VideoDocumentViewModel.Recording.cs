@@ -306,6 +306,12 @@ public sealed partial class VideoDocumentViewModel
             {
                 var from = media.Path;
                 var to = await Task.Run(() => CopyToFreeName(from, folder, stem));
+                if (_profiles.GetValueOrDefault(from) is { } profile)
+                {
+                    // The same sound under another name: no need to listen to it again.
+                    _profiles[to] = profile;
+                }
+
                 media.Path = to;
                 moved.Add((media, from, to));
             }

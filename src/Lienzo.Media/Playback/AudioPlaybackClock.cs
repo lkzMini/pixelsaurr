@@ -358,7 +358,7 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
             return;
         }
 
-        _thread = new Thread(Run) { IsBackground = true, Name = "Lienzo audio" };
+        _thread = new Thread(Run) { IsBackground = true, Name = "Lienzo audio", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
     }
 

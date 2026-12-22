@@ -36,6 +36,9 @@ public sealed class CompositeTileCache : IDisposable
         _worker = Task.Factory.StartNew(Work, TaskCreationOptions.LongRunning).Unwrap();
     }
 
+    /// <summary>Raised on the worker thread when some tiles could not be composited; they keep what they showed.</summary>
+    public event EventHandler<Exception>? Failed;
+
     /// <summary>Raised on the worker thread after a batch of tiles was replaced.</summary>
     public event EventHandler? TilesReady;
 
@@ -167,23 +170,38 @@ public sealed class CompositeTileCache : IDisposable
             {
                 var results = new SKImage?[batch.Count];
                 var shared = new bool[batch.Count];
-                Parallel.For(0, batch.Count, i =>
+                Exception? failure = null;
+                try
                 {
-                    if (SharedLayer(batch[i].Layers, batch[i].Grid) is { } layer)
+                    Parallel.For(0, batch.Count, i =>
                     {
-                        results[i] = Share(layer, batch[i].Rect);
-                        shared[i] = true;
-                    }
-                    else
-                    {
-                        results[i] = Render(batch[i].Layers, batch[i].Rect);
-                    }
-                });
+                        if (SharedLayer(batch[i].Layers, batch[i].Grid) is { } layer)
+                        {
+                            results[i] = Share(layer, batch[i].Rect);
+                            shared[i] = true;
+                        }
+                        else
+                        {
+                            results[i] = Render(batch[i].Layers, batch[i].Rect);
+                        }
+                    });
+                }
+                catch (AggregateException ex)
+                {
+                    // The worker has to outlive a tile that fails, or the image would stop changing on screen.
+                    failure = ex;
+                }
+
                 lock (_lock)
                 {
                     _inFlight -= batch.Count;
                     for (var i = 0; i < batch.Count; i++)
                     {
+                        if (results[i] is null)
+                        {
+                            continue;
+                        }
+
                         if (batch[i].Grid == _grid)
                         {
                             _tiles[batch[i].Index]?.Dispose();
@@ -195,6 +213,11 @@ public sealed class CompositeTileCache : IDisposable
                             results[i]?.Dispose();
                         }
                     }
+                }
+
+                if (failure is not null)
+                {
+                    Failed?.Invoke(this, failure);
                 }
 
                 TilesReady?.Invoke(this, EventArgs.Empty);
