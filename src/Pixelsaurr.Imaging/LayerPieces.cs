@@ -20,14 +20,44 @@ public static class LayerPieces
     {
         ArgumentNullException.ThrowIfNull(layer);
         var canvas = LayerState.Of(layer) with { OffsetX = dx, OffsetY = dy };
-        return layer.Outside.Select(p => canvas with { Pixels = p.Pixels, OffsetX = p.X + dx, OffsetY = p.Y + dy }).Prepend(canvas);
+        return layer.Outside.Select(p => canvas with { Pixels = p.Pixels, Mask = layer.IsMaskOn ? p.Mask : null, OffsetX = p.X + dx, OffsetY = p.Y + dy }).Prepend(canvas);
     }
 
     /// <summary>The same as they are, without opacity or blend mode.</summary>
-    public static IEnumerable<LayerState> Plain(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, int dx = 0, int dy = 0) =>
-        outside.Prepend(new LayerPiece(pixels, 0, 0)).Select(p => Plain(p.Pixels, p.X + dx, p.Y + dy));
+    public static IEnumerable<LayerState> Plain(RasterLayer layer, int dx = 0, int dy = 0)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return Plain(new LayerPiece(layer.Pixels, 0, 0, layer.Mask), layer.Outside, dx, dy);
+    }
 
-    public static LayerState Plain(PixelBuffer pixels, int x, int y) => new(pixels, true, 1, BlendMode.Normal, x, y);
+    public static IEnumerable<LayerState> Plain(LayerPiece canvas, IReadOnlyList<LayerPiece> outside, int dx = 0, int dy = 0) =>
+        outside.Prepend(canvas).Select(p => Plain(p.Pixels, p.X + dx, p.Y + dy, p.Mask));
+
+    public static LayerState Plain(PixelBuffer pixels, int x, int y, LayerMask? mask = null) => new(pixels, true, 1, BlendMode.Normal, x, y, mask);
+
+    /// <summary>The contents of a layer together in one buffer, also what is hidden.</summary>
+    private static PixelBuffer Join(IEnumerable<LayerState> content, PixelRect rect) => Compositor.Flatten([.. content.Select(s => s with { Mask = null })], rect);
+
+    /// <summary>What is hidden of those contents; null when nothing is. What nobody painted is not hidden.</summary>
+    private static LayerMask? JoinMasks(IEnumerable<LayerState> content, PixelRect rect)
+    {
+        LayerMask? result = null;
+        foreach (var state in content.Where(s => s.Mask is not null))
+        {
+            result ??= LayerMask.Filled(rect.Width, rect.Height, 255);
+            var part = Bounds(state).Intersect(rect);
+            for (var y = part.Y; y < part.Bottom; y++)
+            {
+                state.Mask!.Coverage.AsSpan(((y - state.OffsetY) * state.Mask.Width) + part.X - state.OffsetX, part.Width)
+                    .CopyTo(result.Coverage.AsSpan(((y - rect.Y) * rect.Width) + part.X - rect.X));
+            }
+        }
+
+        return result;
+    }
+
+    private static LayerMask? Turn(LayerMask? mask, Func<PixelBuffer, PixelBuffer> transform) =>
+        mask is null ? null : LayerMask.FromPixels(transform(mask.ToPixels()));
 
     /// <summary>What <paramref name="content"/> has outside a canvas, only inside <paramref name="keep"/>.</summary>
     public static IReadOnlyList<LayerPiece> Outside(IReadOnlyList<LayerState> content, int width, int height, PixelRect? keep = null)
@@ -44,9 +74,10 @@ public static class LayerPieces
         {
             var region = side.Intersect(keep ?? Everywhere);
             var area = Limit(content.Aggregate(PixelRect.Empty, (r, s) => r.Union(Bounds(s).Intersect(region))), canvas);
-            if (!area.IsEmpty && RasterOps.Extract(Compositor.Flatten(content, area), null) is { } painted)
+            if (!area.IsEmpty && RasterOps.Extract(Join(content, area), null) is var (pixels, x, y))
             {
-                pieces.Add(new LayerPiece(painted.Pixels, painted.X + area.X, painted.Y + area.Y));
+                var place = new PixelRect(x + area.X, y + area.Y, pixels.Width, pixels.Height);
+                pieces.Add(new LayerPiece(pixels, place.X, place.Y, JoinMasks(content, place)));
             }
         }
 
@@ -55,7 +86,23 @@ public static class LayerPieces
 
     /// <summary><paramref name="layer"/> with other content, divided between the canvas and the outside.</summary>
     public static RasterLayer Place(RasterLayer layer, IReadOnlyList<LayerState> content, int width, int height) =>
-        layer.WithPixels(Compositor.Flatten(content, width, height), Outside(content, width, height));
+        layer.WithPixels(Join(content, new PixelRect(0, 0, width, height)), Outside(content, width, height), JoinMasks(content, new PixelRect(0, 0, width, height)));
+
+    /// <summary>The same, but leaving out for good what <paramref name="content"/> hides.</summary>
+    public static RasterLayer Bake(RasterLayer layer, IReadOnlyList<LayerState> content, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        var outside = Outside(content, width, height)
+            .Select(p => p.Mask is null ? p : p with { Pixels = Compositor.Flatten([Plain(p.Pixels, 0, 0, p.Mask)], p.Pixels.Width, p.Pixels.Height), Mask = null });
+        return layer.WithPixels(Compositor.Flatten(content, width, height), [.. outside], null);
+    }
+
+    /// <summary>Only what is inside <paramref name="rect"/>.</summary>
+    public static RasterLayer Crop(RasterLayer layer, PixelRect rect)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return layer.WithPixels(RasterTransforms.Reframe(layer.Pixels, rect.Width, rect.Height, -rect.X, -rect.Y), [], JoinMasks([Plain(layer.Pixels, 0, 0, layer.Mask)], rect));
+    }
 
     /// <summary>
     /// The same layer on a canvas of another size. A side that is trimmed loses what goes beyond it; one that is not
@@ -64,12 +111,13 @@ public static class LayerPieces
     public static RasterLayer Reframe(RasterLayer layer, int width, int height, int offsetX, int offsetY, uint? fill = null)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        var content = Plain(layer.Pixels, layer.Outside, offsetX, offsetY).ToList();
+        var content = Plain(layer, offsetX, offsetY).ToList();
         var keep = PixelRect.FromEdges(
             offsetX < 0 ? 0 : -Far, offsetY < 0 ? 0 : -Far,
             offsetX + layer.Pixels.Width > width ? width : Far, offsetY + layer.Pixels.Height > height ? height : Far);
         IEnumerable<LayerState> background = fill is { } color ? [Plain(RasterTransforms.Reframe(new PixelBuffer(1, 1), width, height, -1, -1, color), 0, 0)] : [];
-        return layer.WithPixels(Compositor.Flatten([.. background, .. content], width, height), Outside(content, width, height, keep));
+        return layer.WithPixels(Join([.. background, .. content], new PixelRect(0, 0, width, height)), Outside(content, width, height, keep),
+            JoinMasks(content, new PixelRect(0, 0, width, height)));
     }
 
     /// <summary>Turns or flips the layer; <paramref name="matrix"/> says where <paramref name="transform"/> takes each point.</summary>
@@ -80,8 +128,8 @@ public static class LayerPieces
         return layer.WithPixels(transform(layer.Pixels), [.. layer.Outside.Select(p =>
         {
             var to = matrix.MapRect(SKRect.Create(p.X, p.Y, p.Pixels.Width, p.Pixels.Height));
-            return new LayerPiece(transform(p.Pixels), (int)Math.Round(to.Left), (int)Math.Round(to.Top));
-        })]);
+            return new LayerPiece(transform(p.Pixels), (int)Math.Round(to.Left), (int)Math.Round(to.Top), Turn(p.Mask, transform));
+        })], Turn(layer.Mask, transform));
     }
 
     /// <exception cref="ImageException">What is outside would be too large.</exception>
@@ -105,27 +153,30 @@ public static class LayerPieces
                 throw new ImageException(ImageError.TooLarge, $"{right - left:0} × {bottom - top:0}");
             }
 
-            outside.Add(new LayerPiece(
-                RasterTransforms.Resize(piece.Pixels, (int)(right - left), (int)(bottom - top), method, cancellationToken), (int)left, (int)top));
+            PixelBuffer Scale(PixelBuffer pixels) => RasterTransforms.Resize(pixels, (int)(right - left), (int)(bottom - top), method, cancellationToken);
+            outside.Add(new LayerPiece(Scale(piece.Pixels), (int)left, (int)top, Turn(piece.Mask, Scale)));
         }
 
-        return layer.WithPixels(RasterTransforms.Resize(layer.Pixels, width, height, method, cancellationToken), outside);
+        PixelBuffer ScaleCanvas(PixelBuffer pixels) => RasterTransforms.Resize(pixels, width, height, method, cancellationToken);
+        return layer.WithPixels(ScaleCanvas(layer.Pixels), outside, Turn(layer.Mask, ScaleCanvas));
     }
 
     /// <summary>Everything painted on the layer, inside and outside the canvas, cut to its size; null when it is empty.</summary>
     public static LayerPiece? Content(RasterLayer layer)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        var painted = RasterOps.Extract(layer.Pixels, null) is var (pixels, x, y) ? new LayerPiece(pixels, x, y) : null;
+        var painted = RasterOps.Extract(layer.Pixels, null) is var (pixels, x, y)
+            ? new LayerPiece(pixels, x, y, JoinMasks([Plain(layer.Pixels, 0, 0, layer.Mask)], new PixelRect(x, y, pixels.Width, pixels.Height)))
+            : null;
         if (layer.Outside.Count == 0)
         {
             return painted;
         }
 
-        var states = Plain(layer.Pixels, layer.Outside).ToList();
+        var states = Plain(layer).ToList();
         var bounds = layer.Outside.Select(p => Bounds(Plain(p.Pixels, p.X, p.Y))).Aggregate(painted is null ? PixelRect.Empty : Bounds(Plain(painted.Pixels, painted.X, painted.Y)), (a, b) => a.Union(b));
         var area = Limit(bounds, new PixelRect(0, 0, layer.Pixels.Width, layer.Pixels.Height));
-        return area.IsEmpty ? painted : new LayerPiece(Compositor.Flatten(states, area), area.X, area.Y);
+        return area.IsEmpty ? painted : new LayerPiece(Join(states, area), area.X, area.Y, JoinMasks(states, area));
     }
 
     private static PixelRect Bounds(LayerState state) => new(state.OffsetX, state.OffsetY, state.Pixels.Width, state.Pixels.Height);

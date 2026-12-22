@@ -1,5 +1,6 @@
 using Avalonia.Input;
 using Pixelsaurr.App.Controls;
+using Pixelsaurr.Core.Commands;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Imaging;
@@ -18,6 +19,7 @@ public enum RasterToolKind
     Eraser,
     Spot,
     Clone,
+    Hide,
     Fill,
     Eyedropper,
     Text,
@@ -212,7 +214,7 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
         }
 
         Finish();
-        Host.WarnOutsideSelection(input.X, input.Y);
+        Host.WarnNothingWillShow(input.X, input.Y);
         _recorder = new PixelEditRecorder(Document, layer);
         _stroke = new PaintStroke(_recorder, Document.Selection, erase ? SKColors.Black : Host.ForegroundSk, Host.BrushOpacity / 100, erase);
         if (input.Modifiers.HasFlag(KeyModifiers.Shift) && _lastEnd is { } from)
@@ -292,7 +294,7 @@ public sealed class SpotTool(RasterDocumentViewModel host) : RasterTool(host)
         _path.Clear();
         if (Host.PaintableLayer() is not null)
         {
-            Host.WarnOutsideSelection(input.X, input.Y);
+            Host.WarnNothingWillShow(input.X, input.Y);
             _path.Add(new SKPoint((float)input.X, (float)input.Y));
             Host.RedrawOverlay();
         }
@@ -378,7 +380,7 @@ public sealed class CloneTool(RasterDocumentViewModel host) : RasterTool(host)
         }
 
         Finish();
-        Host.WarnOutsideSelection(input.X, input.Y);
+        Host.WarnNothingWillShow(input.X, input.Y);
         _start = (input.X, input.Y);
         _recorder = new PixelEditRecorder(Document, layer);
         _stroke = new CloneStroke(_recorder, Document.Selection, (int)Math.Round(source.X - input.X), (int)Math.Round(source.Y - input.Y), Host.BrushOpacity / 100);
@@ -439,6 +441,93 @@ public sealed class CloneTool(RasterDocumentViewModel host) : RasterTool(host)
         if (!rect.IsEmpty)
         {
             Document.NotifyPixelsChanged(_recorder!.Layer, rect);
+        }
+    }
+}
+
+/// <summary>Hides what is painted over, or brings it back. Alt does the opposite of what the options bar says.</summary>
+public sealed class HideTool(RasterDocumentViewModel host) : RasterTool(host)
+{
+    private MaskStroke? _stroke;
+    private RasterLayer? _layer;
+    private List<IUndoableCommand> _steps = [];
+    private string _description = string.Empty;
+    private (double X, double Y)? _pointer;
+
+    public override void Pressed(CanvasPointer input)
+    {
+        Finish();
+        if (Host.PaintableLayer() is not { } layer)
+        {
+            return;
+        }
+
+        var hides = (Host.SelectedHideMode?.Value ?? true) != input.Modifiers.HasFlag(KeyModifiers.Alt);
+        if (!hides && !layer.HasMask)
+        {
+            Host.Say("Status_NothingHidden");
+            return;
+        }
+
+        Host.WarnOutsideSelection(input.X, input.Y);
+        _description = hides ? "Doc_Hide" : "Doc_BringBack";
+        _layer = layer;
+        _steps = Host.PrepareMask(layer, _description);
+        _stroke = new MaskStroke(layer.Mask!, Document.Selection, hides, Host.BrushOpacity / 100);
+        Paint(input.X, input.Y);
+    }
+
+    public override void Moved(CanvasPointer input, bool isPressed)
+    {
+        _pointer = (input.X, input.Y);
+        if (_stroke is not null && isPressed)
+        {
+            Paint(input.X, input.Y);
+        }
+
+        Host.RedrawOverlay();
+    }
+
+    public override void Released(CanvasPointer input) => Finish();
+
+    public override void Finish()
+    {
+        if (_stroke?.Finish(Document, _layer!, _description) is { } painted)
+        {
+            Host.Record(new CompositeCommand(_description, [.. _steps, painted]));
+        }
+        else
+        {
+            _steps.AsEnumerable().Reverse().ToList().ForEach(s => s.Undo());
+        }
+
+        (_stroke, _layer, _steps) = (null, null, []);
+    }
+
+    public override void Interrupt() => Finish();
+
+    public override void DrawOverlay(RasterOverlay overlay)
+    {
+        if (_pointer is { } p)
+        {
+            overlay.BrushOutline(p.X, p.Y, Host.BrushSize);
+        }
+    }
+
+    public override void Deactivate()
+    {
+        Finish();
+        _pointer = null;
+    }
+
+    public override void PointerLeft() => _pointer = null;
+
+    private void Paint(double x, double y)
+    {
+        var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
+        if (!rect.IsEmpty)
+        {
+            Document.NotifyPixelsChanged(_layer!, rect);
         }
     }
 }

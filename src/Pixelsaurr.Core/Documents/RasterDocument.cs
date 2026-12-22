@@ -46,12 +46,25 @@ public sealed partial class RasterLayer : ObservableObject
     /// <summary>What the layer has beyond the canvas after being moved, never over it. Tools do not reach it.</summary>
     public IReadOnlyList<LayerPiece> Outside { get; set; } = [];
 
+    /// <summary>What of <see cref="Pixels"/> is hidden without being erased, of the same size; null when all is shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMask))]
+    public partial LayerMask? Mask { get; set; }
+
+    public bool HasMask => Mask is not null;
+
+    /// <summary>False to see the whole layer for a moment, without losing the mask.</summary>
+    [ObservableProperty]
+    public partial bool IsMaskOn { get; set; } = true;
+
     public IEnumerable<PixelBuffer> Buffers => Outside.Select(p => p.Pixels).Prepend(Pixels);
 
     /// <summary>New layer with the same properties and other pixels (for transforms that create new layers).</summary>
-    public RasterLayer WithPixels(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, string? name = null) => new(name ?? Name, pixels)
+    public RasterLayer WithPixels(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, LayerMask? mask, string? name = null) => new(name ?? Name, pixels)
     {
         Outside = outside,
+        Mask = mask,
+        IsMaskOn = IsMaskOn,
         IsVisible = IsVisible,
         IsLocked = IsLocked,
         Opacity = Opacity,

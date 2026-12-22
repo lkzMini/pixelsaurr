@@ -24,11 +24,12 @@ internal sealed record ProjectManifest(
 /// <param name="Exif">Source EXIF, base64 in JSON; optional (added in format 1 without a version bump: older readers ignore it).</param>
 internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntry> Layers, byte[]? Exif = null, byte[]? Xmp = null);
 
+/// <param name="Mask">What the layer hides, as a grey picture. Older versions of the app ignore it and show everything.</param>
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image,
-    List<LayerPieceEntry>? Outside = null);
+    List<LayerPieceEntry>? Outside = null, string? Mask = null, bool MaskOff = false);
 
 /// <summary>What a layer has beyond the canvas. Projects from before 2026-12-22 do not have it, and older versions of the app ignore it.</summary>
-internal sealed record LayerPieceEntry(string Image, int X, int Y);
+internal sealed record LayerPieceEntry(string Image, int X, int Y, string? Mask = null);
 
 /// <param name="Images">Image id → zip entry of placed raster images (format 2).</param>
 internal sealed record VectorContent(Artboard Artboard, List<VectorNodeEntry> Layers, Dictionary<string, string>? Images = null);

@@ -271,7 +271,7 @@ public sealed class CompositeTileCache : IDisposable
             only = layer;
         }
 
-        return only is { Opacity: >= 1, OffsetX: 0, OffsetY: 0, Pixels: { IsPinned: true } pixels }
+        return only is { Opacity: >= 1, OffsetX: 0, OffsetY: 0, Mask: null, Pixels: { IsPinned: true } pixels }
             && pixels.Width == grid.ImageWidth && pixels.Height == grid.ImageHeight
             ? pixels
             : null;

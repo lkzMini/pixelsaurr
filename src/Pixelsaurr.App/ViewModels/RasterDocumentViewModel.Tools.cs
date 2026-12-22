@@ -38,7 +38,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActiveTool), nameof(ShowBrushOptions), nameof(ShowHardness), nameof(ShowColorOptions), nameof(ShowCropOptions),
-        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(Cursor))]
+        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(ShowHideOptions), nameof(Cursor))]
     public partial ToolChoice? SelectedTool { get; set; }
 
     public RasterToolKind ActiveTool => SelectedTool?.Kind ?? RasterToolKind.Brush;
@@ -47,9 +47,9 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public bool ShowBrushOptions => ShowHardness || ActiveTool == RasterToolKind.Spot;
 
-    public bool ShowHardness => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone;
+    public bool ShowHardness => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Hide;
 
-    public bool ShowOpacity => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Fill or RasterToolKind.Shape;
+    public bool ShowOpacity => ShowHardness || ActiveTool is RasterToolKind.Fill or RasterToolKind.Shape;
 
     public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand;
 
@@ -141,6 +141,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             new(RasterToolKind.Eraser, Loc["Tool_Eraser"] + " (E)", Key.E),
             new(RasterToolKind.Spot, Loc["Tool_Spot"] + " (J)", Key.J),
             new(RasterToolKind.Clone, Loc["Tool_Clone"] + " (S)", Key.S),
+            new(RasterToolKind.Hide, Loc["Tool_Hide"] + " (H)", Key.H),
             new(RasterToolKind.Fill, Loc["Tool_Fill"] + " (G)", Key.G),
             new(RasterToolKind.Eyedropper, Loc["Tool_Eyedropper"] + " (I)", Key.I),
             new(RasterToolKind.Text, Loc["Tool_Text"] + " (T)", Key.T),
@@ -156,6 +157,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         _tools[RasterToolKind.Eraser] = new BrushTool(this, erase: true);
         _tools[RasterToolKind.Spot] = new SpotTool(this);
         _tools[RasterToolKind.Clone] = new CloneTool(this);
+        _tools[RasterToolKind.Hide] = new HideTool(this);
         _tools[RasterToolKind.Fill] = new FillTool(this);
         _tools[RasterToolKind.Eyedropper] = new EyedropperTool(this);
         _tools[RasterToolKind.Text] = new TextTool(this);
@@ -170,6 +172,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         ShapeKinds = [.. Enum.GetValues<ShapeKind>().Select(k => new Choice<ShapeKind>(k, Loc["Shape_" + k]))];
         SelectedShape = ShapeKinds[0];
         SelectedSelectionMode = SelectionModes[0];
+        SelectedHideMode = HideModes[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
         _document.PixelsChanged += (_, e) => _mover.Forget(e.Layer.Pixels);
@@ -250,7 +253,19 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         }
     }
 
-    /// <summary>Painting outside the selected area does nothing, which looks like a broken tool unless it is said.</summary>
+    /// <summary>Painting where the layer is hidden shows nothing, which looks like a broken tool unless it is said.</summary>
+    public void WarnNothingWillShow(double x, double y)
+    {
+        var (px, py) = ((int)Math.Floor(x), (int)Math.Floor(y));
+        if (SelectedLayer is { IsMaskOn: true, Mask: { } mask } && _document.Grid.Bounds.Contains(px, py) && mask.Coverage[(py * mask.Width) + px] == 0)
+        {
+            Say("Status_PaintingHidden");
+        }
+
+        WarnOutsideSelection(x, y);
+    }
+
+    /// <summary>The same with painting outside the selected area, which does nothing.</summary>
     public void WarnOutsideSelection(double x, double y)
     {
         var (px, py) = ((int)Math.Floor(x), (int)Math.Floor(y));
@@ -303,7 +318,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             return;
         }
 
-        WarnOutsideSelection(x, y);
+        WarnNothingWillShow(x, y);
         _working = true;
         try
         {
@@ -380,8 +395,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             var selection = _document.Selection;
             var (w, h) = (_document.Width, _document.Height);
-            var content = await Task.Run(() => _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy));
-            var moved = layer.WithPixels(content.Pixels, content.Outside);
+            var content = await Task.Run(() => _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy, layer.Mask));
+            var moved = layer.WithPixels(content.Pixels, content.Outside, content.Mask);
             Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? moved : l)], w, h, "Doc_Move")
             {
                 SelectionAfter = content.Selection,
@@ -477,7 +492,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         rect = rect.Intersect(new PixelRect(0, 0, _document.Width, _document.Height));
         return rect.IsEmpty || (rect.Width == _document.Width && rect.Height == _document.Height)
             ? Task.CompletedTask
-            : TransformAllAsync("Doc_Crop", (layer, _, _) => layer.WithPixels(RasterTransforms.Reframe(layer.Pixels, rect.Width, rect.Height, -rect.X, -rect.Y), []));
+            : TransformAllAsync("Doc_Crop", (layer, _, _) => LayerPieces.Crop(layer, rect));
     }
 
     [RelayCommand]

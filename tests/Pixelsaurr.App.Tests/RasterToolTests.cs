@@ -37,6 +37,13 @@ public sealed class RasterToolTests : IDisposable
         return (Pixels.Pixels[i + 2], Pixels.Pixels[i + 1], Pixels.Pixels[i], Pixels.Pixels[i + 3]);
     }
 
+    /// <summary>How much of that point is seen, from 0 to 255, with what the layers hide.</summary>
+    private int Seen(int x, int y)
+    {
+        var flat = Compositor.Flatten([.. _document.Layers.Select(LayerState.Of)], _document.Width, _document.Height);
+        return flat.Pixels[(y * flat.Stride) + (x * 4) + 3];
+    }
+
     private void Use(RasterToolKind kind) => _viewModel.SelectedTool = _viewModel.Tools.Single(t => t.Kind == kind);
 
     private void Drag(double x0, double y0, double x1, double y1, KeyModifiers modifiers = KeyModifiers.None)
@@ -166,13 +173,15 @@ public sealed class RasterToolTests : IDisposable
         Assert.Equal((255, 0), (_document.Selection!.At(5, 5), _document.Selection.At(100, 60)));
 
         await _viewModel.RemoveSelectedCommand.ExecuteAsync(null);
-        Assert.Equal((0, 255), (At(5, 5).A, At(100, 60).A));
+        Assert.Equal((0, 255), (Seen(5, 5), Seen(100, 60)));
+        Assert.Equal(255, At(5, 5).A);
         Assert.Null(_document.Selection);
         Assert.False(_viewModel.IsRemovingBackground);
         Assert.StartsWith("Done", _viewModel.StatusMessage, StringComparison.Ordinal);
 
         _document.History.Undo();
-        Assert.Equal(255, At(5, 5).A);
+        Assert.Equal(255, Seen(5, 5));
+        Assert.False(_viewModel.HasHidden);
         Assert.NotNull(_document.Selection);
     }
 
@@ -182,7 +191,70 @@ public sealed class RasterToolTests : IDisposable
         Use(RasterToolKind.EllipseSelect);
         Drag(50, 0, 150, 100);
         await _viewModel.KeepSelectedCommand.ExecuteAsync(null);
-        Assert.Equal((0, 255), (At(20, 50).A, At(100, 50).A));
+        Assert.Equal((0, 255), (Seen(20, 50), Seen(100, 50)));
+    }
+
+    [Fact]
+    public void Hiding_erases_nothing_and_comes_back_with_the_same_brush()
+    {
+        Use(RasterToolKind.Hide);
+        _viewModel.BrushSize = 20;
+        _viewModel.SelectedHideMode = _viewModel.HideModes[1];
+        Drag(20, 50, 120, 50);
+        Assert.StartsWith("Nothing is hidden", _viewModel.StatusMessage, StringComparison.Ordinal);
+        Assert.Equal(0, _document.History.UndoCount);
+
+        _viewModel.SelectedHideMode = _viewModel.HideModes[0];
+        Drag(20, 50, 120, 50);
+        Assert.Equal((0, 255, 255), (Seen(70, 50), At(70, 50).A, Seen(70, 80)));
+        Assert.Equal(1, _document.History.UndoCount);
+
+        Drag(60, 50, 80, 50, KeyModifiers.Alt);
+        Assert.Equal((255, 0), (Seen(70, 50), Seen(30, 50)));
+
+        _viewModel.SeesHidden = true;
+        Assert.Equal(255, Seen(30, 50));
+        _viewModel.SeesHidden = false;
+        Assert.Equal(0, Seen(30, 50));
+
+        while (_document.History.CanUndo)
+        {
+            _document.History.Undo();
+        }
+
+        Assert.False(_viewModel.HasHidden);
+        Assert.Equal(255, Seen(30, 50));
+        _document.History.Redo();
+        Assert.Equal(0, Seen(70, 50));
+    }
+
+    [Fact]
+    public async Task What_is_hidden_can_all_come_back_or_be_erased_for_good()
+    {
+        Assert.False(_viewModel.BringBackHiddenCommand.CanExecute(null));
+        Use(RasterToolKind.Hide);
+        _viewModel.BrushSize = 20;
+        Drag(20, 50, 120, 50);
+        _viewModel.BringBackHiddenCommand.Execute(null);
+        Assert.False(_viewModel.HasHidden);
+        Assert.Equal(255, Seen(70, 50));
+        _document.History.Undo();
+
+        await _viewModel.EraseHiddenCommand.ExecuteAsync(null);
+        Assert.False(_viewModel.HasHidden);
+        Assert.Equal((0, 255), (At(70, 50).A, At(70, 80).A));
+        _document.History.Undo();
+        Assert.Equal((0, 255), (Seen(70, 50), At(70, 50).A));
+    }
+
+    [Fact]
+    public void Painting_on_what_is_hidden_says_why_nothing_shows()
+    {
+        Use(RasterToolKind.Hide);
+        Drag(20, 50, 120, 50);
+        Use(RasterToolKind.Brush);
+        _input.PointerPressed(new CanvasPointer(70, 50, false, KeyModifiers.None, 1));
+        Assert.StartsWith("This part of the layer is hidden", _viewModel.StatusMessage, StringComparison.Ordinal);
     }
 
     [Fact]

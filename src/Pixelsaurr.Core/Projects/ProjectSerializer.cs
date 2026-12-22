@@ -47,12 +47,24 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 {
                     var name = $"{ProjectFormat.LayersFolder}{layer.Id:N}-outside{i + 1}.png";
                     images[name] = piece.Pixels;
-                    return new LayerPieceEntry(name, piece.X, piece.Y);
+                    return new LayerPieceEntry(name, piece.X, piece.Y, Mask(piece.Mask, $"{layer.Id:N}-outside{i + 1}"));
                 }).ToList();
-                return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null);
+                return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null,
+                    Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn);
             }).ToList();
             var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp);
             return _ => Manifest(r: content);
+
+            string? Mask(LayerMask? mask, string name)
+            {
+                if (mask is null)
+                {
+                    return null;
+                }
+
+                images[$"{ProjectFormat.LayersFolder}{name}-mask.png"] = mask.ToPixels();
+                return $"{ProjectFormat.LayersFolder}{name}-mask.png";
+            }
         }
 
         Func<string?, ProjectManifest> CaptureVector(VectorDocument vector, Dictionary<string, byte[]> files)
@@ -262,11 +274,26 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsLocked = entry.Locked,
                 Opacity = entry.Opacity,
                 BlendMode = entry.BlendMode,
-                Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y))],
+                Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y)).Select((p, i) => p with { Mask = DecodeMask(zip, entry.Outside![i].Mask, p.Pixels) })],
+                Mask = DecodeMask(zip, entry.Mask, pixels),
+                IsMaskOn = !entry.MaskOff,
             });
         }
 
         return document;
+    }
+
+    private LayerMask? DecodeMask(ZipArchive zip, string? entryName, PixelBuffer of)
+    {
+        if (entryName is null)
+        {
+            return null;
+        }
+
+        var pixels = DecodeLayer(zip, entryName);
+        return (pixels.Width, pixels.Height) == (of.Width, of.Height)
+            ? LayerMask.FromPixels(pixels)
+            : throw new ProjectFormatException(ProjectError.CorruptResource, entryName);
     }
 
     private PixelBuffer DecodeLayer(ZipArchive zip, string entryName)

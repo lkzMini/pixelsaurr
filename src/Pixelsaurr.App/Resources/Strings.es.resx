@@ -1128,20 +1128,20 @@ También con Shift + Alt apretados.</value></data>
   <data name="Tip_RemoveBackground" xml:space="preserve"><value>Deja solo a la persona o cosa, sin lo que hay detrás.
 Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos parejos: una pared, el cielo, una mesa.</value></data>
   <data name="Opt_RemoveBackground" xml:space="preserve"><value>Quitar lo marcado</value></data>
-  <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Saca todo lo que está dentro de la línea punteada. Ctrl+Z lo recupera.</value></data>
+  <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Oculta todo lo que está dentro de la línea punteada. No se pierde nada: lo que se haya ido de más se recupera con «Ocultar sin borrar».</value></data>
   <data name="Opt_Trim" xml:space="preserve"><value>Recortar el borde</value></data>
   <data name="Tip_Trim" xml:space="preserve"><value>Come unos píxeles más del borde de lo que queda. Subilo si alrededor se ve una línea del fondo viejo.</value></data>
   <data name="Opt_RemoveSelected" xml:space="preserve"><value>Quitar esto</value></data>
-  <data name="Tip_RemoveSelected" xml:space="preserve"><value>Saca de esta capa la zona seleccionada.</value></data>
+  <data name="Tip_RemoveSelected" xml:space="preserve"><value>Oculta la zona seleccionada de esta capa. No borra nada: se puede recuperar.</value></data>
   <data name="Opt_KeepSelected" xml:space="preserve"><value>Dejar solo esto</value></data>
-  <data name="Tip_KeepSelected" xml:space="preserve"><value>Saca todo menos la zona seleccionada. Sirve después de rodear algo con el lazo.</value></data>
+  <data name="Tip_KeepSelected" xml:space="preserve"><value>Oculta todo menos la zona seleccionada. Sirve después de rodear algo con el lazo.</value></data>
   <data name="Why_NothingSelected" xml:space="preserve"><value>Todavía no hay nada seleccionado. Marcá primero una zona de la imagen.</value></data>
   <data name="Doc_MarkBackground" xml:space="preserve"><value>Marcar el fondo</value></data>
   <data name="Doc_RemoveBackground" xml:space="preserve"><value>Quitar el fondo</value></data>
   <data name="Doc_KeepSelected" xml:space="preserve"><value>Dejar solo la selección</value></data>
   <data name="Next_BackgroundMarked" xml:space="preserve"><value>La línea punteada marca el fondo. Hacé clic en lo que falte para sumarlo; con Alt, en lo que tiene que quedar. Después apretá «Quitar lo marcado».</value></data>
   <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No se pudo distinguir el fondo. Hacé clic sobre él, en varios lugares si hace falta. Si abarca de más, bajá la tolerancia.</value></data>
-  <data name="Status_PartRemoved" xml:space="preserve"><value>Listo: el cuadriculado quiere decir transparente. Para conservarlo así, exportá como PNG. Ctrl+Z lo recupera.</value></data>
+  <data name="Status_PartRemoved" xml:space="preserve"><value>Listo: el cuadriculado quiere decir transparente. Si falta algo, recuperalo con «Ocultar sin borrar» (H). Exportá como PNG para que siga transparente.</value></data>
   <data name="Tool_Spot" xml:space="preserve"><value>Borrar una mancha</value></data>
   <data name="ToolHelp_Spot" xml:space="preserve"><value>Pintá sobre un granito, una mota o un cable y soltá: se tapa con lo que hay alrededor.</value></data>
   <data name="Tool_Clone" xml:space="preserve"><value>Copiar una parte sobre otra</value></data>
@@ -1149,4 +1149,27 @@ Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos 
   <data name="Next_CloneReady" xml:space="preserve"><value>Ahora pintá donde querés la copia: cada trazo empieza desde la cruz. Alt + clic elige otro lugar de donde copiar.</value></data>
   <data name="Doc_Heal" xml:space="preserve"><value>Borrar una mancha</value></data>
   <data name="Doc_Clone" xml:space="preserve"><value>Copiar una parte sobre otra</value></data>
+  <data name="Tool_Hide" xml:space="preserve"><value>Ocultar sin borrar</value></data>
+  <data name="ToolHelp_Hide" xml:space="preserve"><value>Pintá sobre lo que no querés ver: se oculta, no se borra. Elegí «Recuperar», o mantené Alt, para que vuelva al pintar.</value></data>
+  <data name="Hide_Hide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="Hide_BringBack" xml:space="preserve"><value>Recuperar</value></data>
+  <data name="Tip_HideMode" xml:space="preserve"><value>Ocultar: lo que pintás deja de verse.
+Recuperar: lo oculto vuelve a verse donde pintás.</value></data>
+  <data name="Tip_StartHiding" xml:space="preserve"><value>Un pincel que oculta partes de la capa sin borrarlas. Las podés recuperar cuando quieras, incluso otro día si guardás el proyecto.</value></data>
+  <data name="Tip_HasHidden" xml:space="preserve"><value>Esta capa tiene partes ocultas.</value></data>
+  <data name="Layer_SeeHidden" xml:space="preserve"><value>Ver lo oculto</value></data>
+  <data name="Tip_SeeHidden" xml:space="preserve"><value>Muestra la capa entera por un momento, para ver qué hay oculto. Destildalo para volver a ocultarlo.</value></data>
+  <data name="Cmd_BringBack" xml:space="preserve"><value>Recuperar todo</value></data>
+  <data name="Tip_BringBack" xml:space="preserve"><value>Todo lo oculto de esta capa vuelve a verse.</value></data>
+  <data name="Cmd_EraseHidden" xml:space="preserve"><value>Borrar lo oculto</value></data>
+  <data name="Tip_EraseHidden" xml:space="preserve"><value>Saca para siempre lo que esta capa oculta. No hace falta hacerlo: lo oculto no aparece al exportar.</value></data>
+  <data name="Why_NothingHidden" xml:space="preserve"><value>Esta capa no oculta nada.</value></data>
+  <data name="Status_NothingHidden" xml:space="preserve"><value>Todavía no hay nada oculto en esta capa, así que no hay nada que recuperar.</value></data>
+  <data name="Status_PaintingHidden" xml:space="preserve"><value>Esta parte de la capa está oculta y lo que pintes no se ve. Recuperala primero con «Ocultar sin borrar».</value></data>
+  <data name="Doc_Hide" xml:space="preserve"><value>Ocultar sin borrar</value></data>
+  <data name="Doc_BringBack" xml:space="preserve"><value>Recuperar lo oculto</value></data>
+  <data name="Doc_EraseHidden" xml:space="preserve"><value>Borrar lo oculto</value></data>
+  <data name="Doc_SeeHidden" xml:space="preserve"><value>Ver lo oculto</value></data>
+  <data name="Doc_HideAgain" xml:space="preserve"><value>Volver a ocultar</value></data>
+  <data name="Doc_RemoveSelected" xml:space="preserve"><value>Quitar la parte seleccionada</value></data>
 </root>

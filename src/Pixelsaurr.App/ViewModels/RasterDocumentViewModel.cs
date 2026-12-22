@@ -143,6 +143,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         SelectedBlend = BlendModes.FirstOrDefault(b => b.Value == (SelectedLayer?.BlendMode ?? BlendMode.Normal));
         SelectedName = SelectedLayer?.Name ?? string.Empty;
         _syncingLayer = false;
+        SyncHidden();
     }
 
     /// <summary>False while an operation works on the layers in the background: an edit made now would be lost when it ends.</summary>
@@ -217,7 +218,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             return;
         }
 
-        var copy = source.WithPixels(source.Pixels.Clone(), source.Outside, Loc.Format("Doc_LayerCopy", source.Name));
+        var copy = source.WithPixels(source.Pixels.Clone(), source.Outside, source.Mask?.Clone(), Loc.Format("Doc_LayerCopy", source.Name));
         Execute(new InsertItemCommand<RasterLayer>(Layers, Layers.IndexOf(source) + 1, copy, "Doc_DuplicateLayer", copy.Pixels.ByteCount));
         SelectedLayer = copy;
     }
@@ -475,7 +476,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     }
 
     /// <summary>A solid layer at full opacity covers everything below, whatever its blend mode.</summary>
-    private bool HasTransparency() => !Layers.Any(l => l.IsVisible && l.Opacity >= 1 && IsOpaque(l.Pixels));
+    private bool HasTransparency() => !Layers.Any(l => l.IsVisible && l.Opacity >= 1 && (l.Mask is null || !l.IsMaskOn) && IsOpaque(l.Pixels));
 
     private static bool IsOpaque(PixelBuffer buffer)
     {

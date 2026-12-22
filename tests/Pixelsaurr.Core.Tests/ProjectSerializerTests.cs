@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Projects;
+using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Core.Timeline;
 
 namespace Pixelsaurr.Core.Tests;
@@ -49,6 +50,23 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(77, loadedTop.Pixels.Pixels[5]);
         Assert.False(loaded.IsDirty);
         Assert.Equal(_temp.File("doc.pixelsaurr"), loaded.FilePath);
+    }
+
+    [Fact]
+    public async Task What_a_layer_hides_is_saved_with_what_it_has_outside()
+    {
+        var document = RasterDocument.CreateBlank("Photo", 4, 3, "Background", (10, 20, 30, 255));
+        var layer = document.Layers[0];
+        layer.Mask = new LayerMask(4, 3, [.. Enumerable.Range(0, 12).Select(i => (byte)(i * 20))]);
+        layer.IsMaskOn = false;
+        layer.Outside = [new LayerPiece(new PixelBuffer(2, 1), -2, 0, new LayerMask(2, 1, [7, 200])), new LayerPiece(new PixelBuffer(1, 1), 4, 0)];
+
+        var loaded = ((RasterDocument)await RoundTrip(document)).Layers[0];
+
+        Assert.Equal(layer.Mask.Coverage, loaded.Mask!.Coverage);
+        Assert.False(loaded.IsMaskOn);
+        Assert.Equal([7, 200], loaded.Outside[0].Mask!.Coverage);
+        Assert.Null(loaded.Outside[1].Mask);
     }
 
     [Fact]

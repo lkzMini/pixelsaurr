@@ -51,7 +51,8 @@ public sealed class RasterDisplay : IDisposable
 
     private void OnLayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(RasterLayer.IsVisible) or nameof(RasterLayer.Opacity) or nameof(RasterLayer.BlendMode))
+        if (e.PropertyName is nameof(RasterLayer.IsVisible) or nameof(RasterLayer.Opacity) or nameof(RasterLayer.BlendMode)
+            or nameof(RasterLayer.Mask) or nameof(RasterLayer.IsMaskOn))
         {
             PostRefresh();
         }

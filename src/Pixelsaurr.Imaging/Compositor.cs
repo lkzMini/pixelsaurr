@@ -5,9 +5,11 @@ using SkiaSharp;
 namespace Pixelsaurr.Imaging;
 
 /// <summary>Immutable view of a layer for compositing on another thread. The offset previews a move.</summary>
-public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode, int OffsetX = 0, int OffsetY = 0)
+public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode, int OffsetX = 0, int OffsetY = 0,
+    LayerMask? Mask = null)
 {
-    public static LayerState Of(RasterLayer layer) => new(layer.Pixels, layer.IsVisible, layer.Opacity, layer.BlendMode);
+    public static LayerState Of(RasterLayer layer) => new(layer.Pixels, layer.IsVisible, layer.Opacity, layer.BlendMode,
+        Mask: layer.IsMaskOn ? layer.Mask : null);
 }
 
 /// <summary>
@@ -16,6 +18,8 @@ public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opaci
 /// </summary>
 public static class Compositor
 {
+    private static readonly SKSamplingOptions Nearest = new(SKFilterMode.Nearest);
+
     public static SKBlendMode ToSkia(BlendMode mode) => mode switch
     {
         BlendMode.Normal => SKBlendMode.SrcOver,
@@ -54,7 +58,27 @@ public static class Compositor
             paint.Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(layer.Opacity, 0, 1) * 255));
             using var pinned = new PinnedPixels(layer.Pixels);
             using var image = pinned.CreateImage();
-            canvas.DrawImage(image, source, target, new SKSamplingOptions(SKFilterMode.Nearest), paint);
+            if (layer.Mask is null)
+            {
+                canvas.DrawImage(image, source, target, Nearest, paint);
+                continue;
+            }
+
+            canvas.SaveLayer(target, paint);
+            canvas.DrawImage(image, source, target, Nearest);
+            DrawMask(layer.Mask, source, target, canvas);
+            canvas.Restore();
+        }
+    }
+
+    /// <summary>Leaves only what the mask shows of what was drawn on <paramref name="target"/>.</summary>
+    private static unsafe void DrawMask(LayerMask mask, SKRect source, SKRect target, SKCanvas canvas)
+    {
+        fixed (byte* coverage = mask.Coverage)
+        {
+            using var image = SKImage.FromPixels(new SKImageInfo(mask.Width, mask.Height, SKColorType.Alpha8, SKAlphaType.Premul), (IntPtr)coverage, mask.Width);
+            using var paint = new SKPaint { BlendMode = SKBlendMode.DstIn };
+            canvas.DrawImage(image, source, target, Nearest, paint);
         }
     }
 
@@ -76,6 +100,7 @@ public static class Compositor
     /// <paramref name="lower"/> with <paramref name="upper"/> blended on top using the upper layer's mode and opacity.
     /// The opacity of a Normal lower layer goes into the pixels, so it does not fade the upper one too;
     /// another blend mode needs its backdrop, so it stays on the merged layer with its opacity.
+    /// What either of them hides is lost.
     /// </summary>
     public static RasterLayer MergeDown(RasterLayer upper, RasterLayer lower)
     {
@@ -84,10 +109,10 @@ public static class Compositor
         var bakes = lower.BlendMode == BlendMode.Normal;
         LayerState[] layers =
         [
-            .. LayerPieces.Plain(lower.Pixels, lower.Outside).Select(s => s with { Opacity = bakes ? lower.Opacity : 1 }),
+            .. LayerPieces.States(lower).Select(s => s with { IsVisible = true, BlendMode = BlendMode.Normal, Opacity = bakes ? lower.Opacity : 1 }),
             .. LayerPieces.States(upper),
         ];
-        var merged = LayerPieces.Place(lower, layers, lower.Pixels.Width, lower.Pixels.Height);
+        var merged = LayerPieces.Bake(lower, layers, lower.Pixels.Width, lower.Pixels.Height);
         merged.Opacity = bakes ? 1 : lower.Opacity;
         return merged;
     }

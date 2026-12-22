@@ -73,7 +73,8 @@ public sealed partial class RasterDocumentViewModel
         }
 
         FinishGesture();
-        if (RasterOps.Extract(layer.Pixels, _document.Selection) is not { } copied)
+        var pixels = layer is { Mask: { } mask, IsMaskOn: true } ? Compositor.Flatten([LayerPieces.Plain(layer.Pixels, 0, 0, mask)], _document.Width, _document.Height) : layer.Pixels;
+        if (RasterOps.Extract(pixels, _document.Selection) is not { } copied)
         {
             Say("Status_NothingToCopy");
             return false;
@@ -138,16 +139,19 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        var (from, x, y) = content;
+        var (from, x, y, hidden) = content;
         var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Cmd_ResizeLayer"].TrimEnd('…'), from.Width, from.Height, showMethod: true));
         if (request is null || (request.Width == from.Width && request.Height == from.Height))
         {
             return;
         }
 
-        var resized = await RunBusyAsync(Loc["Busy_Working"], token => LayerPieces.Place(layer, [LayerPieces.Plain(
-            RasterTransforms.Resize(from, request.Width, request.Height, request.Method, token),
-            x + ((from.Width - request.Width) / 2), y + ((from.Height - request.Height) / 2))], _document.Width, _document.Height));
+        var resized = await RunBusyAsync(Loc["Busy_Working"], token =>
+        {
+            PixelBuffer Scale(PixelBuffer pixels) => RasterTransforms.Resize(pixels, request.Width, request.Height, request.Method, token);
+            return LayerPieces.Place(layer, [LayerPieces.Plain(Scale(from), x + ((from.Width - request.Width) / 2), y + ((from.Height - request.Height) / 2),
+                hidden is null ? null : LayerMask.FromPixels(Scale(hidden.ToPixels())))], _document.Width, _document.Height);
+        });
         if (resized is null)
         {
             return;

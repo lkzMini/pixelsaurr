@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Pixelsaurr.Core.Commands;
 using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Imaging;
 
@@ -35,7 +36,7 @@ public sealed partial class RasterDocumentViewModel
     private Task RemoveSelected()
     {
         var trim = IsRemovingBackground ? (int)BackgroundTrim : 0;
-        return RemoveAsync(selection => Selections.Grow(selection, trim), IsRemovingBackground ? "Doc_RemoveBackground" : "Doc_ClearSelection");
+        return RemoveAsync(selection => Selections.Grow(selection, trim), IsRemovingBackground ? "Doc_RemoveBackground" : "Doc_RemoveSelected");
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
@@ -51,14 +52,13 @@ public sealed partial class RasterDocumentViewModel
         _working = true;
         try
         {
-            var recorder = new PixelEditRecorder(_document, layer);
-            var changed = await Task.Run(() => part(selection) is { } removed ? RasterOps.ClearSelected(recorder, removed) : PixelRect.Empty);
-            _document.NotifyPixelsChanged(layer, changed);
-            if (recorder.Finish(description) is { } step)
+            var mask = layer.Mask;
+            if (await Task.Run(() => part(selection) is { } removed ? LayerMask.Hiding(mask, removed) : null) is { } hidden)
             {
-                var deselect = new SetSelectionCommand(_document, null, description);
-                deselect.Execute();
-                Record(new Core.Commands.CompositeCommand(description, [step, deselect]));
+                var steps = PrepareMask(layer, description);
+                List<IUndoableCommand> rest = [new SetMaskCommand(layer, hidden, description), new SetSelectionCommand(_document, null, description)];
+                rest.ForEach(s => s.Execute());
+                Record(new CompositeCommand(description, [.. steps, .. rest]));
             }
         }
         finally

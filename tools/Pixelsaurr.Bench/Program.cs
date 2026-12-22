@@ -34,7 +34,7 @@ if (args is ["--vector", ..])
 if (args is ["--three-layers", var output, ..])
 {
     var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("three layers", "Background");
-    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), [], "Copy");
+    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), [], null, "Copy");
     copy.BlendMode = BlendMode.Multiply;
     copy.Opacity = 0.6;
     var paint = new PixelBuffer(photo.Width, photo.Height);
@@ -127,6 +127,16 @@ foreach (var size in new[] { 40, 200, 600 })
 {
     Measure($"heal a spot of {size} px", 3, () => SpotHealer.Heal(new PixelEditRecorder(document, document.Layers[0]), [new SKPoint(3000, 2000)], size, null));
 }
+
+Measure("composite a layer that hides something", 3, () =>
+{
+    document.Layers[0].Mask = LayerMask.Filled(document.Width, document.Height, 128);
+    using var hiding = new CompositeTileCache();
+    hiding.SetLayers([LayerState.Of(document.Layers[0])], document.Width, document.Height);
+    hiding.SetVisible(document.Grid.Bounds);
+    hiding.WhenIdleAsync().GetAwaiter().GetResult();
+    document.Layers[0].Mask = null;
+});
 
 Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
 Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
