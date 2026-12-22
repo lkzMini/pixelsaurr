@@ -74,6 +74,12 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
+        if (IsRemovingBackground && mode != SelectionMode.Replace)
+        {
+            await CorrectBackgroundAsync(x, y, mode);
+            return;
+        }
+
         var (current, softness, tolerance, contiguous) = (_document.Selection, SelectionSoftness, (int)FillTolerance, FillContiguous);
         var picture = Picture();
         await SelectAsync("Doc_Select", isQuick: false, () =>
@@ -83,10 +89,11 @@ public sealed partial class RasterDocumentViewModel
     /// <summary>The picture as it looks, to be asked for in the background. A single plain layer is not copied.</summary>
     private Func<PixelBuffer> Picture()
     {
-        var states = Layers.Select(LayerState.Of).Where(s => s.IsVisible && s.Opacity > 0).ToArray();
-        var (width, height) = (_document.Width, _document.Height);
+        var (states, width, height) = (SeenLayers(), _document.Width, _document.Height);
         return () => states is [{ Opacity: >= 1, Mask: null, Effects: null } only] ? only.Pixels : Compositor.Flatten(states, width, height);
     }
+
+    private LayerState[] SeenLayers() => [.. Layers.Select(LayerState.Of).Where(s => s.IsVisible && s.Opacity > 0)];
 
     /// <summary>Shapes with a sharp edge take a few milliseconds; the rest is done in the background.</summary>
     private static bool IsQuick(RasterSelection? current, double softness) => softness <= 0 && current is not { Sharp.IsShape: false };
@@ -121,7 +128,18 @@ public sealed partial class RasterDocumentViewModel
 
     partial void OnSelectionSoftnessChanged(double value)
     {
-        if (_syncingSoftness || _document.Selection is null)
+        if (_syncingSoftness)
+        {
+            return;
+        }
+
+        if (IsRemovingBackground)
+        {
+            AdjustBackground();
+            return;
+        }
+
+        if (_document.Selection is null)
         {
             return;
         }
@@ -154,7 +172,7 @@ public sealed partial class RasterDocumentViewModel
     /// <summary>Undo brings back a selection with its own softness.</summary>
     private void SyncSoftness()
     {
-        if (_document.Selection is { } selection && _pendingSoftness is null)
+        if (!IsRemovingBackground && _document.Selection is { } selection && _pendingSoftness is null)
         {
             _syncingSoftness = true;
             SelectionSoftness = selection.Softness;

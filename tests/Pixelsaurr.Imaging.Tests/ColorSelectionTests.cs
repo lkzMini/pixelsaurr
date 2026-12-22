@@ -21,6 +21,12 @@ public class ColorSelectionTests
         return buffer;
     }
 
+    private static RasterSelection? Background(PixelBuffer pixels)
+    {
+        var map = BackgroundMap.Of(pixels)!;
+        return BackgroundMark.Build(pixels.Width, pixels.Height, map, null, new BackgroundMarkSettings(map.SuggestedTolerance, true, 0, 0));
+    }
+
     [Fact]
     public void Wand_takes_the_connected_area_or_that_colour_everywhere()
     {
@@ -64,7 +70,7 @@ public class ColorSelectionTests
             }
         }
 
-        var background = ColorSelection.Background(pixels, 32)!;
+        var background = Background(pixels)!;
         Assert.Equal((255, 255, 255), (background.At(0, 0), background.At(199, 0), background.At(5, 149)));
         Assert.Equal((0, 0, 0), (background.At(100, 60), background.At(100, 149), background.At(130, 110)));
         Assert.InRange(background.Mask.Count(m => m == 255), 20_000, 23_500);
@@ -88,7 +94,7 @@ public class ColorSelectionTests
             surface.Flush();
         }
 
-        var background = ColorSelection.Background(pixels, 32)!;
+        var background = Background(pixels)!;
         Assert.All(Enumerable.Range(0, 198), y => Assert.Equal(255, background.At(20, y)));
         Assert.Equal((0, 0), (background.At(100, 150), background.At(20, 250)));
     }
@@ -98,7 +104,7 @@ public class ColorSelectionTests
     {
         var pixels = new PixelBuffer(120, 90);
         new Random(5).NextBytes(pixels.Pixels);
-        Assert.Null(ColorSelection.Background(pixels, 2));
+        Assert.Null(BackgroundMap.Of(pixels));
     }
 
     [Fact]

@@ -22,4 +22,7 @@ public interface IMergeableCommand : IUndoableCommand
 
     /// <summary>After merging, everything is back as it was before: there is nothing to undo.</summary>
     bool ChangesNothing => false;
+
+    /// <summary>It goes on absorbing after <see cref="UndoHistory.EndMerge"/>: something adjusted in many ways that is a single step.</summary>
+    bool StaysOpen => false;
 }

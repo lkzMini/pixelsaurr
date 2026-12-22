@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 800 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 812 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -169,8 +169,9 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 ### The image editor by goals (2026-12-22, D-051 to D-056)
 - `docs/IMAGE_FEATURES.md` compares with GIMP, Krita and Photopea, and `docs/VIDEO_FEATURES.md` with Kdenlive (nothing from the second was implemented).
 - New: magic wand, selection modes and soft edges, removing a background, removing a spot, copying one part over another, hiding without erasing, improve, color temperature, dark and bright areas, straighten, vignette, shadow and outline, the list of goals and "Before".
-- `Pixelsaurr.Shots` captures only the image editor with `<folder> <variant> image`, and `Pixelsaurr.Bench` takes `--only <word>` and says the peak of memory.
-- 800 tests. `A_cancelled_export_leaves_nothing` failed twice, and `Closing_the_tab_while_recording_keeps_the_take_and_asks_to_save` once, when the tests ran together with other heavy work; both pass alone and in every run since. The wait of the tests went from 5 to 20 s. The cause is not proven.
+- After trying it, the mark of the background is adjusted live, with a tint, a bar and a first tolerance chosen for each photo (D-057).
+- `Pixelsaurr.Shots` captures only the image editor with `<folder> <variant> image [photo]`, and `Pixelsaurr.Bench` takes `--only <word>` and says the peak of memory.
+- 812 tests. `A_cancelled_export_leaves_nothing` failed twice, and `Closing_the_tab_while_recording_keeps_the_take_and_asks_to_save` once, when the tests ran together with other heavy work; both pass alone and in every run since. The wait of the tests went from 5 to 20 s. The cause is not proven.
 
 24 MP photo on the Windows PC (`Pixelsaurr.Bench`, median; the memory is the peak above what was already in use):
 
@@ -178,7 +179,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 |---|---|---|
 | Improve / color temperature / dark and bright areas / vignette | 119 / 55 / 169 / 51 ms | under 10 MB |
 | Magic wand | 300–340 ms | 141 MB |
-| Mark the background | 666 ms | 121 MB |
+| Mark the background: first time / a click / bar moving / bar let go | 340 / 384 / 26 / 164 ms | 93 / 179 / 8 / 149 MB |
 | Remove a spot of 40 / 200 / 600 px | 15 / 12 / 105 ms | up to 21 MB |
 | Draw a layer with hidden parts | 125 ms | 116 MB |
 | Draw a text with shadow and outline | 288 ms | 247 MB |

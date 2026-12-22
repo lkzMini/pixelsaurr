@@ -156,7 +156,14 @@ Measure("composite a text with shadow and outline", 3, () =>
 Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
 Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
 var chosen = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false)!;
-Measure("mark the background", 3, () => _ = ColorSelection.Background(document.Layers[0].Pixels, 48));
+Measure("mark the background, first time", 3, () => _ = BackgroundMap.Of(document.Layers[0].Pixels));
+var map = BackgroundMap.Of(document.Layers[0].Pixels);
+var byHand = BackgroundCorrections.With(null, chosen, SelectionMode.Subtract);
+var step = BackgroundMark.PreviewStep(document.Width, document.Height);
+Measure("mark the background, a click", 3, () => _ = BackgroundMap.Around(document.Layers[0].Pixels, 3000, 2000, 30));
+Measure("mark the background, while a slider moves", 9, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 0), step));
+Measure("mark the background, slider let go", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 0)));
+Measure("mark the background, let go, soft edge", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 12)));
 Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
 Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
 

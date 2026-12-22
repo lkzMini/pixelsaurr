@@ -66,6 +66,12 @@
           <TextBlock Text="{l:Tr Opt_Opacity}" />
           <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" c:Hint.Tip="{l:Tr Tip_Opacity}" />
         </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRemovingBackground}">
+          <TextBlock Text="{l:Tr Opt_Tolerance}" />
+          <c:ValueSlider Width="160" Margin="0,-12" VerticalAlignment="Center" Normal="{Binding SuggestedTolerance}" Minimum="0" Maximum="100" Value="{Binding BackgroundTolerance}" c:Hint.Tip="{l:Tr Tip_BackgroundTolerance}" />
+          <NumericUpDown Minimum="0" Maximum="100" Increment="1" FormatString="0" Value="{Binding BackgroundTolerance}" c:Hint.Tip="{l:Tr Tip_BackgroundTolerance}" />
+          <CheckBox IsChecked="{Binding BackgroundConnected}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_BackgroundConnected}" />
+        </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowSelectionOptions}">
           <ListBox Classes="modes" ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectedSelectionMode}">
             <ListBox.ItemTemplate>
@@ -79,6 +85,7 @@
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowColorOptions}">
           <TextBlock Text="{l:Tr Opt_Tolerance}" />
+          <c:ValueSlider Width="120" Margin="0,-12" VerticalAlignment="Center" Normal="32" Minimum="0" Maximum="255" Value="{Binding FillTolerance}" c:Hint.Tip="{l:Tr Tip_Tolerance}" />
           <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" c:Hint.Tip="{l:Tr Tip_Tolerance}" />
           <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_Contiguous}" />
         </StackPanel>

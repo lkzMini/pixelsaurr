@@ -51,7 +51,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public bool ShowOpacity => ShowHardness || ActiveTool is RasterToolKind.Fill or RasterToolKind.Shape;
 
-    public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand;
+    public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand && !IsRemovingBackground;
 
     public bool ShowCropOptions => ActiveTool == RasterToolKind.Crop;
 
@@ -177,7 +177,11 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         SelectedHideMode = HideModes[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
-        _document.PixelsChanged += (_, e) => _mover.Forget(e.Layer.Pixels);
+        _document.PixelsChanged += (_, e) =>
+        {
+            _mover.Forget(e.Layer.Pixels);
+            _marking?.ForgetPicture();
+        };
     }
 
     partial void OnSelectedToolChanging(ToolChoice? oldValue, ToolChoice? newValue)
@@ -190,7 +194,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     partial void OnSelectedToolChanged(ToolChoice? value)
     {
-        IsRemovingBackground &= value?.Kind == RasterToolKind.Wand;
+        FollowBackgroundMark();
         Tool.Activate();
         RedrawOverlay();
     }
@@ -207,6 +211,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             SelectionPath = _document.Selection is null ? null : Selections.ToPath(_document.Selection);
             OnPropertyChanged(nameof(HasSelection));
+            FollowBackgroundMark();
             SyncSoftness();
             DeselectCommand.NotifyCanExecuteChanged();
             ClearSelectionCommand.NotifyCanExecuteChanged();
@@ -683,7 +688,12 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     ICanvasOverlay? ICanvasInputHandler.CreateOverlay(Viewport viewport)
     {
         var overlay = new RasterOverlay(viewport);
-        if (SelectionPath is { } path && !(ActiveTool == RasterToolKind.Move && Display.HasPreview))
+        if (IsRemovingBackground && MarkedArea() is { } marked)
+        {
+            overlay.Tint(marked, _document.Width, _document.Height);
+        }
+
+        if ((_markPreview?.Path ?? SelectionPath) is { } path && !(ActiveTool == RasterToolKind.Move && Display.HasPreview))
         {
             overlay.Outline(path);
         }

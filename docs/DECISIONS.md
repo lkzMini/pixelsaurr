@@ -605,7 +605,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 
 - **Date:** 2026-12-22 (requested by Mini, like D-052 to D-056)
 - **Magic wand:** compares each channel with the color clicked. All selections share four modes (new, add, subtract, intersect) and a soft edge.
-- **Remove the background:** guesses the colors of the background from the edge of the photo, marks what is connected to them, and lets the person add (click) or take out (Alt+click) before anything changes. A sky that goes from one color to another counts as one background: the shades next to those found are added, up to eight. It works with skies, walls and plain tables. With hair, or a background full of things, it has to be corrected by hand.
+- **Remove the background:** guesses the colors of the background from the edge of the photo, marks what is connected to them (see also D-057), and lets the person add (click) or take out (Alt+click) before anything changes. A sky that goes from one color to another counts as one background: the shades next to those found are added, up to eight. It works with skies, walls and plain tables. With hair, or a background full of things, it has to be corrected by hand.
 - **Nothing is erased:** "Remove this", "Keep only this" and the background go to what the layer hides (D-053). Del still erases.
 - **Local AI model: not added, for Mini to decide.** BiRefNet lite would be the choice (MIT, 114 MB with 16-bit numbers or 224 MB). U²-Net small (Apache-2.0, 4.6 MB) is lighter and rougher. RMBG-2.0 does not allow commercial use. All of them need ONNX Runtime (MIT). None was run, so quality, time and memory on the reference laptop are not known.
 
@@ -639,3 +639,13 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **`BeforePicture`** keeps one compressed copy, and opens it only while it is looked at: an uncompressed one would take 96 MB for as long as a 24 MP photo is open. With JPEG quality 92 the difference cannot be seen. An image that started empty has no before.
 - **Tools that change a picture leave an empty layer:** after adding a layer, "Remove a spot" did nothing on it. The goal now goes to the first layer below with something in it.
 - **Two columns of tools** when the window is too low for one: fifteen tools do not fit in a 768-pixel screen, and the last ones could only be reached by scrolling.
+
+## D-057 — The mark of the background is adjusted live
+
+- **Date:** 2026-12-22 (requested by Mini, after a photo of fruit on a table: tolerance 32 ate the pear and 16 left part of the table)
+- **`BackgroundMap`** says, for each pixel, the lowest tolerance that takes it as background. It is made once (about 0.3 s with 24 MP); after that, a tolerance is only a comparison. The way in from the edges also counts the contrast it crosses, so a pear of the color of the table is kept by its outline. Above 2.5 MP the way is looked for in a smaller copy, and the edges are decided at full size.
+- **First tolerance (`ToleranceGuess`):** the one whose outline goes along the clearest edges, without getting much longer (it went into something) or losing outlines it had (it swallowed something). With the photo of the fruit it gives 24, and the fruit is whole. Among the wallpapers of Windows it went from 7 to 60. With a landscape or a plain picture it can only guess. Double click on the bar goes back to it.
+- **Clicks** are kept as the least and the most that each pixel can be marked, over any tolerance, whatever their number. Each keeps the tolerance it was made with, and does not cross outlines either.
+- **Large photos:** while the bar moves, a mark of up to 1.5 MP is drawn (about 30 ms); 0.12 s after it stops, the exact one is made. "Remove what is marked" waits for it.
+- **One undo step** for the mark, its settings and its clicks: a click is taken back with the opposite one (Alt). Undoing the removal goes back to the mark, which can still be adjusted. Choosing another tool pauses it; any other change of the selection ends it.
+- **Red tint** over what will be removed, besides the dashed line. The tolerance of the bucket and the wand is a separate value, and also has a bar now.

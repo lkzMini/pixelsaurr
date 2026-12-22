@@ -170,7 +170,7 @@ public sealed class RasterToolTests : IDisposable
 
         await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
         Assert.True(_viewModel.IsRemovingBackground);
-        Assert.StartsWith("The dashed line marks the background.", _viewModel.NextStep, StringComparison.Ordinal);
+        Assert.StartsWith("What is tinted red will be removed", _viewModel.NextStep, StringComparison.Ordinal);
         Assert.Equal((255, 0), (_document.Selection!.At(5, 5), _document.Selection.At(100, 60)));
 
         await _viewModel.RemoveSelectedCommand.ExecuteAsync(null);
@@ -184,6 +184,128 @@ public sealed class RasterToolTests : IDisposable
         Assert.Equal(255, Seen(5, 5));
         Assert.False(_viewModel.HasHidden);
         Assert.NotNull(_document.Selection);
+    }
+
+    /// <summary>A white wall, a strip a bit darker at the bottom, and a red box in the middle.</summary>
+    private async Task MarkBackground()
+    {
+        Use(RasterToolKind.Shape);
+        _viewModel.Foreground = Color.FromRgb(225, 225, 225);
+        Drag(0, 80, 200, 100);
+        _viewModel.Foreground = Colors.Red;
+        Drag(60, 30, 140, 60);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        _viewModel.BackgroundTolerance = 10;
+        await Settled();
+    }
+
+    private async Task Settled()
+    {
+        for (var i = 0; i < 500 && _viewModel.IsMarkingBackground; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(_viewModel.IsMarkingBackground);
+    }
+
+    private (byte Wall, byte Strip, byte Box) Marked() => (_document.Selection!.At(5, 5), _document.Selection.At(100, 90), _document.Selection.At(100, 45));
+
+    [Fact]
+    public async Task The_mark_of_the_background_follows_the_tolerance_and_keeps_the_clicks()
+    {
+        await MarkBackground();
+        Assert.Equal((255, 0, 0), Marked());
+        _viewModel.BackgroundTolerance = 40;
+        await Settled();
+        Assert.Equal((255, 255, 0), Marked());
+
+        // Added and taken away by hand, whatever the tolerance says afterwards.
+        await _viewModel.SelectColorAsync(100, 45, _viewModel.SelectionModeFor(KeyModifiers.None));
+        await _viewModel.SelectColorAsync(5, 5, _viewModel.SelectionModeFor(KeyModifiers.Alt));
+        Assert.Equal((0, 0, 255), Marked());
+        _viewModel.BackgroundTolerance = 60;
+        await Settled();
+        Assert.Equal((0, 0, 255), Marked());
+        Assert.True(_viewModel.IsRemovingBackground);
+    }
+
+    [Fact]
+    public async Task The_other_settings_of_the_mark_are_followed_too()
+    {
+        await MarkBackground();
+        Assert.Equal(0, _document.Selection!.At(63, 45));
+        _viewModel.BackgroundTrim = 6;
+        await Settled();
+        Assert.Equal((255, 0), (_document.Selection!.At(63, 45), _document.Selection.At(70, 45)));
+
+        _viewModel.SelectionSoftness = 20;
+        await Settled();
+        Assert.InRange(_document.Selection!.At(65, 45), (byte)60, (byte)200);
+        Assert.Equal(20, _viewModel.SelectionSoftness);
+
+        // A hole of the colour of the wall inside the box.
+        _viewModel.SelectionSoftness = 0;
+        await Settled();
+        _viewModel.DeselectCommand.Execute(null);
+        Use(RasterToolKind.Shape);
+        _viewModel.Foreground = Colors.White;
+        Drag(90, 38, 110, 52);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        Assert.Equal(0, _document.Selection!.At(100, 45));
+        _viewModel.BackgroundConnected = false;
+        await Settled();
+        Assert.Equal(255, _document.Selection!.At(100, 45));
+    }
+
+    [Fact]
+    public async Task Adjusting_the_mark_is_one_undo_step_and_can_go_on_after_undoing_the_removal()
+    {
+        await MarkBackground();
+        var steps = _document.History.UndoCount;
+        foreach (var tolerance in new[] { 20, 40, 50 })
+        {
+            _document.History.EndMerge();
+            _viewModel.BackgroundTolerance = tolerance;
+            await Settled();
+        }
+
+        await _viewModel.SelectColorAsync(100, 45, SelectionMode.Add);
+        _viewModel.BackgroundTrim = 2;
+        await _viewModel.RemoveSelectedCommand.ExecuteAsync(null);
+        Assert.Equal(steps + 1, _document.History.UndoCount);
+        Assert.False(_viewModel.IsRemovingBackground);
+        Assert.Equal((0, 0), (Seen(5, 5), Seen(100, 45)));
+
+        _viewModel.BackgroundTolerance = 3;
+        _document.History.Undo();
+        Assert.True(_viewModel.IsRemovingBackground);
+        Assert.Equal((50, 2), (_viewModel.BackgroundTolerance, _viewModel.BackgroundTrim));
+        Assert.Equal((255, 255, 255), Marked());
+        _viewModel.BackgroundTolerance = 10;
+        await Settled();
+        Assert.Equal((255, 0, 255), Marked());
+        Assert.Equal(steps, _document.History.UndoCount);
+
+        _document.History.Undo();
+        Assert.Null(_document.Selection);
+        Assert.False(_viewModel.IsRemovingBackground);
+        _document.History.Redo();
+        Assert.True(_viewModel.IsRemovingBackground);
+        Assert.Equal((255, 0, 255), Marked());
+    }
+
+    [Fact]
+    public async Task A_mark_with_nothing_in_it_can_still_be_adjusted()
+    {
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.SelectColorAsync(5, 5, SelectionMode.Subtract);
+        Assert.Null(_document.Selection);
+        Assert.True(_viewModel.IsRemovingBackground);
+        await _viewModel.SelectColorAsync(5, 5, SelectionMode.Add);
+        Assert.Equal(255, _document.Selection!.At(5, 5));
+        await _viewModel.SelectColorAsync(5, 5, SelectionMode.Replace);
+        Assert.False(_viewModel.IsRemovingBackground);
     }
 
     [Fact]

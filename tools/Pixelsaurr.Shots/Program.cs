@@ -2,7 +2,7 @@ using Pixelsaurr.Core.Timeline;
 using Pixelsaurr.App.Controls;
 using Avalonia.Input;
 // Renders every screen of the app without a display, to review the visual design:
-//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image]
+//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image] [photo to edit]
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
 // Needs ffmpeg in PATH (sample media) and never opens an audio device.
 using System.Diagnostics;
@@ -47,6 +47,7 @@ var clip = Path.Combine(work, "holiday.mp4");
 var music = Path.Combine(work, "music.wav");
 var photo = Path.Combine(work, "photo.png");
 var svg = Path.Combine(work, "poster.svg");
+var photoToEdit = args.Length > 3 ? Path.GetFullPath(args[3]) : photo;
 Ffmpeg($"-f lavfi -i \"sine=frequency=330:duration=8,volume='0.2+0.8*abs(sin(3*t))':eval=frame\" -ar 48000 \"{music}\"");
 var landscape = Path.Combine(work, "landscape.svg");
 File.WriteAllText(landscape, """
@@ -196,7 +197,7 @@ void Capture(AppTheme theme, string language, string folder)
     Menu("view-nothing-open", "Menu_View");
     Menu("help", "Menu_Help");
     Tooltip<Button>("card", _ => true);
-    Open(photo);
+    Open(photoToEdit);
     var raster = (RasterDocumentViewModel)main.ActiveDocument!;
     Shot("image-photo-open");
     raster.AddLayerCommand.Execute(null);
@@ -221,6 +222,12 @@ void Capture(AppTheme theme, string language, string folder)
     raster.ShowGoals = true;
     Wait(raster.StartRemoveBackgroundCommand.ExecuteAsync(null));
     Shot("image-background-marked");
+    var suggested = raster.BackgroundTolerance;
+    raster.BackgroundTolerance = 45;
+    Settle(40);
+    Shot("image-background-higher");
+    raster.BackgroundTolerance = suggested;
+    Settle(40);
     Wait(raster.RemoveSelectedCommand.ExecuteAsync(null));
     Shot("image-background-removed");
     raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Hide);

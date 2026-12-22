@@ -12,6 +12,7 @@ namespace Pixelsaurr.App.ViewModels;
 public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
 {
     private static readonly SKPathEffect Dash = SKPathEffect.CreateDash([4, 4], 0);
+    private static readonly SKColor MarkColor = new(255, 40, 70, 120);
     private readonly List<Action<SKCanvas>> _parts = [];
     private readonly SKMatrix _toScreen = SKMatrix.CreateScaleTranslation((float)viewport.Zoom, (float)viewport.Zoom, (float)viewport.OffsetX, (float)viewport.OffsetY);
 
@@ -36,6 +37,17 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
             using var black = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = Dash, IsAntialias = false };
             canvas.DrawPath(screen, white);
             canvas.DrawPath(screen, black);
+        });
+    }
+
+    /// <summary>A colour over what an image marks by its opacity, stretched to the size of the picture.</summary>
+    public void Tint(SKImage mask, int width, int height)
+    {
+        var place = _toScreen.MapRect(SKRect.Create(width, height));
+        _parts.Add(canvas =>
+        {
+            using var paint = new SKPaint { Color = MarkColor };
+            canvas.DrawImage(mask, place, new SKSamplingOptions(SKFilterMode.Linear), paint);
         });
     }
 

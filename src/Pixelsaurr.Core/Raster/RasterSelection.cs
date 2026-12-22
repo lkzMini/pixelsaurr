@@ -86,6 +86,11 @@ public sealed class SetSelectionCommand(RasterDocument document, RasterSelection
 
     public string Description => description;
 
+    /// <summary>What is being adjusted until it is done. All the changes with the same one are a single step.</summary>
+    public object? Adjustment { get; init; }
+
+    public bool StaysOpen => Adjustment is not null;
+
     public long EstimatedBytes => (_after?.Mask.LongLength ?? 0) + (_after is { } s && s.Sharp != s ? s.Sharp.Mask.LongLength : 0);
 
     public void Execute() => document.Selection = _after;
@@ -95,6 +100,17 @@ public sealed class SetSelectionCommand(RasterDocument document, RasterSelection
     /// <summary>Trying several softnesses for the same selection is one step.</summary>
     public bool TryMerge(IUndoableCommand following)
     {
+        if (Adjustment is not null)
+        {
+            if (following is not SetSelectionCommand same || same.Adjustment != Adjustment)
+            {
+                return false;
+            }
+
+            _after = same._after;
+            return true;
+        }
+
         if (following is not SetSelectionCommand { _after: { } next } || next.Softness == _after?.Softness || next.Sharp != _after?.Sharp)
         {
             return false;

@@ -1137,8 +1137,8 @@ It marks the background by itself and you correct it before removing it. It work
   <data name="Doc_MarkBackground" xml:space="preserve"><value>Mark the background</value></data>
   <data name="Doc_RemoveBackground" xml:space="preserve"><value>Remove the background</value></data>
   <data name="Doc_KeepSelected" xml:space="preserve"><value>Keep only the selection</value></data>
-  <data name="Next_BackgroundMarked" xml:space="preserve"><value>The dashed line marks the background. Click what is missing to add it; with Alt, click what should stay. Then press “Remove what is marked”.</value></data>
-  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>The background could not be told apart. Click on it, in several places if needed. If it takes in too much, lower the tolerance.</value></data>
+  <data name="Next_BackgroundMarked" xml:space="preserve"><value>What is tinted red will be removed: adjust the tolerance. Click adds what is missing; Alt + click leaves something out. Then, “Remove what is marked”.</value></data>
+  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No background is marked. Raise the tolerance, or click on it, in several places if needed.</value></data>
   <data name="Status_PartRemoved" xml:space="preserve"><value>Done: the checkerboard means transparent. If something is missing, bring it back with “Hide without erasing” (H). Export as PNG to keep it transparent.</value></data>
   <data name="Tool_Spot" xml:space="preserve"><value>Remove a spot</value></data>
   <data name="ToolHelp_Spot" xml:space="preserve"><value>Paint over a pimple, a speck or a wire and let go: it is covered with what is around it.</value></data>
@@ -1236,4 +1236,6 @@ They can be changed or removed later, and they follow the layer when it moves.</
   <data name="Action_Before" xml:space="preserve"><value>Before</value></data>
   <data name="Tip_Before" xml:space="preserve"><value>Hold it down to see the image as it was when you opened it. Let go to go back.</value></data>
   <data name="Why_NoBefore" xml:space="preserve"><value>This image started empty, so there is no before.</value></data>
+  <data name="Tip_BackgroundTolerance" xml:space="preserve"><value>How much is taken as background. Raise it if some of the wall or the sky is left; lower it if the red goes into what should stay. What you added or took away by clicking does not change.</value></data>
+  <data name="Tip_BackgroundConnected" xml:space="preserve"><value>On: only the background that is reached from the edges of the photo. Off: also what is seen through a gap, like a handle, and anything else of that color.</value></data>
 </root>

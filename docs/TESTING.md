@@ -507,6 +507,8 @@ Use photos of your own. All of it was tested with generated images, and seen onl
 
 - [ ] Open a photo of 12 MP or more and press "Improve the photo": it looks better and still natural. Hold "Hold to see the before" and let go.
 - [ ] "Remove the background" with something in front of a plain wall or sky: click what is missing, Alt+click what has to stay, "Remove what is marked". Bring back a piece with "Hide without erasing". Export as PNG and open it in another program: the background is transparent.
+- [ ] While the background is marked: move the tolerance, "Soft edge", "Trim the edge" and "Only the connected area". The red area follows at once, and what was added or taken away by clicking stays. Try it with a photo of 24 MP: the bar does not stick.
+- [ ] Ctrl+Z after removing: the mark comes back and can still be adjusted. Ctrl+Z again: there is no mark, with a single step.
 - [ ] "Remove a spot" on skin, a wall and the sky: it cannot be noticed. On something large it may repeat what is near.
 - [ ] "Copy a part": click on what to copy, then paint in another place.
 - [ ] Straighten a photo with a horizon by drawing over it; Enter applies.

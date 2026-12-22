@@ -90,7 +90,7 @@ public sealed class UndoHistory
         Version++;
 
         if (_undo.Last?.Value is { Command: IMergeableCommand top } last
-            && !last.IsClosed
+            && (!last.IsClosed || top.StaysOpen)
             && !ReferenceEquals(last.State, _savedState)
             && top.TryMerge(command))
         {

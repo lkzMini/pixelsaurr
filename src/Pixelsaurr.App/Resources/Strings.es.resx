@@ -1137,8 +1137,8 @@ Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos 
   <data name="Doc_MarkBackground" xml:space="preserve"><value>Marcar el fondo</value></data>
   <data name="Doc_RemoveBackground" xml:space="preserve"><value>Quitar el fondo</value></data>
   <data name="Doc_KeepSelected" xml:space="preserve"><value>Dejar solo la selección</value></data>
-  <data name="Next_BackgroundMarked" xml:space="preserve"><value>La línea punteada marca el fondo. Hacé clic en lo que falte para sumarlo; con Alt, en lo que tiene que quedar. Después apretá «Quitar lo marcado».</value></data>
-  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No se pudo distinguir el fondo. Hacé clic sobre él, en varios lugares si hace falta. Si abarca de más, bajá la tolerancia.</value></data>
+  <data name="Next_BackgroundMarked" xml:space="preserve"><value>Lo teñido de rojo se va a quitar: ajustá la tolerancia. Un clic suma lo que falte; Alt + clic deja algo afuera. Después, «Quitar lo marcado».</value></data>
+  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No hay ningún fondo marcado. Subí la tolerancia o hacé clic sobre él, en varios lugares si hace falta.</value></data>
   <data name="Status_PartRemoved" xml:space="preserve"><value>Listo: el cuadriculado quiere decir transparente. Si falta algo, recuperalo con «Ocultar sin borrar» (H). Exportá como PNG para que siga transparente.</value></data>
   <data name="Tool_Spot" xml:space="preserve"><value>Borrar una mancha</value></data>
   <data name="ToolHelp_Spot" xml:space="preserve"><value>Pintá sobre un granito, una mota o un cable y soltá: se tapa con lo que hay alrededor.</value></data>
@@ -1236,4 +1236,6 @@ Se pueden cambiar o sacar después, y siguen a la capa cuando se mueve.</value><
   <data name="Action_Before" xml:space="preserve"><value>Antes</value></data>
   <data name="Tip_Before" xml:space="preserve"><value>Mantenelo apretado para ver la imagen como estaba cuando la abriste. Soltá para volver.</value></data>
   <data name="Why_NoBefore" xml:space="preserve"><value>Esta imagen empezó vacía, así que no hay un antes.</value></data>
+  <data name="Tip_BackgroundTolerance" xml:space="preserve"><value>Cuánto se toma como fondo. Subila si queda parte de la pared o del cielo; bajala si el rojo se mete en lo que tiene que quedar. Lo que sumaste o quitaste con clics no cambia.</value></data>
+  <data name="Tip_BackgroundConnected" xml:space="preserve"><value>Activado: solo el fondo al que se llega desde los bordes de la foto. Desactivado: también lo que se ve por un hueco, como un asa, y cualquier otra cosa de ese color.</value></data>
 </root>
