@@ -202,9 +202,23 @@ public sealed class DialogService(Window owner) : IDialogService
             result = value;
             window.Close();
         };
+        if (window is AdjustmentWindow or LayerEffectsWindow)
+        {
+            PlaceAside(window);
+        }
+
         await window.ShowDialog(owner);
         FocusCanvas();
         return result;
+    }
+
+    /// <summary>To the right, over the panels: what these windows change has to be seen.</summary>
+    private void PlaceAside(Window window)
+    {
+        const int Margin = 16;
+        const int BelowBars = 120;
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Position = owner.PointToScreen(new Point(Math.Max(Margin, owner.ClientSize.Width - window.Width - Margin), BelowBars));
     }
 
     public async Task<string?> PickExportPathAsync(string suggestedName, Imaging.ExportFormat format)

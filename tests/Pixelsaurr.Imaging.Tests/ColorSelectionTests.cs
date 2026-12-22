@@ -70,6 +70,29 @@ public class ColorSelectionTests
         Assert.InRange(background.Mask.Count(m => m == 255), 20_000, 23_500);
     }
 
+    /// <summary>A sky from blue to orange, over the land, is one background without bands left in the middle.</summary>
+    [Fact]
+    public void A_sky_that_changes_colour_is_taken_whole()
+    {
+        var pixels = new PixelBuffer(200, 300);
+        using (var pinned = new PinnedPixels(pixels))
+        using (var surface = pinned.CreateSurface())
+        using (var shader = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(0, 200), [new SKColor(40, 64, 111), new SKColor(229, 138, 107)], SKShaderTileMode.Clamp))
+        using (var sky = new SKPaint { Shader = shader })
+        using (var land = new SKPaint { Color = new SKColor(30, 50, 20) })
+        using (var sun = new SKPaint { Color = new SKColor(255, 250, 220) })
+        {
+            surface.Canvas.DrawRect(0, 0, 200, 300, land);
+            surface.Canvas.DrawRect(0, 0, 200, 200, sky);
+            surface.Canvas.DrawCircle(100, 150, 30, sun);
+            surface.Flush();
+        }
+
+        var background = ColorSelection.Background(pixels, 32)!;
+        Assert.All(Enumerable.Range(0, 198), y => Assert.Equal(255, background.At(20, y)));
+        Assert.Equal((0, 0), (background.At(100, 150), background.At(20, 250)));
+    }
+
     [Fact]
     public void Without_a_common_colour_at_the_edges_there_is_no_guess()
     {

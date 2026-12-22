@@ -1071,8 +1071,6 @@ Detail: {1}</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” is incomplete: the end of the file is missing, perhaps because a copy or download was cut short. The missing part is empty.</value></data>
   <data name="Status_ObjectLocked" xml:space="preserve"><value>The object is locked. Click its padlock in the list on the right to unlock it.</value></data>
   <data name="Action_AddPicture" xml:space="preserve"><value>Add picture</value></data>
-  <data name="Action_Adjust" xml:space="preserve"><value>Light and color</value></data>
-  <data name="Action_Crop" xml:space="preserve"><value>Crop</value></data>
   <data name="Action_Resize" xml:space="preserve"><value>Resize</value></data>
   <data name="Tip_AddPicture" xml:space="preserve"><value>Add a photo or drawing from your computer to what you have open (Ctrl+I). You can also drop the file on the canvas.</value></data>
   <data name="Tip_UndoButton" xml:space="preserve"><value>Undo the last change (Ctrl+Z).</value></data>
@@ -1099,7 +1097,7 @@ Detail: {1}</value></data>
   <data name="VecExport_Scale1" xml:space="preserve"><value>Normal</value></data>
   <data name="VecExport_Scale2" xml:space="preserve"><value>Double, sharper</value></data>
   <data name="Next_EmptyImage" xml:space="preserve"><value>The image is empty. Press “Add picture” to put a photo in it, or drag with the brush to paint.</value></data>
-  <data name="Next_PhotoOpen" xml:space="preserve"><value>Use the buttons above to crop, rotate or change the light and color. When it is ready, “Export” makes the picture to share.</value></data>
+  <data name="Next_PhotoOpen" xml:space="preserve"><value>Choose on the right what you want to do. “Improve the photo” is a good start. When it is ready, “Export” makes the picture to share.</value></data>
   <data name="Next_CropWhole" xml:space="preserve"><value>Drag the edges or corners of the frame inwards, to leave out what you do not want.</value></data>
   <data name="Next_CropMarked" xml:space="preserve"><value>Only what is inside the frame stays. Press Enter (or “Crop”) to crop, or Esc to start over.</value></data>
   <data name="Next_Objects" xml:space="preserve"><value>Several objects are selected: drag to move them together, or line them up with the buttons above. Ctrl+G makes them a group.</value></data>
@@ -1221,4 +1219,21 @@ They can be changed or removed later, and they follow the layer when it moves.</
   <data name="Doc_Effects" xml:space="preserve"><value>Shadow and outline</value></data>
   <data name="Common_SeeBefore" xml:space="preserve"><value>Hold to see the before</value></data>
   <data name="Tip_SeeBefore" xml:space="preserve"><value>While you hold it down, the image is seen as it was. Let go to see the change again.</value></data>
+  <data name="Goals_Title" xml:space="preserve"><value>What do you want to do?</value></data>
+  <data name="Tip_Goals" xml:space="preserve"><value>Shows or hides this list, to leave more room for the layers.</value></data>
+  <data name="Goal_Improve" xml:space="preserve"><value>Improve the photo</value></data>
+  <data name="Goal_Light" xml:space="preserve"><value>Light and colour</value></data>
+  <data name="Goal_Spot" xml:space="preserve"><value>Remove a spot</value></data>
+  <data name="Goal_Clone" xml:space="preserve"><value>Copy a part</value></data>
+  <data name="Goal_Hide" xml:space="preserve"><value>Hide without erasing</value></data>
+  <data name="Goal_Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Goal_Straighten" xml:space="preserve"><value>Straighten</value></data>
+  <data name="Goal_Text" xml:space="preserve"><value>Write a text</value></data>
+  <data name="Goal_Effects" xml:space="preserve"><value>Shadow and outline</value></data>
+  <data name="Tip_Spot" xml:space="preserve"><value>A brush that covers a pimple, a speck or a wire with what is around it.</value></data>
+  <data name="Tip_Clone" xml:space="preserve"><value>A brush that paints with another part of the photo. Use it when “Remove a spot” does not get it right, or to repeat something.</value></data>
+  <data name="Tip_WriteText" xml:space="preserve"><value>Click on the image where the text goes. It is put on its own layer, so you can move it afterwards.</value></data>
+  <data name="Action_Before" xml:space="preserve"><value>Before</value></data>
+  <data name="Tip_Before" xml:space="preserve"><value>Hold it down to see the image as it was when you opened it. Let go to go back.</value></data>
+  <data name="Why_NoBefore" xml:space="preserve"><value>This image started empty, so there is no before.</value></data>
 </root>

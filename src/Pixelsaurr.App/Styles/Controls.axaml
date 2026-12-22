@@ -222,6 +222,31 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
 
+  <!-- What the user wants to achieve, in the image editor -->
+  <Style Selector="Button.goal">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="Button.goal TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.section">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
+  <Style Selector="ToggleButton.section:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextControlForeground}" />
+  </Style>
+
   <!-- In a narrow editor the buttons keep their icon and drop their name. -->
   <Style Selector=":is(UserControl).narrow TextBlock.optional">
     <Setter Property="IsVisible" Value="False" />
@@ -244,6 +269,18 @@
   <Style Selector="ListBox.tools ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Lz.Accent}" />
     <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector=":is(UserControl).low ListBox.tools">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><UniformGrid Columns="2" ColumnSpacing="2" /></ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="WrapPanel.colors">
+    <Setter Property="Width" Value="36" />
+  </Style>
+  <Style Selector=":is(UserControl).low WrapPanel.colors">
+    <Setter Property="Width" Value="76" />
   </Style>
 
   <!-- One of a few ways of working, side by side in the options bar. -->

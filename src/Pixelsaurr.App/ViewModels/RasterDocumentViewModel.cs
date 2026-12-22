@@ -33,6 +33,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         OnLayersChanged();
         InitializeTools();
         InitializeHints();
+        InitializeBefore();
     }
 
     public RasterDocument Raster => _document;

@@ -117,7 +117,7 @@ public sealed class EndToEndTests : IDisposable
         await viewModel.AdjustCommand.ExecuteAsync(AdjustmentKind.BrightnessContrast);
         Assert.NotEqual(untouched, Flat(document));
 
-        viewModel.StartCropCommand.Execute(null);
+        viewModel.StartToolCommand.Execute(RasterToolKind.Crop);
         Drag(viewModel, 0, 0, 40, 20);
         viewModel.ApplyCropCommand.Execute(null);
         while (viewModel.IsBusy)

@@ -42,9 +42,9 @@ public sealed class CanvasGuidanceTests : IDisposable
     {
         await _main.OpenPathAsync(_photo);
         var image = Assert.IsType<RasterDocumentViewModel>(_main.ActiveDocument);
-        Assert.StartsWith("Use the buttons above to crop", image.NextStep, StringComparison.Ordinal);
+        Assert.StartsWith("Choose on the right what you want to do.", image.NextStep, StringComparison.Ordinal);
 
-        image.StartCropCommand.Execute(null);
+        image.StartToolCommand.Execute(RasterToolKind.Crop);
         Assert.Equal(RasterToolKind.Crop, image.ActiveTool);
         Assert.StartsWith("Drag the edges or corners", image.NextStep, StringComparison.Ordinal);
 

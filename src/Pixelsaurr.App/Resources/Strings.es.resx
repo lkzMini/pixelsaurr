@@ -1071,8 +1071,6 @@ Detalle: {1}</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” está incompleto: falta el final del archivo, quizá porque se cortó una copia o una descarga. La parte que falta quedó vacía.</value></data>
   <data name="Status_ObjectLocked" xml:space="preserve"><value>El objeto está bloqueado. Hacé clic en su candado, en la lista de la derecha, para desbloquearlo.</value></data>
   <data name="Action_AddPicture" xml:space="preserve"><value>Agregar imagen</value></data>
-  <data name="Action_Adjust" xml:space="preserve"><value>Luz y color</value></data>
-  <data name="Action_Crop" xml:space="preserve"><value>Recortar</value></data>
   <data name="Action_Resize" xml:space="preserve"><value>Cambiar tamaño</value></data>
   <data name="Tip_AddPicture" xml:space="preserve"><value>Sumá una foto o un dibujo de tu computadora a lo que tenés abierto (Ctrl+I). También podés soltar el archivo sobre el lienzo.</value></data>
   <data name="Tip_UndoButton" xml:space="preserve"><value>Deshacé el último cambio (Ctrl+Z).</value></data>
@@ -1099,7 +1097,7 @@ Detalle: {1}</value></data>
   <data name="VecExport_Scale1" xml:space="preserve"><value>Normal</value></data>
   <data name="VecExport_Scale2" xml:space="preserve"><value>Doble, más nítida</value></data>
   <data name="Next_EmptyImage" xml:space="preserve"><value>La imagen está vacía. Apretá “Agregar imagen” para poner una foto, o arrastrá con el pincel para pintar.</value></data>
-  <data name="Next_PhotoOpen" xml:space="preserve"><value>Con los botones de arriba podés recortar, girar o cambiar la luz y el color. Cuando esté lista, “Exportar” hace la imagen para compartir.</value></data>
+  <data name="Next_PhotoOpen" xml:space="preserve"><value>Elegí a la derecha qué querés hacer. «Mejorar la foto» es un buen comienzo. Cuando esté lista, «Exportar» hace la imagen para compartir.</value></data>
   <data name="Next_CropWhole" xml:space="preserve"><value>Arrastrá los bordes o las esquinas del marco hacia adentro, para dejar afuera lo que no querés.</value></data>
   <data name="Next_CropMarked" xml:space="preserve"><value>Queda solo lo que está dentro del marco. Apretá Enter (o “Recortar”) para recortar, o Esc para empezar de nuevo.</value></data>
   <data name="Next_Objects" xml:space="preserve"><value>Hay varios objetos seleccionados: arrastrá para moverlos juntos, o alinealos con los botones de arriba. Ctrl+G los une en un grupo.</value></data>
@@ -1221,4 +1219,21 @@ Se pueden cambiar o sacar después, y siguen a la capa cuando se mueve.</value><
   <data name="Doc_Effects" xml:space="preserve"><value>Sombra y contorno</value></data>
   <data name="Common_SeeBefore" xml:space="preserve"><value>Mantené apretado para ver el antes</value></data>
   <data name="Tip_SeeBefore" xml:space="preserve"><value>Mientras lo mantenés apretado, la imagen se ve como estaba. Soltá para volver a ver el cambio.</value></data>
+  <data name="Goals_Title" xml:space="preserve"><value>¿Qué querés hacer?</value></data>
+  <data name="Tip_Goals" xml:space="preserve"><value>Muestra u oculta esta lista, para dejarles más lugar a las capas.</value></data>
+  <data name="Goal_Improve" xml:space="preserve"><value>Mejorar la foto</value></data>
+  <data name="Goal_Light" xml:space="preserve"><value>Luz y color</value></data>
+  <data name="Goal_Spot" xml:space="preserve"><value>Borrar una mancha</value></data>
+  <data name="Goal_Clone" xml:space="preserve"><value>Copiar una parte</value></data>
+  <data name="Goal_Hide" xml:space="preserve"><value>Ocultar sin borrar</value></data>
+  <data name="Goal_Crop" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Goal_Straighten" xml:space="preserve"><value>Enderezar</value></data>
+  <data name="Goal_Text" xml:space="preserve"><value>Escribir un texto</value></data>
+  <data name="Goal_Effects" xml:space="preserve"><value>Sombra y contorno</value></data>
+  <data name="Tip_Spot" xml:space="preserve"><value>Un pincel que tapa un granito, una mota o un cable con lo que hay alrededor.</value></data>
+  <data name="Tip_Clone" xml:space="preserve"><value>Un pincel que pinta con otra parte de la foto. Usalo cuando «Borrar una mancha» no acierta, o para repetir algo.</value></data>
+  <data name="Tip_WriteText" xml:space="preserve"><value>Hacé clic en la imagen donde va el texto. Queda en su propia capa, así después lo podés mover.</value></data>
+  <data name="Action_Before" xml:space="preserve"><value>Antes</value></data>
+  <data name="Tip_Before" xml:space="preserve"><value>Mantenelo apretado para ver la imagen como estaba cuando la abriste. Soltá para volver.</value></data>
+  <data name="Why_NoBefore" xml:space="preserve"><value>Esta imagen empezó vacía, así que no hay un antes.</value></data>
 </root>

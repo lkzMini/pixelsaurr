@@ -222,9 +222,6 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public void RedrawOverlay() => Display.RequestRedraw();
 
-    [RelayCommand]
-    private void StartCrop() => SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Crop);
-
     /// <summary>The selected layer if tools may paint on it; otherwise explains why not in the status bar.</summary>
     public RasterLayer? PaintableLayer()
     {
@@ -519,9 +516,6 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         Display.PreviewAngle = angle;
     }
 
-    [RelayCommand]
-    private void StartStraighten() => SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Straighten);
-
     [RelayCommand(CanExecute = nameof(IsTurned))]
     private async Task ApplyStraighten()
     {
@@ -536,6 +530,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     [RelayCommand]
     private async Task Adjust(AdjustmentKind kind)
     {
+        LeaveEmptyLayer();
         if (!CanEdit || PaintableLayer() is not { } layer)
         {
             return;

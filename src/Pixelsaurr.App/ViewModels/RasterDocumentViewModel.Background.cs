@@ -19,6 +19,7 @@ public sealed partial class RasterDocumentViewModel
     [RelayCommand]
     private async Task StartRemoveBackground()
     {
+        LeaveEmptyLayer();
         if (!CanEdit || PaintableLayer() is null)
         {
             return;

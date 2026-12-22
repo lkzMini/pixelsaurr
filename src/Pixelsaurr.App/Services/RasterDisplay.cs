@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Avalonia.Threading;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Imaging;
+using SkiaSharp;
 
 namespace Pixelsaurr.App.Services;
 
@@ -109,6 +110,17 @@ public sealed class RasterDisplay : IDisposable
         _previewLayer = layer;
         _previewOffset = (dx, dy);
         PostRefresh();
+    }
+
+    /// <summary>Another picture to see instead of the image, to compare them.</summary>
+    public SKImage? Before
+    {
+        get;
+        set
+        {
+            field = value;
+            RequestRedraw();
+        }
     }
 
     /// <summary>Degrees that the image is seen turned around its centre, while it is being straightened.</summary>

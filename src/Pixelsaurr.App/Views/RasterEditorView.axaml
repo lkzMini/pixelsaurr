@@ -36,34 +36,9 @@
         <WrapPanel ItemSpacing="2" LineSpacing="4">
           <v:CanvasActions />
           <Border Classes="vsep" />
-          <Button Classes="command" c:Hint.Tip="{l:Tr Tip_Adjustments}">
-            <Button.Flyout>
-              <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem Header="{l:Tr Adjust_Improve}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Improve}" c:Hint.Tip="{l:Tr Tip_Improve}" />
-              <MenuItem Header="{l:Tr Adjust_Temperature}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Temperature}" c:Hint.Tip="{l:Tr Tip_Temperature}" />
-              <MenuItem Header="{l:Tr Adjust_ShadowsHighlights}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.ShadowsHighlights}" c:Hint.Tip="{l:Tr Tip_ShadowsHighlights}" />
-              <Separator />
-              <MenuItem Header="{l:Tr Adjust_BrightnessContrast}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.BrightnessContrast}" c:Hint.Tip="{l:Tr Tip_BrightnessContrast}" />
-              <MenuItem Header="{l:Tr Adjust_HueSaturation}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.HueSaturation}" c:Hint.Tip="{l:Tr Tip_HueSaturation}" />
-              <MenuItem Header="{l:Tr Adjust_Exposure}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Exposure}" c:Hint.Tip="{l:Tr Tip_Exposure}" />
-              <MenuItem Header="{l:Tr Adjust_Levels}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Levels}" c:Hint.Tip="{l:Tr Tip_Levels}" />
-              <Separator />
-              <MenuItem Header="{l:Tr Adjust_Grayscale}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Grayscale}" c:Hint.Tip="{l:Tr Tip_Grayscale}" />
-              <MenuItem Header="{l:Tr Adjust_Invert}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Invert}" c:Hint.Tip="{l:Tr Tip_Invert}" />
-              <Separator />
-              <MenuItem Header="{l:Tr Adjust_Vignette}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Vignette}" c:Hint.Tip="{l:Tr Tip_Vignette}" />
-              <MenuItem Header="{l:Tr Adjust_GaussianBlur}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.GaussianBlur}" c:Hint.Tip="{l:Tr Tip_GaussianBlur}" />
-              <MenuItem Header="{l:Tr Adjust_Sharpen}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Sharpen}" c:Hint.Tip="{l:Tr Tip_Sharpen}" />
-              </MenuFlyout>
-            </Button.Flyout>
-            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Adjust" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Adjust}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
-          </Button>
-          <Button Classes="command" Command="{Binding StartRemoveBackgroundCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackground}">
-            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="CutOut" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Goal_RemoveBackground}" /></StackPanel>
-          </Button>
-          <Button Classes="command" Command="{Binding StartCropCommand}" c:Hint.Tip="{l:Tr Tip_StartCrop}">
-            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Crop" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Crop}" /></StackPanel>
-          </Button>
+          <c:HoldButton Classes="command" IsHeld="{Binding SeesBefore}" IsEnabled="{Binding HasBefore}" c:Hint.Tip="{l:Tr Tip_Before}" c:Hint.Why="{l:Tr Why_NoBefore}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Before" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Before}" /></StackPanel>
+          </c:HoldButton>
           <Button Classes="command" Command="{Binding ResizeImageCommand}" c:Hint.Tip="{l:Tr Tip_ResizeImage}">
             <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Resize" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Resize}" /></StackPanel>
           </Button>
@@ -122,7 +97,7 @@
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowStraightenOptions}">
           <TextBlock Text="{l:Tr Opt_Angle}" />
-          <c:ValueSlider Width="200" Normal="0" Step="0.1" Unit="°" Minimum="-45" Maximum="45" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
+          <c:ValueSlider Width="200" Margin="0,-12" VerticalAlignment="Center" Normal="0" Step="0.1" Unit="°" Minimum="-45" Maximum="45" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
           <NumericUpDown Minimum="-45" Maximum="45" Increment="0.1" FormatString="0.0 '°'" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
           <Button Classes="accent" Content="{l:Tr Opt_StraightenApply}" Command="{Binding ApplyStraightenCommand}" c:Hint.Tip="{l:Tr Tip_StraightenApply}" c:Hint.Why="{l:Tr Why_NotTurned}" />
           <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelStraightenCommand}" c:Hint.Tip="{l:Tr Tip_StraightenCancel}" c:Hint.Why="{l:Tr Why_NotTurned}" />
@@ -137,14 +112,14 @@
     </Border>
     </StackPanel>
 
-    <Border Grid.Row="1" Classes="panel" Padding="6" Width="52" IsEnabled="{Binding !IsBusy}">
+    <Border Grid.Row="1" Classes="panel" Padding="6" MinWidth="52" IsEnabled="{Binding !IsBusy}">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" HorizontalAlignment="Center">
+        <WrapPanel Classes="colors" DockPanel.Dock="Bottom" ItemSpacing="2" LineSpacing="4" Margin="0,8,0,0" HorizontalAlignment="Center">
           <ColorPicker Classes="swatch" Color="{Binding Foreground}" c:Hint.Tip="{l:Tr Tip_Foreground}" />
           <ColorPicker Classes="swatch" Color="{Binding Background}" c:Hint.Tip="{l:Tr Tip_Background}" />
           <Button Classes="icon" Command="{Binding SwapColorsCommand}" HorizontalAlignment="Center" c:Hint.Tip="{l:Tr Tip_SwapColors}"><c:Icon Kind="Swap" /></Button>
-        </StackPanel>
-        <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0">
+        </WrapPanel>
+        <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0" VerticalAlignment="Top">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:ToolChoice">
               <Panel Background="Transparent" Width="34" Height="34" c:Hint.Tip="{Binding Description}">
@@ -169,6 +144,67 @@
 
     <Border Grid.Row="1" Grid.Column="3" Classes="panel" Padding="12,8" IsEnabled="{Binding !IsBusy}">
       <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <ToggleButton Classes="section" IsChecked="{Binding ShowGoals}" c:Hint.Tip="{l:Tr Tip_Goals}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Text="{l:Tr Goals_Title}" />
+              <Panel Grid.Column="1">
+                <c:Icon Kind="ChevronDown" Size="14" IsVisible="{Binding !ShowGoals}" />
+                <c:Icon Kind="ChevronUp" Size="14" IsVisible="{Binding ShowGoals}" />
+              </Panel>
+            </Grid>
+          </ToggleButton>
+          <UniformGrid Columns="2" ColumnSpacing="4" RowSpacing="4" Margin="0,4,0,0" IsVisible="{Binding ShowGoals}">
+              <Button Classes="goal" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Improve}" c:Hint.Tip="{l:Tr Tip_Improve}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Improve" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Improve}" /></Grid>
+              </Button>
+              <Button Classes="goal" c:Hint.Tip="{l:Tr Tip_Adjustments}">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{l:Tr Adjust_Temperature}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Temperature}" c:Hint.Tip="{l:Tr Tip_Temperature}" />
+                  <MenuItem Header="{l:Tr Adjust_ShadowsHighlights}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.ShadowsHighlights}" c:Hint.Tip="{l:Tr Tip_ShadowsHighlights}" />
+                  <Separator />
+                  <MenuItem Header="{l:Tr Adjust_BrightnessContrast}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.BrightnessContrast}" c:Hint.Tip="{l:Tr Tip_BrightnessContrast}" />
+                  <MenuItem Header="{l:Tr Adjust_HueSaturation}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.HueSaturation}" c:Hint.Tip="{l:Tr Tip_HueSaturation}" />
+                  <MenuItem Header="{l:Tr Adjust_Exposure}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Exposure}" c:Hint.Tip="{l:Tr Tip_Exposure}" />
+                  <MenuItem Header="{l:Tr Adjust_Levels}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Levels}" c:Hint.Tip="{l:Tr Tip_Levels}" />
+                  <Separator />
+                  <MenuItem Header="{l:Tr Adjust_Grayscale}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Grayscale}" c:Hint.Tip="{l:Tr Tip_Grayscale}" />
+                  <MenuItem Header="{l:Tr Adjust_Invert}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Invert}" c:Hint.Tip="{l:Tr Tip_Invert}" />
+                  <Separator />
+                  <MenuItem Header="{l:Tr Adjust_Vignette}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Vignette}" c:Hint.Tip="{l:Tr Tip_Vignette}" />
+                  <MenuItem Header="{l:Tr Adjust_GaussianBlur}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.GaussianBlur}" c:Hint.Tip="{l:Tr Tip_GaussianBlur}" />
+                  <MenuItem Header="{l:Tr Adjust_Sharpen}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Sharpen}" c:Hint.Tip="{l:Tr Tip_Sharpen}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Adjust" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Light}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartRemoveBackgroundCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackground}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="CutOut" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_RemoveBackground}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Spot}" c:Hint.Tip="{l:Tr Tip_Spot}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Spot" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Spot}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Clone}" c:Hint.Tip="{l:Tr Tip_Clone}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Clone" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Clone}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Hide}" c:Hint.Tip="{l:Tr Tip_StartHiding}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Hide" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Hide}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Crop}" c:Hint.Tip="{l:Tr Tip_StartCrop}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Crop" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Crop}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Straighten}" c:Hint.Tip="{l:Tr Tip_Straighten}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Straighten" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Straighten}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Text}" c:Hint.Tip="{l:Tr Tip_WriteText}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Text" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Text}" /></Grid>
+              </Button>
+              <Button Classes="goal" Command="{Binding EditEffectsCommand}" c:Hint.Tip="{l:Tr Tip_Effects}" c:Hint.Why="{l:Tr Why_NoLayer}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Effects" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Effects}" /></Grid>
+              </Button>
+          </UniformGrid>
+        </StackPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
           <TextBlock Classes="title" Text="{l:Tr Doc_Layers}" />
           <Button Classes="icon" Command="{Binding AddLayerCommand}" Grid.Column="1" c:Hint.Tip="{l:Tr Tip_NewLayer}"><c:Icon Kind="Add" /></Button>

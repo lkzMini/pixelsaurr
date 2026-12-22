@@ -33,9 +33,6 @@ public sealed partial class RasterDocumentViewModel
         }
     }
 
-    [RelayCommand]
-    private void StartHiding() => SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Hide);
-
     [RelayCommand(CanExecute = nameof(HasHidden))]
     private void BringBackHidden()
     {

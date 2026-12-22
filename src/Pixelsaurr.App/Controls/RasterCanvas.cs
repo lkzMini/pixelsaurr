@@ -98,13 +98,13 @@ public sealed class RasterCanvas : ZoomPanCanvas
         }
 
         var document = display.Document;
-        var overlay = InputHandler?.CreateOverlay(viewport);
+        var overlay = display.Before is null ? InputHandler?.CreateOverlay(viewport) : null;
         context.Custom(new DrawOperation(new Rect(Bounds.Size), display.Cache, viewport.Zoom, viewport.OffsetX, viewport.OffsetY,
-            document.Width, document.Height, display.PreviewAngle, overlay));
+            document.Width, document.Height, display.PreviewAngle, display.Before, overlay));
     }
 
     private sealed class DrawOperation(Rect bounds, CompositeTileCache cache, double zoom, double offsetX, double offsetY,
-        int imageWidth, int imageHeight, double angle, ICanvasOverlay? overlay) : ICustomDrawOperation
+        int imageWidth, int imageHeight, double angle, SKImage? before, ICanvasOverlay? overlay) : ICustomDrawOperation
     {
         private static readonly SKShader Checker = CreateChecker();
 
@@ -140,6 +140,13 @@ public sealed class RasterCanvas : ZoomPanCanvas
             canvas.Translate((float)offsetX, (float)offsetY);
             canvas.Scale((float)zoom);
             var visible = Core.Raster.PixelRect.Enclosing(-offsetX / zoom, -offsetY / zoom, (bounds.Width - offsetX) / zoom, (bounds.Height - offsetY) / zoom);
+            if (before is not null)
+            {
+                var fit = Math.Min((float)imageWidth / before.Width, (float)imageHeight / before.Height);
+                var place = SKRect.Create((imageWidth - (before.Width * fit)) / 2, (imageHeight - (before.Height * fit)) / 2, before.Width * fit, before.Height * fit);
+                canvas.DrawImage(before, place, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+            }
+
             if (angle != 0)
             {
                 canvas.RotateDegrees((float)angle, imageWidth / 2f, imageHeight / 2f);
@@ -149,7 +156,11 @@ public sealed class RasterCanvas : ZoomPanCanvas
             var sampling = zoom >= 1 && angle == 0
                 ? new SKSamplingOptions(SKFilterMode.Nearest)
                 : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
-            cache.Draw(canvas, visible, sampling);
+            if (before is null)
+            {
+                cache.Draw(canvas, visible, sampling);
+            }
+
             canvas.Restore();
 
             using (var border = new SKPaint { Color = new SKColor(0, 0, 0, 90), Style = SKPaintStyle.Stroke, StrokeWidth = 1 })

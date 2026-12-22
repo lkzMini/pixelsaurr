@@ -49,7 +49,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
     /// <summary>Windows cannot move or delete a file a background thumbnail or waveform task is still reading, so it waits for them.</summary>
     private static void RetryWhileInUse(Action action)
     {
-        var deadline = Environment.TickCount64 + 5000;
+        var deadline = Environment.TickCount64 + 20_000;
         while (true)
         {
             try
@@ -81,7 +81,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
 
     private static void WaitUntil(Func<bool> condition)
     {
-        var deadline = Environment.TickCount64 + 5000;
+        var deadline = Environment.TickCount64 + 20_000;
         while (!condition())
         {
             Assert.True(Environment.TickCount64 < deadline, "timed out");

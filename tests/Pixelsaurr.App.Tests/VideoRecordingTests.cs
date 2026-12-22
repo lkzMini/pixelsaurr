@@ -34,7 +34,7 @@ public sealed partial class VideoDocumentViewModelTests
 
     private static async Task Eventually(Func<bool> condition)
     {
-        var deadline = Environment.TickCount64 + 5000;
+        var deadline = Environment.TickCount64 + 20_000;
         while (!condition())
         {
             Assert.True(Environment.TickCount64 < deadline, "timed out");

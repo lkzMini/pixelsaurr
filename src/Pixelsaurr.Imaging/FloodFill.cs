@@ -7,24 +7,36 @@ internal interface IPixelTest
     bool Matches(int index);
 }
 
-/// <summary>Every channel (premultiplied BGRA) is within the tolerance of one of the colours.</summary>
-internal readonly struct SimilarTo(byte[] pixels, uint[] colors, int tolerance) : IPixelTest
+/// <summary>Every channel (premultiplied BGRA) is within the tolerance of one of the colours, of which there can be 32.</summary>
+internal readonly struct SimilarTo : IPixelTest
 {
-    public bool Matches(int index)
+    private readonly byte[] _pixels;
+
+    /// <summary>For each value of each channel, one bit per colour that it is near to: all the colours are compared at once.</summary>
+    private readonly uint[] _near;
+
+    public SimilarTo(byte[] pixels, uint[] colors, int tolerance)
     {
-        var p = BitConverter.ToUInt32(pixels, index * 4);
-        foreach (var color in colors)
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(colors.Length, 32);
+        _pixels = pixels;
+        _near = new uint[4 * 256];
+        for (var color = 0; color < colors.Length; color++)
         {
-            if (Math.Abs((int)(p & 0xFF) - (int)(color & 0xFF)) <= tolerance
-                && Math.Abs((int)((p >> 8) & 0xFF) - (int)((color >> 8) & 0xFF)) <= tolerance
-                && Math.Abs((int)((p >> 16) & 0xFF) - (int)((color >> 16) & 0xFF)) <= tolerance
-                && Math.Abs((int)(p >> 24) - (int)(color >> 24)) <= tolerance)
+            for (var channel = 0; channel < 4; channel++)
             {
-                return true;
+                var value = (int)((colors[color] >> (channel * 8)) & 0xFF);
+                for (var v = Math.Max(0, value - tolerance); v <= Math.Min(255, value + tolerance); v++)
+                {
+                    _near[(channel * 256) + v] |= 1u << color;
+                }
             }
         }
+    }
 
-        return false;
+    public bool Matches(int index)
+    {
+        var i = index * 4;
+        return (_near[_pixels[i]] & _near[256 + _pixels[i + 1]] & _near[512 + _pixels[i + 2]] & _near[768 + _pixels[i + 3]]) != 0;
     }
 }
 

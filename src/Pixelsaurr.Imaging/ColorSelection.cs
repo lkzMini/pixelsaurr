@@ -59,7 +59,28 @@ public static class ColorSelection
             edge = rest;
         }
 
+        AddShades(colors, edge, tolerance);
         return [.. colors];
+    }
+
+    /// <summary>A sky or a wall changes little by little: takes the shades that are left between or next to those found.</summary>
+    private static void AddShades(List<uint> colors, List<uint> edge, int tolerance)
+    {
+        const int MostShades = 8;
+        for (var i = 0; i < MostShades && colors.Count > 0 && edge.Count > 0; i++)
+        {
+            var near = new SimilarTo([.. edge.SelectMany(BitConverter.GetBytes)], [.. colors], Math.Min(255, tolerance * 3 / 2));
+            var next = edge.Where((_, at) => near.Matches(at)).GroupBy(c => c & 0xF8F8F8F8).MaxBy(g => g.Count());
+            if (next is null)
+            {
+                return;
+            }
+
+            var color = Average(next);
+            colors.Add(color);
+            var alike = new SimilarTo([.. edge.SelectMany(BitConverter.GetBytes)], [color], tolerance);
+            edge = [.. edge.Where((_, at) => !alike.Matches(at))];
+        }
     }
 
     private static uint Average(IEnumerable<uint> colors)

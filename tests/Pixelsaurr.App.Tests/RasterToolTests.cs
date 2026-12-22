@@ -187,6 +187,22 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
+    public async Task What_changes_the_photo_does_not_stay_on_an_empty_layer()
+    {
+        _viewModel.AddLayerCommand.Execute(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
+
+        _viewModel.SelectedLayer = _document.Layers[1];
+        _viewModel.StartToolCommand.Execute(RasterToolKind.Spot);
+        Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
+
+        _viewModel.SelectedLayer = _document.Layers[1];
+        _viewModel.StartToolCommand.Execute(RasterToolKind.Text);
+        Assert.Same(_document.Layers[1], _viewModel.SelectedLayer);
+    }
+
+    [Fact]
     public async Task Keeping_only_the_selection_takes_out_everything_else()
     {
         Use(RasterToolKind.EllipseSelect);

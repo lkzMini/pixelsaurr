@@ -2,7 +2,7 @@ using Pixelsaurr.Core.Timeline;
 using Pixelsaurr.App.Controls;
 using Avalonia.Input;
 // Renders every screen of the app without a display, to review the visual design:
-//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder>
+//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image]
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
 // Needs ffmpeg in PATH (sample media) and never opens an audio device.
 using System.Diagnostics;
@@ -28,6 +28,7 @@ using SkiaSharp;
 
 var output = Path.GetFullPath(args.Length > 0 ? args[0] : "shots");
 var only = args.Length > 1 ? args[1] : null;
+var justImage = args.Length > 2 && args[2] == "image";
 var work = Path.Combine(Path.GetTempPath(), "pixelsaurr-shots");
 if (Directory.Exists(work))
 {
@@ -215,7 +216,40 @@ void Capture(AppTheme theme, string language, string folder)
     Tooltip<Panel>("tool", _ => true);
     Tooltip<Button>("disabled", b => !b.IsEffectivelyEnabled);
     Dropdowns("image-editor", window);
-    foreach (var tool in new[] { RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
+    raster.ShowGoals = false;
+    Shot("image-goals-folded");
+    raster.ShowGoals = true;
+    Wait(raster.StartRemoveBackgroundCommand.ExecuteAsync(null));
+    Shot("image-background-marked");
+    Wait(raster.RemoveSelectedCommand.ExecuteAsync(null));
+    Shot("image-background-removed");
+    raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Hide);
+    Shot("image-hide");
+    raster.Undo();
+    raster.Undo();
+    raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Straighten);
+    raster.StraightenAngle = 6;
+    Shot("image-straighten");
+    var title = new RasterLayer("Lake", new PixelBuffer(raster.Raster.Width, raster.Raster.Height));
+    using (var pinned = new PinnedPixels(title.Pixels))
+    using (var surface = pinned.CreateSurface())
+    using (var font = new SKFont(SKTypeface.Default, 260))
+    using (var paint = new SKPaint { Color = SKColors.White, IsAntialias = true })
+    {
+        surface.Canvas.DrawText("LAKE", 480, 420, font, paint);
+        surface.Flush();
+    }
+
+    title.Effects = new LayerEffectsViewModel(null, 1000, false) { HasOutline = true, OutlineColor = Avalonia.Media.Colors.DarkSlateBlue }.Effects;
+    raster.Layers.Add(title);
+    raster.SelectedLayer = title;
+    Shot("image-effects");
+    raster.SeesBefore = true;
+    Settle(40);
+    Shot("image-before");
+    raster.SeesBefore = false;
+    raster.Layers.Remove(title);
+    foreach (var tool in new[] { RasterToolKind.Wand, RasterToolKind.Spot, RasterToolKind.Clone, RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
     {
         raster.SelectedTool = raster.Tools.First(t => t.Kind == tool);
         Shot("image-tool-" + tool.ToString().ToLowerInvariant());
@@ -227,6 +261,20 @@ void Capture(AppTheme theme, string language, string folder)
 
     main.AddDocument(RasterDocument.CreateBlank("New image", 1600, 900, "Background", (255, 255, 255, 255)));
     Shot("image-empty");
+    if (justImage)
+    {
+        Dialog("adjustment-improve", new AdjustmentWindow { DataContext = new AdjustmentViewModel(AdjustmentKind.Improve) });
+        Dialog("effects", new LayerEffectsWindow { DataContext = new LayerEffectsViewModel(null, 1000, coversAll: true) { HasOutline = true } });
+        main.SelectedTab = main.Tabs.First(t => t == raster);
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        Shot("min-image");
+        (window.Width, window.Height) = (1920, 1040);
+        Shot("large-image");
+        window.DataContext = null;
+        window.Hide();
+        return;
+    }
+
     main.AddDocument(VectorDocument.CreateBlank("New illustration", Artboard.Presets[0], "Layer 1"));
     Shot("illustration-empty");
     Open(svg);
@@ -484,6 +532,8 @@ void Capture(AppTheme theme, string language, string folder)
     Dialog("canvas-size", new CanvasSizeWindow { DataContext = new CanvasSizeViewModel(1600, 1000) });
     Dialog("export-image", new ExportImageWindow { DataContext = new ExportImageViewModel(hasMetadata: true, hasTransparency: true) });
     Dialog("adjustment", new AdjustmentWindow { DataContext = new AdjustmentViewModel(AdjustmentKind.Levels) });
+    Dialog("adjustment-improve", new AdjustmentWindow { DataContext = new AdjustmentViewModel(AdjustmentKind.Improve) });
+    Dialog("effects", new LayerEffectsWindow { DataContext = new LayerEffectsViewModel(null, 1000, coversAll: true) { HasOutline = true } });
     Dialog("text-tool", new TextToolWindow { DataContext = new TextToolViewModel(["Inter", "Arial"], "Inter", 48, Avalonia.Media.Colors.White) });
     Dialog("vector-export", new VectorExportWindow
     {
