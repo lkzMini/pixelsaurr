@@ -6,6 +6,9 @@ namespace Pixelsaurr.Imaging;
 
 public enum AdjustmentKind
 {
+    Improve,
+    Temperature,
+    ShadowsHighlights,
     BrightnessContrast,
     HueSaturation,
     Exposure,
@@ -32,6 +35,9 @@ public static class Adjustments
 
     public static IReadOnlyList<AdjustmentParameter> Parameters(AdjustmentKind kind) => kind switch
     {
+        AdjustmentKind.Improve => [new("Adjust_Strength", 0, 100, 70)],
+        AdjustmentKind.Temperature => [new("Adjust_Warmth", -100, 100, 0), new("Adjust_Tint", -100, 100, 0)],
+        AdjustmentKind.ShadowsHighlights => [new("Adjust_Shadows", -100, 100, 0), new("Adjust_Highlights", -100, 100, 0)],
         AdjustmentKind.BrightnessContrast => [new("Adjust_Brightness", -100, 100, 0), new("Adjust_Contrast", -100, 100, 0)],
         AdjustmentKind.HueSaturation => [new("Adjust_Hue", -180, 180, 0), new("Adjust_Saturation", -100, 100, 0), new("Adjust_Lightness", -100, 100, 0)],
         AdjustmentKind.Exposure => [new("Adjust_Exposure", -5, 5, 0, 0.05), new("Adjust_Gamma", 0.1, 3, 1, 0.01)],
@@ -44,6 +50,9 @@ public static class Adjustments
         AdjustmentKind.Sharpen => [new("Adjust_Amount", 0, 300, 100), new("Adjust_Radius", 0.5, 20, 1.5, 0.1)],
         _ => [],
     };
+
+    /// <summary>What the adjustment needs to know about the picture, to add after the values of its sliders.</summary>
+    public static double[] Measure(AdjustmentKind kind, PixelBuffer source) => kind == AdjustmentKind.Improve ? PhotoMeasure.Of(source).ToValues() : [];
 
     /// <summary>
     /// Writes the adjusted <paramref name="source"/> (a copy of <paramref name="rect"/> before the adjustment) into
@@ -64,6 +73,7 @@ public static class Adjustments
         using var sourceImage = sourcePinned.CreateImage();
         using var targetPinned = new PinnedPixels(target);
         var bands = (rect.Height + BandHeight - 1) / BandHeight;
+        var areas = kind == AdjustmentKind.ShadowsHighlights ? new ShadowsHighlights(source, values[0] / 100, values[1] / 100) : null;
         var options = new ParallelOptions { CancellationToken = cancellationToken };
         Parallel.For(0, bands, options, band =>
         {
@@ -71,8 +81,13 @@ public static class Adjustments
             var rows = Math.Min(BandHeight, rect.Height - y0);
             var info = PinnedPixels.Layout.WithSize(rect.Width, rows);
             var address = targetPinned.Address + (((rect.Y + y0) * target.Stride) + (rect.X * 4));
-            using (var surface = SKSurface.Create(info, address, target.Stride))
+            if (areas is not null)
             {
+                areas.Render(target, rect.X, rect.Y, y0, rows);
+            }
+            else
+            {
+                using var surface = SKSurface.Create(info, address, target.Stride);
                 var canvas = surface.Canvas;
                 canvas.Translate(0, -y0);
                 Render(kind, values, sourceImage, canvas);
@@ -100,6 +115,12 @@ public static class Adjustments
             case AdjustmentKind.Sharpen:
                 var sigma = (float)(kind == AdjustmentKind.GaussianBlur ? v[0] : v[1]) / 2f;
                 paint.ImageFilter = SKImageFilter.CreateBlur(sigma, sigma, SKShaderTileMode.Clamp);
+                break;
+            case AdjustmentKind.Improve:
+                paint.ColorFilter = Improve(v[0] / 100, v.Skip(1).ToArray());
+                break;
+            case AdjustmentKind.Temperature:
+                paint.ColorFilter = Temperature(v[0] / 100, v[1] / 100);
                 break;
             case AdjustmentKind.HueSaturation:
                 paint.ColorFilter = HueSaturation(v[0], v[1] / 100, v[2] / 100);
@@ -142,6 +163,32 @@ public static class Adjustments
         }
 
         return table;
+    }
+
+    private static byte[] Table(Func<double, double> curve) =>
+        [.. Enumerable.Range(0, 256).Select(i => (byte)Math.Round(Math.Clamp(curve(i / 255.0), 0, 1) * 255))];
+
+    /// <summary>Uses the whole range of tones, evens out the light, takes away the colour cast and gives a little more colour.</summary>
+    private static SKColorFilter Improve(double strength, double[] measured)
+    {
+        var (black, white, gamma) = (measured[0], measured[1], measured[2]);
+        byte[] Channel(double gain) => Table(x =>
+        {
+            var y = Math.Pow(Math.Clamp(((x * gain) - black) / (white - black), 0, 1), 1 / gamma);
+            return x + ((y - x) * strength);
+        });
+        using var tone = SKColorFilter.CreateTable(Identity, Channel(measured[3]), Channel(measured[4]), Channel(measured[5]));
+        using var color = HueSaturation(0, 0.12 * strength, 0);
+        return SKColorFilter.CreateCompose(color, tone);
+    }
+
+    /// <summary>Warm is more red and less blue; the tint goes from green to pink. The brightness stays the same.</summary>
+    private static SKColorFilter Temperature(double warmth, double tint)
+    {
+        var (red, green, blue) = (1 + (0.2 * warmth) + (0.06 * tint), 1 - (0.12 * tint), 1 - (0.28 * warmth) + (0.06 * tint));
+        var light = (0.2126 * red) + (0.7152 * green) + (0.0722 * blue);
+        byte[] Channel(double gain) => Table(x => x * gain / light);
+        return SKColorFilter.CreateTable(Identity, Channel(red), Channel(green), Channel(blue));
     }
 
     private static double Contrast(double x, double amount)

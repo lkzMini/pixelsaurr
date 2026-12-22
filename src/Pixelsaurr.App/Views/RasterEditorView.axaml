@@ -39,6 +39,10 @@
           <Button Classes="command" c:Hint.Tip="{l:Tr Tip_Adjustments}">
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{l:Tr Adjust_Improve}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Improve}" c:Hint.Tip="{l:Tr Tip_Improve}" />
+              <MenuItem Header="{l:Tr Adjust_Temperature}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Temperature}" c:Hint.Tip="{l:Tr Tip_Temperature}" />
+              <MenuItem Header="{l:Tr Adjust_ShadowsHighlights}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.ShadowsHighlights}" c:Hint.Tip="{l:Tr Tip_ShadowsHighlights}" />
+              <Separator />
               <MenuItem Header="{l:Tr Adjust_BrightnessContrast}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.BrightnessContrast}" c:Hint.Tip="{l:Tr Tip_BrightnessContrast}" />
               <MenuItem Header="{l:Tr Adjust_HueSaturation}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.HueSaturation}" c:Hint.Tip="{l:Tr Tip_HueSaturation}" />
               <MenuItem Header="{l:Tr Adjust_Exposure}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Exposure}" c:Hint.Tip="{l:Tr Tip_Exposure}" />

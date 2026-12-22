@@ -9,7 +9,7 @@
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="20" Spacing="10">
-    <TextBlock Classes="intro" Text="{l:Tr Intro_Adjust}" />
+    <TextBlock Classes="intro" Text="{Binding Intro}" />
     <ItemsControl ItemsSource="{Binding Parameters}">
       <ItemsControl.ItemTemplate>
         <DataTemplate DataType="vm:AdjustmentParameterViewModel">

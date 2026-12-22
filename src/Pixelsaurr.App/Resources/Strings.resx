@@ -1172,4 +1172,18 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Doc_SeeHidden" xml:space="preserve"><value>See what is hidden</value></data>
   <data name="Doc_HideAgain" xml:space="preserve"><value>Hide it again</value></data>
   <data name="Doc_RemoveSelected" xml:space="preserve"><value>Remove the selected part</value></data>
+  <data name="Adjust_Improve" xml:space="preserve"><value>Improve the photo…</value></data>
+  <data name="Tip_Improve" xml:space="preserve"><value>Evens out light, contrast and colour by looking at the photo. You choose how much.</value></data>
+  <data name="Intro_Improve" xml:space="preserve"><value>The light, contrast and colour were evened out by looking at the photo. Move the slider for more or less.</value></data>
+  <data name="Adjust_Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Adjust_Temperature" xml:space="preserve"><value>Colour temperature…</value></data>
+  <data name="Tip_Temperature" xml:space="preserve"><value>Makes the photo warmer (orange) or colder (blue). It fixes photos that came out yellow under a lamp or blue in the shade.</value></data>
+  <data name="Intro_Temperature" xml:space="preserve"><value>Did the photo come out yellow? Move the first slider to the left. Bluish? To the right.</value></data>
+  <data name="Adjust_Warmth" xml:space="preserve"><value>Colder ← → Warmer</value></data>
+  <data name="Adjust_Tint" xml:space="preserve"><value>Greener ← → Pinker</value></data>
+  <data name="Adjust_ShadowsHighlights" xml:space="preserve"><value>Dark and bright areas…</value></data>
+  <data name="Tip_ShadowsHighlights" xml:space="preserve"><value>Brightens only what came out dark, or tones down only what came out too bright. Good for faces against the light.</value></data>
+  <data name="Intro_ShadowsHighlights" xml:space="preserve"><value>Raise the dark areas to see a face against the light. Lower the bright areas to see the sky again.</value></data>
+  <data name="Adjust_Shadows" xml:space="preserve"><value>Dark areas</value></data>
+  <data name="Adjust_Highlights" xml:space="preserve"><value>Bright areas</value></data>
 </root>

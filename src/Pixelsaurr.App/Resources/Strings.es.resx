@@ -1172,4 +1172,18 @@ Recuperar: lo oculto vuelve a verse donde pintás.</value></data>
   <data name="Doc_SeeHidden" xml:space="preserve"><value>Ver lo oculto</value></data>
   <data name="Doc_HideAgain" xml:space="preserve"><value>Volver a ocultar</value></data>
   <data name="Doc_RemoveSelected" xml:space="preserve"><value>Quitar la parte seleccionada</value></data>
+  <data name="Adjust_Improve" xml:space="preserve"><value>Mejorar la foto…</value></data>
+  <data name="Tip_Improve" xml:space="preserve"><value>Empareja la luz, el contraste y el color mirando la foto. Vos elegís cuánto.</value></data>
+  <data name="Intro_Improve" xml:space="preserve"><value>Se emparejaron la luz, el contraste y el color mirando la foto. Mové el control para más o menos.</value></data>
+  <data name="Adjust_Strength" xml:space="preserve"><value>Intensidad</value></data>
+  <data name="Adjust_Temperature" xml:space="preserve"><value>Temperatura de color…</value></data>
+  <data name="Tip_Temperature" xml:space="preserve"><value>Vuelve la foto más cálida (anaranjada) o más fría (azulada). Arregla las que salieron amarillas con una lámpara o azules a la sombra.</value></data>
+  <data name="Intro_Temperature" xml:space="preserve"><value>¿La foto salió amarilla? Llevá el primer control a la izquierda. ¿Azulada? A la derecha.</value></data>
+  <data name="Adjust_Warmth" xml:space="preserve"><value>Más fría ← → Más cálida</value></data>
+  <data name="Adjust_Tint" xml:space="preserve"><value>Más verde ← → Más rosada</value></data>
+  <data name="Adjust_ShadowsHighlights" xml:space="preserve"><value>Sombras y luces…</value></data>
+  <data name="Tip_ShadowsHighlights" xml:space="preserve"><value>Aclara solo lo que salió oscuro, o baja solo lo que salió muy claro. Sirve para caras a contraluz.</value></data>
+  <data name="Intro_ShadowsHighlights" xml:space="preserve"><value>Subí las sombras para ver una cara a contraluz. Bajá las luces para volver a ver el cielo.</value></data>
+  <data name="Adjust_Shadows" xml:space="preserve"><value>Sombras</value></data>
+  <data name="Adjust_Highlights" xml:space="preserve"><value>Luces</value></data>
 </root>

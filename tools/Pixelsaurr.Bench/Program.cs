@@ -116,6 +116,7 @@ var full = new PixelRect(0, 0, document.Width, document.Height);
 var before = new PixelBuffer(document.Width, document.Height, PixelCopy.Read(document.Layers[0].Pixels, full));
 foreach (var (kind, values) in new (AdjustmentKind, double[])[]
 {
+    (AdjustmentKind.Improve, [70, .. PhotoMeasure.Of(before).ToValues()]), (AdjustmentKind.Temperature, [30, 0]), (AdjustmentKind.ShadowsHighlights, [50, -50]),
     (AdjustmentKind.BrightnessContrast, [20, 20]), (AdjustmentKind.HueSaturation, [30, 20, 0]), (AdjustmentKind.Levels, [10, 240, 1.2, 0, 255]),
     (AdjustmentKind.GaussianBlur, [8]), (AdjustmentKind.Sharpen, [100, 1.5]),
 })

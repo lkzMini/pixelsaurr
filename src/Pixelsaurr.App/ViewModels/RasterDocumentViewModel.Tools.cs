@@ -506,6 +506,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         var selection = _document.Selection;
         var rect = selection?.Bounds ?? new PixelRect(0, 0, _document.Width, _document.Height);
         var source = new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(layer.Pixels, rect));
+        var measured = Adjustments.Measure(kind, source);
         var preview = new AdjustmentPreview(_document, layer, kind, source, rect, selection);
         double[]? values = [];
         if (Adjustments.Parameters(kind).Count > 0)
@@ -515,15 +516,15 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             {
                 if (dialog.Preview)
                 {
-                    preview.Schedule(dialog.Values);
+                    preview.Schedule([.. dialog.Values, .. measured]);
                 }
                 else
                 {
                     _ = preview.RestoreAsync();
                 }
             };
-            preview.Schedule(dialog.Values);
-            values = await Dialogs.ShowDialogAsync(dialog);
+            preview.Schedule([.. dialog.Values, .. measured]);
+            values = await Dialogs.ShowDialogAsync(dialog) is { } chosen ? [.. chosen, .. measured] : null;
         }
 
         if (values is null)
