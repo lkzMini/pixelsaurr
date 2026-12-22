@@ -600,3 +600,42 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Linux package:** installs beside an existing Lienzo and says how to remove it.
 - **Icon:** pixel art on a grid of 16 × 16, so 16 px is the drawing itself and not a reduction. Of three, the head of a rex fills the square best and keeps its face at 16 px. The others stay in `packaging/icons`; `make-icons.py <name>` puts another one in place (it needs Python with Pillow; building the app does not).
 - **Discarded:** moving the folders (an old copy of the app would find nothing, and a failure halfway would be worse) and converting `.lienzo` files when they are opened.
+
+## D-051 — Choosing by color, and removing a background without an AI model
+
+- **Date:** 2026-12-22 (requested by Mini, like D-052 to D-056)
+- **Magic wand:** compares each channel with the color clicked. All selections share four modes (new, add, subtract, intersect) and a soft edge.
+- **Remove the background:** guesses the colors of the background from the edge of the photo, marks what is connected to them, and lets the person add (click) or take out (Alt+click) before anything changes. A sky that goes from one color to another counts as one background: the shades next to those found are added, up to eight. It works with skies, walls and plain tables. With hair, or a background full of things, it has to be corrected by hand.
+- **Nothing is erased:** "Remove this", "Keep only this" and the background go to what the layer hides (D-053). Del still erases.
+- **Local AI model: not added, for Mini to decide.** BiRefNet lite would be the choice (MIT, 114 MB with 16-bit numbers or 224 MB). U²-Net small (Apache-2.0, 4.6 MB) is lighter and rougher. RMBG-2.0 does not allow commercial use. All of them need ONNX Runtime (MIT). None was run, so quality, time and memory on the reference laptop are not known.
+
+## D-052 — Removing a spot by copying a similar piece
+
+- **How:** looks around the painted area for the piece whose surroundings look most like it, and fits it with the light and color of the edges. It compares up to 400 points of the surroundings, so its cost depends on the spot and not on the photo. Long strokes are done in pieces, each from the place that suits it best.
+- **Limit:** it repeats what is near. For something large in front of a detailed background, "Copy one part over another" gives more control.
+- **Discarded:** building the hole from hundreds of tiny patches, much slower, and an AI model.
+
+## D-053 — Layer masks are "Hide without erasing"
+
+- **`LayerMask`:** one byte per pixel (24 MB for a 24 MP photo), made only when something is hidden. The word *mask* does not appear in the app: there is a brush that hides or brings back, "See what is hidden", "Bring it all back" and "Erase what is hidden".
+- It follows the layer when it is moved, rotated, cropped, resized, duplicated and undone. Merging two layers applies each mask first.
+- **File:** optional fields in the manifest, without a new version. An older version of the app opens the project without the masks or effects: what was hidden is seen again.
+
+## D-054 — Shadow and outline are kept as settings
+
+- **`LayerEffects`** are computed when drawing, in blocks of 512 pixels, and can be changed or removed at any time. They follow what the layer shows, also after hiding a part.
+- A layer that fills the image has no room around it: the window says so instead of seeming broken.
+
+## D-055 — One slider to improve a photo
+
+- **Improve** measures light, contrast and color cast once and corrects them gently; the slider says how much. Extreme photos (a night, a sunset) are limited on purpose, so that they do not turn gray.
+- **Color temperature** and **Dark and bright areas** are apart. The second one lights a dark face without a halo around it (guided filter).
+- **Straighten:** draw a line over what should be level or upright, or use the slider. The result is the largest straight frame with the same proportions.
+
+## D-056 — The image editor asks what you want to do
+
+- **Ten goals** at the top of the right panel, in the words of the person ("Remove a spot") and not of the tool ("Healing brush"). They open the same tools and windows as always. The list folds, and folds by itself in a low window.
+- **Before:** a button in the first row that shows the image as it was opened while it is held. Windows with sliders have their own, for that change only.
+- **`BeforePicture`** keeps one compressed copy, and opens it only while it is looked at: an uncompressed one would take 96 MB for as long as a 24 MP photo is open. With JPEG quality 92 the difference cannot be seen. An image that started empty has no before.
+- **Tools that change a picture leave an empty layer:** after adding a layer, "Remove a spot" did nothing on it. The goal now goes to the first layer below with something in it.
+- **Two columns of tools** when the window is too low for one: fifteen tools do not fit in a 768-pixel screen, and the last ones could only be reached by scrolling.

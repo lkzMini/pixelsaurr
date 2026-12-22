@@ -627,8 +627,8 @@ Detail: {1}</value></data>
   <data name="Tip_BrushSize" xml:space="preserve"><value>Width of the brush in pixels ([ and ] make it smaller or bigger).</value></data>
   <data name="Tip_Hardness" xml:space="preserve"><value>100 % gives a sharp edge; lower values give a soft one.</value></data>
   <data name="Tip_Opacity" xml:space="preserve"><value>How solid the paint is: lower lets what is below show through.</value></data>
-  <data name="Tip_Tolerance" xml:space="preserve"><value>How similar a colour must be to the one you click. Higher takes in more.</value></data>
-  <data name="Tip_Contiguous" xml:space="preserve"><value>On: only the area that touches the point you click. Off: that colour everywhere in the picture.</value></data>
+  <data name="Tip_Tolerance" xml:space="preserve"><value>How similar a color must be to the one you click. Higher takes in more.</value></data>
+  <data name="Tip_Contiguous" xml:space="preserve"><value>On: only the area that touches the point you click. Off: that color everywhere in the picture.</value></data>
   <data name="Tip_CropRatio" xml:space="preserve"><value>Keep the crop in a fixed proportion, such as 16:9, or leave it free.</value></data>
   <data name="Tip_CropApply" xml:space="preserve"><value>Keep only the marked area (Enter).</value></data>
   <data name="Tip_CropCancel" xml:space="preserve"><value>Forget the marked area (Esc).</value></data>
@@ -1111,7 +1111,7 @@ Detail: {1}</value></data>
 
 {0}</value></data>
   <data name="Tool_Wand" xml:space="preserve"><value>Magic wand</value></data>
-  <data name="ToolHelp_Wand" xml:space="preserve"><value>Click on a colour to select everything that looks like it.</value></data>
+  <data name="ToolHelp_Wand" xml:space="preserve"><value>Click on a color to select everything that looks like it.</value></data>
   <data name="Opt_Softness" xml:space="preserve"><value>Soft edge</value></data>
   <data name="Tip_Softness" xml:space="preserve"><value>How many pixels the edge of the selection takes to fade out. With 0 the cut is sharp; with more, the change blends in.
 You can change it after selecting.</value></data>
@@ -1171,10 +1171,10 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Doc_HideAgain" xml:space="preserve"><value>Hide it again</value></data>
   <data name="Doc_RemoveSelected" xml:space="preserve"><value>Remove the selected part</value></data>
   <data name="Adjust_Improve" xml:space="preserve"><value>Improve the photo…</value></data>
-  <data name="Tip_Improve" xml:space="preserve"><value>Evens out light, contrast and colour by looking at the photo. You choose how much.</value></data>
-  <data name="Intro_Improve" xml:space="preserve"><value>The light, contrast and colour were evened out by looking at the photo. Move the slider for more or less.</value></data>
+  <data name="Tip_Improve" xml:space="preserve"><value>Evens out light, contrast and color by looking at the photo. You choose how much.</value></data>
+  <data name="Intro_Improve" xml:space="preserve"><value>The light, contrast and color were evened out by looking at the photo. Move the slider for more or less.</value></data>
   <data name="Adjust_Strength" xml:space="preserve"><value>Strength</value></data>
-  <data name="Adjust_Temperature" xml:space="preserve"><value>Colour temperature…</value></data>
+  <data name="Adjust_Temperature" xml:space="preserve"><value>Color temperature…</value></data>
   <data name="Tip_Temperature" xml:space="preserve"><value>Makes the photo warmer (orange) or colder (blue). It fixes photos that came out yellow under a lamp or blue in the shade.</value></data>
   <data name="Intro_Temperature" xml:space="preserve"><value>Did the photo come out yellow? Move the first slider to the left. Bluish? To the right.</value></data>
   <data name="Adjust_Warmth" xml:space="preserve"><value>Colder ← → Warmer</value></data>
@@ -1207,10 +1207,10 @@ They can be changed or removed later, and they follow the layer when it moves.</
   <data name="Effects_CoversAll" xml:space="preserve"><value>This layer fills the whole image, so there is no room around it to see them. Remove its background first, or choose the layer of a text.</value></data>
   <data name="Effects_Shadow" xml:space="preserve"><value>Shadow</value></data>
   <data name="Tip_EffectsShadow" xml:space="preserve"><value>A shadow behind, as if it were lifted off the background.</value></data>
-  <data name="Tip_ShadowColor" xml:space="preserve"><value>Colour of the shadow.</value></data>
+  <data name="Tip_ShadowColor" xml:space="preserve"><value>Color of the shadow.</value></data>
   <data name="Effects_Outline" xml:space="preserve"><value>Outline</value></data>
   <data name="Tip_EffectsOutline" xml:space="preserve"><value>A line all the way around. It helps to read a text over a photo.</value></data>
-  <data name="Tip_OutlineColor" xml:space="preserve"><value>Colour of the outline.</value></data>
+  <data name="Tip_OutlineColor" xml:space="preserve"><value>Color of the outline.</value></data>
   <data name="Effects_Strength" xml:space="preserve"><value>Strength</value></data>
   <data name="Effects_Distance" xml:space="preserve"><value>Distance</value></data>
   <data name="Effects_Direction" xml:space="preserve"><value>Direction</value></data>
@@ -1222,7 +1222,7 @@ They can be changed or removed later, and they follow the layer when it moves.</
   <data name="Goals_Title" xml:space="preserve"><value>What do you want to do?</value></data>
   <data name="Tip_Goals" xml:space="preserve"><value>Shows or hides this list, to leave more room for the layers.</value></data>
   <data name="Goal_Improve" xml:space="preserve"><value>Improve the photo</value></data>
-  <data name="Goal_Light" xml:space="preserve"><value>Light and colour</value></data>
+  <data name="Goal_Light" xml:space="preserve"><value>Light and color</value></data>
   <data name="Goal_Spot" xml:space="preserve"><value>Remove a spot</value></data>
   <data name="Goal_Clone" xml:space="preserve"><value>Copy a part</value></data>
   <data name="Goal_Hide" xml:space="preserve"><value>Hide without erasing</value></data>

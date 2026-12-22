@@ -12,7 +12,7 @@ Windows 11 and Linux Mint 22 / Ubuntu 24.04. In English and Spanish.
 
 ## What it does
 
-- **Images:** open photos (JPG, PNG, WebP, HEIC, TIFF, PSD, camera RAW…), crop, resize, rotate, change light and color, paint, write, work with layers and selections. Export to PNG, JPG, WebP, AVIF, TIFF, BMP or ICO.
+- **Images:** open photos (JPG, PNG, WebP, HEIC, TIFF, PSD, camera RAW…), improve them with one slider, remove the background, remove spots, crop, straighten, resize, change light and color, paint, write with shadow and outline, and hide parts without erasing them. Export to PNG, JPG, WebP, AVIF, TIFF, BMP or ICO.
 - **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes. Opens SVG. Exports SVG, PDF and PNG.
 - **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, and voice improvement. Exports MP4, WebM, MP3 or WAV.
 
@@ -56,9 +56,10 @@ The start screen has three buttons: image, illustration and video. You can also 
 **Improve a photo**
 
 1. Open it, or drop it on the start screen.
-2. Press **Crop**, drag the edges of the frame inwards and press Enter.
-3. In **Light and color**, choose *Brightness and contrast* and move the sliders. The photo changes as you do.
-4. Press **Export**. PNG or JPG are the usual choice.
+2. On the right, under *What do you want to do?*, press **Improve the photo** and move the slider.
+3. Press **Crop**, drag the edges of the frame inwards and press Enter.
+4. Hold **Before** to see how it was.
+5. Press **Export**. PNG or JPG are the usual choice.
 
 **Make a poster**
 

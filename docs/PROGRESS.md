@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 746 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 800 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -166,15 +166,35 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - The first start copies settings, recent files, autosaves and recordings from the folders of Lienzo and never touches those (`LienzoData`, `LienzoDataTests`, on both kinds of folders).
 - New icon, and two spare ones, in `packaging/icons`.
 
+### The image editor by goals (2026-12-22, D-051 to D-056)
+- `docs/IMAGE_FEATURES.md` compares with GIMP, Krita and Photopea, and `docs/VIDEO_FEATURES.md` with Kdenlive (nothing from the second was implemented).
+- New: magic wand, selection modes and soft edges, removing a background, removing a spot, copying one part over another, hiding without erasing, improve, color temperature, dark and bright areas, straighten, vignette, shadow and outline, the list of goals and "Before".
+- `Pixelsaurr.Shots` captures only the image editor with `<folder> <variant> image`, and `Pixelsaurr.Bench` takes `--only <word>` and says the peak of memory.
+- 800 tests. `A_cancelled_export_leaves_nothing` failed twice, and `Closing_the_tab_while_recording_keeps_the_take_and_asks_to_save` once, when the tests ran together with other heavy work; both pass alone and in every run since. The wait of the tests went from 5 to 20 s. The cause is not proven.
+
+24 MP photo on the Windows PC (`Pixelsaurr.Bench`, median; the memory is the peak above what was already in use):
+
+| Operation | Time | Memory |
+|---|---|---|
+| Improve / color temperature / dark and bright areas / vignette | 119 / 55 / 169 / 51 ms | under 10 MB |
+| Magic wand | 300–340 ms | 141 MB |
+| Mark the background | 666 ms | 121 MB |
+| Remove a spot of 40 / 200 / 600 px | 15 / 12 / 105 ms | up to 21 MB |
+| Draw a layer with hidden parts | 125 ms | 116 MB |
+| Draw a text with shadow and outline | 288 ms | 247 MB |
+| Straighten | 132 ms | 80 MB |
+| Keep the before: wait when opening / compress in the background | 52 ms / 1.2 s | 234 MB |
+
 ## Exact next step
 
-Mini renames the folder and the repository, tries the Windows package by hand (`docs/TESTING.md`, "New name") and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
+Mini tries the Windows package by hand (`docs/TESTING.md`, "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
 ## Re-check on Linux (after D-028 and D-029)
 
 - `./build.sh build` without warnings and `./build.sh test` with 454 passing.
 - That the app loads the system `libopenal` when there is one, and the one in `openal/` when there is not (D-044). `libopenal.so` must only be in that folder.
 - **New name (D-050):** the first start with an existing `~/.config/lienzo`, `~/.local/state/lienzo` and `~/.local/share/lienzo`; `install.sh` next to an installed Lienzo; the new icon in the menu. The copy was only tested on Windows, with folders laid out like the Linux ones.
+- **Image editor (D-051 to D-056):** the whole of it, and `Pixelsaurr.Bench` on the V330: opening a photo waits for the copy of the before (52 ms on the PC), and a text with a shadow over a 24 MP photo is the heaviest thing to draw.
 - **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/pixelsaurr --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
 - **Large illustrations (D-045):** `dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
 - Images and illustrations: clipboard with other programs on X11, dropping files on the canvas from Nemo.
@@ -324,6 +344,7 @@ _None._
 - **Recording view, voice improvement and timeline layout** (2026-12-22, D-036 to D-038): tested with fake devices, synthetic sound and headless screenshots. Not tried with a real microphone or real voice: meter thresholds, microphone volume, how much the noise reduction helps and whether it leaves artefacts, how each effect sounds, gapless playback while moving sliders, analysis time on long files and the CPU cost on the reference hardware. Right click on a clip, the row menus and the transition drag from the new tab were not driven with a real mouse. Not built on Linux.
 
 - **Visual design** (2026-12-22): every screen, menu, list and popup was looked at, but only in headless renders (software, no window manager). Not seen for real: hover and focus, tooltip placement (headless puts forced tooltips in a corner), dragging the splitters, high-DPI scaling. Native file pickers are drawn by the system and are not styled.
+- **Image editor by goals** (2026-12-22): tested with generated images and seen in headless captures. Not tried with real photos, a real mouse or a tablet.
 - **After the phase 5 feedback** (2026-12-22): one-click recording with a real microphone, the guide, and transitions heard and seen in motion. Clicking "+", clicking and dragging the transition buttons and dragging a block's edge were driven with simulated mouse input in the headless tool, not with a real one. Blending speed on the reference hardware was not measured.
 - **HEIC, real camera AVIF, RAW (DNG/CR2/NEF…) and Photoshop PSD:** there are no files in `samples/local/`. AVIF and PSD were tested with files generated by Magick/ffmpeg (tests), HEIC can only be read (there is no encoder to generate one) and RAW remains untested. To test it, put files in `samples/local/` (it is in .gitignore).
 - The raster editor on the real GPU was only seen with `--render-info` and measurements. The UI captures are from Xvfb (software rendering).

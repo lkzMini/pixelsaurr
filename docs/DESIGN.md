@@ -8,9 +8,9 @@ Rules for every screen. References: DaVinci Resolve, CapCut and Kdenlive — den
 |---|---|---|
 | Top bar | Menu and document tabs | `Chrome` |
 | Options bar | Settings of the current tool, grouped, under the tabs | `Panel` |
-| Tool rail | One column of 34 px icon buttons at the left (image, illustration) | `Panel` |
+| Tool rail | One column of 34 px icon buttons at the left (image, illustration); two when the window is too low for the image tools (class `low`) | `Panel` |
 | Work area | Canvas or viewer. Never holds permanent controls | `Workspace` |
-| Properties | Right panel: inspector on top, layers/objects under it | `Panel` |
+| Properties | Right panel: inspector on top, layers/objects under it. In images, what the person wants to achieve goes first | `Panel` |
 | Media library | Left panel (video) | `Panel` |
 | Timeline | Full width at the bottom, with its own toolbar (video) | `Panel` |
 | Status bar | Zoom buttons, size, cursor, history | `Chrome` |
@@ -79,6 +79,9 @@ The person using Pixelsaurr may never have edited a picture or a video.
 - The first row of each editor has the frequent actions, with **Export** in the accent colour at the right end. Images and illustrations share `CanvasActions` (add, undo, redo, cut, copy, paste) and `CanvasZoom`. Names in `TextBlock.optional` go away when the view has the class `narrow`; buttons never do.
 - Sliders are always `ValueSlider` with its `Normal` value and `Unit`, and their number is a `ValueText` (or a number box in dialogs). The tooltip adds by itself how to use them (D-048).
 - A choice of format says in one line what it is for (`ExportHelp_*`), and a button that opens another window says what comes next ("Choose where to save…").
+- **Name things by what they achieve**, not by the tool: "Remove a spot", "Hide without erasing". The buttons of `Button.goal` start the tool or window that does it (D-056).
+- A change that can be compared has a `HoldButton`: the before is seen while it is held.
+- Prefer hiding to erasing, and say how to bring it back.
 - Empty areas say what belongs there and how to put it there.
 - Nothing pops up to teach: no dialog interrupts the work.
 

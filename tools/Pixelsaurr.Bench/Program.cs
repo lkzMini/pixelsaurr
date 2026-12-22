@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Imaging;
@@ -159,6 +160,8 @@ Measure("mark the background", 3, () => _ = ColorSelection.Background(document.L
 Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
 Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
 
+Measure("keep the before: what opening waits for", 3, () => _ = new BeforePicture(document));
+Measure("see the before: compress and open", 3, () => new BeforePicture(document).OpenAsync().GetAwaiter().GetResult()?.Dispose());
 Measure("straighten 3°", 3, () => _ = Straightening.Apply(document.Layers[0], 3));
 Measure("rotate 90°", 3, () => _ = RasterTransforms.Rotate(document.Layers[0].Pixels, RotateAngle.Clockwise90));
 Measure("resize to 50 % (Lanczos)", 2, () => _ = RasterTransforms.Resize(document.Layers[0].Pixels, document.Width / 2, document.Height / 2, ResampleMethod.Lanczos));
@@ -180,7 +183,32 @@ void MeasureTimed(string name, int runs, Func<double> run)
     }
 
     var times = Enumerable.Range(0, runs).Select(_ => run()).Order().ToList();
-    Console.WriteLine($"{name,-38} median {times[times.Count / 2],8:0.0} ms   (min {times[0]:0.0}, max {times[^1]:0.0})");
+    var extra = PeakMemory(() => run());
+    Console.WriteLine($"{name,-42} median {times[times.Count / 2],8:0.0} ms   (min {times[0]:0.0}, max {times[^1]:0.0})   peak +{extra / 1048576.0:0} MB");
+}
+
+// The most private memory the process takes above what it had before, looked at every few milliseconds.
+static long PeakMemory(Action run)
+{
+    GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+    using var process = Process.GetCurrentProcess();
+    var start = process.PrivateMemorySize64;
+    var peak = start;
+    var done = false;
+    var watcher = new Thread(() =>
+    {
+        while (!Volatile.Read(ref done))
+        {
+            process.Refresh();
+            peak = Math.Max(peak, process.PrivateMemorySize64);
+            Thread.Sleep(2);
+        }
+    });
+    watcher.Start();
+    run();
+    Volatile.Write(ref done, true);
+    watcher.Join();
+    return peak - start;
 }
 
 static string CreateSample()

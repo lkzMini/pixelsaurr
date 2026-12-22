@@ -501,6 +501,20 @@ Use a project with two cuts, a transition, a fade, a take with "Improve voice" a
 - [ ] Undo after two drags of the same bar: one step for each.
 - [ ] Move a photo partly out of the canvas, save, close, open and move it back: it is whole.
 
+## The image editor by goals (D-051 to D-056)
+
+Use photos of your own. All of it was tested with generated images, and seen only in headless captures.
+
+- [ ] Open a photo of 12 MP or more and press "Improve the photo": it looks better and still natural. Hold "Hold to see the before" and let go.
+- [ ] "Remove the background" with something in front of a plain wall or sky: click what is missing, Alt+click what has to stay, "Remove what is marked". Bring back a piece with "Hide without erasing". Export as PNG and open it in another program: the background is transparent.
+- [ ] "Remove a spot" on skin, a wall and the sky: it cannot be noticed. On something large it may repeat what is near.
+- [ ] "Copy a part": click on what to copy, then paint in another place.
+- [ ] Straighten a photo with a horizon by drawing over it; Enter applies.
+- [ ] Write a text over a photo and give it a shadow and an outline. Save, close, open: they can still be changed.
+- [ ] Hold "Before" after several changes: it shows the photo as it was opened. In a new, empty image the button is disabled and its tooltip says why.
+- [ ] Make the window small: the tools go in two columns and the list of goals folds.
+- [ ] Ctrl+Z goes back one step for each action.
+
 ## New name (D-050)
 
 - [ ] First start of Pixelsaurr with data of Lienzo: same language, theme, window and recent files. `%LOCALAPPDATA%\Pixelsaurr\recordings` has the recordings, and the `Lienzo` folders are still there.
