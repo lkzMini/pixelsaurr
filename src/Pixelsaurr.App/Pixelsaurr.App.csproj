@@ -40,10 +40,10 @@
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
-  <!-- 100 MB of debugging symbols of Skia and HarfBuzz that are of no use to Pixelsaurr. -->
+  <!-- 100 MB of debugging symbols of Skia and HarfBuzz, and 20 MB of ONNX Runtime for building in C++, that are of no use to Pixelsaurr. -->
   <Target Name="LeaveOutNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' And '%(ResolvedFileToPublish.AssetType)' == 'native'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="('%(Extension)' == '.pdb' Or '%(Extension)' == '.lib') And '%(ResolvedFileToPublish.AssetType)' == 'native'" />
     </ItemGroup>
   </Target>
   <!-- Licenses travel with the app: the ones written in packaging/licenses and the notices each package brings (D-044). -->

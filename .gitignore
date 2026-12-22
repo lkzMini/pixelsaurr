@@ -35,7 +35,7 @@ Thumbs.db
 # Local test media (keep large samples out of git)
 samples/local/
 
-# Pinned FFmpeg libraries fetched by tools/fetch-ffmpeg.* (never committed)
+# FFmpeg and BiRefNet lite, fetched by tools/fetch-*.* (never committed)
 third_party/
 
 # Screenshots written by tools/Pixelsaurr.Shots

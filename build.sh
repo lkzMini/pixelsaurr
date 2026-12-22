@@ -20,6 +20,10 @@ package() {
     echo "The bundled FFmpeg is missing: run tools/fetch-ffmpeg.sh (see docs/SETUP.md)." >&2
     exit 1
   fi
+  if [[ ! -f third_party/birefnet/birefnet-lite.onnx ]]; then
+    echo "The model that finds the subject of a photo is missing: run tools/fetch-model.sh (see docs/SETUP.md)." >&2
+    exit 1
+  fi
 
   local version name folder
   version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)"

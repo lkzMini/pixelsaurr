@@ -23,7 +23,7 @@ function Publish-App([string]$Destination) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# OpenAL Soft needs the Visual C++ runtime, which a clean Windows does not have: without it there would be no sound.
+# OpenAL Soft and ONNX Runtime need the Visual C++ runtime, which a clean Windows does not have.
 # Microsoft allows shipping these files next to the program, taken from the Redist folder of Visual Studio (D-044).
 function Copy-VisualCRuntime([string]$Destination) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -33,7 +33,7 @@ function Copy-VisualCRuntime([string]$Destination) {
             Sort-Object { [version]$_.Parent.Parent.Name } | Select-Object -Last 1
     }
     if (-not $folder) { throw 'The Visual C++ runtime to ship was not found: it comes with Visual Studio or its Build Tools (see docs/SETUP.md).' }
-    foreach ($file in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $folder.FullName $file) $Destination }
+    foreach ($file in 'msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $folder.FullName $file) $Destination }
 }
 
 function New-WindowsPackage([string]$Name) {
@@ -69,6 +69,11 @@ Push-Location $PSScriptRoot
 try {
     if (-not (Get-Command dotnet -ErrorAction SilentlyContinue) -or -not (dotnet --list-sdks | Select-String '^10\.')) {
         throw '.NET 10 SDK not found. See docs/SETUP.md: winget install Microsoft.DotNet.SDK.10'
+    }
+    if ($Command -ne 'clean' -and -not (Test-Path 'third_party\birefnet\birefnet-lite.onnx')) {
+        $missing = 'The model that finds the subject of a photo is missing: run tools\fetch-model.ps1 (see docs/SETUP.md).'
+        if ($Command -eq 'package') { throw $missing }
+        Write-Warning $missing
     }
     if ($Command -ne 'clean' -and -not (Test-Path "third_party\ffmpeg\$Platform\ffmpeg*")) {
         $missing = "The bundled FFmpeg is missing: run tools\fetch-ffmpeg.ps1 -Platform $Platform (see docs/SETUP.md)."

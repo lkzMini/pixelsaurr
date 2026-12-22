@@ -6,6 +6,7 @@ are in this folder; the subfolders hold the notices that each package brings.
 | Component | Copyright | License |
 |---|---|---|
 | .NET runtime (with Microsoft.DotNet.PlatformAbstractions and Microsoft.Extensions.DependencyModel) | .NET Foundation and Contributors | MIT |
+| BiRefNet lite, the model that finds the subject of a photo (`models/birefnet-lite.onnx`) | 2024 ZhengPeng | MIT |
 | Avalonia (Avalonia, Avalonia.Controls.ColorPicker, Avalonia.Desktop, Avalonia.Fonts.Inter, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.HarfBuzz, Avalonia.Native, Avalonia.Remote.Protocol, Avalonia.Skia, Avalonia.Themes.Fluent, Avalonia.Win32, Avalonia.X11) | 2013-2026 The AvaloniaUI Project | MIT |
 | ANGLE (Avalonia.Angle.Windows.Natives) | The ANGLE Project Authors | BSD-3-Clause |
 | Inter font | The Inter Project Authors (https://github.com/rsms/inter) | OFL-1.1 |
@@ -17,13 +18,21 @@ are in this folder; the subfolders hold the notices that each package brings.
 | Magick.NET (Magick.NET-Q8-AnyCPU, Magick.NET.Core) | 2013-2026 Dirk Lemstra | Apache-2.0 |
 | ImageMagick and the libraries inside Magick.Native | see `Magick.NET-Q8-AnyCPU/Notice.txt` | ImageMagick; several, some LGPL |
 | MicroCom.Runtime | 2021 Nikita Tsukanov | MIT |
+| ONNX Runtime (Microsoft.ML.OnnxRuntime, Microsoft.ML.OnnxRuntime.Managed) | Microsoft Corporation | MIT; what is inside it, in `Microsoft.ML.OnnxRuntime/ThirdPartyNotices.txt` |
 | OpenAL Soft 1.23.1 (Silk.NET.OpenAL.Soft.Native) | the OpenAL Soft authors | LGPL-2.0-or-later |
 | Silk.NET (Silk.NET.Core, Silk.NET.OpenAL) | .NET Foundation and Contributors | MIT |
 | SkiaSharp (SkiaSharp.NativeAssets.Linux, SkiaSharp.NativeAssets.Win32) and Skia | Microsoft Corporation; Google LLC | MIT; BSD-3-Clause |
 | Svg.Skia (Svg.Animation, Svg.Model, Svg.SceneGraph, Svg.Skia, ShimSkiaSharp) | 2026 Wiesław Šoltés | MIT |
 | Svg.Custom | Wiesław Šoltés and the SVG.NET authors | MS-PL |
 | Tmds.DBus.Protocol | Tom Deseyn | MIT |
-| Visual C++ runtime (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`; Windows only) | Microsoft Corporation | Microsoft Visual Studio license, distributable code |
+| Visual C++ runtime (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`; Windows only) | Microsoft Corporation | Microsoft Visual Studio license, distributable code |
+
+## BiRefNet lite
+
+Made by Peng Zheng and others (https://github.com/ZhengPeng7/BiRefNet; weights: https://huggingface.co/ZhengPeng7/BiRefNet_lite),
+and turned into ONNX by https://huggingface.co/onnx-community/BiRefNet_lite-ONNX, revision `de15b22b`, file
+`onnx/model_fp16.onnx`. Pixelsaurr changes how its deformable convolutions are written, not its weights
+(`tools/Pixelsaurr.Model`). It runs on the computer: no photo is sent anywhere.
 
 ## FFmpeg and OpenAL Soft (LGPL)
 

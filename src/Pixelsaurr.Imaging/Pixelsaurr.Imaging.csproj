@@ -7,8 +7,14 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
     <PackageReference Include="Svg.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- BiRefNet lite, which tools/fetch-model.* downloads and prepares. -->
+    <None Include="$(MSBuildThisFileDirectory)../../third_party/birefnet/birefnet-lite.onnx" Condition="Exists('$(MSBuildThisFileDirectory)../../third_party/birefnet/birefnet-lite.onnx')"
+          Link="models/birefnet-lite.onnx" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
