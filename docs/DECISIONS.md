@@ -430,3 +430,11 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Appending a linked video** could overlap audio already on the track (a voice-over recorded first, for instance); both clips now start after it.
 - **Recorder:** disposing it from its own failure handler crashed the process, and a microphone failing right after opening made the record button throw.
 
+
+## D-033 — Screenshots of the UI with headless rendering
+
+- **Date:** 2026-12-21 (visual design pass; package approved by Mini)
+- **Decision:** `tools/Lienzo.Shots` renders every screen, in both themes and both languages, with `Avalonia.Headless` 12.2.2 (MIT, same version as Avalonia) and real Skia drawing. It is a developer tool: not part of the solution, the tests or the published app. Audio devices are fakes.
+- **Use:** `dotnet run -c Release --project tools/Lienzo.Shots -- shots/after` (ffmpeg in PATH; output ignored by git). A second argument renders one variant, such as `dark-es`.
+- **Limits:** no window manager, menus and pop-ups closed, software rendering. It checks layout and colours, not feel.
+- **Discarded:** capturing the real window on Windows (it would drive Mini's desktop).

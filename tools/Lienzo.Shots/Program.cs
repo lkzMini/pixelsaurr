@@ -1,0 +1,282 @@
+// Renders every screen of the app without a display, to review the visual design:
+//   dotnet run -c Release --project tools/Lienzo.Shots -- <output folder>
+// Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
+// Needs ffmpeg in PATH (sample media) and never opens an audio device.
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Lienzo.App.Services;
+using Lienzo.App.ViewModels;
+using Lienzo.App.Views;
+using Lienzo.Core;
+using Lienzo.Core.Autosave;
+using Lienzo.Core.Documents;
+using Lienzo.Core.Settings;
+using Lienzo.Imaging;
+using Lienzo.Media.Audio;
+using Lienzo.Media.FFmpeg;
+using SkiaSharp;
+
+var output = Path.GetFullPath(args.Length > 0 ? args[0] : "shots");
+var only = args.Length > 1 ? args[1] : null;
+var work = Path.Combine(Path.GetTempPath(), "lienzo-shots");
+if (Directory.Exists(work))
+{
+    Directory.Delete(work, recursive: true);
+}
+
+Directory.CreateDirectory(work);
+AppBuilder.Configure<Lienzo.App.App>()
+    .UseSkia()
+    .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+    .WithInterFont()
+    .SetupWithoutStarting();
+SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext());
+
+var clip = Path.Combine(work, "holiday.mp4");
+var music = Path.Combine(work, "music.wav");
+var photo = Path.Combine(work, "photo.png");
+var svg = Path.Combine(work, "poster.svg");
+Ffmpeg($"-f lavfi -i testsrc2=size=640x360:rate=25:duration=12 -f lavfi -i sine=frequency=220:duration=12 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \"{clip}\"");
+Ffmpeg($"-f lavfi -i \"sine=frequency=330:duration=8,volume='0.2+0.8*abs(sin(3*t))':eval=frame\" -ar 48000 \"{music}\"");
+Ffmpeg($"-f lavfi -i testsrc2=size=1600x1000 -frames:v 1 \"{photo}\"");
+File.WriteAllText(svg, """
+    <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080">
+      <rect x="80" y="80" width="920" height="920" rx="40" fill="#2b4c7e"/>
+      <circle cx="540" cy="430" r="230" fill="#f2b134"/>
+      <polygon points="540,620 800,900 280,900" fill="#ed553b"/>
+      <text x="540" y="200" font-family="sans-serif" font-size="90" text-anchor="middle" fill="#ffffff">Lienzo</text>
+    </svg>
+    """);
+
+foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
+{
+    foreach (var language in new[] { "en", "es" })
+    {
+        var variant = $"{theme.ToString().ToLowerInvariant()}-{language}";
+        if (only is null || only == variant)
+        {
+            Capture(theme, language, Path.Combine(output, variant));
+            Sheet(Path.Combine(output, variant), Path.Combine(output, "sheets", variant));
+        }
+    }
+}
+
+Console.WriteLine(output);
+return;
+
+void Capture(AppTheme theme, string language, string folder)
+{
+    Directory.CreateDirectory(folder);
+    var home = Path.Combine(work, "home", $"{theme}-{language}");
+    var environment = new Dictionary<string, string> { ["HOME"] = home };
+    var audio = new AudioDevicePlatform(
+        _ => new SilentMicrophone(),
+        _ => throw new InvalidOperationException("no audio output"),
+        () => ["Microphone (USB Audio)"]);
+    using var services = new AppServices(new AppPaths(k => environment.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec(), audio);
+    var settings = services.Settings.Clone();
+    settings.Theme = theme;
+    settings.Language = language;
+    services.UpdateSettings(settings);
+    Localizer.Instance.SetLanguage(language);
+    ThemeService.Apply(theme);
+
+    var window = new MainWindow { Width = 1366, Height = 768 };
+    var dialogs = new DialogService(window);
+    var main = new MainWindowViewModel(services, dialogs);
+    window.DataContext = main;
+    window.Show();
+
+    var number = 0;
+    void Shot(string name, TopLevel? target = null)
+    {
+        Settle();
+        var frame = (target ?? window).CaptureRenderedFrame() ?? throw new InvalidOperationException("nothing rendered");
+        frame.Save(Path.Combine(folder, $"{++number:00}-{name}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+    }
+
+    void Dialog(string name, Window dialog)
+    {
+        dialog.Show();
+        Shot(name, dialog);
+        dialog.Close();
+    }
+
+    void Open(string path) => Wait(main.OpenPathAsync(path));
+
+    Shot("start-empty");
+    Open(photo);
+    var raster = (RasterDocumentViewModel)main.ActiveDocument!;
+    raster.AddLayerCommand.Execute(null);
+    Shot("image-editor");
+    Open(svg);
+    var vector = (VectorDocumentViewModel)main.ActiveDocument!;
+    Shot("illustration-empty-selection");
+    vector.SelectAllCommand.Execute(null);
+    Shot("illustration-selection");
+
+    var empty = main.AddDocument(VideoDocument.CreateBlank("New video", VideoSettings.Default, "Video 1", "Audio 1"));
+    Shot("video-empty");
+
+    Open(clip);
+    var video = (VideoDocumentViewModel)main.ActiveDocument!;
+    Wait(video.ImportAsync([music], addToTimeline: true));
+    video.AddAudioTrackCommand.Execute(null);
+    video.SelectClip(video.Project.Tracks[0].Clips[0].Id, additive: false);
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.FromSeconds(3));
+    video.TrackHeaders.First(h => h.HasAudioControls).IsArmed = true;
+    Wait(video.MicrophoneReady);
+    Settle(60);
+    Shot("video-editor");
+
+    var recent = services.Settings.Clone();
+    recent.AddRecentFile(Path.Combine(work, "missing-project.lienzo"));
+    recent.AddRecentFile(svg);
+    recent.AddRecentFile(clip);
+    services.UpdateSettings(recent);
+    main.SelectedTab = main.StartPage;
+    Shot("start-recent");
+
+    Dialog("settings", new SettingsWindow { DataContext = new SettingsViewModel(services) });
+    Dialog("new-image", new NewDocumentWindow { DataContext = new NewDocumentViewModel(DocumentKind.Raster) });
+    Dialog("new-illustration", new NewDocumentWindow { DataContext = new NewDocumentViewModel(DocumentKind.Vector) });
+    Dialog("new-video", new NewDocumentWindow { DataContext = new NewDocumentViewModel(DocumentKind.Video) });
+    Dialog("shortcuts", new ShortcutsWindow { DataContext = new ShortcutsViewModel() });
+    Dialog("resize", new ResizeWindow { DataContext = new ResizeViewModel(Localizer.Instance["Cmd_ResizeImage"].TrimEnd('…'), 1600, 1000, showMethod: true) });
+    Dialog("canvas-size", new CanvasSizeWindow { DataContext = new CanvasSizeViewModel(1600, 1000) });
+    Dialog("export-image", new ExportImageWindow { DataContext = new ExportImageViewModel(hasMetadata: true, hasTransparency: true) });
+    Dialog("adjustment", new AdjustmentWindow { DataContext = new AdjustmentViewModel(AdjustmentKind.Levels) });
+    Dialog("text-tool", new TextToolWindow { DataContext = new TextToolViewModel(["Inter", "Arial"], "Inter", 48, Avalonia.Media.Colors.White) });
+    Dialog("vector-export", new VectorExportWindow
+    {
+        DataContext = new VectorExportViewModel(true, new Artboard("Custom", 1080, 1080), null),
+    });
+    Dialog("relink", new RelinkWindow
+    {
+        DataContext = new RelinkViewModel([new MediaReference(MediaKind.Video, Path.Combine(work, "moved.mp4"))], dialogs),
+    });
+    Dialog("recovery", new RecoveryWindow
+    {
+        DataContext = new RecoveryViewModel([new RecoverableDocument(new AutosaveInfo(Guid.NewGuid(), DocumentKind.Raster, "poster", null, new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero)), "poster.lienzo", "session")]),
+    });
+
+    var message = dialogs.AskSaveChangesAsync("holiday");
+    Settle();
+    var box = window.OwnedWindows[^1];
+    Shot("save-changes", box);
+    box.Close();
+    Wait(message);
+
+    foreach (var document in main.Tabs.OfType<DocumentViewModel>())
+    {
+        document.Close();
+    }
+
+    window.DataContext = null;
+    window.Hide();
+}
+
+static void Settle(int rounds = 25)
+{
+    for (var i = 0; i < rounds; i++)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Thread.Sleep(20);
+    }
+}
+
+static void Wait(Task task)
+{
+    var deadline = Environment.TickCount64 + 30_000;
+    while (!task.IsCompleted)
+    {
+        Dispatcher.UIThread.RunJobs();
+        Thread.Sleep(5);
+        if (Environment.TickCount64 > deadline)
+        {
+            throw new TimeoutException("a screen did not get ready");
+        }
+    }
+
+    task.GetAwaiter().GetResult();
+}
+
+static void Sheet(string folder, string prefix)
+{
+    const int Columns = 3;
+    const int Rows = 3;
+    const int CellWidth = 640;
+    const int CellHeight = 384;
+    Directory.CreateDirectory(Path.GetDirectoryName(prefix)!);
+    var files = Directory.GetFiles(folder, "*.png").Order(StringComparer.Ordinal).ToList();
+    for (var page = 0; page * Columns * Rows < files.Count; page++)
+    {
+        using var bitmap = new SKBitmap(Columns * CellWidth, Rows * CellHeight);
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(new SKColor(128, 0, 128));
+            var shown = files.Skip(page * Columns * Rows).Take(Columns * Rows).ToList();
+            for (var i = 0; i < shown.Count; i++)
+            {
+                using var shot = SKBitmap.Decode(shown[i]);
+                var scale = Math.Min(1f, Math.Min((CellWidth - 8f) / shot.Width, (CellHeight - 8f) / shot.Height));
+                using var image = SKImage.FromBitmap(shot);
+                var target = SKRect.Create((i % Columns * CellWidth) + 4, (i / Columns * CellHeight) + 4, shot.Width * scale, shot.Height * scale);
+                canvas.DrawImage(image, target, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+            }
+        }
+
+        using var data = bitmap.Encode(SKEncodedImageFormat.Png, 90);
+        using var stream = File.Create($"{prefix}-{page + 1}.png");
+        data.SaveTo(stream);
+    }
+}
+
+static void Ffmpeg(string arguments)
+{
+    var path = FFmpegExecutable.Detect() ?? throw new InvalidOperationException("ffmpeg not in PATH");
+    using var process = Process.Start(new ProcessStartInfo(path, "-hide_banner -loglevel error -y " + arguments) { UseShellExecute = false })!;
+    process.WaitForExit();
+    if (process.ExitCode != 0)
+    {
+        throw new InvalidOperationException("ffmpeg failed: " + arguments);
+    }
+}
+
+/// <summary>A microphone that hears a steady tone, so the level meter shows something.</summary>
+internal sealed class SilentMicrophone : IAudioInput
+{
+    private bool _read;
+
+    public bool IsConnected => true;
+
+    public int AvailableFrames => 0;
+
+    public void StartCapture()
+    {
+    }
+
+    public int Read(Span<short> destination)
+    {
+        _read = !_read;
+        if (!_read)
+        {
+            return 0;
+        }
+
+        destination[..480].Fill(6000);
+        return 480;
+    }
+
+    public void StopCapture()
+    {
+    }
+
+    public void Dispose()
+    {
+    }
+}

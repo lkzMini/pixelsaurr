@@ -6,6 +6,8 @@
   <ItemGroup>
     <PackageVersion Include="Avalonia" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <!-- Screenshot tool only (tools/Lienzo.Shots), docs/DECISIONS.md D-033. -->
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
