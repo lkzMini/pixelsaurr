@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Pixelsaurr
+GenericName=Image, illustration and video editor
+GenericName[es]=Editor de imagen, ilustración y video
+Comment=Edit photos, draw illustrations and put videos together
+Comment[es]=Editá fotos, dibujá ilustraciones y armá videos
+Exec=pixelsaurr %F
+Icon=pixelsaurr
+Terminal=false
+Categories=Graphics;AudioVideo;
+MimeType=image/jpeg;image/png;image/webp;image/bmp;image/tiff;image/svg+xml;video/mp4;video/x-matroska;video/webm;video/quicktime;audio/mpeg;audio/x-wav;audio/flac;
+StartupWMClass=pixelsaurr

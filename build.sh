@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 
 command="${1:-build}"
 configuration="${2:-Debug}"
-solution="Lienzo.sln"
-app="src/Lienzo.App/Lienzo.App.csproj"
+solution="Pixelsaurr.sln"
+app="src/Pixelsaurr.App/Pixelsaurr.App.csproj"
 
 publish_to() {
   # Files of an earlier version must not end up in the new one.
@@ -23,11 +23,11 @@ package() {
 
   local version name folder
   version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)"
-  name="Lienzo-$version-linux-x64"
+  name="Pixelsaurr-$version-linux-x64"
   folder="dist/linux-x64/$name"
   publish_to "$folder/app"
-  cp packaging/linux/{install.sh,README.txt,lienzo.desktop,lienzo.svg,lienzo.png} "$folder/"
-  chmod +x "$folder/install.sh" "$folder/app/lienzo" "$folder/app/ffmpeg/ffmpeg"
+  cp packaging/linux/{install.sh,README.txt,pixelsaurr.desktop,pixelsaurr.svg,pixelsaurr.png} "$folder/"
+  chmod +x "$folder/install.sh" "$folder/app/pixelsaurr" "$folder/app/ffmpeg/ffmpeg"
   tar -czf "dist/$name.tar.gz" -C dist/linux-x64 --owner=0 --group=0 "$name"
   echo "Package ready: dist/$name.tar.gz"
 
@@ -36,12 +36,12 @@ package() {
     return
   fi
 
-  local image="dist/linux-x64/Lienzo.AppDir"
+  local image="dist/linux-x64/Pixelsaurr.AppDir"
   rm -rf "$image"
   mkdir -p "$image/usr"
-  cp -R "$folder/app" "$image/usr/lienzo"
-  cp packaging/linux/{lienzo.desktop,lienzo.svg} "$image/"
-  ln -s usr/lienzo/lienzo "$image/AppRun"
+  cp -R "$folder/app" "$image/usr/pixelsaurr"
+  cp packaging/linux/{pixelsaurr.desktop,pixelsaurr.svg} "$image/"
+  ln -s usr/pixelsaurr/pixelsaurr "$image/AppRun"
   ARCH=x86_64 appimagetool "$image" "dist/$name.AppImage"
   echo "Package ready: dist/$name.AppImage"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs Lienzo on its own X display, never on the user's session.
+# Runs Pixelsaurr on its own X display, never on the user's session.
 #
 #   tools/run-isolated.sh start [--gpu] [--bin PATH] [-- app args]
 #       Xvfb (software render, screenshots work) or, with --gpu, gamescope headless
@@ -11,15 +11,15 @@
 #   tools/run-isolated.sh stop
 #   tools/run-isolated.sh gpu-check [--bin PATH] prints the backend the app really renders with
 #
-# HOME, XDG_* and XDG_RUNTIME_DIR point to a temporary folder ($LIENZO_UI_DIR, default
-# ${TMPDIR:-/tmp}/lienzo-ui) and the app gets a private D-Bus session, so it cannot reach
+# HOME, XDG_* and XDG_RUNTIME_DIR point to a temporary folder ($PIXELSAURR_UI_DIR, default
+# ${TMPDIR:-/tmp}/pixelsaurr-ui) and the app gets a private D-Bus session, so it cannot reach
 # the user's settings, files, portals or keyring.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-STATE="${LIENZO_UI_DIR:-${TMPDIR:-/tmp}/lienzo-ui}"
-BIN="$ROOT_DIR/src/Lienzo.App/bin/Debug/net10.0/lienzo"
-SIZE="${LIENZO_UI_SIZE:-1366x768}"
+STATE="${PIXELSAURR_UI_DIR:-${TMPDIR:-/tmp}/pixelsaurr-ui}"
+BIN="$ROOT_DIR/src/Pixelsaurr.App/bin/Debug/net10.0/pixelsaurr"
+SIZE="${PIXELSAURR_UI_SIZE:-1366x768}"
 
 isolate_env() {
     mkdir -p "$STATE/home" "$STATE/config" "$STATE/state" "$STATE/cache" "$STATE/runtime"

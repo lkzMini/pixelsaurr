@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Measures time-to-window and idle memory (RSS/PSS) of a Lienzo build on an isolated display
+# Measures time-to-window and idle memory (RSS/PSS) of a Pixelsaurr build on an isolated display
 # with the real GPU (gamescope headless + Xwayland), never on the user's session.
-# Usage: tools/measure.sh [path-to-lienzo-binary] [runs] [file-to-open]
+# Usage: tools/measure.sh [path-to-pixelsaurr-binary] [runs] [file-to-open]
 #   With a file, the memory is read after the file was opened (e.g. the "24 MP photo" row).
 #   BREAKDOWN=1 adds where the memory goes (managed heap, display tiles, GPU cache, driver mappings).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-binary="$(realpath "${1:-publish/linux-x64/lienzo}")"
+binary="$(realpath "${1:-publish/linux-x64/pixelsaurr}")"
 runs="${2:-3}"
 file="${3:-}"
 idle_seconds=5
@@ -18,7 +18,7 @@ for tool in gamescope xdotool dbus-run-session; do
 done
 [ -x "$binary" ] || { echo "Binary not found: $binary (run ./build.sh publish)" >&2; exit 1; }
 
-root="$(mktemp -d "${TMPDIR:-/tmp}/lienzo-measure.XXXXXX")"
+root="$(mktemp -d "${TMPDIR:-/tmp}/pixelsaurr-measure.XXXXXX")"
 mkdir -p "$root/home" "$root/runtime"
 chmod 700 "$root/runtime"
 export HOME="$root/home" XDG_CONFIG_HOME="$root/config" XDG_STATE_HOME="$root/state" XDG_CACHE_HOME="$root/cache"
@@ -38,7 +38,7 @@ kb() { awk -v k="$1" '$1 == k":" { print $2 }' "/proc/$2/smaps_rollup"; }
 for run in $(seq 1 "$runs"); do
   start=$(date +%s%N)
   probe="$root/probe-$run.log"
-  if [ -n "$file" ]; then LIENZO_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" "$file" >/dev/null 2>"$probe" & else LIENZO_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" >/dev/null 2>"$probe" & fi
+  if [ -n "$file" ]; then PIXELSAURR_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" "$file" >/dev/null 2>"$probe" & else PIXELSAURR_MEMORY_PROBE="${BREAKDOWN:-0}" "$binary" >/dev/null 2>"$probe" & fi
   pid=$!
   for _ in $(seq 1 500); do
     xdotool search --onlyvisible --pid "$pid" >/dev/null 2>&1 && break

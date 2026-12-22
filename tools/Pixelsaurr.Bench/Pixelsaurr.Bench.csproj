@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Pixelsaurr.Imaging\Pixelsaurr.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\Pixelsaurr.Vector\Pixelsaurr.Vector.csproj" />
+    <ProjectReference Include="..\..\src\Pixelsaurr.Media\Pixelsaurr.Media.csproj" />
+    <!-- Brings ANGLE, the graphics library Avalonia draws with on Windows. -->
+    <ProjectReference Include="..\..\src\Pixelsaurr.App\Pixelsaurr.App.csproj" />
+  </ItemGroup>
+</Project>

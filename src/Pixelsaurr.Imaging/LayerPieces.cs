@@ -1,0 +1,143 @@
+using Pixelsaurr.Core.Documents;
+using Pixelsaurr.Core.Raster;
+using SkiaSharp;
+
+namespace Pixelsaurr.Imaging;
+
+/// <summary>
+/// Layers larger than the canvas. A layer keeps what is outside in up to four pieces, one per side, so that a photo
+/// moved a little costs a thin strip and not a second photo (docs/DECISIONS.md D-049).
+/// </summary>
+public static class LayerPieces
+{
+    /// <summary>Farther than any layer gets, and safe to add up.</summary>
+    private const int Far = 1 << 28;
+
+    public static PixelRect Everywhere => PixelRect.FromEdges(-Far, -Far, Far, Far);
+
+    /// <summary>The layer and what it has outside, moved by (<paramref name="dx"/>, <paramref name="dy"/>), with its opacity and blend mode.</summary>
+    public static IEnumerable<LayerState> States(RasterLayer layer, int dx = 0, int dy = 0)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        var canvas = LayerState.Of(layer) with { OffsetX = dx, OffsetY = dy };
+        return layer.Outside.Select(p => canvas with { Pixels = p.Pixels, OffsetX = p.X + dx, OffsetY = p.Y + dy }).Prepend(canvas);
+    }
+
+    /// <summary>The same as they are, without opacity or blend mode.</summary>
+    public static IEnumerable<LayerState> Plain(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, int dx = 0, int dy = 0) =>
+        outside.Prepend(new LayerPiece(pixels, 0, 0)).Select(p => Plain(p.Pixels, p.X + dx, p.Y + dy));
+
+    public static LayerState Plain(PixelBuffer pixels, int x, int y) => new(pixels, true, 1, BlendMode.Normal, x, y);
+
+    /// <summary>What <paramref name="content"/> has outside a canvas, only inside <paramref name="keep"/>.</summary>
+    public static IReadOnlyList<LayerPiece> Outside(IReadOnlyList<LayerState> content, int width, int height, PixelRect? keep = null)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var canvas = new PixelRect(0, 0, width, height);
+        PixelRect[] sides =
+        [
+            PixelRect.FromEdges(-Far, -Far, Far, 0), PixelRect.FromEdges(-Far, height, Far, Far),
+            PixelRect.FromEdges(-Far, 0, 0, height), PixelRect.FromEdges(width, 0, Far, height),
+        ];
+        var pieces = new List<LayerPiece>();
+        foreach (var side in sides)
+        {
+            var region = side.Intersect(keep ?? Everywhere);
+            var area = Limit(content.Aggregate(PixelRect.Empty, (r, s) => r.Union(Bounds(s).Intersect(region))), canvas);
+            if (!area.IsEmpty && RasterOps.Extract(Compositor.Flatten(content, area), null) is { } painted)
+            {
+                pieces.Add(new LayerPiece(painted.Pixels, painted.X + area.X, painted.Y + area.Y));
+            }
+        }
+
+        return pieces;
+    }
+
+    /// <summary><paramref name="layer"/> with other content, divided between the canvas and the outside.</summary>
+    public static RasterLayer Place(RasterLayer layer, IReadOnlyList<LayerState> content, int width, int height) =>
+        layer.WithPixels(Compositor.Flatten(content, width, height), Outside(content, width, height));
+
+    /// <summary>
+    /// The same layer on a canvas of another size. A side that is trimmed loses what goes beyond it; one that is not
+    /// keeps what the layer still has outside.
+    /// </summary>
+    public static RasterLayer Reframe(RasterLayer layer, int width, int height, int offsetX, int offsetY, uint? fill = null)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        var content = Plain(layer.Pixels, layer.Outside, offsetX, offsetY).ToList();
+        var keep = PixelRect.FromEdges(
+            offsetX < 0 ? 0 : -Far, offsetY < 0 ? 0 : -Far,
+            offsetX + layer.Pixels.Width > width ? width : Far, offsetY + layer.Pixels.Height > height ? height : Far);
+        IEnumerable<LayerState> background = fill is { } color ? [Plain(RasterTransforms.Reframe(new PixelBuffer(1, 1), width, height, -1, -1, color), 0, 0)] : [];
+        return layer.WithPixels(Compositor.Flatten([.. background, .. content], width, height), Outside(content, width, height, keep));
+    }
+
+    /// <summary>Turns or flips the layer; <paramref name="matrix"/> says where <paramref name="transform"/> takes each point.</summary>
+    public static RasterLayer Transform(RasterLayer layer, Func<PixelBuffer, PixelBuffer> transform, SKMatrix matrix)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        ArgumentNullException.ThrowIfNull(transform);
+        return layer.WithPixels(transform(layer.Pixels), [.. layer.Outside.Select(p =>
+        {
+            var to = matrix.MapRect(SKRect.Create(p.X, p.Y, p.Pixels.Width, p.Pixels.Height));
+            return new LayerPiece(transform(p.Pixels), (int)Math.Round(to.Left), (int)Math.Round(to.Top));
+        })]);
+    }
+
+    /// <exception cref="ImageException">What is outside would be too large.</exception>
+    public static RasterLayer Resize(RasterLayer layer, int width, int height, ResampleMethod method, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        var (scaleX, scaleY) = ((double)width / layer.Pixels.Width, (double)height / layer.Pixels.Height);
+        var outside = new List<LayerPiece>();
+        foreach (var piece in layer.Outside)
+        {
+            // Edges are rounded, not sizes: pieces that touched keep touching.
+            var (left, top) = (Math.Round(piece.X * scaleX), Math.Round(piece.Y * scaleY));
+            var (right, bottom) = (Math.Round((piece.X + piece.Pixels.Width) * scaleX), Math.Round((piece.Y + piece.Pixels.Height) * scaleY));
+            if (right <= left || bottom <= top)
+            {
+                continue;
+            }
+
+            if ((right - left) * (bottom - top) > ImageImporter.MaxPixels)
+            {
+                throw new ImageException(ImageError.TooLarge, $"{right - left:0} × {bottom - top:0}");
+            }
+
+            outside.Add(new LayerPiece(
+                RasterTransforms.Resize(piece.Pixels, (int)(right - left), (int)(bottom - top), method, cancellationToken), (int)left, (int)top));
+        }
+
+        return layer.WithPixels(RasterTransforms.Resize(layer.Pixels, width, height, method, cancellationToken), outside);
+    }
+
+    /// <summary>Everything painted on the layer, inside and outside the canvas, cut to its size; null when it is empty.</summary>
+    public static LayerPiece? Content(RasterLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        var painted = RasterOps.Extract(layer.Pixels, null) is var (pixels, x, y) ? new LayerPiece(pixels, x, y) : null;
+        if (layer.Outside.Count == 0)
+        {
+            return painted;
+        }
+
+        var states = Plain(layer.Pixels, layer.Outside).ToList();
+        var bounds = layer.Outside.Select(p => Bounds(Plain(p.Pixels, p.X, p.Y))).Aggregate(painted is null ? PixelRect.Empty : Bounds(Plain(painted.Pixels, painted.X, painted.Y)), (a, b) => a.Union(b));
+        var area = Limit(bounds, new PixelRect(0, 0, layer.Pixels.Width, layer.Pixels.Height));
+        return area.IsEmpty ? painted : new LayerPiece(Compositor.Flatten(states, area), area.X, area.Y);
+    }
+
+    private static PixelRect Bounds(LayerState state) => new(state.OffsetX, state.OffsetY, state.Pixels.Width, state.Pixels.Height);
+
+    /// <summary>The part of <paramref name="area"/> nearest to the canvas that fits in one buffer. Only drawings very far away get here.</summary>
+    private static PixelRect Limit(PixelRect area, PixelRect canvas)
+    {
+        for (var margin = Far; area.Area > ImageImporter.MaxPixels; margin /= 2)
+        {
+            area = area.Intersect(canvas.Inflate(margin));
+        }
+
+        return area;
+    }
+}

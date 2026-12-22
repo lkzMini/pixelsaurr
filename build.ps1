@@ -12,8 +12,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$solution = 'Lienzo.sln'
-$app = 'src/Lienzo.App/Lienzo.App.csproj'
+$solution = 'Pixelsaurr.sln'
+$app = 'src/Pixelsaurr.App/Pixelsaurr.App.csproj'
 $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 
 function Publish-App([string]$Destination) {
@@ -37,11 +37,11 @@ function Copy-VisualCRuntime([string]$Destination) {
 }
 
 function New-WindowsPackage([string]$Name) {
-    $folder = 'dist/win-x64/Lienzo'
+    $folder = 'dist/win-x64/Pixelsaurr'
     Publish-App $folder
     Copy-Item 'packaging/windows/README.txt' $folder
     Copy-VisualCRuntime $folder
-    & $tar -a -cf "dist/$Name.zip" -C 'dist/win-x64' 'Lienzo'
+    & $tar -a -cf "dist/$Name.zip" -C 'dist/win-x64' 'Pixelsaurr'
     if ($LASTEXITCODE -ne 0) { throw 'Could not make the zip file.' }
     "dist/$Name.zip"
 }
@@ -52,7 +52,7 @@ function New-LinuxPackage([string]$Name) {
     Get-ChildItem 'packaging/linux' -File | Copy-Item -Destination $folder
 
     # Windows does not keep which files are programs, so the archive is made from a list that says it.
-    $programs = "$Name/install.sh", "$Name/app/lienzo", "$Name/app/ffmpeg/ffmpeg", "$Name/app/createdump"
+    $programs = "$Name/install.sh", "$Name/app/pixelsaurr", "$Name/app/ffmpeg/ffmpeg", "$Name/app/createdump"
     $root = (Resolve-Path 'dist/linux-x64').Path
     $lines = @('#mtree') + @(Get-ChildItem $folder -Recurse -File | ForEach-Object {
             $path = $_.FullName.Substring($root.Length + 1).Replace('\', '/')
@@ -83,7 +83,7 @@ try {
         'publish' { Publish-App "publish/$Platform" }
         'package' {
             $version = ([xml](Get-Content 'Directory.Build.props' -Raw)).SelectSingleNode('//Version').InnerText
-            $name = "Lienzo-$version-$Platform"
+            $name = "Pixelsaurr-$version-$Platform"
             $file = if ($Platform -eq 'win-x64') { New-WindowsPackage $name } else { New-LinuxPackage $name }
             $file | Select-Object -SkipLast 1
             $file = $file | Select-Object -Last 1

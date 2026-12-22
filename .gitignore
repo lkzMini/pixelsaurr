@@ -38,5 +38,5 @@ samples/local/
 # Pinned FFmpeg libraries fetched by tools/fetch-ffmpeg.* (never committed)
 third_party/
 
-# Screenshots written by tools/Lienzo.Shots
+# Screenshots written by tools/Pixelsaurr.Shots
 shots/

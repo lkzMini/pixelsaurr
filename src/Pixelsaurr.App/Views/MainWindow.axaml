@@ -1,0 +1,300 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Pixelsaurr.App.ViewModels"
+        xmlns:v="using:Pixelsaurr.App.Views"
+        xmlns:c="using:Pixelsaurr.App.Controls"
+        xmlns:l="using:Pixelsaurr.App.Services"
+        xmlns:img="using:Pixelsaurr.Imaging"
+        xmlns:vec="using:Pixelsaurr.Vector"
+        x:Class="Pixelsaurr.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/pixelsaurr.ico"
+        Width="1240" Height="680"
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:StartPageViewModel">
+      <v:StartView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RasterDocumentViewModel">
+      <v:RasterEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VectorDocumentViewModel">
+      <v:VectorEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:VideoDocumentViewModel">
+      <v:VideoEditorView />
+    </DataTemplate>
+  </Window.DataTemplates>
+  <Window.Styles>
+    <Style Selector="TabControl#Tabs TabItem">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="12,0,6,0" />
+      <Setter Property="Margin" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Lz.Panel}" />
+    </Style>
+    <Style Selector="Button.tabclose">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <l:RenderProbe DockPanel.Dock="Bottom" HorizontalAlignment="Left" />
+    <Menu DockPanel.Dock="Top" Background="{DynamicResource Lz.Chrome}">
+      <MenuItem Header="{l:Tr Menu_File}">
+        <MenuItem x:Name="MenuNewImage" Header="{l:Tr Cmd_NewImage}" Command="{Binding NewImageCommand}" c:Hint.Tip="{l:Tr Tip_NewImage}">
+          <MenuItem.Icon><c:Icon Kind="Image" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuNewIllustration" Header="{l:Tr Cmd_NewIllustration}" Command="{Binding NewIllustrationCommand}" c:Hint.Tip="{l:Tr Tip_NewIllustration}">
+          <MenuItem.Icon><c:Icon Kind="Illustration" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuNewVideo" Header="{l:Tr Cmd_NewVideo}" Command="{Binding NewVideoCommand}" c:Hint.Tip="{l:Tr Tip_NewVideo}">
+          <MenuItem.Icon><c:Icon Kind="Video" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="MenuOpen" Header="{l:Tr Cmd_Open}" Command="{Binding OpenCommand}" c:Hint.Tip="{l:Tr Tip_Open}">
+          <MenuItem.Icon><c:Icon Kind="Folder" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="RecentMenu" Header="{l:Tr Cmd_OpenRecent}" c:Hint.Tip="{l:Tr Tip_OpenRecent}" />
+        <MenuItem Header="{l:Tr Cmd_OpenSvgAsImage}" Command="{Binding OpenSvgAsImageCommand}" c:Hint.Tip="{l:Tr Tip_OpenSvgAsImage}" />
+        <MenuItem x:Name="MenuAddPicture" Header="{l:Tr Cmd_AddPicture}" Command="{Binding ActiveCanvas.AddPictureCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_AddPicture}">
+          <MenuItem.Icon><c:Icon Kind="Image" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_ImportMedia}" InputGesture="Ctrl+I" Command="{Binding ActiveVideo.ImportCommand}" IsVisible="{Binding ActiveVideo, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Import}">
+          <MenuItem.Icon><c:Icon Kind="Import" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="MenuSave" Header="{l:Tr Cmd_Save}" Command="{Binding SaveCommand}" c:Hint.Tip="{l:Tr Tip_Save}" c:Hint.Why="{l:Tr Why_NoDocument}" />
+        <MenuItem x:Name="MenuSaveAs" Header="{l:Tr Cmd_SaveAs}" Command="{Binding SaveAsCommand}" c:Hint.Tip="{l:Tr Tip_SaveAs}" c:Hint.Why="{l:Tr Why_NoDocument}" />
+        <MenuItem x:Name="MenuExport" Header="{l:Tr Cmd_Export}" Command="{Binding ActiveExport}"
+                  IsEnabled="{Binding ActiveExport, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Export}" c:Hint.Why="{l:Tr Why_Export}">
+          <MenuItem.Icon><c:Icon Kind="Export" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="MenuCloseTab" Header="{l:Tr Cmd_CloseTab}" Command="{Binding CloseTabCommand}" c:Hint.Tip="{l:Tr Tip_CloseTab}" c:Hint.Why="{l:Tr Why_NoDocument}" />
+        <MenuItem x:Name="MenuExit" Header="{l:Tr Cmd_Exit}" Command="{Binding ExitCommand}" c:Hint.Tip="{l:Tr Tip_Exit}" />
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Edit}">
+        <MenuItem x:Name="MenuUndo" Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" c:Hint.Tip="{l:Tr Tip_Undo}" c:Hint.Why="{l:Tr Why_NothingToUndo}" />
+        <MenuItem x:Name="MenuRedo" Header="{Binding RedoHeader}" Command="{Binding RedoCommand}" c:Hint.Tip="{l:Tr Tip_Redo}" c:Hint.Why="{l:Tr Why_NothingToRedo}" />
+        <Separator />
+        <MenuItem x:Name="MenuCut" Header="{l:Tr Cmd_Cut}" Command="{Binding ActiveCanvas.CutCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Cut}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="Cut" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuCopy" Header="{l:Tr Cmd_Copy}" Command="{Binding ActiveCanvas.CopyCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Copy}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="Copy" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuPaste" Header="{l:Tr Cmd_Paste}" Command="{Binding ActiveCanvas.PasteCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Paste}">
+          <MenuItem.Icon><c:Icon Kind="Paste" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuSelectAll" Header="{l:Tr Cmd_SelectAll}" Command="{Binding ActiveCanvas.SelectAllCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_SelectAll}" />
+        <MenuItem x:Name="MenuDeselect" Header="{l:Tr Cmd_Deselect}" Command="{Binding ActiveCanvas.DeselectCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Deselect}" c:Hint.Why="{l:Tr Why_NoMenuSelection}" />
+        <MenuItem x:Name="MenuInvertSelection" Header="{l:Tr Cmd_InvertSelection}" Command="{Binding ActiveRaster.InvertSelectionCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_InvertSelection}" />
+        <MenuItem x:Name="MenuClearSelection" Header="{l:Tr Cmd_ClearSelection}" Command="{Binding ActiveCanvas.ClearSelectionCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_ClearSelection}" c:Hint.Why="{l:Tr Why_NoMenuSelection}" />
+        <Separator IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuSettings" Header="{l:Tr Cmd_Settings}" Command="{Binding ShowSettingsCommand}" c:Hint.Tip="{l:Tr Tip_Settings}" />
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_View}">
+        <MenuItem Header="{l:Tr Cmd_StartPage}" Command="{Binding ShowStartPageCommand}" c:Hint.Tip="{l:Tr Tip_StartPage}" />
+        <MenuItem x:Name="MenuNextTab" Header="{l:Tr Cmd_NextTab}" Command="{Binding NextTabCommand}" c:Hint.Tip="{l:Tr Tip_NextTab}" />
+        <MenuItem x:Name="MenuPreviousTab" Header="{l:Tr Cmd_PreviousTab}" Command="{Binding PreviousTabCommand}" c:Hint.Tip="{l:Tr Tip_PreviousTab}" />
+        <Separator IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <MenuItem x:Name="MenuZoomIn" Header="{l:Tr Cmd_ZoomIn}" Command="{Binding ActiveCanvas.ZoomInCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_ZoomIn}">
+          <MenuItem.Icon><c:Icon Kind="ZoomIn" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuZoomOut" Header="{l:Tr Cmd_ZoomOut}" Command="{Binding ActiveCanvas.ZoomOutCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_ZoomOut}">
+          <MenuItem.Icon><c:Icon Kind="ZoomOut" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuFitToScreen" Header="{l:Tr Cmd_FitToScreen}" Command="{Binding ActiveCanvas.FitToScreenCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_FitToScreen}">
+          <MenuItem.Icon><c:Icon Kind="Fit" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuActualSize" Header="{l:Tr Cmd_ActualSize}" Command="{Binding ActiveCanvas.ActualSizeCommand}" IsVisible="{Binding ActiveCanvas, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_ActualSize}" />
+        <MenuItem x:Name="MenuToggleRulers" Header="{l:Tr Cmd_Rulers}" ToggleType="CheckBox" IsChecked="{Binding ActiveRaster.ShowRulers, Mode=OneWay}" Command="{Binding ActiveRaster.ToggleRulersCommand}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Rulers}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_ThemeDark}" ToggleType="Radio" IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
+                  Command="{Binding SetThemeCommand}" CommandParameter="Dark" c:Hint.Tip="{l:Tr Tip_ThemeDark}" />
+        <MenuItem Header="{l:Tr Cmd_ThemeLight}" ToggleType="Radio" IsChecked="{Binding IsLightTheme, Mode=OneWay}"
+                  Command="{Binding SetThemeCommand}" CommandParameter="Light" c:Hint.Tip="{l:Tr Tip_ThemeLight}" />
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Image}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <MenuItem x:Name="MenuResizeImage" Header="{l:Tr Cmd_ResizeImage}" Command="{Binding ActiveRaster.ResizeImageCommand}" c:Hint.Tip="{l:Tr Tip_ResizeImage}">
+          <MenuItem.Icon><c:Icon Kind="Resize" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuCanvasSize" Header="{l:Tr Cmd_CanvasSize}" Command="{Binding ActiveRaster.CanvasSizeCommand}" c:Hint.Tip="{l:Tr Tip_CanvasSize}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_RotateCw}" Command="{Binding ActiveRaster.RotateClockwiseCommand}" c:Hint.Tip="{l:Tr Tip_RotateCw}">
+          <MenuItem.Icon><c:Icon Kind="RotateRight" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_RotateCcw}" Command="{Binding ActiveRaster.RotateCounterClockwiseCommand}" c:Hint.Tip="{l:Tr Tip_RotateCcw}">
+          <MenuItem.Icon><c:Icon Kind="RotateLeft" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_Rotate180}" Command="{Binding ActiveRaster.Rotate180Command}" c:Hint.Tip="{l:Tr Tip_Rotate180}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_FlipHorizontal}" Command="{Binding ActiveRaster.FlipHorizontalCommand}" c:Hint.Tip="{l:Tr Tip_FlipHorizontal}" />
+        <MenuItem Header="{l:Tr Cmd_FlipVertical}" Command="{Binding ActiveRaster.FlipVerticalCommand}" c:Hint.Tip="{l:Tr Tip_FlipVertical}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Adjustments}" c:Hint.Tip="{l:Tr Tip_Adjustments}">
+          <MenuItem.Icon><c:Icon Kind="Adjust" /></MenuItem.Icon>
+          <MenuItem Header="{l:Tr Adjust_BrightnessContrast}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.BrightnessContrast}" c:Hint.Tip="{l:Tr Tip_BrightnessContrast}" />
+          <MenuItem Header="{l:Tr Adjust_HueSaturation}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.HueSaturation}" c:Hint.Tip="{l:Tr Tip_HueSaturation}" />
+          <MenuItem Header="{l:Tr Adjust_Exposure}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Exposure}" c:Hint.Tip="{l:Tr Tip_Exposure}" />
+          <MenuItem Header="{l:Tr Adjust_Levels}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Levels}" c:Hint.Tip="{l:Tr Tip_Levels}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Adjust_Grayscale}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Grayscale}" c:Hint.Tip="{l:Tr Tip_Grayscale}" />
+          <MenuItem Header="{l:Tr Adjust_Invert}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Invert}" c:Hint.Tip="{l:Tr Tip_Invert}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Adjust_GaussianBlur}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.GaussianBlur}" c:Hint.Tip="{l:Tr Tip_GaussianBlur}" />
+          <MenuItem Header="{l:Tr Adjust_Sharpen}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Sharpen}" c:Hint.Tip="{l:Tr Tip_Sharpen}" />
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Layer}" IsVisible="{Binding ActiveRaster, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <MenuItem Header="{l:Tr Cmd_NewLayer}" Command="{Binding ActiveRaster.AddLayerCommand}" c:Hint.Tip="{l:Tr Tip_NewLayer}">
+          <MenuItem.Icon><c:Icon Kind="Add" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuDuplicateLayer" Header="{l:Tr Cmd_DuplicateLayer}" Command="{Binding ActiveRaster.DuplicateLayerCommand}" c:Hint.Tip="{l:Tr Tip_DuplicateLayer}" c:Hint.Why="{l:Tr Why_NoLayer}">
+          <MenuItem.Icon><c:Icon Kind="Duplicate" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_DeleteLayer}" Command="{Binding ActiveRaster.DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}">
+          <MenuItem.Icon><c:Icon Kind="Trash" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_ResizeLayer}" Command="{Binding ActiveRaster.ResizeLayerCommand}" c:Hint.Tip="{l:Tr Tip_ResizeLayer}" c:Hint.Why="{l:Tr Why_NoLayer}">
+          <MenuItem.Icon><c:Icon Kind="Resize" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_MoveLayerUp}" Command="{Binding ActiveRaster.MoveLayerUpCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerUp}" c:Hint.Why="{l:Tr Why_TopLayer}">
+          <MenuItem.Icon><c:Icon Kind="Up" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_MoveLayerDown}" Command="{Binding ActiveRaster.MoveLayerDownCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerDown}" c:Hint.Why="{l:Tr Why_BottomLayer}">
+          <MenuItem.Icon><c:Icon Kind="Down" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="MenuMergeDown" Header="{l:Tr Cmd_MergeDown}" Command="{Binding ActiveRaster.MergeDownCommand}" c:Hint.Tip="{l:Tr Tip_MergeDown}" c:Hint.Why="{l:Tr Why_BottomLayer}">
+          <MenuItem.Icon><c:Icon Kind="MergeDown" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_Flatten}" Command="{Binding ActiveRaster.FlattenCommand}" c:Hint.Tip="{l:Tr Tip_Flatten}" c:Hint.Why="{l:Tr Why_OneLayer}">
+          <MenuItem.Icon><c:Icon Kind="Flatten" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Object}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <MenuItem x:Name="MenuGroup" Header="{l:Tr Cmd_Group}" Command="{Binding ActiveVector.GroupCommand}" c:Hint.Tip="{l:Tr Tip_Group}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="Group" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem x:Name="MenuUngroup" Header="{l:Tr Cmd_Ungroup}" Command="{Binding ActiveVector.UngroupCommand}" c:Hint.Tip="{l:Tr Tip_Ungroup}" c:Hint.Why="{l:Tr Why_NoGroup}">
+          <MenuItem.Icon><c:Icon Kind="Ungroup" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_DuplicateObjects}" Command="{Binding ActiveVector.DuplicateCommand}" InputGesture="Ctrl+J" c:Hint.Tip="{l:Tr Tip_DuplicateObjects}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="Duplicate" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Boolean}" c:Hint.Tip="{l:Tr Tip_Boolean}">
+          <MenuItem Header="{l:Tr Cmd_BooleanUnion}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Union}" c:Hint.Tip="{l:Tr Tip_Union}" c:Hint.Why="{l:Tr Why_NeedTwoShapes}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanSubtract}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Subtract}" c:Hint.Tip="{l:Tr Tip_Subtract}" c:Hint.Why="{l:Tr Why_NeedTwoShapes}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanIntersect}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Intersect}" c:Hint.Tip="{l:Tr Tip_Intersect}" c:Hint.Why="{l:Tr Why_NeedTwoShapes}" />
+          <MenuItem Header="{l:Tr Cmd_BooleanExclude}" Command="{Binding ActiveVector.CombineCommand}" CommandParameter="{x:Static vec:BooleanKind.Exclude}" c:Hint.Tip="{l:Tr Tip_Exclude}" c:Hint.Why="{l:Tr Why_NeedTwoShapes}" />
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_ConvertToPath}" Command="{Binding ActiveVector.ConvertToPathCommand}" c:Hint.Tip="{l:Tr Tip_ConvertToPath}" c:Hint.Why="{l:Tr Why_NoShapeToConvert}" />
+        <Separator />
+        <MenuItem Header="{l:Tr Menu_Arrange}" c:Hint.Tip="{l:Tr Tip_Arrange}">
+          <MenuItem x:Name="MenuBringToFront" Header="{l:Tr Cmd_BringToFront}" Command="{Binding ActiveVector.BringToFrontCommand}" c:Hint.Tip="{l:Tr Tip_BringToFront}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="BringToFront" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem x:Name="MenuBringForward" Header="{l:Tr Cmd_BringForward}" Command="{Binding ActiveVector.BringForwardCommand}" c:Hint.Tip="{l:Tr Tip_BringForward}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="BringForward" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem x:Name="MenuSendBackward" Header="{l:Tr Cmd_SendBackward}" Command="{Binding ActiveVector.SendBackwardCommand}" c:Hint.Tip="{l:Tr Tip_SendBackward}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="SendBackward" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem x:Name="MenuSendToBack" Header="{l:Tr Cmd_SendToBack}" Command="{Binding ActiveVector.SendToBackCommand}" c:Hint.Tip="{l:Tr Tip_SendToBack}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="SendToBack" /></MenuItem.Icon>
+        </MenuItem>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Menu_Align}" c:Hint.Tip="{l:Tr Tip_Align}">
+          <MenuItem Header="{l:Tr Align_Left}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Left}" c:Hint.Tip="{l:Tr Tip_AlignLeft}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignLeft" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem Header="{l:Tr Align_CenterHorizontal}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterHorizontal}" c:Hint.Tip="{l:Tr Tip_AlignCenterH}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignCenterHorizontal" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem Header="{l:Tr Align_Right}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Right}" c:Hint.Tip="{l:Tr Tip_AlignRight}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignRight" /></MenuItem.Icon>
+        </MenuItem>
+          <Separator />
+          <MenuItem Header="{l:Tr Align_Top}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Top}" c:Hint.Tip="{l:Tr Tip_AlignTop}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignTop" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem Header="{l:Tr Align_CenterVertical}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.CenterVertical}" c:Hint.Tip="{l:Tr Tip_AlignCenterV}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignCenterVertical" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem Header="{l:Tr Align_Bottom}" Command="{Binding ActiveVector.AlignCommand}" CommandParameter="{x:Static vec:AlignMode.Bottom}" c:Hint.Tip="{l:Tr Tip_AlignBottom}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="AlignBottom" /></MenuItem.Icon>
+        </MenuItem>
+          <Separator />
+          <MenuItem Header="{l:Tr Distribute_Horizontal}" Command="{Binding ActiveVector.DistributeCommand}" CommandParameter="H" c:Hint.Tip="{l:Tr Tip_DistributeH}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="DistributeHorizontal" /></MenuItem.Icon>
+        </MenuItem>
+          <MenuItem Header="{l:Tr Distribute_Vertical}" Command="{Binding ActiveVector.DistributeCommand}" CommandParameter="V" c:Hint.Tip="{l:Tr Tip_DistributeV}" c:Hint.Why="{l:Tr Why_NoObject}">
+          <MenuItem.Icon><c:Icon Kind="DistributeVertical" /></MenuItem.Icon>
+        </MenuItem>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{l:Tr Cmd_NewLayer}" Command="{Binding ActiveVector.AddLayerCommand}" c:Hint.Tip="{l:Tr Tip_NewLayer}">
+          <MenuItem.Icon><c:Icon Kind="Add" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_DeleteLayer}" Command="{Binding ActiveVector.DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}">
+          <MenuItem.Icon><c:Icon Kind="Trash" /></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{l:Tr Menu_Help}">
+        <MenuItem Header="{l:Tr Cmd_ShowGuide}" Command="{Binding ShowGuideCommand}" c:Hint.Tip="{l:Tr Tip_ShowGuide}" />
+        <MenuItem x:Name="MenuShortcuts" Header="{l:Tr Cmd_Shortcuts}" Command="{Binding ShowShortcutsCommand}" c:Hint.Tip="{l:Tr Tip_Shortcuts}" />
+      </MenuItem>
+    </Menu>
+
+    <Grid>
+    <TabControl x:Name="Tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" Padding="0" Background="{DynamicResource Lz.Chrome}">
+      <TabControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:TabViewModel">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding Header}" VerticalAlignment="Center" />
+            <Button Classes="tabclose" IsVisible="{Binding IsClosable}"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                    CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_CloseTabButton}">
+              <c:Icon Kind="Close" Size="11" />
+            </Button>
+          </StackPanel>
+        </DataTemplate>
+      </TabControl.ItemTemplate>
+    </TabControl>
+    <Border Classes="card" DataContext="{Binding Guide}" x:DataType="vm:GuideViewModel" IsVisible="{Binding IsVisible}"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="340" Margin="0,0,16,40" Padding="16,12" BoxShadow="0 4 24 0 #80000000">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="h2" Margin="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Title}" />
+          <TextBlock Grid.Column="1" Classes="meta" Margin="8,0,0,0" Text="{Binding Progress}" />
+        </Grid>
+        <TextBlock TextWrapping="Wrap" MinHeight="54" Text="{Binding Text}" />
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+          <Button Content="{l:Tr Guide_Skip}" Command="{Binding CloseCommand}" IsVisible="{Binding !IsLast}" c:Hint.Tip="{l:Tr Tip_GuideSkip}" />
+          <Button Grid.Column="2" Content="{l:Tr Guide_Back}" Command="{Binding BackCommand}" c:Hint.Tip="{l:Tr Tip_GuideBack}" c:Hint.Why="{l:Tr Why_FirstStep}" />
+          <Button Grid.Column="3" Classes="accent" Content="{Binding NextText}" Command="{Binding NextCommand}" c:Hint.Tip="{l:Tr Tip_GuideNext}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+    <v:BusyOverlay IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
+    </Grid>
+  </DockPanel>
+</Window>

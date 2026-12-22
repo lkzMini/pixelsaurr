@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pixelsaurr.Core\Pixelsaurr.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pixelsaurr.Media.Tests" />
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- A package for the other system can be made from either one: build.ps1 and build.sh say for which. -->
+    <NativePlatform Condition="'$(NativePlatform)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</NativePlatform>
+    <NativePlatform Condition="'$(NativePlatform)' == ''">linux-x64</NativePlatform>
+    <FFmpegDir>$(MSBuildThisFileDirectory)../../third_party/ffmpeg/$(NativePlatform)/</FFmpegDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Bundled LGPL FFmpeg, libraries and executable (tools/fetch-ffmpeg.*); copied next to the app in an "ffmpeg" folder. -->
+    <None Include="$(FFmpegDir)*" Exclude="$(FFmpegDir)VERSION"
+          Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FFmpeg.AutoGen" />
+    <PackageReference Include="Silk.NET.OpenAL" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <!-- Windows has no system OpenAL Soft (docs/DECISIONS.md D-028). -->
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Condition="'$(NativePlatform)' == 'win-x64'" />
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Condition="'$(NativePlatform)' != 'win-x64'" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativePlatform)' == 'linux-x64' And '$(PkgSilk_NET_OpenAL_Soft_Native)' != ''">
+    <!-- In a folder of its own, so that the distribution's comes first and this one is only for when it is missing (D-044). -->
+    <None Include="$(PkgSilk_NET_OpenAL_Soft_Native)/runtimes/linux-x64/native/libopenal.so" Link="openal/libopenal.so.1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

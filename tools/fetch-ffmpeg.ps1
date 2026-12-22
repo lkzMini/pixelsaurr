@@ -35,7 +35,7 @@ if (-not $Force -and (Test-Path $VersionFile) -and ((Get-Content $VersionFile -R
     exit 0
 }
 
-$Work = Join-Path ([IO.Path]::GetTempPath()) ("lienzo-ffmpeg-" + [Guid]::NewGuid().ToString('N'))
+$Work = Join-Path ([IO.Path]::GetTempPath()) ("pixelsaurr-ffmpeg-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $Work | Out-Null
 try {
     Write-Host "Downloading $Archive"

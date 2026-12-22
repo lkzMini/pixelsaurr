@@ -1,6 +1,6 @@
-# Third-party software in Lienzo
+# Third-party software in Pixelsaurr
 
-Lienzo uses the programs and libraries below. They belong to their authors and keep their own licenses. The full texts
+Pixelsaurr uses the programs and libraries below. They belong to their authors and keep their own licenses. The full texts
 are in this folder; the subfolders hold the notices that each package brings.
 
 | Component | Copyright | License |
@@ -27,7 +27,7 @@ are in this folder; the subfolders hold the notices that each package brings.
 
 ## FFmpeg and OpenAL Soft (LGPL)
 
-They are separate files, unmodified, that Lienzo loads or runs. You may replace them with your own build of the same
+They are separate files, unmodified, that Pixelsaurr loads or runs. You may replace them with your own build of the same
 version: the files in the folder `ffmpeg`, and `soft_oal.dll` (Windows) or `openal/libopenal.so.1` (Linux).
 
 - **FFmpeg** is the "lgpl-shared" build `ffmpeg-n8.1.3-1018-g945159fc5b`, made by https://github.com/BtbN/FFmpeg-Builds
