@@ -114,6 +114,46 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
+    public async Task Painting_over_a_spot_removes_it_when_the_button_is_released()
+    {
+        Use(RasterToolKind.Brush);
+        _viewModel.BrushSize = 8;
+        Drag(100, 50, 101, 50);
+        Assert.Equal(0, At(100, 50).R);
+
+        Use(RasterToolKind.Spot);
+        _viewModel.BrushSize = 20;
+        Drag(98, 50, 103, 50);
+        for (var i = 0; i < 500 && _document.History.UndoCount < 2; i++)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        Assert.InRange(At(100, 50).R, 250, 255);
+        _document.History.Undo();
+        Assert.Equal(0, At(100, 50).R);
+    }
+
+    [Fact]
+    public void Clone_asks_first_where_to_copy_from()
+    {
+        Use(RasterToolKind.Shape);
+        _viewModel.Foreground = Colors.Red;
+        Drag(0, 0, 40, 100);
+        Use(RasterToolKind.Clone);
+        _viewModel.BrushSize = 20;
+        Assert.StartsWith("Click on what you want to copy from.", _viewModel.NextStep, StringComparison.Ordinal);
+        Drag(20, 50, 20, 50);
+        Assert.StartsWith("Now paint", _viewModel.NextStep, StringComparison.Ordinal);
+        Assert.Equal(1, _document.History.UndoCount);
+
+        Drag(150, 50, 150, 50);
+        Assert.Equal((255, 0, 0, 255), At(150, 50));
+        Assert.Equal((255, 255, 255, 255), At(120, 50));
+        Assert.Equal(2, _document.History.UndoCount);
+    }
+
+    [Fact]
     public async Task Removing_the_background_marks_it_and_leaves_the_rest()
     {
         Use(RasterToolKind.Shape);

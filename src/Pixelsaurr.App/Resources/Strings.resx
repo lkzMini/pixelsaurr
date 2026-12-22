@@ -1142,4 +1142,11 @@ It marks the background by itself and you correct it before removing it. It work
   <data name="Next_BackgroundMarked" xml:space="preserve"><value>The dashed line marks the background. Click what is missing to add it; with Alt, click what should stay. Then press “Remove what is marked”.</value></data>
   <data name="Next_BackgroundEmpty" xml:space="preserve"><value>The background could not be told apart. Click on it, in several places if needed. If it takes in too much, lower the tolerance.</value></data>
   <data name="Status_PartRemoved" xml:space="preserve"><value>Done: the checkerboard means transparent. To keep it that way, export as PNG. Ctrl+Z brings it back.</value></data>
+  <data name="Tool_Spot" xml:space="preserve"><value>Remove a spot</value></data>
+  <data name="ToolHelp_Spot" xml:space="preserve"><value>Paint over a pimple, a speck or a wire and let go: it is covered with what is around it.</value></data>
+  <data name="Tool_Clone" xml:space="preserve"><value>Copy one part over another</value></data>
+  <data name="ToolHelp_Clone" xml:space="preserve"><value>Click on what you want to copy from.</value></data>
+  <data name="Next_CloneReady" xml:space="preserve"><value>Now paint where you want the copy: every stroke starts from the cross. Alt + click chooses another place to copy from.</value></data>
+  <data name="Doc_Heal" xml:space="preserve"><value>Remove a spot</value></data>
+  <data name="Doc_Clone" xml:space="preserve"><value>Copy one part over another</value></data>
 </root>

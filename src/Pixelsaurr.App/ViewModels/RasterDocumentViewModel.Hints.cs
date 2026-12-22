@@ -24,6 +24,11 @@ public sealed partial class RasterDocumentViewModel
                 return Loc[HasSelection ? "Next_BackgroundMarked" : "Next_BackgroundEmpty"];
             }
 
+            if (_tools[RasterToolKind.Clone] is CloneTool { HasSource: true } && tool.Kind == RasterToolKind.Clone)
+            {
+                return Loc["Next_CloneReady"];
+            }
+
             if (tool.Kind == RasterToolKind.Crop)
             {
                 return Loc[HasCropFrame ? "Next_CropMarked" : "Next_CropWhole"];

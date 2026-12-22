@@ -42,5 +42,8 @@ public static class PixelMath
         return (byte)((t + (t >> 8)) >> 8);
     }
 
+    /// <summary><paramref name="a"/> turning into <paramref name="b"/> as <paramref name="amount"/> goes from 0 to 255.</summary>
+    public static byte Mix(byte a, byte b, int amount) => (byte)(((a * (255 - amount)) + (b * amount) + 127) / 255);
+
     private static byte Div(int c, int a) => (byte)Math.Min(255, ((c * 255) + (a / 2)) / a);
 }

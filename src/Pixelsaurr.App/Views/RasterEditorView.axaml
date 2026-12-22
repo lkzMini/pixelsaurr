@@ -74,8 +74,8 @@
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
           <TextBlock Text="{l:Tr Opt_Size}" />
           <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" c:Hint.Tip="{l:Tr Tip_BrushSize}" />
-          <TextBlock Text="{l:Tr Opt_Hardness}" />
-          <NumericUpDown Minimum="0" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushHardness}" c:Hint.Tip="{l:Tr Tip_Hardness}" />
+          <TextBlock Text="{l:Tr Opt_Hardness}" IsVisible="{Binding ShowHardness}" />
+          <NumericUpDown Minimum="0" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushHardness}" IsVisible="{Binding ShowHardness}" c:Hint.Tip="{l:Tr Tip_Hardness}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowOpacity}">
           <TextBlock Text="{l:Tr Opt_Opacity}" />

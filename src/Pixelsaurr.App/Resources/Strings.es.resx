@@ -1142,4 +1142,11 @@ Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos 
   <data name="Next_BackgroundMarked" xml:space="preserve"><value>La línea punteada marca el fondo. Hacé clic en lo que falte para sumarlo; con Alt, en lo que tiene que quedar. Después apretá «Quitar lo marcado».</value></data>
   <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No se pudo distinguir el fondo. Hacé clic sobre él, en varios lugares si hace falta. Si abarca de más, bajá la tolerancia.</value></data>
   <data name="Status_PartRemoved" xml:space="preserve"><value>Listo: el cuadriculado quiere decir transparente. Para conservarlo así, exportá como PNG. Ctrl+Z lo recupera.</value></data>
+  <data name="Tool_Spot" xml:space="preserve"><value>Borrar una mancha</value></data>
+  <data name="ToolHelp_Spot" xml:space="preserve"><value>Pintá sobre un granito, una mota o un cable y soltá: se tapa con lo que hay alrededor.</value></data>
+  <data name="Tool_Clone" xml:space="preserve"><value>Copiar una parte sobre otra</value></data>
+  <data name="ToolHelp_Clone" xml:space="preserve"><value>Hacé clic en el lugar de donde querés copiar.</value></data>
+  <data name="Next_CloneReady" xml:space="preserve"><value>Ahora pintá donde querés la copia: cada trazo empieza desde la cruz. Alt + clic elige otro lugar de donde copiar.</value></data>
+  <data name="Doc_Heal" xml:space="preserve"><value>Borrar una mancha</value></data>
+  <data name="Doc_Clone" xml:space="preserve"><value>Copiar una parte sobre otra</value></data>
 </root>

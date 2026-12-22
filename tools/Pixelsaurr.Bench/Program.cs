@@ -123,6 +123,11 @@ foreach (var (kind, values) in new (AdjustmentKind, double[])[]
     Measure($"adjust {kind} (whole 24 MP layer)", 3, () => Adjustments.Apply(kind, values, before, document.Layers[0].Pixels, full, null));
 }
 
+foreach (var size in new[] { 40, 200, 600 })
+{
+    Measure($"heal a spot of {size} px", 3, () => SpotHealer.Heal(new PixelEditRecorder(document, document.Layers[0]), [new SKPoint(3000, 2000)], size, null));
+}
+
 Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
 Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
 var chosen = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false)!;

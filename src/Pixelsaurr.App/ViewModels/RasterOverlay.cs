@@ -53,8 +53,25 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
         });
     }
 
+    /// <summary>Where the clone tool copies from: a circle with a cross.</summary>
+    public void CloneSource(double x, double y, double diameter)
+    {
+        BrushOutline(x, y, diameter);
+        var center = _toScreen.MapPoint((float)x, (float)y);
+        _parts.Add(canvas =>
+        {
+            using var dark = new SKPaint { Color = new SKColor(0, 0, 0, 200), Style = SKPaintStyle.Stroke, StrokeWidth = 3 };
+            using var light = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Stroke, StrokeWidth = 1 };
+            foreach (var paint in (ReadOnlySpan<SKPaint>)[dark, light])
+            {
+                canvas.DrawLine(center.X - 7, center.Y, center.X + 7, center.Y, paint);
+                canvas.DrawLine(center.X, center.Y - 7, center.X, center.Y + 7, paint);
+            }
+        });
+    }
+
     /// <summary>Shape preview painted in image space (so stroke widths scale with the zoom).</summary>
-    public void Shape(SKPath imagePath, SKColor color, double opacity, SKPaintStyle style, float strokeWidth, SKStrokeCap cap)
+    public void Shape(SKPath imagePath, SKColor color, double opacity, SKPaintStyle style, float strokeWidth, SKStrokeCap cap, SKStrokeJoin join = SKStrokeJoin.Miter)
     {
         var path = new SKPath(imagePath);
         _parts.Add(canvas =>
@@ -65,7 +82,7 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
                 Style = style,
                 StrokeWidth = strokeWidth,
                 StrokeCap = cap,
-                StrokeJoin = SKStrokeJoin.Miter,
+                StrokeJoin = join,
                 IsAntialias = true,
             };
             canvas.Save();

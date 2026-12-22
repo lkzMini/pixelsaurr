@@ -45,11 +45,11 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     private RasterTool Tool => _tools[ActiveTool];
 
-    public bool ShowBrushOptions => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser;
+    public bool ShowBrushOptions => ShowHardness || ActiveTool == RasterToolKind.Spot;
 
-    public bool ShowHardness => ShowBrushOptions;
+    public bool ShowHardness => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone;
 
-    public bool ShowOpacity => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Fill or RasterToolKind.Shape;
+    public bool ShowOpacity => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Fill or RasterToolKind.Shape;
 
     public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand;
 
@@ -139,6 +139,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             new(RasterToolKind.Wand, Loc["Tool_Wand"] + " (W)", Key.W),
             new(RasterToolKind.Brush, Loc["Tool_Brush"] + " (B)", Key.B),
             new(RasterToolKind.Eraser, Loc["Tool_Eraser"] + " (E)", Key.E),
+            new(RasterToolKind.Spot, Loc["Tool_Spot"] + " (J)", Key.J),
+            new(RasterToolKind.Clone, Loc["Tool_Clone"] + " (S)", Key.S),
             new(RasterToolKind.Fill, Loc["Tool_Fill"] + " (G)", Key.G),
             new(RasterToolKind.Eyedropper, Loc["Tool_Eyedropper"] + " (I)", Key.I),
             new(RasterToolKind.Text, Loc["Tool_Text"] + " (T)", Key.T),
@@ -152,6 +154,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         _tools[RasterToolKind.Wand] = new WandTool(this);
         _tools[RasterToolKind.Brush] = new BrushTool(this, erase: false);
         _tools[RasterToolKind.Eraser] = new BrushTool(this, erase: true);
+        _tools[RasterToolKind.Spot] = new SpotTool(this);
+        _tools[RasterToolKind.Clone] = new CloneTool(this);
         _tools[RasterToolKind.Fill] = new FillTool(this);
         _tools[RasterToolKind.Eyedropper] = new EyedropperTool(this);
         _tools[RasterToolKind.Text] = new TextTool(this);
@@ -319,6 +323,30 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             _working = false;
         }
     }
+
+    /// <summary>Covers what was painted over with what surrounds it.</summary>
+    public async Task HealAsync(IReadOnlyList<SKPoint> path)
+    {
+        if (!CanEdit || PaintableLayer() is not { } layer)
+        {
+            return;
+        }
+
+        _working = true;
+        try
+        {
+            var (selection, size) = (_document.Selection, BrushSize);
+            var recorder = new PixelEditRecorder(_document, layer);
+            _document.NotifyPixelsChanged(layer, await Task.Run(() => SpotHealer.Heal(recorder, path, size, selection)));
+            Record(recorder.Finish("Doc_Heal"));
+        }
+        finally
+        {
+            _working = false;
+        }
+    }
+
+    public void CloneSourceChanged() => OnPropertyChanged(nameof(NextStep));
 
     public void PickColor(double x, double y, bool background)
     {
@@ -553,7 +581,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     void ICanvasInputHandler.PointerLeft()
     {
         CursorText = string.Empty;
-        (Tool as BrushTool)?.PointerLeft();
+        Tool.PointerLeft();
         RedrawOverlay();
     }
 

@@ -112,6 +112,23 @@ public sealed class PixelEditRecorder
     /// <summary>Pixels of a touched tile as they were before the edit (tile-sized, row-major BGRA).</summary>
     public byte[] Before(int tileIndex) => _before[tileIndex];
 
+    /// <summary>Part of a row as it was before the edit, touched or not. It must be inside the image.</summary>
+    public void ReadBefore(int x, int y, Span<byte> bgra)
+    {
+        while (!bgra.IsEmpty)
+        {
+            var index = (y / TileGrid.TileSize * _grid.Columns) + (x / TileGrid.TileSize);
+            var tile = _grid.TileRect(index);
+            var length = Math.Min((tile.Right - x) * PixelBuffer.BytesPerPixel, bgra.Length);
+            var from = _before.TryGetValue(index, out var before)
+                ? before.AsSpan((((y - tile.Y) * tile.Width) + x - tile.X) * PixelBuffer.BytesPerPixel, length)
+                : _buffer.Pixels.AsSpan((y * _buffer.Stride) + (x * PixelBuffer.BytesPerPixel), length);
+            from.CopyTo(bgra);
+            bgra = bgra[length..];
+            x = tile.Right;
+        }
+    }
+
     public PixelRect Touched { get; private set; }
 
     /// <summary>Call before modifying pixels inside <paramref name="rect"/>.</summary>

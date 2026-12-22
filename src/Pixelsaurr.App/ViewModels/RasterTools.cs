@@ -16,6 +16,8 @@ public enum RasterToolKind
     Wand,
     Brush,
     Eraser,
+    Spot,
+    Clone,
     Fill,
     Eyedropper,
     Text,
@@ -55,6 +57,10 @@ public abstract class RasterTool(RasterDocumentViewModel host)
     public virtual bool Key(Key key, KeyModifiers modifiers) => false;
 
     public virtual void DrawOverlay(RasterOverlay overlay)
+    {
+    }
+
+    public virtual void PointerLeft()
     {
     }
 
@@ -260,13 +266,175 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
         _lastEnd = null;
     }
 
-    public void PointerLeft() => _pointer = null;
+    public override void PointerLeft() => _pointer = null;
 
     public void Dispose() => _stroke?.Dispose();
 
     private void Paint(double x, double y)
     {
         _lastEnd = (x, y);
+        var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
+        if (!rect.IsEmpty)
+        {
+            Document.NotifyPixelsChanged(_recorder!.Layer, rect);
+        }
+    }
+}
+
+/// <summary>Removes what is painted over, when the button is released.</summary>
+public sealed class SpotTool(RasterDocumentViewModel host) : RasterTool(host)
+{
+    private readonly List<SKPoint> _path = [];
+    private (double X, double Y)? _pointer;
+
+    public override void Pressed(CanvasPointer input)
+    {
+        _path.Clear();
+        if (Host.PaintableLayer() is not null)
+        {
+            Host.WarnOutsideSelection(input.X, input.Y);
+            _path.Add(new SKPoint((float)input.X, (float)input.Y));
+            Host.RedrawOverlay();
+        }
+    }
+
+    public override void Moved(CanvasPointer input, bool isPressed)
+    {
+        _pointer = (input.X, input.Y);
+        if (isPressed && _path.Count > 0)
+        {
+            _path.Add(new SKPoint((float)input.X, (float)input.Y));
+        }
+
+        Host.RedrawOverlay();
+    }
+
+    public override void Released(CanvasPointer input)
+    {
+        if (_path.Count > 0)
+        {
+            _ = Host.HealAsync([.. _path]);
+            _path.Clear();
+            Host.RedrawOverlay();
+        }
+    }
+
+    public override void DrawOverlay(RasterOverlay overlay)
+    {
+        if (_path.Count > 0)
+        {
+            using var path = new SKPath();
+            path.AddPoly(_path.Count == 1 ? [_path[0], _path[0]] : [.. _path], close: false);
+            overlay.Shape(path, new SKColor(0xFF, 0x3B, 0x30), 0.45, SKPaintStyle.Stroke, (float)Host.BrushSize, SKStrokeCap.Round, SKStrokeJoin.Round);
+        }
+
+        if (_pointer is { } p)
+        {
+            overlay.BrushOutline(p.X, p.Y, Host.BrushSize);
+        }
+    }
+
+    public override void Deactivate()
+    {
+        _path.Clear();
+        _pointer = null;
+    }
+
+    public override void PointerLeft() => _pointer = null;
+}
+
+/// <summary>
+/// Copies one part of the layer over another. The first click (later, Alt + click) chooses what to copy; every stroke
+/// starts again from there.
+/// </summary>
+public sealed class CloneTool(RasterDocumentViewModel host) : RasterTool(host)
+{
+    private CloneStroke? _stroke;
+    private PixelEditRecorder? _recorder;
+    private (double X, double Y)? _source;
+    private (double X, double Y) _start;
+    private (double X, double Y)? _pointer;
+
+    /// <summary>It is already chosen what to copy.</summary>
+    public bool HasSource => _source is not null;
+
+    public override void Pressed(CanvasPointer input)
+    {
+        if (_source is not { } source || input.Modifiers.HasFlag(KeyModifiers.Alt))
+        {
+            if (Document.Grid.Bounds.Contains((int)Math.Floor(input.X), (int)Math.Floor(input.Y)))
+            {
+                _source = (input.X, input.Y);
+                Host.CloneSourceChanged();
+            }
+
+            Host.RedrawOverlay();
+            return;
+        }
+
+        if (Host.PaintableLayer() is not { } layer)
+        {
+            return;
+        }
+
+        Finish();
+        Host.WarnOutsideSelection(input.X, input.Y);
+        _start = (input.X, input.Y);
+        _recorder = new PixelEditRecorder(Document, layer);
+        _stroke = new CloneStroke(_recorder, Document.Selection, (int)Math.Round(source.X - input.X), (int)Math.Round(source.Y - input.Y), Host.BrushOpacity / 100);
+        Paint(input.X, input.Y);
+    }
+
+    public override void Moved(CanvasPointer input, bool isPressed)
+    {
+        _pointer = (input.X, input.Y);
+        if (_stroke is not null && isPressed)
+        {
+            Paint(input.X, input.Y);
+        }
+
+        Host.RedrawOverlay();
+    }
+
+    public override void Released(CanvasPointer input) => Finish();
+
+    public override void Finish()
+    {
+        if (_recorder is not null)
+        {
+            Host.Record(_recorder.Finish("Doc_Clone"));
+        }
+
+        (_stroke, _recorder) = (null, null);
+    }
+
+    public override void Interrupt() => Finish();
+
+    public override void DrawOverlay(RasterOverlay overlay)
+    {
+        if (_source is { } source)
+        {
+            var (dx, dy) = _stroke is not null && _pointer is { } at ? (at.X - _start.X, at.Y - _start.Y) : (0, 0);
+            overlay.CloneSource(source.X + dx, source.Y + dy, Host.BrushSize);
+        }
+
+        if (_pointer is { } p)
+        {
+            overlay.BrushOutline(p.X, p.Y, Host.BrushSize);
+        }
+    }
+
+    public override void Deactivate()
+    {
+        Finish();
+        (_source, _pointer) = (null, null);
+        Host.CloneSourceChanged();
+    }
+
+    public override void PointerLeft() => _pointer = null;
+
+    private void Paint(double x, double y)
+    {
         var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
         if (!rect.IsEmpty)
         {
