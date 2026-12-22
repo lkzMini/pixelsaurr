@@ -408,7 +408,7 @@ Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, 
 One-click recording, on a new video project that was never saved:
 - [ ] Press Record: the countdown runs and it records, without any dialog; a voice track appears once.
 - [ ] Record again over part of the take: only the overlapped stretch is replaced; Ctrl+Z brings it back.
-- [ ] Arm another track with its microphone button and record: the take goes there.
+- [ ] On another row pick "⋯" → "Record my voice on this row" and record: the take goes there.
 - [ ] Save: the WAV files are now next to the project; reopen it and everything plays.
 - [ ] Record without saving, close the app: the WAV stays in `%LOCALAPPDATA%\Lienzo\recordings`.
 
@@ -429,3 +429,24 @@ Transitions (two clips touching):
 - [ ] Put two whole files one after the other and dissolve: the panel explains the still picture.
 - [ ] Drag "Dissolve" to a place with no cut: the hint line explains why it cannot go there.
 - [ ] Save, reopen: the transitions are still there.
+
+## After trying recording (D-036 to D-038)
+
+Recording, with the microphone and speakers you normally use:
+- [ ] Press Microphone without recording: speak and watch the meter; move "Microphone volume" until it says "Good level"; press again to turn it off.
+- [ ] Press Record, stay quiet one second, then talk: a red clip appears at once on the voice row and grows with your voice.
+- [ ] Move the microphone volume while recording; shout once and whisper once: the meter says too loud and too quiet.
+- [ ] Press Stop: the take stays where the red clip was.
+
+Improve voice:
+- [ ] Press "Improve voice" (toolbar), then the blue button on the right; play.
+- [ ] While playing, turn "Hear it without changes" on and off: no cut in the sound.
+- [ ] Switch each effect and move its slider while playing; try the ready-made tones.
+- [ ] Ctrl+Z and Ctrl+Y; save, close and reopen: the settings are there.
+- [ ] Record with a fan on, without the quiet second: the panel explains why noise cannot be removed.
+
+Timeline area:
+- [ ] "More": delete and close the gap, separate the sound, add rows. Right click a clip for the same actions.
+- [ ] A row's "⋯": listen to it alone, record on it, improve its sound.
+- [ ] "Transitions" tab: click one, and drag one onto a cut.
+- [ ] Make the window narrow: nothing is cut off. Repeat in Spanish and in the light theme.

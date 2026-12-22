@@ -41,7 +41,6 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         _services = services;
         Rate = document.Settings.FrameRate;
         _audioClock = services.Media.CreateAudioClock();
-        _audioClock.SetTimeline(AudioTimeline.From(document));
         _player = services.Media.CreatePlayer(_audioClock);
         _player.FrameReady += OnFrameReady;
         _player.PlaybackEnded += (_, _) => PostToUi(OnPlaybackEnded);

@@ -50,7 +50,11 @@ Own line icons on a 24 × 24 grid, stroke 1.7, drawn by `Controls/Icon.cs` in th
 
 ## Grouping
 
-Controls sit in groups by function, divided by a 1 px separator: in the video toolbar, tracks · editing · zoom · recording; in the illustration bar, snapping · arrange · align · contextual.
+Controls sit in groups by function, divided by a 1 px separator: in the video toolbar, voice · editing, with zoom at the right; in the illustration bar, snapping · arrange · align · contextual.
+
+A toolbar shows only what is used all the time. The rest goes under "More", a right-click menu or a row's "⋯" menu, and what is on (solo, record) stays visible while it is on.
+
+Names are the ones a person who never edited would use ("delete and close the gap", "separate the sound"), and an effect is shown with one sentence saying what it does.
 
 ## States
 

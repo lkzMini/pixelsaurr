@@ -455,3 +455,30 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Sound:** only the sound linked to the clips follows: a dissolve overlaps the two with linear fades as far as the files have sound beyond the cut, otherwise one fades out and the next in. Detached audio is left alone.
 - **Preview:** the two frames are blended on the render thread on the CPU (`FrameBlend`); a dissolve uses a second decoder when both sides are the same file.
 - **Adding:** a "+" on each cut adds a dissolve; three buttons add at the edge nearest the playhead or are dragged onto one.
+
+## D-036 — Seeing the take and setting the microphone level
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Live clip:** the timeline draws the take from the moment Record is pressed (also during the countdown) and it grows with the peaks the recorder measures, 50 per second. It is view state: the clip enters the project only when the take ends.
+- **Microphone level:** a gain applied by the app to the captured samples (0–300 %, `RecordInputGainPercent`), so it behaves the same on every system and can be moved while recording. The system's own capture level is not touched; if the signal arrives already clipped, the meter says so and suggests moving away, because no gain can repair it.
+- **Meter:** holds the loudest of the last 1.5 s and says silent (below −50 dB), too quiet (below −30), good, or too loud (from −1 dB or clipped input).
+- **Checking without recording:** the Microphone button opens the device without creating a track.
+
+## D-037 — Voice improvement: own effects, per track, applied while playing
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Decision:** noise reduction, three-band tone, compression and loudness are written in `Lienzo.Media/Audio/Enhancement`, with no new dependency. They belong to an audio track, are stored in the project (optional field, same format version), undone like any property, and applied by `AudioMixer`, so files are never changed and playback does not restart when they change.
+- **Noise reduction:** spectral subtraction (1024-sample frames, quarter hop) against the quietest moments of each file. A file that never goes quiet gets no reduction and the panel says why.
+- **Loudness:** the gain that brings the measured speech level to the target (default −16 dB, at most +30 dB), then a soft limiter. It is a speech RMS, not a broadcast LUFS measurement.
+- **Analysis:** each file is read twice in the background the first time an effect needs it; until then it plays as it is. Kept in memory only.
+- **Comparing:** "Hear it without changes" is view state; export must always apply the effects.
+- **Discarded:** FFmpeg filters (`afftdn`, `loudnorm`, `acompressor`: a second graph beside the mixer, extra bundled libraries, and `loudnorm` needs the whole programme); RNNoise (new native dependency); writing processed copies of the files (destructive or stale).
+- **Limit:** stationary noise only. Keyboard clicks, other voices or echo are not removed.
+
+## D-038 — A calmer timeline area
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Toolbar:** record, microphone, improve voice, cut, delete and zoom. Delete and close the gap, separate the sound and add rows are under "More"; clip actions also in a right-click menu. Shortcuts are unchanged.
+- **Transitions** moved to a tab of the left column, each with a sentence, keeping click and drag.
+- **Row headers:** silence and volume; listen alone, record here and improve are in a "⋯" menu, and the first two show a button only while on.
+- **Removed:** the decoder figures under the viewer (`Lienzo.Bench --playback` still measures them).
