@@ -44,7 +44,7 @@ public class SkiaRasterCodecTests
     [Fact]
     public async Task Raster_project_round_trip_with_real_png()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"pixelsaurr-{Guid.NewGuid():N}.lienzo");
+        var path = Path.Combine(Path.GetTempPath(), $"pixelsaurr-{Guid.NewGuid():N}.pixelsaurr");
         try
         {
             var serializer = new ProjectSerializer(_codec, "test");

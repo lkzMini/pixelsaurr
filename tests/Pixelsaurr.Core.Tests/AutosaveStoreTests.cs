@@ -16,7 +16,7 @@ public sealed class AutosaveStoreTests : IDisposable
     {
         var crashed = new AutosaveStore(_temp.Path);
         var document = RasterDocument.CreateBlank("Unsaved", 2, 2, "Background", null);
-        await crashed.SaveAsync(_serializer, ProjectSerializer.CreateSnapshot(document), "/home/u/photo.lienzo", TestContext.Current.CancellationToken);
+        await crashed.SaveAsync(_serializer, ProjectSerializer.CreateSnapshot(document), "/home/u/photo.pixelsaurr", TestContext.Current.CancellationToken);
 
         using var current = new AutosaveStore(_temp.Path);
         Assert.Empty(current.FindRecoverable());
@@ -26,7 +26,7 @@ public sealed class AutosaveStoreTests : IDisposable
 
         Assert.Equal(document.Id, recoverable.Info.DocumentId);
         Assert.Equal("Unsaved", recoverable.Info.Title);
-        Assert.Equal("/home/u/photo.lienzo", recoverable.Info.OriginalPath);
+        Assert.Equal("/home/u/photo.pixelsaurr", recoverable.Info.OriginalPath);
         Assert.Equal(DocumentKind.Raster, recoverable.Info.Kind);
         var recovered = _serializer.Load(recoverable.ProjectFile, _temp.File("embedded"));
         Assert.Equal(document.Id, recovered.Id);

@@ -6,9 +6,9 @@ using SkiaSharp;
 
 // Timings on a 24 MP photo (docs/PROGRESS.md, "Metrics per phase").
 // Usage: dotnet run -c Release --project tools/Pixelsaurr.Bench -- [photo.jpg]
-//        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --three-layers out.lienzo [photo.jpg]
+//        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --three-layers out.pixelsaurr [photo.jpg]
 //        (writes the 24 MP, 3-layer project used for the "24 MP and 3 layers" memory row)
-//        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector [scene.lienzo]
+//        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector [scene.pixelsaurr]
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --playback video.mp4 [seconds]
 //        dotnet run -c Release --project tools/Pixelsaurr.Bench -- --export video.mp4 [seconds]
 //        (2000-object illustration: record, zoom/pan frames, click/marquee selection and drag; optionally saves it)

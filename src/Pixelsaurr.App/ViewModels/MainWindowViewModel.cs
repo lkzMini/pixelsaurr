@@ -157,15 +157,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var path = model.FilePath;
         if (saveAs || path is null)
         {
-            path = await _dialogs.PickSavePathAsync(model.Title + ProjectFormat.Extension);
+            path = await PickSavePathAsync(model.Title + ProjectFormat.Extension);
             if (path is null)
             {
                 return false;
-            }
-
-            if (!path.EndsWith(ProjectFormat.Extension, StringComparison.OrdinalIgnoreCase))
-            {
-                path += ProjectFormat.Extension;
             }
 
             model.Title = Path.GetFileNameWithoutExtension(path);
@@ -181,6 +176,31 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             document.SaveTurn.Release();
         }
+    }
+
+    /// <summary>
+    /// Always a file with the extension of the app. When it has to be corrected and there already is a file with that
+    /// name, the dialog opens again with it, so that the system asks before replacing it.
+    /// </summary>
+    private async Task<string?> PickSavePathAsync(string suggestedName)
+    {
+        while (await _dialogs.PickSavePathAsync(suggestedName) is { } path)
+        {
+            if (path.EndsWith(ProjectFormat.Extension, StringComparison.OrdinalIgnoreCase))
+            {
+                return path;
+            }
+
+            path = ProjectFormat.IsLienzoFile(path) ? Path.ChangeExtension(path, ProjectFormat.Extension) : path + ProjectFormat.Extension;
+            if (!File.Exists(path))
+            {
+                return path;
+            }
+
+            suggestedName = Path.GetFileName(path);
+        }
+
+        return null;
     }
 
     private async Task<bool> SaveToAsync(DocumentViewModel document, string path)

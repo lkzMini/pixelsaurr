@@ -15,7 +15,7 @@ public sealed class ProjectSerializerTests : IDisposable
 
     public void Dispose() => _temp.Dispose();
 
-    private async Task<T> RoundTrip<T>(T document, string name = "doc.lienzo")
+    private async Task<T> RoundTrip<T>(T document, string name = "doc.pixelsaurr")
         where T : Document
     {
         var path = _temp.File(name);
@@ -48,7 +48,7 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(("Top", false, true, 0.5, BlendMode.Multiply), (loadedTop.Name, loadedTop.IsVisible, loadedTop.IsLocked, loadedTop.Opacity, loadedTop.BlendMode));
         Assert.Equal(77, loadedTop.Pixels.Pixels[5]);
         Assert.False(loaded.IsDirty);
-        Assert.Equal(_temp.File("doc.lienzo"), loaded.FilePath);
+        Assert.Equal(_temp.File("doc.pixelsaurr"), loaded.FilePath);
     }
 
     [Fact]
@@ -187,11 +187,11 @@ public sealed class ProjectSerializerTests : IDisposable
         await File.WriteAllTextAsync(media, "video", TestContext.Current.CancellationToken);
         var document = new VideoDocument("V", VideoSettings.Default);
         document.Media.Add(new MediaReference(MediaKind.Video, media));
-        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), Path.Combine(originalFolder, "p.lienzo"), TestContext.Current.CancellationToken);
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), Path.Combine(originalFolder, "p.pixelsaurr"), TestContext.Current.CancellationToken);
 
         var movedFolder = _temp.File("moved");
         Directory.Move(originalFolder, movedFolder);
-        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(Path.Combine(movedFolder, "p.lienzo"), _temp.File("embedded")));
+        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(Path.Combine(movedFolder, "p.pixelsaurr"), _temp.File("embedded")));
 
         Assert.Equal(Path.Combine(movedFolder, "clip.mp4"), loaded.Media[0].Path);
         Assert.Empty(loaded.MissingMedia);
@@ -206,7 +206,7 @@ public sealed class ProjectSerializerTests : IDisposable
         await File.WriteAllTextAsync(_temp.File("media/clip.mp4"), "video", TestContext.Current.CancellationToken);
         var document = new VideoDocument("V", VideoSettings.Default);
         document.Media.Add(new MediaReference(MediaKind.Video, _temp.File("media/clip.mp4")));
-        var path = _temp.File("p.lienzo");
+        var path = _temp.File("p.pixelsaurr");
         await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), path, TestContext.Current.CancellationToken);
         Assert.Contains("\"media/clip.mp4\"", ReadManifest(path), StringComparison.Ordinal);
 
@@ -248,14 +248,14 @@ public sealed class ProjectSerializerTests : IDisposable
     [Fact]
     public async Task Manifest_is_versioned_json()
     {
-        var path = _temp.File("v.lienzo");
+        var path = _temp.File("v.pixelsaurr");
         await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(new VectorDocument("V", Artboard.Presets[2])), path, TestContext.Current.CancellationToken);
 
         using var zip = ZipFile.OpenRead(path);
         using var reader = new StreamReader(zip.GetEntry(ProjectFormat.ManifestEntry)!.Open());
         var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
 
-        Assert.Contains("\"format\": \"lienzo\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"format\": \"pixelsaurr\"", json, StringComparison.Ordinal);
         Assert.Contains($"\"formatVersion\": {ProjectFormat.CurrentVersion}", json, StringComparison.Ordinal);
         Assert.Contains("\"kind\": \"Vector\"", json, StringComparison.Ordinal);
         Assert.Contains("\"appVersion\": \"test\"", json, StringComparison.Ordinal);
@@ -300,7 +300,7 @@ public sealed class ProjectSerializerTests : IDisposable
     [Fact]
     public async Task Failed_save_keeps_previous_file_intact()
     {
-        var path = _temp.File("keep.lienzo");
+        var path = _temp.File("keep.pixelsaurr");
         var original = RasterDocument.CreateBlank("Original", 2, 2, "Background", null);
         await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(original), path, TestContext.Current.CancellationToken);
         var before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
@@ -321,7 +321,7 @@ public sealed class ProjectSerializerTests : IDisposable
         document.Title = "Changed";
 
         using var stream = new MemoryStream();
-        _serializer.Write(snapshot, stream, null, TestContext.Current.CancellationToken);
+        _serializer.Write(snapshot, stream, null, ProjectFormat.FormatName, TestContext.Current.CancellationToken);
         stream.Position = 0;
         var loaded = Assert.IsType<RasterDocument>(_serializer.Load(stream, null, _temp.Path));
 

@@ -34,13 +34,13 @@ public sealed class SettingsStoreTests : IDisposable
             UndoMaxMemoryMegabytes = 512,
             AutosaveIntervalSeconds = 120,
         };
-        settings.AddRecentFile("/tmp/a.lienzo");
+        settings.AddRecentFile("/tmp/a.pixelsaurr");
 
         store.Save(settings);
         var loaded = store.Load().Settings;
 
         Assert.Equal(("es", AppTheme.Light, "/opt/ffmpeg", "Mic", 50, 512, 120), (loaded.Language, loaded.Theme, loaded.FfmpegPath, loaded.AudioInputDevice, loaded.UndoMaxSteps, loaded.UndoMaxMemoryMegabytes, loaded.AutosaveIntervalSeconds));
-        Assert.Equal([Path.GetFullPath("/tmp/a.lienzo")], loaded.RecentFiles);
+        Assert.Equal([Path.GetFullPath("/tmp/a.pixelsaurr")], loaded.RecentFiles);
     }
 
     [Fact]
@@ -78,13 +78,13 @@ public sealed class SettingsStoreTests : IDisposable
         var settings = new AppSettings();
         for (var i = 0; i < 12; i++)
         {
-            settings.AddRecentFile($"/tmp/{i}.lienzo");
+            settings.AddRecentFile($"/tmp/{i}.pixelsaurr");
         }
 
-        settings.AddRecentFile("/tmp/5.lienzo");
+        settings.AddRecentFile("/tmp/5.pixelsaurr");
 
         Assert.Equal(AppSettings.MaxRecentFiles, settings.RecentFiles.Count);
-        var repeated = Path.GetFullPath("/tmp/5.lienzo");
+        var repeated = Path.GetFullPath("/tmp/5.pixelsaurr");
         Assert.Equal(repeated, settings.RecentFiles[0]);
         Assert.Single(settings.RecentFiles, p => p == repeated);
     }
@@ -95,7 +95,7 @@ public sealed class SettingsStoreTests : IDisposable
         var settings = new AppSettings();
         var copy = settings.Clone();
 
-        copy.AddRecentFile("/tmp/x.lienzo");
+        copy.AddRecentFile("/tmp/x.pixelsaurr");
 
         Assert.Empty(settings.RecentFiles);
     }

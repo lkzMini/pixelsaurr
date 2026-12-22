@@ -8,7 +8,7 @@ public sealed partial class VideoDocumentViewModelTests
 {
     private const int Second = 48000;
 
-    private string ProjectPath => Path.Combine(_root, "demo.lienzo");
+    private string ProjectPath => Path.Combine(_root, "demo.pixelsaurr");
 
     private VideoDocumentViewModel NewProject()
     {

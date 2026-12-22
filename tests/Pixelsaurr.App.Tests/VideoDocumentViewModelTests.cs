@@ -222,7 +222,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
     public async Task A_missing_file_is_offered_for_relinking_and_the_new_path_is_undoable()
     {
         var viewModel = await OpenClip();
-        var projectPath = Path.Combine(_root, "p.lienzo");
+        var projectPath = Path.Combine(_root, "p.pixelsaurr");
         _dialogs.SavePath = projectPath;
         await _main.SaveCommand.ExecuteAsync(null);
         var moved = Path.Combine(_root, "other", "clip.mp4");
@@ -270,12 +270,12 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
     public async Task The_timeline_survives_save_and_reopen()
     {
         var viewModel = await OpenClip();
-        _dialogs.SavePath = Path.Combine(_root, "q.lienzo");
+        _dialogs.SavePath = Path.Combine(_root, "q.pixelsaurr");
         await _main.SaveCommand.ExecuteAsync(null);
         var saved = viewModel.Project.Tracks.Select(t => t.Clips).ToList();
         _main.CloseTabCommand.Execute(null);
 
-        await _main.OpenPathAsync(Path.Combine(_root, "q.lienzo"));
+        await _main.OpenPathAsync(Path.Combine(_root, "q.pixelsaurr"));
 
         var reopened = Assert.IsType<VideoDocumentViewModel>(_main.ActiveDocument);
         Assert.Equal(saved[0], reopened.Project.Tracks[0].Clips);

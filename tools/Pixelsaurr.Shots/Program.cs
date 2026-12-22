@@ -463,7 +463,7 @@ void Capture(AppTheme theme, string language, string folder)
     (window.Width, window.Height) = (1366, 768);
 
     var recent = services.Settings.Clone();
-    recent.AddRecentFile(Path.Combine(work, "missing-project.lienzo"));
+    recent.AddRecentFile(Path.Combine(work, "missing-project.pixelsaurr"));
     recent.AddRecentFile(svg);
     recent.AddRecentFile(clip);
     services.UpdateSettings(recent);
@@ -495,7 +495,7 @@ void Capture(AppTheme theme, string language, string folder)
     });
     Dialog("recovery", new RecoveryWindow
     {
-        DataContext = new RecoveryViewModel([new RecoverableDocument(new AutosaveInfo(Guid.NewGuid(), DocumentKind.Raster, "poster", null, new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero)), "poster.lienzo", "session")]),
+        DataContext = new RecoveryViewModel([new RecoverableDocument(new AutosaveInfo(Guid.NewGuid(), DocumentKind.Raster, "poster", null, new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero)), "poster.pixelsaurr", "session")]),
     });
 
     var error = dialogs.ShowMessageAsync(Localizer.Instance["Error_OpenTitle"], Localizer.Instance.Format("Error_UnknownFormat", "notes.xyz"));

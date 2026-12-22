@@ -52,7 +52,7 @@ public sealed class LayerOutsideTests : IDisposable
 
     private async Task<string> SaveAsync()
     {
-        var path = Path.Combine(_dir, "project.lienzo");
+        var path = Path.Combine(_dir, "project.pixelsaurr");
         await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(_document), path, TestContext.Current.CancellationToken);
         return path;
     }

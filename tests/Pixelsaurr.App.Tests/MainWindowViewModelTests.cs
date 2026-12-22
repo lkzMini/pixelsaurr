@@ -82,7 +82,7 @@ public sealed class MainWindowViewModelTests : IDisposable
 
         Assert.True(await _viewModel.SaveDocumentAsync(document, saveAs: false));
 
-        var saved = PathIn("my-image.lienzo");
+        var saved = PathIn("my-image.pixelsaurr");
         Assert.True(File.Exists(saved));
         Assert.Equal("my-image", document.Document.Title);
         Assert.False(document.Document.IsDirty);
@@ -100,11 +100,11 @@ public sealed class MainWindowViewModelTests : IDisposable
     public async Task Opening_an_already_open_file_selects_its_tab()
     {
         var document = NewRaster();
-        _dialogs.SavePath = PathIn("a.lienzo");
+        _dialogs.SavePath = PathIn("a.pixelsaurr");
         await _viewModel.SaveDocumentAsync(document, saveAs: false);
         _viewModel.ShowStartPageCommand.Execute(null);
 
-        await _viewModel.OpenPathAsync(PathIn("a.lienzo"));
+        await _viewModel.OpenPathAsync(PathIn("a.pixelsaurr"));
 
         Assert.Same(document, _viewModel.ActiveDocument);
         Assert.Equal(2, _viewModel.Tabs.Count);
@@ -229,7 +229,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task Corrupt_project_shows_clear_error_instead_of_crashing()
     {
-        var path = PathIn("roto.lienzo");
+        var path = PathIn("roto.pixelsaurr");
         await File.WriteAllTextAsync(path, "this is not a zip", TestContext.Current.CancellationToken);
 
         await _viewModel.OpenPathAsync(path);
@@ -240,7 +240,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task Missing_project_reports_file_not_found()
     {
-        await _viewModel.OpenPathAsync(PathIn("no-existe.lienzo"));
+        await _viewModel.OpenPathAsync(PathIn("no-existe.pixelsaurr"));
 
         Assert.Contains("does not exist", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
     }
@@ -271,7 +271,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     public async Task Saving_twice_at_once_keeps_the_newest_state()
     {
         var document = NewRaster();
-        _dialogs.SavePath = PathIn("twice.lienzo");
+        _dialogs.SavePath = PathIn("twice.pixelsaurr");
         document.AddLayerCommand.Execute(null);
 
         var first = _viewModel.SaveDocumentAsync(document, saveAs: false);
@@ -280,7 +280,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.True(await first && await second);
 
         Assert.False(document.Document.IsDirty);
-        var saved = Assert.IsType<RasterDocument>(_services.Serializer.Load(PathIn("twice.lienzo"), PathIn("embedded")));
+        var saved = Assert.IsType<RasterDocument>(_services.Serializer.Load(PathIn("twice.pixelsaurr"), PathIn("embedded")));
         Assert.Equal(3, saved.Layers.Count);
     }
 
@@ -312,7 +312,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         await _viewModel.Autosave.RunOnceAsync();
         Assert.Equal(firstWrite, File.GetLastWriteTimeUtc(autosaved));
 
-        _dialogs.SavePath = PathIn("guardado.lienzo");
+        _dialogs.SavePath = PathIn("guardado.pixelsaurr");
         await _viewModel.SaveDocumentAsync(document, saveAs: false);
         Assert.False(File.Exists(autosaved));
     }

@@ -6,7 +6,7 @@ using Pixelsaurr.Core.Vector;
 namespace Pixelsaurr.Core.Projects;
 
 /// <summary>
-/// manifest.json of a .lienzo file. These DTOs are the on-disk contract: change them only together with
+/// manifest.json of a .pixelsaurr file. These DTOs are the on-disk contract: change them only together with
 /// <see cref="ProjectFormat.CurrentVersion"/> and a migration in <see cref="ProjectSerializer"/>.
 /// </summary>
 internal sealed record ProjectManifest(
@@ -53,7 +53,7 @@ internal sealed record VideoSettingsEntry(int Width, int Height, FrameRateEntry?
 internal sealed record FrameRateEntry(int Num, int Den);
 
 /// <param name="Path">Absolute path of external media.</param>
-/// <param name="RelativePath">Path relative to the .lienzo file's folder, tried when <paramref name="Path"/> is missing.</param>
+/// <param name="RelativePath">Path relative to the .pixelsaurr file's folder, tried when <paramref name="Path"/> is missing.</param>
 /// <param name="Entry">Zip entry of embedded media (voice-over recordings).</param>
 /// <param name="Properties">Technical data kept so the library shows it while the file is missing (format 3).</param>
 internal sealed record MediaEntry(Guid Id, MediaKind Kind, string? Path, string? RelativePath, string? Entry, MediaPropertiesEntry? Properties = null);

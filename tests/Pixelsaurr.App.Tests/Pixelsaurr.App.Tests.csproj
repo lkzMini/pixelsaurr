@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Pixelsaurr.App\Pixelsaurr.App.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="LienzoProjects/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

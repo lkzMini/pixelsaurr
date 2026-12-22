@@ -1,3 +1,5 @@
 # LF everywhere, whatever core.autocrlf says, so shell scripts and string literals match on both systems.
 * text=auto eol=lf
 *.ps1 -text
+*.lienzo binary
+*.pixelsaurr binary

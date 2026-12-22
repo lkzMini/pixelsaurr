@@ -21,7 +21,16 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task<IReadOnlyList<string>> PickFilesToOpenAsync() => Task.FromResult(FilesToOpen);
 
-    public Task<string?> PickSavePathAsync(string suggestedName) => Task.FromResult(SavePath);
+    /// <summary>Answers one after the other, before <see cref="SavePath"/>.</summary>
+    public Queue<string?> SavePaths { get; } = new();
+
+    public List<string> SuggestedNames { get; } = [];
+
+    public Task<string?> PickSavePathAsync(string suggestedName)
+    {
+        SuggestedNames.Add(suggestedName);
+        return Task.FromResult(SavePaths.TryDequeue(out var path) ? path : SavePath);
+    }
 
     public IReadOnlyList<string> MediaToImport { get; set; } = [];
 

@@ -101,10 +101,10 @@ public sealed class CanvasGuidanceTests : IDisposable
     public async Task Saving_explains_how_to_share_and_the_next_change_clears_the_message()
     {
         var viewModel = _main.AddDocument(RasterDocument.CreateBlank("New", 20, 20, "Background", null));
-        _dialogs.SavePath = Path.Combine(_root, "holiday.lienzo");
+        _dialogs.SavePath = Path.Combine(_root, "holiday.pixelsaurr");
 
         await _main.SaveCommand.ExecuteAsync(null);
-        Assert.Equal("Saved as “holiday.lienzo”, to keep editing in Pixelsaurr. To share it, press “Export”.", viewModel.StatusMessage);
+        Assert.Equal("Saved as “holiday.pixelsaurr”, to keep editing in Pixelsaurr. To share it, press “Export”.", viewModel.StatusMessage);
 
         ((RasterDocumentViewModel)viewModel).AddLayerCommand.Execute(null);
         Assert.Empty(viewModel.StatusMessage);

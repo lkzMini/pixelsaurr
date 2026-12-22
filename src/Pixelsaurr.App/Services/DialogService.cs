@@ -28,7 +28,6 @@ public sealed class DialogService(Window owner) : IDialogService
     {
         var loc = Localizer.Instance;
         static IEnumerable<string> Patterns(IEnumerable<string> extensions) => extensions.Select(e => "*" + e);
-        var projects = new[] { ProjectFormat.Extension };
         var images = FileTypes.RasterExtensions.Concat(FileTypes.VectorExtensions).ToList();
         var media = FileTypes.VideoExtensions.Concat(FileTypes.AudioExtensions).ToList();
 
@@ -38,8 +37,8 @@ public sealed class DialogService(Window owner) : IDialogService
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType(loc["FileType_Supported"]) { Patterns = [.. Patterns(projects.Concat(images).Concat(media))] },
-                new FilePickerFileType(loc["FileType_Project"]) { Patterns = [.. Patterns(projects)] },
+                new FilePickerFileType(loc["FileType_Supported"]) { Patterns = [.. Patterns(ProjectFormat.Extensions.Concat(images).Concat(media))] },
+                new FilePickerFileType(loc["FileType_Project"]) { Patterns = [.. Patterns(ProjectFormat.Extensions)] },
                 new FilePickerFileType(loc["FileType_Images"]) { Patterns = [.. Patterns(images)] },
                 new FilePickerFileType(loc["FileType_Media"]) { Patterns = [.. Patterns(media)] },
             ],

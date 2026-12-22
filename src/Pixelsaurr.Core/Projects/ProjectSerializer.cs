@@ -8,7 +8,7 @@ using Pixelsaurr.Core.Vector;
 namespace Pixelsaurr.Core.Projects;
 
 /// <summary>
-/// Reads and writes .lienzo files: a zip with a versioned manifest.json, raster layers as PNG,
+/// Reads and writes .pixelsaurr files, and the .lienzo ones from before the app changed its name: a zip with a versioned manifest.json, raster layers as PNG,
 /// and embedded voice-over recordings. External video/audio is referenced by path, never copied.
 /// </summary>
 public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
@@ -119,7 +119,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 () =>
                 {
                     using var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16);
-                    Write(snapshot, stream, directory, cancellationToken);
+                    var format = ProjectFormat.IsLienzoFile(fullPath) ? ProjectFormat.LienzoFormatName : ProjectFormat.FormatName;
+                    Write(snapshot, stream, directory, format, cancellationToken);
                     stream.Flush(flushToDisk: true);
                 },
                 cancellationToken).ConfigureAwait(false);
@@ -135,12 +136,12 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
     }
 
     /// <param name="projectFolder">Folder of the destination file, for relative media paths; null if unknown.</param>
-    public void Write(ProjectSnapshot snapshot, Stream destination, string? projectFolder, CancellationToken cancellationToken = default)
+    public void Write(ProjectSnapshot snapshot, Stream destination, string? projectFolder, string formatName, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         using var zip = new ZipArchive(destination, ZipArchiveMode.Create, leaveOpen: true);
 
-        var manifest = snapshot.BuildManifest(projectFolder) with { AppVersion = appVersion };
+        var manifest = snapshot.BuildManifest(projectFolder) with { AppVersion = appVersion, Format = formatName };
         var manifestEntry = zip.CreateEntry(ProjectFormat.ManifestEntry, CompressionLevel.Optimal);
         using (var stream = manifestEntry.Open())
         {
@@ -170,7 +171,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
     }
 
     /// <param name="embeddedMediaFolder">Where embedded recordings are extracted while the project is open.</param>
-    /// <exception cref="ProjectFormatException">The file is not a valid .lienzo project.</exception>
+    /// <exception cref="ProjectFormatException">The file is not a valid project.</exception>
     public Document Load(string path, string embeddedMediaFolder)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
@@ -179,7 +180,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         return document;
     }
 
-    /// <exception cref="ProjectFormatException">The data is not a valid .lienzo project.</exception>
+    /// <exception cref="ProjectFormatException">The data is not a valid project.</exception>
     public Document Load(Stream source, string? projectFolder, string embeddedMediaFolder)
     {
         ZipArchive zip;
@@ -221,12 +222,12 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         try
         {
             var header = JsonSerializer.Deserialize(json, ProjectJsonContext.Default.ManifestHeader);
-            if (header?.Format != ProjectFormat.FormatName)
+            if (!ProjectFormat.IsKnownFormat(header?.Format))
             {
                 throw new ProjectFormatException(ProjectError.NotAProject, $"format is '{header?.Format}'");
             }
 
-            if (header.FormatVersion > ProjectFormat.CurrentVersion)
+            if (header!.FormatVersion > ProjectFormat.CurrentVersion)
             {
                 throw new ProjectFormatException(
                     ProjectError.UnsupportedVersion,

@@ -17,9 +17,9 @@ public class DocumentTests
         Assert.True(document.IsDirty);
         Assert.Contains(nameof(Document.IsDirty), changes);
 
-        document.MarkSaved("/tmp/v.lienzo");
+        document.MarkSaved("/tmp/v.pixelsaurr");
         Assert.False(document.IsDirty);
-        Assert.Equal("/tmp/v.lienzo", document.FilePath);
+        Assert.Equal("/tmp/v.pixelsaurr", document.FilePath);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class DocumentTests
         document.MarkDirty();
         Assert.True(document.IsDirty);
 
-        document.MarkSaved("/tmp/x.lienzo");
+        document.MarkSaved("/tmp/x.pixelsaurr");
         Assert.False(document.IsDirty);
     }
 
@@ -67,7 +67,7 @@ public class DocumentTests
     [InlineData("logo.svg", FileCategory.VectorImage)]
     [InlineData("clip.mkv", FileCategory.Video)]
     [InlineData("voz.flac", FileCategory.Audio)]
-    [InlineData("project.lienzo", FileCategory.Project)]
+    [InlineData("project.pixelsaurr", FileCategory.Project)]
     [InlineData("notes.txt", FileCategory.Unknown)]
     [InlineData("no-extension", FileCategory.Unknown)]
     public void Classifies_files_by_extension(string path, FileCategory expected)

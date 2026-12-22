@@ -37,7 +37,7 @@ public static class FileTypes
         var extension = Path.GetExtension(path).ToLowerInvariant();
         return extension switch
         {
-            Projects.ProjectFormat.Extension => FileCategory.Project,
+            Projects.ProjectFormat.Extension or Projects.ProjectFormat.LienzoExtension => FileCategory.Project,
             _ when VectorExtensions.Contains(extension) => FileCategory.VectorImage,
             _ when RasterExtensions.Contains(extension) => FileCategory.RasterImage,
             _ when VideoExtensions.Contains(extension) => FileCategory.Video,

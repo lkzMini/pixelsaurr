@@ -28,7 +28,7 @@ public abstract partial class Document : ObservableObject
     [ObservableProperty]
     public partial string Title { get; set; }
 
-    /// <summary>Path of the .lienzo file, or null if never saved.</summary>
+    /// <summary>Path of the .pixelsaurr file, or null if never saved.</summary>
     [ObservableProperty]
     public partial string? FilePath { get; set; }
 

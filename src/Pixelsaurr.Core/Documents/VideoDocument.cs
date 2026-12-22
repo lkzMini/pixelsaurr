@@ -32,7 +32,7 @@ public sealed record MediaProperties(MediaTime Duration, string Container, Video
 
 /// <summary>
 /// A media file used by the project. External media is referenced by path and never copied.
-/// Embedded media (voice-over recordings) is stored inside the .lienzo file.
+/// Embedded media (voice-over recordings) is stored inside the .pixelsaurr file.
 /// </summary>
 public sealed partial class MediaReference : ObservableObject
 {

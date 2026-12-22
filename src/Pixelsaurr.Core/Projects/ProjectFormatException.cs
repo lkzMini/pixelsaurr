@@ -11,7 +11,7 @@ public enum ProjectError
     CorruptResource,
 }
 
-/// <summary>A .lienzo read failure with a code the UI turns into a localized message, plus technical detail for logs.</summary>
+/// <summary>A .pixelsaurr read failure with a code the UI turns into a localized message, plus technical detail for logs.</summary>
 public sealed class ProjectFormatException : Exception
 {
     public ProjectFormatException(ProjectError error, string detail, Exception? innerException = null)

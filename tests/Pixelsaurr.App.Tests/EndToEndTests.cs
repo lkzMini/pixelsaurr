@@ -85,7 +85,7 @@ public sealed class EndToEndTests : IDisposable
     private async Task<T> SaveCloseAndReopen<T>(string name)
         where T : DocumentViewModel
     {
-        _dialogs.SavePath = Path.Combine(_root, name + ".lienzo");
+        _dialogs.SavePath = Path.Combine(_root, name + ".pixelsaurr");
         await _main.SaveCommand.ExecuteAsync(null);
         await _main.CloseTabCommand.ExecuteAsync(null);
         Assert.Empty(_main.Documents);

@@ -75,8 +75,8 @@ public sealed class AutosaveStore : IDisposable
             var found = false;
             foreach (var infoFile in Directory.EnumerateFiles(directory, "*" + InfoExtension))
             {
-                var projectFile = Path.ChangeExtension(infoFile, ProjectFormat.Extension);
-                if (TryReadInfo(infoFile) is { } info && File.Exists(projectFile))
+                var projectFile = ProjectFormat.Extensions.Select(e => Path.ChangeExtension(infoFile, e)).FirstOrDefault(File.Exists);
+                if (projectFile is not null && TryReadInfo(infoFile) is { } info)
                 {
                     result.Add(new RecoverableDocument(info, projectFile, directory));
                     found = true;
