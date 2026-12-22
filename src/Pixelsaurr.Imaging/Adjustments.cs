@@ -9,6 +9,7 @@ public enum AdjustmentKind
     Improve,
     Temperature,
     ShadowsHighlights,
+    Vignette,
     BrightnessContrast,
     HueSaturation,
     Exposure,
@@ -38,6 +39,7 @@ public static class Adjustments
         AdjustmentKind.Improve => [new("Adjust_Strength", 0, 100, 70)],
         AdjustmentKind.Temperature => [new("Adjust_Warmth", -100, 100, 0), new("Adjust_Tint", -100, 100, 0)],
         AdjustmentKind.ShadowsHighlights => [new("Adjust_Shadows", -100, 100, 0), new("Adjust_Highlights", -100, 100, 0)],
+        AdjustmentKind.Vignette => [new("Adjust_Strength", 0, 100, 50), new("Adjust_Reach", 0, 100, 50)],
         AdjustmentKind.BrightnessContrast => [new("Adjust_Brightness", -100, 100, 0), new("Adjust_Contrast", -100, 100, 0)],
         AdjustmentKind.HueSaturation => [new("Adjust_Hue", -180, 180, 0), new("Adjust_Saturation", -100, 100, 0), new("Adjust_Lightness", -100, 100, 0)],
         AdjustmentKind.Exposure => [new("Adjust_Exposure", -5, 5, 0, 0.05), new("Adjust_Gamma", 0.1, 3, 1, 0.01)],
@@ -84,6 +86,10 @@ public static class Adjustments
             if (areas is not null)
             {
                 areas.Render(target, rect.X, rect.Y, y0, rows);
+            }
+            else if (kind == AdjustmentKind.Vignette)
+            {
+                Vignette(source, target, rect, y0, rows, values[0] / 100, values[1] / 100);
             }
             else
             {
@@ -272,6 +278,38 @@ public static class Adjustments
                 }
 
                 target.Pixels[t + 3] = alpha;
+            }
+        }
+    }
+
+    /// <summary>Darkens towards the corners of the whole image, also when only a part of it is being adjusted.</summary>
+    private static void Vignette(PixelBuffer source, PixelBuffer target, PixelRect rect, int y0, int rows, double strength, double reach)
+    {
+        // By the square of the distance to the centre, which is 1 in the corners; 256 levels each, to keep the passage smooth.
+        const int Steps = 2048;
+        var start = 0.95 - (0.9 * reach);
+        var gain = new int[Steps + 1];
+        for (var i = 0; i <= Steps; i++)
+        {
+            var t = Math.Clamp((Math.Sqrt((double)i / Steps) - start) / (1 - start), 0, 1);
+            gain[i] = (int)Math.Round(65536 * (1 - (strength * t * t * (3 - (2 * t)))));
+        }
+
+        for (var y = y0; y < y0 + rows; y++)
+        {
+            var dy = ((rect.Y + y + 0.5) / target.Height * 2) - 1;
+            var s = y * source.Stride;
+            var t = ((rect.Y + y) * target.Stride) + (rect.X * 4);
+            for (var x = 0; x < rect.Width; x++, s += 4, t += 4)
+            {
+                var dx = ((rect.X + x + 0.5) / target.Width * 2) - 1;
+                var g = gain[(int)(((dx * dx) + (dy * dy)) * (Steps / 2))];
+                for (var c = 0; c < 3; c++)
+                {
+                    target.Pixels[t + c] = (byte)(((source.Pixels[s + c] * g) + 32768) >> 16);
+                }
+
+                target.Pixels[t + 3] = source.Pixels[s + 3];
             }
         }
     }

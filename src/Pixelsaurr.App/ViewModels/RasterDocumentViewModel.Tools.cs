@@ -602,6 +602,11 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     /// <summary>An adjustment of the whole layer also reaches what is outside the canvas; null when it changes nothing there.</summary>
     private static List<LayerPiece>? AdjustOutside(IReadOnlyList<LayerPiece> outside, AdjustmentKind kind, double[] values)
     {
+        if (kind == AdjustmentKind.Vignette)
+        {
+            return null;
+        }
+
         var adjusted = outside.Select(piece =>
         {
             var pixels = new PixelBuffer(piece.Pixels.Width, piece.Pixels.Height);

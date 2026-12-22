@@ -57,6 +57,21 @@ public class PhotoToneTests
     }
 
     [Fact]
+    public void Vignette_darkens_the_corners_of_the_image_and_not_those_of_the_part_adjusted()
+    {
+        var grey = Picture((_, _) => (200, 200, 200));
+        var whole = Adjust(grey, AdjustmentKind.Vignette, 80, 50);
+        Assert.Equal(200, At(whole, 100, 50).R);
+        Assert.InRange(At(whole, 0, 0).R, 38, 45);
+        Assert.Equal(At(whole, 0, 0), At(whole, 199, 99));
+
+        var rect = new PixelRect(120, 0, 80, 50);
+        var part = grey.Clone();
+        Adjustments.Apply(AdjustmentKind.Vignette, [80, 50], new PixelBuffer(80, 50, PixelCopy.Read(grey, rect)), part, rect, null);
+        Assert.Equal(PixelCopy.Read(whole, rect), PixelCopy.Read(part, rect));
+    }
+
+    [Fact]
     public void Warm_and_cold_are_opposite_and_keep_the_brightness()
     {
         var grey = Picture((_, _) => (128, 128, 128));

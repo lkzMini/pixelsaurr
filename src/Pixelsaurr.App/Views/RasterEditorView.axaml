@@ -51,6 +51,7 @@
               <MenuItem Header="{l:Tr Adjust_Grayscale}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Grayscale}" c:Hint.Tip="{l:Tr Tip_Grayscale}" />
               <MenuItem Header="{l:Tr Adjust_Invert}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Invert}" c:Hint.Tip="{l:Tr Tip_Invert}" />
               <Separator />
+              <MenuItem Header="{l:Tr Adjust_Vignette}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Vignette}" c:Hint.Tip="{l:Tr Tip_Vignette}" />
               <MenuItem Header="{l:Tr Adjust_GaussianBlur}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.GaussianBlur}" c:Hint.Tip="{l:Tr Tip_GaussianBlur}" />
               <MenuItem Header="{l:Tr Adjust_Sharpen}" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Sharpen}" c:Hint.Tip="{l:Tr Tip_Sharpen}" />
               </MenuFlyout>

@@ -1197,4 +1197,8 @@ Recuperar: lo oculto vuelve a verse donde pintás.</value></data>
   <data name="Tip_StraightenCancel" xml:space="preserve"><value>Deja la imagen como estaba (Esc).</value></data>
   <data name="Why_NotTurned" xml:space="preserve"><value>El ángulo es 0: arrastrá primero a lo largo del horizonte.</value></data>
   <data name="Doc_Straighten" xml:space="preserve"><value>Enderezar</value></data>
+  <data name="Adjust_Vignette" xml:space="preserve"><value>Viñeta (esquinas oscuras)…</value></data>
+  <data name="Tip_Vignette" xml:space="preserve"><value>Oscurece de a poco las esquinas, para que la mirada vaya al centro.</value></data>
+  <data name="Intro_Vignette" xml:space="preserve"><value>Las esquinas se oscurecen y la mirada va al centro. Con poco suele alcanzar.</value></data>
+  <data name="Adjust_Reach" xml:space="preserve"><value>Hasta dónde llega</value></data>
 </root>

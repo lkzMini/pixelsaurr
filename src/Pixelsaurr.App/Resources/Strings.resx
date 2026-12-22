@@ -1197,4 +1197,8 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Tip_StraightenCancel" xml:space="preserve"><value>Leaves the image as it was (Esc).</value></data>
   <data name="Why_NotTurned" xml:space="preserve"><value>The angle is 0: drag along the horizon first.</value></data>
   <data name="Doc_Straighten" xml:space="preserve"><value>Straighten</value></data>
+  <data name="Adjust_Vignette" xml:space="preserve"><value>Vignette (dark corners)…</value></data>
+  <data name="Tip_Vignette" xml:space="preserve"><value>Darkens the corners little by little, so that the eye goes to the centre.</value></data>
+  <data name="Intro_Vignette" xml:space="preserve"><value>The corners get darker and the eye goes to the centre. A little is usually enough.</value></data>
+  <data name="Adjust_Reach" xml:space="preserve"><value>How far in it reaches</value></data>
 </root>
