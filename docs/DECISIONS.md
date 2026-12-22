@@ -559,3 +559,11 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **PNG is the first choice** when exporting an illustration: a person who does not know the formats can open and send it. Each format says what it is for.
 - **Copy uses the system clipboard** as a picture, so it works with other programs; inside Lienzo, illustration objects stay editable.
 - **Limit:** a layer moved partly out of the image keeps those pixels while the project is open; the `.lienzo` stores what is inside the image.
+
+## D-047 — The window and the panels open as they were left
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **What is kept:** size, position and whether it was maximized (`WindowPlacement`), and the size of each panel of the three editors (`PanelSizes`), in `settings.json`. They are written when the app closes. A maximized window also keeps the size it goes back to.
+- **When it does not fit** (monitor gone, other resolution or scale): it moves to where all of it can be seen, and only shrinks if it has to. If its monitor is gone, it opens in the middle of the main one.
+- **Panels in a small window** shrink without forgetting their size. Tabs of the same kind share it.
+- **Tests with the real window:** `tests/Lienzo.Ui.Tests` lays out and clicks the real views in memory with Avalonia.Headless, already used by `Lienzo.Shots`. They have their own project because a process can only have one UI thread.

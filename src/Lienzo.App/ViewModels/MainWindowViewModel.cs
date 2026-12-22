@@ -78,6 +78,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsLightTheme => _services.Settings.Theme == AppTheme.Light;
 
+    public Dictionary<string, double> PanelSizes => _services.Settings.PanelSizes;
+
     public DocumentViewModel AddDocument(Document document, string? embeddedMediaDirectory = null)
     {
         document.History.SetLimits(_services.Settings.UndoMaxSteps, _services.Settings.UndoMaxBytes);

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Lienzo.App.Controls;
 using Lienzo.App.ViewModels;
 
 namespace Lienzo.App.Views;
@@ -14,6 +15,8 @@ public partial class VectorEditorView : UserControl
     public VectorEditorView()
     {
         InitializeComponent();
+        PanelMemory.Attach(this, Panels, (Panels.ColumnDefinitions[3], "illustration.right"));
+        PanelMemory.Attach(this, SidePanel, (SidePanel.RowDefinitions[2], "illustration.objects"));
         SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < NarrowBelow);
         ObjectTree.SelectionChanged += OnTreeSelectionChanged;
     }

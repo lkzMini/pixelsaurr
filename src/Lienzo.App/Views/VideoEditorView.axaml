@@ -62,14 +62,14 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid>
+  <Grid x:Name="Panels">
     <Grid.RowDefinitions>
       <RowDefinition Height="3*" MinHeight="160" />
       <RowDefinition Height="4" />
       <RowDefinition Height="2*" MinHeight="250" />
     </Grid.RowDefinitions>
 
-    <Grid>
+    <Grid x:Name="TopPanels">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="248" MinWidth="180" MaxWidth="520" />
         <ColumnDefinition Width="4" />

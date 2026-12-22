@@ -17,6 +17,10 @@
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The named panels of the views. -->
+    <InternalsVisibleTo Include="Lienzo.Ui.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Lienzo.Core\Lienzo.Core.csproj" />
     <ProjectReference Include="..\Lienzo.Imaging\Lienzo.Imaging.csproj" />
     <ProjectReference Include="..\Lienzo.Vector\Lienzo.Vector.csproj" />

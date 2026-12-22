@@ -60,6 +60,12 @@ public sealed class AppSettings
 
     public List<string> RecentFiles { get; set; } = [];
 
+    /// <summary>Where the main window was left; null until it is closed for the first time.</summary>
+    public WindowPlacement? Window { get; set; }
+
+    /// <summary>Panel → size the user gave it. The key names the editor and the panel.</summary>
+    public Dictionary<string, double> PanelSizes { get; set; } = [];
+
     [JsonIgnore]
     public long UndoMaxBytes => UndoMaxMemoryMegabytes * 1024L * 1024L;
 
@@ -67,6 +73,7 @@ public sealed class AppSettings
     {
         var copy = (AppSettings)MemberwiseClone();
         copy.RecentFiles = [.. RecentFiles];
+        copy.PanelSizes = new Dictionary<string, double>(PanelSizes);
         return copy;
     }
 
@@ -90,6 +97,8 @@ public sealed class AppSettings
         UndoMaxSteps = Math.Clamp(UndoMaxSteps, 1, 10_000);
         UndoMaxMemoryMegabytes = Math.Clamp(UndoMaxMemoryMegabytes, 16, 16_384);
         AutosaveIntervalSeconds = AutosaveIntervalSeconds <= 0 ? 0 : Math.Clamp(AutosaveIntervalSeconds, 15, 3600);
+        Window = Window is { IsValid: true } ? Window : null;
+        PanelSizes = (PanelSizes ?? []).Where(p => p.Value is > 0 and < 100_000).ToDictionary();
         FfmpegPath = string.IsNullOrWhiteSpace(FfmpegPath) ? null : FfmpegPath;
         CacheDirectory = string.IsNullOrWhiteSpace(CacheDirectory) ? null : CacheDirectory;
         RecentFiles = [.. (RecentFiles ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(FilePaths.Comparer).Take(MaxRecentFiles)];

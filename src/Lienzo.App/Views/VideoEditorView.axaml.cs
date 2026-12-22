@@ -16,6 +16,8 @@ public partial class VideoEditorView : UserControl
     public VideoEditorView()
     {
         InitializeComponent();
+        PanelMemory.Attach(this, TopPanels, (TopPanels.ColumnDefinitions[0], "video.library"), (TopPanels.ColumnDefinitions[4], "video.properties"));
+        PanelMemory.AttachShare(this, Panels, Panels.RowDefinitions[0], Panels.RowDefinitions[2], "video.timeline");
         SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < NarrowBelow);
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;

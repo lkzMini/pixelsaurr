@@ -44,6 +44,7 @@ public partial class App : Application
             var dialogs = new DialogService(window);
             var viewModel = new MainWindowViewModel(services, dialogs);
             window.DataContext = viewModel;
+            _ = new WindowMemory(window, () => services.Settings);
             desktop.MainWindow = window;
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose;
             desktop.Exit += (_, _) => Shutdown(viewModel, services);
