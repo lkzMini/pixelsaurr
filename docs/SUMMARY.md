@@ -25,7 +25,6 @@ State on 2026-12-22, at the end of phase 7. Details are in `PROGRESS.md`; the re
 
 - While a video project is open on Windows, its files cannot be moved or deleted.
 - Several full-size layers use a lot of memory (about 545 MB with three layers of 24 MP).
-- A layer moved partly out of the image loses what is outside when the project is closed.
 - The Windows program is not signed, so Windows warns the first time.
 - The packages weigh about 140 MB, mostly FFmpeg.
 
@@ -34,6 +33,7 @@ State on 2026-12-22, at the end of phase 7. Details are in `PROGRESS.md`; the re
 - **Everything on Linux since the Windows port:** build, tests, package and installer.
 - The Windows package on a computer that really has nothing installed.
 - Real use by hand of recording, export, and the new bars of images and illustrations.
+- Opening the window with two real monitors, another scale, or maximized.
 - HEIC, camera RAW and Photoshop files made by real programs.
 
 ## 6. Main decisions

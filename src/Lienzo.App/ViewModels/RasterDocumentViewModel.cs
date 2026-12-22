@@ -205,7 +205,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     private void InsertAboveSelected(RasterLayer layer, string description)
     {
         var index = SelectedLayer is { } selected ? Layers.IndexOf(selected) + 1 : Layers.Count;
-        Execute(new InsertItemCommand<RasterLayer>(Layers, index, layer, description, layer.Pixels.ByteCount));
+        Execute(new InsertItemCommand<RasterLayer>(Layers, index, layer, description, layer.Buffers.Sum(b => b.ByteCount)));
         SelectedLayer = layer;
     }
 
@@ -217,7 +217,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             return;
         }
 
-        var copy = source.WithPixels(source.Pixels.Clone(), Loc.Format("Doc_LayerCopy", source.Name));
+        var copy = source.WithPixels(source.Pixels.Clone(), source.Outside, Loc.Format("Doc_LayerCopy", source.Name));
         Execute(new InsertItemCommand<RasterLayer>(Layers, Layers.IndexOf(source) + 1, copy, "Doc_DuplicateLayer", copy.Pixels.ByteCount));
         SelectedLayer = copy;
     }
@@ -343,10 +343,10 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     }
 
     /// <summary>
-    /// Applies the same buffer transform to every layer as one undo step. <paramref name="selection"/> takes the
+    /// Applies the same change to every layer as one undo step. <paramref name="selection"/> takes the
     /// selected area to its new place; without it, nothing stays selected.
     /// </summary>
-    private async Task TransformAllAsync(string description, Func<PixelBuffer, int, CancellationToken, PixelBuffer> transform, SKMatrix? selection = null)
+    private async Task TransformAllAsync(string description, Func<RasterLayer, int, CancellationToken, RasterLayer> transform, SKMatrix? selection = null)
     {
         if (!CanEdit)
         {
@@ -358,7 +358,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             layers.Select((layer, index) =>
             {
                 token.ThrowIfCancellationRequested();
-                return layer.WithPixels(transform(layer.Pixels, index, token));
+                return transform(layer, index, token);
             }).ToList());
         if (result is null || result.Count == 0)
         {
@@ -375,24 +375,27 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         FitToScreen();
     }
 
+    private Task TurnAsync(string description, Func<PixelBuffer, PixelBuffer> turn, SKMatrix matrix) =>
+        TransformAllAsync(description, (layer, _, _) => LayerPieces.Transform(layer, turn, matrix), matrix);
+
     [RelayCommand]
-    private Task RotateClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Clockwise90),
+    private Task RotateClockwise() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Clockwise90),
         new SKMatrix(0, -1, _document.Height, 1, 0, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task RotateCounterClockwise() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90),
+    private Task RotateCounterClockwise() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90),
         new SKMatrix(0, 1, 0, -1, 0, _document.Width, 0, 0, 1));
 
     [RelayCommand]
-    private Task Rotate180() => TransformAllAsync("Doc_Rotate", (b, _, _) => RasterTransforms.Rotate(b, RotateAngle.Half),
+    private Task Rotate180() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Half),
         new SKMatrix(-1, 0, _document.Width, 0, -1, _document.Height, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipHorizontal() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipHorizontal(b),
+    private Task FlipHorizontal() => TurnAsync("Doc_Flip", RasterTransforms.FlipHorizontal,
         new SKMatrix(-1, 0, _document.Width, 0, 1, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipVertical() => TransformAllAsync("Doc_Flip", (b, _, _) => RasterTransforms.FlipVertical(b),
+    private Task FlipVertical() => TurnAsync("Doc_Flip", RasterTransforms.FlipVertical,
         new SKMatrix(1, 0, 0, 0, -1, _document.Height, 0, 0, 1));
 
     [RelayCommand]
@@ -404,7 +407,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             return;
         }
 
-        await TransformAllAsync("Doc_Resize", (b, _, token) => RasterTransforms.Resize(b, request.Width, request.Height, request.Method, token),
+        await TransformAllAsync("Doc_Resize", (layer, _, token) => LayerPieces.Resize(layer, request.Width, request.Height, request.Method, token),
             SKMatrix.CreateScale((float)request.Width / _document.Width, (float)request.Height / _document.Height));
     }
 
@@ -425,8 +428,8 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
             CanvasFill.Black => 0xFF000000,
             _ => null,
         };
-        await TransformAllAsync("Doc_CanvasSize", (b, index, _) =>
-            RasterTransforms.Reframe(b, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null),
+        await TransformAllAsync("Doc_CanvasSize", (layer, index, _) =>
+            LayerPieces.Reframe(layer, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null),
             SKMatrix.CreateTranslation(offsetX, offsetY));
     }
 

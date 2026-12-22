@@ -493,6 +493,14 @@ Use a project with two cuts, a transition, a fade, a take with "Improve voice" a
 - [ ] Export both: the dialogs say what each format is for.
 - [ ] With 100 or more objects, drag one and move around with the middle button: it is smooth and sharp.
 
+## Window, sliders and layers outside the canvas (D-047 to D-049)
+
+- [ ] Resize and move the window, change the width of the panels, close and open: everything is the same. Again maximized: it opens maximized, and restoring it gives back the previous size.
+- [ ] With two monitors: close it on the second one, unplug it and open: the whole window is on the first. The same after changing the scale in Windows.
+- [ ] Drag the volume of a row to 100 %: it stops there. Double-click the bar, use the arrow keys, click the number and type 85.
+- [ ] Undo after two drags of the same bar: one step for each.
+- [ ] Move a photo partly out of the canvas, save, close, open and move it back: it is whole.
+
 ## Phase 7 — Packages (D-044)
 
 Windows:

@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Raster;
 using Lienzo.Core.Timeline;
 using Lienzo.Core.Vector;
 
@@ -42,7 +43,13 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             {
                 var entry = $"{ProjectFormat.LayersFolder}{layer.Id:N}.png";
                 images[entry] = layer.Pixels.Clone();
-                return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry);
+                var outside = layer.Outside.Select((piece, i) =>
+                {
+                    var name = $"{ProjectFormat.LayersFolder}{layer.Id:N}-outside{i + 1}.png";
+                    images[name] = piece.Pixels;
+                    return new LayerPieceEntry(name, piece.X, piece.Y);
+                }).ToList();
+                return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null);
             }).ToList();
             var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp);
             return _ => Manifest(r: content);
@@ -254,6 +261,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsLocked = entry.Locked,
                 Opacity = entry.Opacity,
                 BlendMode = entry.BlendMode,
+                Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y))],
             });
         }
 

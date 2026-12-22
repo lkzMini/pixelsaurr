@@ -90,12 +90,12 @@ public sealed class RasterDisplay : IDisposable
             layer.PropertyChanged += OnLayerPropertyChanged;
         }
 
-        Cache.SetLayers(Document.Layers.Select(State).ToArray(), Document.Width, Document.Height);
+        Cache.SetLayers(Document.Layers.SelectMany(States).ToArray(), Document.Width, Document.Height);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private LayerState State(RasterLayer layer) =>
-        layer == _previewLayer ? LayerState.Of(layer) with { OffsetX = _previewOffset.X, OffsetY = _previewOffset.Y } : LayerState.Of(layer);
+    private IEnumerable<LayerState> States(RasterLayer layer) =>
+        layer == _previewLayer ? LayerPieces.States(layer, _previewOffset.X, _previewOffset.Y) : [LayerState.Of(layer)];
 
     /// <summary>Shows <paramref name="layer"/> shifted while the move tool drags it (null ends the preview).</summary>
     public void SetPreviewOffset(RasterLayer? layer, int dx, int dy)

@@ -354,8 +354,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             var selection = _document.Selection;
             var (w, h) = (_document.Width, _document.Height);
-            var content = await Task.Run(() => _mover.Move(layer.Pixels, selection, dx, dy));
-            var moved = layer.WithPixels(content.Pixels);
+            var content = await Task.Run(() => _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy));
+            var moved = layer.WithPixels(content.Pixels, content.Outside);
             Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? moved : l)], w, h, "Doc_Move")
             {
                 SelectionAfter = content.Selection,
@@ -451,7 +451,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         rect = rect.Intersect(new PixelRect(0, 0, _document.Width, _document.Height));
         return rect.IsEmpty || (rect.Width == _document.Width && rect.Height == _document.Height)
             ? Task.CompletedTask
-            : TransformAllAsync("Doc_Crop", (b, _, _) => RasterTransforms.Reframe(b, rect.Width, rect.Height, -rect.X, -rect.Y));
+            : TransformAllAsync("Doc_Crop", (layer, _, _) => layer.WithPixels(RasterTransforms.Reframe(layer.Pixels, rect.Width, rect.Height, -rect.X, -rect.Y), []));
     }
 
     [RelayCommand]
@@ -496,15 +496,39 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         try
         {
             await preview.FinishAsync(values);
+            var steps = new List<IUndoableCommand>();
             if (!PixelCopy.Read(layer.Pixels, rect).AsSpan().SequenceEqual(source.Pixels))
             {
-                Record(PixelEditCommand.FromRegion(_document, layer, rect, source, "Adjust_" + kind));
+                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, "Adjust_" + kind));
+            }
+
+            if (selection is null && await Task.Run(() => AdjustOutside(layer.Outside, kind, values)) is { } outside)
+            {
+                steps.Add(new SetOutsideCommand(layer, layer.Outside, outside, "Adjust_" + kind));
+                layer.Outside = outside;
+            }
+
+            if (steps.Count > 0)
+            {
+                Record(steps.Count == 1 ? steps[0] : new CompositeCommand("Adjust_" + kind, steps));
             }
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>An adjustment of the whole layer also reaches what is outside the canvas; null when it changes nothing there.</summary>
+    private static List<LayerPiece>? AdjustOutside(IReadOnlyList<LayerPiece> outside, AdjustmentKind kind, double[] values)
+    {
+        var adjusted = outside.Select(piece =>
+        {
+            var pixels = new PixelBuffer(piece.Pixels.Width, piece.Pixels.Height);
+            Adjustments.Apply(kind, values, piece.Pixels, pixels, new PixelRect(0, 0, pixels.Width, pixels.Height), null);
+            return piece with { Pixels = pixels };
+        }).ToList();
+        return adjusted.Zip(outside).All(p => p.First.Pixels.Pixels.AsSpan().SequenceEqual(p.Second.Pixels.Pixels)) ? null : adjusted;
     }
 
     void ICanvasInputHandler.PointerPressed(CanvasPointer input)

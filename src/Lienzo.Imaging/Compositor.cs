@@ -59,12 +59,15 @@ public static class Compositor
     }
 
     /// <summary>Composite of every visible layer as a new buffer.</summary>
-    public static PixelBuffer Flatten(IReadOnlyList<LayerState> layers, int width, int height)
+    public static PixelBuffer Flatten(IReadOnlyList<LayerState> layers, int width, int height) => Flatten(layers, new PixelRect(0, 0, width, height));
+
+    /// <summary>The part inside <paramref name="rect"/>, which can be beyond the canvas.</summary>
+    public static PixelBuffer Flatten(IReadOnlyList<LayerState> layers, PixelRect rect)
     {
-        var result = new PixelBuffer(width, height);
+        var result = new PixelBuffer(rect.Width, rect.Height);
         using var pinned = new PinnedPixels(result);
         using var surface = pinned.CreateSurface();
-        Composite(layers, new PixelRect(0, 0, width, height), surface.Canvas);
+        Composite(layers, rect, surface.Canvas);
         surface.Flush();
         return result;
     }
@@ -79,12 +82,12 @@ public static class Compositor
         ArgumentNullException.ThrowIfNull(upper);
         ArgumentNullException.ThrowIfNull(lower);
         var bakes = lower.BlendMode == BlendMode.Normal;
-        var layers = new[]
-        {
-            new LayerState(lower.Pixels, true, bakes ? lower.Opacity : 1, BlendMode.Normal),
-            new LayerState(upper.Pixels, upper.IsVisible, upper.Opacity, upper.BlendMode),
-        };
-        var merged = lower.WithPixels(Flatten(layers, lower.Pixels.Width, lower.Pixels.Height));
+        LayerState[] layers =
+        [
+            .. LayerPieces.Plain(lower.Pixels, lower.Outside).Select(s => s with { Opacity = bakes ? lower.Opacity : 1 }),
+            .. LayerPieces.States(upper),
+        ];
+        var merged = LayerPieces.Place(lower, layers, lower.Pixels.Width, lower.Pixels.Height);
         merged.Opacity = bakes ? 1 : lower.Opacity;
         return merged;
     }

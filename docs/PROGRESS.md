@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last two sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 658 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last two sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 715 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -152,6 +152,12 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - Large illustrations: the still part is kept painted (`SceneCache`).
 - Checked on Windows: the zip, extracted to a folder with spaces and accents and run with an empty environment and without `ffmpeg` in the PATH, passes `--check`, exports included; no native file needs anything outside the package and Windows.
 
+### After using it (2026-12-22, D-047 to D-049)
+- The window and the panels open as they were left (`WindowPlacement`, `WindowMemory`, `PanelMemory`).
+- One slider for the whole app (`ValueSlider`, `ValueText`): exact normal value, double click, arrow keys, typed number, one undo step per adjustment.
+- Layers keep what is outside the canvas, also in the `.lienzo` (`LayerPiece`, `LayerPieces`).
+- `tests/Lienzo.Ui.Tests`: the real window, laid out and clicked in memory.
+
 ## Exact next step
 
 Mini tries the Windows package by hand and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
@@ -163,6 +169,7 @@ Mini tries the Windows package by hand and then, on Mint: `git pull`, `tools/fet
 - **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/lienzo --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
 - **Large illustrations (D-045):** `dotnet run -c Release --project tools/Lienzo.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
 - Images and illustrations: clipboard with other programs on X11, dropping files on the canvas from Nemo.
+- **Window (D-047):** on X11 the position a window reports may not count its frame: open and close several times and check that it does not creep. `tests/Lienzo.Ui.Tests` has only run on Windows.
 - Tests touched by D-028: `AppPathsTests`, `SettingsStoreTests`, `LocalizationTests`, `FFmpegLibrariesTests`, `OpenALTests`, `VideoDocumentViewModelTests` and `AudioCompressedTests` (it now allows less than 1024 samples of tail padding).
 - Playback looks the same: `PreviewPlayer` now uses `TimerResolution`, which does nothing outside Windows.
 - The timecode and shortcuts panel font looks the same (`monospace` is still first).
@@ -298,6 +305,7 @@ _None._
 ## Unverified
 
 - **Phase 7** (2026-12-22): the Windows package on a computer that really has nothing installed (it was imitated with an empty environment, but this PC has the Visual C++ runtime in the system); the SmartScreen notice; everything on Linux ("Re-check on Linux"). The packaged window was not opened: only `--check`.
+- **Window, sliders and layers outside** (2026-12-22): checked with the real window in memory. Not tried: two real monitors, a real change of scale, real maximizing, and the sliders with a real mouse or touchpad.
 - **Images and illustrations** (2026-12-22): checked with tests and headless captures; not with a real mouse, the system clipboard, real drops or a tablet.
 - **Export** (2026-12-22): checked by tests and headless captures. Not tried by hand: the system save dialog, "Open it", "Show the folder", the files on phones, TVs and social networks, long projects, and speed and temperature on the laptop. VAAPI has never run; AMF was used by the tests on this PC.
 - **Audit fixes** (2026-12-22): covered by tests on Windows; long projects were not tried on the laptop.

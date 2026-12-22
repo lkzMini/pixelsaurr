@@ -40,11 +40,18 @@ public sealed partial class RasterLayer : ObservableObject
     [ObservableProperty]
     public partial BlendMode BlendMode { get; set; }
 
+    /// <summary>What the canvas shows; always of its size.</summary>
     public PixelBuffer Pixels { get; }
 
+    /// <summary>What the layer has beyond the canvas after being moved, never over it. Tools do not reach it.</summary>
+    public IReadOnlyList<LayerPiece> Outside { get; set; } = [];
+
+    public IEnumerable<PixelBuffer> Buffers => Outside.Select(p => p.Pixels).Prepend(Pixels);
+
     /// <summary>New layer with the same properties and other pixels (for transforms that create new layers).</summary>
-    public RasterLayer WithPixels(PixelBuffer pixels, string? name = null) => new(name ?? Name, pixels)
+    public RasterLayer WithPixels(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, string? name = null) => new(name ?? Name, pixels)
     {
+        Outside = outside,
         IsVisible = IsVisible,
         IsLocked = IsLocked,
         Opacity = Opacity,

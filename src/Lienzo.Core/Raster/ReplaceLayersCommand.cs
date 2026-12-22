@@ -44,8 +44,8 @@ public sealed class ReplaceLayersCommand : IMergeableCommand
     {
         get
         {
-            var kept = _before.Select(l => l.Pixels).ToHashSet();
-            return _after.Where(l => !kept.Contains(l.Pixels)).Sum(l => l.Pixels.ByteCount);
+            var kept = _before.SelectMany(l => l.Buffers).ToHashSet();
+            return _after.SelectMany(l => l.Buffers).Where(b => !kept.Contains(b)).Sum(b => b.ByteCount);
         }
     }
 

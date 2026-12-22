@@ -149,8 +149,8 @@ public class ToolEngineTests
         var selection = Selections.FromPath(Selections.Rectangle(0, 0, 5, 5), 30, 10)!;
         var mover = new LayerMover();
 
-        var once = mover.Move(buffer, selection, 10, 0);
-        var twice = mover.Move(once.Pixels, once.Selection, 10, 0);
+        var once = mover.Move(buffer, [], selection, 10, 0);
+        var twice = mover.Move(once.Pixels, once.Outside, once.Selection, 10, 0);
 
         Assert.Equal((30, 20, 10, 255), At(twice.Pixels, 12, 2));
         Assert.Equal((30, 20, 10, 255), At(twice.Pixels, 22, 2));
@@ -166,12 +166,14 @@ public class ToolEngineTests
         buffer.Fill(10, 20, 30, 255);
         var mover = new LayerMover();
 
-        var away = mover.Move(buffer, null, 15, 0);
-        var back = mover.Move(away.Pixels, null, -15, 0);
+        var away = mover.Move(buffer, [], null, 15, 0);
+        var back = mover.Move(away.Pixels, away.Outside, null, -15, 0);
         Assert.Equal(buffer.Pixels, back.Pixels.Pixels);
 
         mover.Forget(away.Pixels);
-        Assert.Equal(0, At(mover.Move(away.Pixels, null, -15, 0).Pixels, 10, 5).A);
+        back = mover.Move(away.Pixels, away.Outside, null, -15, 0);
+        Assert.Equal(buffer.Pixels, back.Pixels.Pixels);
+        Assert.Empty(back.Outside);
     }
 
     [Fact]

@@ -558,7 +558,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Saving says what it was for:** a `.lienzo` file is for going on editing; "Export" makes the file to share.
 - **PNG is the first choice** when exporting an illustration: a person who does not know the formats can open and send it. Each format says what it is for.
 - **Copy uses the system clipboard** as a picture, so it works with other programs; inside Lienzo, illustration objects stay editable.
-- **Limit:** a layer moved partly out of the image keeps those pixels while the project is open; the `.lienzo` stores what is inside the image.
+- A layer moved partly out of the image kept those pixels only while the project was open. Since D-049 the `.lienzo` stores them too.
 
 ## D-047 — The window and the panels open as they were left
 
@@ -577,3 +577,12 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Undo:** each drag, double click, key press (also held down) or typed number is one step. The history merged two adjustments of the same slider if nothing was done in between; now `UndoHistory.EndMerge` separates them. An adjustment that ends where it started leaves no step.
 - **Normal values:** 100 % for volumes and opacity, 0 dB for the tone, and the starting value for the rest.
 - **Not changed:** the colour picker, which belongs to Avalonia, and the scroll bars. Settings has no sliders, only number boxes.
+
+## D-049 — Layers keep what is outside the canvas
+
+- **Date:** 2026-12-22 (requested by Mini: a layer moved partly out lost that part when the project was closed)
+- **`RasterLayer.Pixels` is still the size of the canvas**, so painting, selecting, exporting and undo did not change. What is beyond it goes in `RasterLayer.Outside`: up to four pieces, one per side, cut to what is painted. A 24 MP photo moved a few pixels costs a thin strip and not another photo.
+- **File:** one more PNG per piece and an optional `outside` field in the layer. The format version does not change: older projects open the same, and an older version of the app opens a new project showing what is inside the canvas (it loses the outside if it saves it).
+- **What follows the layer:** moving it or part of it, rotating, flipping, resizing the image or the layer, merging down, duplicating, undo, and adjustments without a selection. A larger canvas shows it.
+- **What drops it:** cropping, flattening, and the sides that "Canvas size" trims. Copy and the tools only see what is inside the canvas.
+- **Discarded:** layers of any size with their own position. Cleaner on paper, but every tool, tile and undo step assumes the size of the canvas.

@@ -33,7 +33,7 @@ if (args is ["--vector", ..])
 if (args is ["--three-layers", var output, ..])
 {
     var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("three layers", "Background");
-    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), "Copy");
+    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), [], "Copy");
     copy.BlendMode = BlendMode.Multiply;
     copy.Opacity = 0.6;
     var paint = new PixelBuffer(photo.Width, photo.Height);

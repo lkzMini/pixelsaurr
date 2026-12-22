@@ -48,7 +48,7 @@ public sealed partial class RasterDocumentViewModel
             var (x, y) = fit == 1 && position is { } p && Shows(p, picture)
                 ? p
                 : ((width - pixels.Width) / 2, (height - pixels.Height) / 2);
-            return new RasterLayer(name, RasterTransforms.Reframe(pixels, width, height, x, y));
+            return LayerPieces.Place(new RasterLayer(name, pixels), [LayerPieces.Plain(pixels, x, y)], width, height);
         });
         if (layer is null)
         {
@@ -132,7 +132,7 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        if (RasterOps.Extract(layer.Pixels, null) is not { } content)
+        if (LayerPieces.Content(layer) is not { } content)
         {
             Say("Status_LayerEmpty");
             return;
@@ -145,9 +145,9 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        var resized = await RunBusyAsync(Loc["Busy_Working"], token => layer.WithPixels(RasterTransforms.Reframe(
+        var resized = await RunBusyAsync(Loc["Busy_Working"], token => LayerPieces.Place(layer, [LayerPieces.Plain(
             RasterTransforms.Resize(from, request.Width, request.Height, request.Method, token),
-            _document.Width, _document.Height, x + ((from.Width - request.Width) / 2), y + ((from.Height - request.Height) / 2))));
+            x + ((from.Width - request.Width) / 2), y + ((from.Height - request.Height) / 2))], _document.Width, _document.Height));
         if (resized is null)
         {
             return;
