@@ -1,0 +1,105 @@
+# Lienzo
+
+A light desktop program to edit **images**, draw **illustrations** and put simple **videos** together. It is native, opens fast, works without an internet connection and explains itself: every button says what it does, and a bar at the bottom says what to do next.
+
+Windows 11 and Linux Mint 22 / Ubuntu 24.04. In English and Spanish.
+
+![Editing a photo](docs/images/image.png)
+
+| Illustration | Video |
+|---|---|
+| ![Drawing an illustration](docs/images/illustration.png) | ![Editing a video](docs/images/video.png) |
+
+## What it does
+
+- **Images:** open photos (JPG, PNG, WebP, HEIC, TIFF, PSD, camera RAW…), crop, resize, rotate, change light and color, paint, write, work with layers and selections. Export to PNG, JPG, WebP, AVIF, TIFF, BMP or ICO.
+- **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes. Opens SVG. Exports SVG, PDF and PNG.
+- **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, and voice improvement. Exports MP4, WebM, MP3 or WAV.
+
+Work is saved in `.lienzo` files, and a copy is kept every few moments in case the computer shuts down.
+
+## Install
+
+Nothing else has to be installed: the packages bring everything, `ffmpeg` included. There are no published downloads yet; [make a package](#build-it-yourself) first.
+
+### Windows
+
+1. Extract `Lienzo-<version>-win-x64.zip` wherever you like.
+2. Open `lienzo.exe` in the `Lienzo` folder. Keep the files of the folder together.
+
+The program is not signed, so the first time Windows may say that it protected your PC: choose **More info** and then **Run anyway**. To remove Lienzo, delete the folder.
+
+### Linux
+
+```bash
+tar -xf Lienzo-<version>-linux-x64.tar.gz
+cd Lienzo-<version>-linux-x64
+./install.sh
+```
+
+It is installed for your user, without administrator rights, and appears in the applications menu. `./install.sh --uninstall` removes it. The Linux package has not been tried on a real computer yet.
+
+### If something does not work
+
+`lienzo --check` uses every part of the program without opening a window and says what fails. On Windows, in PowerShell:
+
+```powershell
+.\lienzo.exe --check | Out-Host
+```
+
+## First steps
+
+The start screen has three buttons: image, illustration and video. You can also drop a file on the window.
+
+**Improve a photo**
+
+1. Open it, or drop it on the start screen.
+2. Press **Crop**, drag the edges of the frame inwards and press Enter.
+3. In **Light and color**, choose *Brightness and contrast* and move the sliders. The photo changes as you do.
+4. Press **Export**. PNG or JPG are the usual choice.
+
+**Make a poster**
+
+1. Press *New illustration* and choose a size.
+2. Pick a shape on the left and drag on the page. Its colors are on the right.
+3. **Add picture** puts a photo in; the text tool (T) writes.
+4. **Export** as PNG to share it, or as PDF to print it.
+
+**Put a video together**
+
+1. Drop your videos on the start screen.
+2. Move the playhead and press **S** to cut; select what is left over and press Delete.
+3. Press the record button to tell the story with your voice while the video plays.
+4. Press **Export** and choose what it is for.
+
+Made a mistake? **Ctrl+Z** undoes it, as many times as needed. **F1** shows every shortcut. The language is in *Edit → Settings*.
+
+**Save or export?** *Save* keeps a Lienzo project, to go on editing it later. *Export* makes the finished file, to share or print. Videos and sounds are not copied into a project, so keep the original files.
+
+## Build it yourself
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). [docs/SETUP.md](docs/SETUP.md) has the details for each system.
+
+Windows (the package also needs Visual Studio or its Build Tools, for the Visual C++ runtime it includes):
+
+```powershell
+.\tools\fetch-ffmpeg.ps1    # once: downloads the FFmpeg that goes with the app
+.\build.ps1 run             # opens the app
+.\build.ps1 test            # needs an ffmpeg with libx264 in the PATH
+.\build.ps1 package         # dist\Lienzo-<version>-win-x64.zip
+```
+
+Linux:
+
+```bash
+tools/fetch-ffmpeg.sh
+./build.sh run
+./build.sh test
+./build.sh package          # dist/Lienzo-<version>-linux-x64.tar.gz
+```
+
+It is written in C# with [Avalonia](https://avaloniaui.net), SkiaSharp, Magick.NET, FFmpeg and OpenAL Soft. [docs/DECISIONS.md](docs/DECISIONS.md) explains why things are the way they are, and [docs/PROGRESS.md](docs/PROGRESS.md) what is done and what is pending.
+
+## Licenses
+
+The programs and libraries inside Lienzo keep their own licenses, listed in [packaging/licenses/THIRD-PARTY.md](packaging/licenses/THIRD-PARTY.md) and included in every package. FFmpeg is an LGPL build, shipped as separate files that can be replaced. Lienzo itself does not have a license yet.

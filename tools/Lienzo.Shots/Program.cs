@@ -46,9 +46,27 @@ var clip = Path.Combine(work, "holiday.mp4");
 var music = Path.Combine(work, "music.wav");
 var photo = Path.Combine(work, "photo.png");
 var svg = Path.Combine(work, "poster.svg");
-Ffmpeg($"-f lavfi -i testsrc2=size=640x360:rate=25:duration=12 -f lavfi -i sine=frequency=220:duration=12 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \"{clip}\"");
 Ffmpeg($"-f lavfi -i \"sine=frequency=330:duration=8,volume='0.2+0.8*abs(sin(3*t))':eval=frame\" -ar 48000 \"{music}\"");
-Ffmpeg($"-f lavfi -i testsrc2=size=1600x1000 -frames:v 1 \"{photo}\"");
+var landscape = Path.Combine(work, "landscape.svg");
+File.WriteAllText(landscape, """
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28406f"/><stop offset="0.55" stop-color="#e58a6b"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b083"/><stop offset="1" stop-color="#2c4a72"/></linearGradient>
+      </defs>
+      <rect width="1600" height="700" fill="url(#sky)"/>
+      <circle cx="1080" cy="430" r="85" fill="#fff1cf"/>
+      <path d="M0 560 L210 380 L380 500 L600 290 L830 520 L1010 420 L1230 560 L1430 400 L1600 520 V700 H0 Z" fill="#8a6f93"/>
+      <path d="M600 290 L530 358 L585 348 L615 372 L650 345 L700 390 Z" fill="#f6e6e4"/>
+      <path d="M0 640 L170 540 L360 620 L560 500 L760 640 L980 560 L1190 650 L1400 550 L1600 640 V720 H0 Z" fill="#4f5480"/>
+      <rect y="690" width="1600" height="310" fill="url(#lake)"/>
+      <path d="M960 720 H1200 M1000 760 H1160 M930 800 H1230 M1020 850 H1140" stroke="#ffe9c4" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+      <path d="M0 1000 V780 Q260 730 480 850 T900 1000 Z" fill="#1f3140"/>
+      <path d="M150 790 L205 610 L260 790 Z M250 830 L320 620 L390 830 Z M60 800 L105 670 L150 800 Z" fill="#17252f"/>
+    </svg>
+    """);
+ImageExporter.Export(ImageImporter.Import(landscape, new SKSizeI(1600, 1000)).Layers[0].Pixels, null, photo, new ExportOptions(Lienzo.Imaging.ExportFormat.Png));
+Ffmpeg($"-loop 1 -framerate 25 -i \"{photo}\" -f lavfi -i sine=frequency=220:duration=12 -vf \"crop=1280:720:x='26*t':y='20*t',scale=640:360\" -t 12 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \"{clip}\"");
 File.WriteAllText(svg, """
     <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080">
       <rect x="80" y="80" width="920" height="920" rx="40" fill="#2b4c7e"/>
