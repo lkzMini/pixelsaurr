@@ -301,7 +301,7 @@ public sealed class MediaAnalyzerTests(SampleMedia sample) : IClassFixture<Sampl
     [Fact]
     public async Task Stills_use_the_image_loader_for_size_and_thumbnail()
     {
-        var photo = Path.Combine(_cache, "foto.jpg");
+        var photo = Path.Combine(_cache, "photo.jpg");
         Directory.CreateDirectory(_cache);
         await File.WriteAllTextAsync(photo, "x", TestContext.Current.CancellationToken);
         var analyzer = new MediaAnalyzer(new FFmpegMediaBackend(), new FixedStills(), _cache);

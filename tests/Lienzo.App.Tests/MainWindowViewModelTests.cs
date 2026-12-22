@@ -18,7 +18,7 @@ public sealed class MainWindowViewModelTests : IDisposable
 
     public MainWindowViewModelTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         _services = CreateServices();
         _viewModel = new MainWindowViewModel(_services, _dialogs);
     }
@@ -39,7 +39,7 @@ public sealed class MainWindowViewModelTests : IDisposable
 
     private RasterDocumentViewModel NewRaster()
     {
-        _dialogs.NewDocument = RasterDocument.CreateBlank("Imagen", 4, 4, "Fondo", null);
+        _dialogs.NewDocument = RasterDocument.CreateBlank("Image", 4, 4, "Background", null);
         _viewModel.NewImageCommand.Execute(null);
         return Assert.IsType<RasterDocumentViewModel>(_viewModel.ActiveDocument);
     }
@@ -63,7 +63,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Equal(2, document.Layers.Count);
         Assert.True(document.Document.IsDirty);
         Assert.EndsWith("•", document.Header, StringComparison.Ordinal);
-        Assert.Equal("Deshacer: Agregar capa", _viewModel.UndoHeader);
+        Assert.Equal("Undo: Add layer", _viewModel.UndoHeader);
         Assert.True(_viewModel.UndoCommand.CanExecute(null));
 
         _viewModel.UndoCommand.Execute(null);
@@ -78,13 +78,13 @@ public sealed class MainWindowViewModelTests : IDisposable
     {
         var document = NewRaster();
         document.AddLayerCommand.Execute(null);
-        _dialogs.SavePath = PathIn("mi-imagen");
+        _dialogs.SavePath = PathIn("my-image");
 
         Assert.True(await _viewModel.SaveDocumentAsync(document, saveAs: false));
 
-        var saved = PathIn("mi-imagen.lienzo");
+        var saved = PathIn("my-image.lienzo");
         Assert.True(File.Exists(saved));
-        Assert.Equal("mi-imagen", document.Document.Title);
+        Assert.Equal("my-image", document.Document.Title);
         Assert.False(document.Document.IsDirty);
         Assert.Equal(saved, _viewModel.RecentFiles[0].Path);
 
@@ -170,7 +170,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData("notas.txt", "No se reconoce")]
+    [InlineData("notes.txt", "is not recognized")]
     public async Task Unknown_files_explain_why(string name, string expected)
     {
         await _viewModel.OpenPathAsync(PathIn(name));
@@ -182,13 +182,13 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task Opening_an_image_creates_an_unmodified_raster_document()
     {
-        var path = PathIn("foto.png");
+        var path = PathIn("photo.png");
         Imaging.ImageExporter.Export(new PixelBuffer(30, 10), null, path, new Imaging.ExportOptions(Imaging.ExportFormat.Png));
 
         await _viewModel.OpenPathAsync(path);
 
         var document = Assert.IsType<RasterDocumentViewModel>(_viewModel.ActiveDocument);
-        Assert.Equal(("foto", 30, 10, false), (document.Raster.Title, document.Raster.Width, document.Raster.Height, document.Raster.IsDirty));
+        Assert.Equal(("photo", 30, 10, false), (document.Raster.Title, document.Raster.Width, document.Raster.Height, document.Raster.IsDirty));
         Assert.Equal(path, _viewModel.RecentFiles[0].Path);
         Assert.False(_viewModel.IsBusy);
 
@@ -199,7 +199,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task Opening_an_svg_creates_an_editable_illustration()
     {
-        var path = PathIn("dibujo.svg");
+        var path = PathIn("drawing.svg");
         Directory.CreateDirectory(_root);
         await File.WriteAllTextAsync(path, """<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect x="10" y="10" width="50" height="30" fill="#ff0000"/><filter id="f"/></svg>""");
 
@@ -209,7 +209,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Equal((200.0, 100.0), (document.VectorDocument.Artboard.Width, document.VectorDocument.Artboard.Height));
         var shape = Assert.IsType<VectorShape>(Assert.Single(document.VectorDocument.LayerAt(0).Children));
         Assert.IsType<RectangleGeometry>(shape.Geometry);
-        Assert.Equal("Rectángulo 1", shape.Name);
+        Assert.Equal("Rectangle 1", shape.Name);
         Assert.Empty(_dialogs.Messages);
         Assert.Equal(path, _viewModel.RecentFiles[0].Path);
     }
@@ -218,7 +218,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     public async Task Broken_image_shows_clear_error()
     {
         var path = PathIn("rota.jpg");
-        await File.WriteAllTextAsync(path, "no es un jpeg", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, "not a jpeg", TestContext.Current.CancellationToken);
 
         await _viewModel.OpenPathAsync(path);
 
@@ -230,11 +230,11 @@ public sealed class MainWindowViewModelTests : IDisposable
     public async Task Corrupt_project_shows_clear_error_instead_of_crashing()
     {
         var path = PathIn("roto.lienzo");
-        await File.WriteAllTextAsync(path, "esto no es un zip", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(path, "this is not a zip", TestContext.Current.CancellationToken);
 
         await _viewModel.OpenPathAsync(path);
 
-        Assert.Contains("no es un proyecto de Lienzo válido", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.Contains("is not a valid Lienzo project", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     {
         await _viewModel.OpenPathAsync(PathIn("no-existe.lienzo"));
 
-        Assert.Contains("No existe el archivo", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
+        Assert.Contains("does not exist", Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -315,15 +315,15 @@ public sealed class MainWindowViewModelTests : IDisposable
         try
         {
             var settings = _services.Settings.Clone();
-            settings.Language = "en";
+            settings.Language = "es";
             _services.UpdateSettings(settings);
 
-            Assert.Equal("Start", _viewModel.StartPage.Header);
-            Assert.Equal("Undo", _viewModel.UndoHeader);
+            Assert.Equal("Inicio", _viewModel.StartPage.Header);
+            Assert.Equal("Deshacer", _viewModel.UndoHeader);
         }
         finally
         {
-            Localizer.Instance.SetLanguage("es");
+            Localizer.Instance.SetLanguage("en");
         }
     }
 

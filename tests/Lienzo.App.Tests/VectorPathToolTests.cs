@@ -14,14 +14,14 @@ namespace Lienzo.App.Tests;
 public sealed class VectorPathToolTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "lienzo-vector-tests-" + Guid.NewGuid().ToString("N"));
-    private readonly VectorDocument _document = VectorDocument.CreateBlank("Ilustración", Artboard.Presets[2], "Capa 1");
+    private readonly VectorDocument _document = VectorDocument.CreateBlank("Illustration", Artboard.Presets[2], "Layer 1");
     private readonly FakeDialogs _dialogs = new();
     private readonly VectorDocumentViewModel _viewModel;
     private readonly ICanvasInputHandler _input;
 
     public VectorPathToolTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         Directory.CreateDirectory(_root);
         _viewModel = new VectorDocumentViewModel(_document, _root, _dialogs) { SnapToObjects = false };
         _input = _viewModel;
@@ -215,24 +215,24 @@ public sealed class VectorPathToolTests : IDisposable
     [Fact]
     public void Text_tool_places_new_text_and_edits_existing_text()
     {
-        _dialogs.DialogAnswers[typeof(TextToolViewModel)] = vm => new TextRequest("Hola", SKTypeface.Default.FamilyName, 40, true, false, Colors.Red);
+        _dialogs.DialogAnswers[typeof(TextToolViewModel)] = vm => new TextRequest("Hello", SKTypeface.Default.FamilyName, 40, true, false, Colors.Red);
         Choose(VectorToolKind.Text);
         Click(200, 200);
 
         var shape = Assert.IsType<VectorShape>(Assert.Single(Layer.Children));
         var text = Assert.IsType<TextGeometry>(shape.Geometry);
-        Assert.Equal(("Hola", 40.0, true), (text.Text, text.FontSize, text.Bold));
+        Assert.Equal(("Hello", 40.0, true), (text.Text, text.FontSize, text.Bold));
         Assert.Equal(new SolidPaint(new RgbaColor(255, 0, 0)), shape.Style.Fill);
         var bounds = SceneQuery.WorldBounds(shape)!.Value;
         Assert.InRange(bounds.Y, 195, 215);
 
         _dialogs.DialogAnswers[typeof(TextToolViewModel)] = vm =>
         {
-            Assert.Equal("Hola", ((TextToolViewModel)vm).Text);
-            return new TextRequest("Chau\nmundo", SKTypeface.Default.FamilyName, 20, false, true, Colors.Blue);
+            Assert.Equal("Hello", ((TextToolViewModel)vm).Text);
+            return new TextRequest("Bye\nmundo", SKTypeface.Default.FamilyName, 20, false, true, Colors.Blue);
         };
         Click(bounds.X + 3, bounds.CenterY);
-        Assert.Equal("Chau\nmundo", ((TextGeometry)shape.Geometry).Text);
+        Assert.Equal("Bye\nmundo", ((TextGeometry)shape.Geometry).Text);
         Assert.Single(Layer.Children);
         Assert.Equal(2, _document.History.UndoCount);
 
@@ -321,7 +321,7 @@ public sealed class VectorPathToolTests : IDisposable
     {
         var svg = Path.Combine(_root, "logo.svg");
         await File.WriteAllTextAsync(svg, """<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="20" fill="red"/><circle cx="20" cy="30" r="10"/></svg>""");
-        var png = Path.Combine(_root, "foto.png");
+        var png = Path.Combine(_root, "photo.png");
         using (var bitmap = new SKBitmap(300, 200))
         {
             bitmap.Erase(SKColors.Teal);

@@ -16,7 +16,7 @@ public class RasterEditTests
     [Fact]
     public void Paint_undo_on_a_24_megapixel_layer_stores_only_touched_tiles()
     {
-        var document = RasterDocument.CreateBlank("Grande", 6000, 4000, "Fondo", (255, 255, 255, 255));
+        var document = RasterDocument.CreateBlank("Large", 6000, 4000, "Background", (255, 255, 255, 255));
         var layer = document.Layers[0];
         var original = (byte[])layer.Pixels.Pixels.Clone();
         var recorder = new PixelEditRecorder(document, layer);
@@ -44,7 +44,7 @@ public class RasterEditTests
     [Fact]
     public void Edge_tiles_are_clipped_to_the_image()
     {
-        var document = RasterDocument.CreateBlank("Borde", 300, 260, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Edge", 300, 260, "Background", null);
         var recorder = new PixelEditRecorder(document, document.Layers[0]);
 
         recorder.Touch(new PixelRect(280, 258, 100, 100));
@@ -58,7 +58,7 @@ public class RasterEditTests
     [Fact]
     public void Undo_notifies_the_changed_area()
     {
-        var document = RasterDocument.CreateBlank("Aviso", 600, 600, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Notice", 600, 600, "Background", null);
         var recorder = new PixelEditRecorder(document, document.Layers[0]);
         recorder.Touch(new PixelRect(10, 10, 5, 5));
         document.History.Record(recorder.Finish("Doc_Brush")!);
@@ -73,7 +73,7 @@ public class RasterEditTests
     [Fact]
     public void Nothing_touched_records_nothing()
     {
-        var document = RasterDocument.CreateBlank("Nada", 10, 10, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Nothing", 10, 10, "Background", null);
 
         Assert.Null(new PixelEditRecorder(document, document.Layers[0]).Finish("Doc_Brush"));
     }
@@ -81,7 +81,7 @@ public class RasterEditTests
     [Fact]
     public void Revert_restores_a_cancelled_preview()
     {
-        var document = RasterDocument.CreateBlank("Vista previa", 100, 100, "Fondo", (10, 20, 30, 255));
+        var document = RasterDocument.CreateBlank("Preview", 100, 100, "Background", (10, 20, 30, 255));
         var layer = document.Layers[0];
         var original = (byte[])layer.Pixels.Pixels.Clone();
         var recorder = new PixelEditRecorder(document, layer);
@@ -96,9 +96,9 @@ public class RasterEditTests
     [Fact]
     public void Replace_layers_swaps_stack_and_size_and_undoes()
     {
-        var document = RasterDocument.CreateBlank("Rotar", 40, 20, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Rotate", 40, 20, "Background", null);
         var before = document.Layers.ToList();
-        var rotated = new RasterLayer("Fondo", new PixelBuffer(20, 40));
+        var rotated = new RasterLayer("Background", new PixelBuffer(20, 40));
 
         document.History.Execute(new ReplaceLayersCommand(document, [rotated], 20, 40, "Doc_Rotate"));
 
@@ -115,7 +115,7 @@ public class RasterEditTests
     [Fact]
     public void Replace_layers_rejects_mismatched_sizes()
     {
-        var document = RasterDocument.CreateBlank("Mal", 10, 10, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Bad", 10, 10, "Background", null);
 
         Assert.Throws<ArgumentException>(() => document.ReplaceLayers([new RasterLayer("x", new PixelBuffer(5, 5))], 10, 10));
     }

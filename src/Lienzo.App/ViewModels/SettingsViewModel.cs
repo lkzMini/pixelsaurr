@@ -38,7 +38,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public event EventHandler? CloseRequested;
 
-    public IReadOnlyList<Choice<string>> Languages { get; } = [new("es", "Español"), new("en", "English")];
+    public IReadOnlyList<Choice<string>> Languages { get; } = [new("en", "English"), new("es", "Español")];
 
     public IReadOnlyList<Choice<AppTheme>> Themes { get; } =
     [

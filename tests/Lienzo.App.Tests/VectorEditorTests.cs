@@ -10,13 +10,13 @@ namespace Lienzo.App.Tests;
 
 public sealed class VectorEditorTests
 {
-    private readonly VectorDocument _document = VectorDocument.CreateBlank("Ilustración", Artboard.Presets[2], "Capa 1");
+    private readonly VectorDocument _document = VectorDocument.CreateBlank("Illustration", Artboard.Presets[2], "Layer 1");
     private readonly VectorDocumentViewModel _viewModel;
     private readonly ICanvasInputHandler _input;
 
     public VectorEditorTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         _viewModel = new VectorDocumentViewModel(_document, Path.GetTempPath(), new FakeDialogs());
         _input = _viewModel;
     }
@@ -262,8 +262,8 @@ public sealed class VectorEditorTests
 
         _viewModel.SelectFromTree([layer]);
         Assert.Same(_document.LayerAt(0), _viewModel.ActiveLayer);
-        _viewModel.RenameText = "Fondo";
-        Assert.Equal("Fondo", _document.LayerAt(0).Name);
+        _viewModel.RenameText = "Background";
+        Assert.Equal("Background", _document.LayerAt(0).Name);
     }
 
     [Fact]

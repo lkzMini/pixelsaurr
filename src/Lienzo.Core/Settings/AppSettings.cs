@@ -12,9 +12,9 @@ public enum AppTheme
 public sealed class AppSettings
 {
     public const int MaxRecentFiles = 10;
-    public static readonly IReadOnlyList<string> SupportedLanguages = ["es", "en"];
+    public static readonly IReadOnlyList<string> SupportedLanguages = ["en", "es"];
 
-    public string Language { get; set; } = "es";
+    public string Language { get; set; } = "en";
 
     public AppTheme Theme { get; set; } = AppTheme.Dark;
 
@@ -60,7 +60,7 @@ public sealed class AppSettings
     {
         if (!SupportedLanguages.Contains(Language))
         {
-            Language = "es";
+            Language = "en";
         }
 
         if (!Enum.IsDefined(Theme))

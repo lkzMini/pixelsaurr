@@ -267,7 +267,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     public string NewName(VectorToolKind kind) => $"{Loc["VecObj_" + kind]} {_created + 1}";
 
-    /// <summary>Localized, numbered names for imported SVG objects that have no id ("Rectángulo 3").</summary>
+    /// <summary>Localized, numbered names for imported SVG objects that have no id ("Rectangle 3").</summary>
     public static Func<string, string> ImportedNames()
     {
         var counts = new Dictionary<string, int>();

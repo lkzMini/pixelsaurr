@@ -13,7 +13,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var result = new SettingsStore(_temp.File("config/settings.json")).Load();
 
-        Assert.Equal("es", result.Settings.Language);
+        Assert.Equal("en", result.Settings.Language);
         Assert.Equal(AppTheme.Dark, result.Settings.Theme);
         Assert.Equal(100, result.Settings.UndoMaxSteps);
         Assert.Equal(1L << 30, result.Settings.UndoMaxBytes);
@@ -26,7 +26,7 @@ public sealed class SettingsStoreTests : IDisposable
         var store = new SettingsStore(_temp.File("config/settings.json"));
         var settings = new AppSettings
         {
-            Language = "en",
+            Language = "es",
             Theme = AppTheme.Light,
             FfmpegPath = "/opt/ffmpeg",
             AudioInputDevice = "Mic",
@@ -39,7 +39,7 @@ public sealed class SettingsStoreTests : IDisposable
         store.Save(settings);
         var loaded = store.Load().Settings;
 
-        Assert.Equal(("en", AppTheme.Light, "/opt/ffmpeg", "Mic", 50, 512, 120), (loaded.Language, loaded.Theme, loaded.FfmpegPath, loaded.AudioInputDevice, loaded.UndoMaxSteps, loaded.UndoMaxMemoryMegabytes, loaded.AutosaveIntervalSeconds));
+        Assert.Equal(("es", AppTheme.Light, "/opt/ffmpeg", "Mic", 50, 512, 120), (loaded.Language, loaded.Theme, loaded.FfmpegPath, loaded.AudioInputDevice, loaded.UndoMaxSteps, loaded.UndoMaxMemoryMegabytes, loaded.AutosaveIntervalSeconds));
         Assert.Equal([Path.GetFullPath("/tmp/a.lienzo")], loaded.RecentFiles);
     }
 
@@ -51,7 +51,7 @@ public sealed class SettingsStoreTests : IDisposable
 
         var result = new SettingsStore(file).Load();
 
-        Assert.Equal("es", result.Settings.Language);
+        Assert.Equal("en", result.Settings.Language);
         Assert.Equal(file + ".corrupt", result.CorruptFileBackup);
         Assert.True(File.Exists(file + ".corrupt"));
         Assert.False(File.Exists(file));
@@ -65,7 +65,7 @@ public sealed class SettingsStoreTests : IDisposable
 
         var settings = new SettingsStore(file).Load().Settings;
 
-        Assert.Equal("es", settings.Language);
+        Assert.Equal("en", settings.Language);
         Assert.Equal(1, settings.UndoMaxSteps);
         Assert.Equal(16_384, settings.UndoMaxMemoryMegabytes);
         Assert.Equal(15, settings.AutosaveIntervalSeconds);

@@ -25,8 +25,8 @@ public sealed class ProjectSerializerTests : IDisposable
     [Fact]
     public async Task Raster_round_trip_keeps_layers_and_pixels()
     {
-        var document = RasterDocument.CreateBlank("Foto", 4, 3, "Fondo", (10, 20, 30, 255));
-        var top = new RasterLayer("Arriba", new PixelBuffer(4, 3))
+        var document = RasterDocument.CreateBlank("Photo", 4, 3, "Background", (10, 20, 30, 255));
+        var top = new RasterLayer("Top", new PixelBuffer(4, 3))
         {
             IsVisible = false,
             IsLocked = true,
@@ -39,12 +39,12 @@ public sealed class ProjectSerializerTests : IDisposable
         var loaded = await RoundTrip(document);
 
         Assert.Equal(document.Id, loaded.Id);
-        Assert.Equal("Foto", loaded.Title);
+        Assert.Equal("Photo", loaded.Title);
         Assert.Equal((4, 3), (loaded.Width, loaded.Height));
         Assert.Equal(2, loaded.Layers.Count);
         Assert.Equal(document.Layers[0].Pixels.Pixels, loaded.Layers[0].Pixels.Pixels);
         var loadedTop = loaded.Layers[1];
-        Assert.Equal(("Arriba", false, true, 0.5, BlendMode.Multiply), (loadedTop.Name, loadedTop.IsVisible, loadedTop.IsLocked, loadedTop.Opacity, loadedTop.BlendMode));
+        Assert.Equal(("Top", false, true, 0.5, BlendMode.Multiply), (loadedTop.Name, loadedTop.IsVisible, loadedTop.IsLocked, loadedTop.Opacity, loadedTop.BlendMode));
         Assert.Equal(77, loadedTop.Pixels.Pixels[5]);
         Assert.False(loaded.IsDirty);
         Assert.Equal(_temp.File("doc.lienzo"), loaded.FilePath);
@@ -53,8 +53,8 @@ public sealed class ProjectSerializerTests : IDisposable
     [Fact]
     public async Task Vector_round_trip_keeps_the_whole_editable_scene()
     {
-        var document = VectorDocument.CreateBlank("Logo", Artboard.Presets[0], "Capa 1");
-        var group = new VectorGroup("Grupo") { Opacity = 0.8, Transform = Matrix2D.Rotation(30) };
+        var document = VectorDocument.CreateBlank("Logo", Artboard.Presets[0], "Layer 1");
+        var group = new VectorGroup("Group") { Opacity = 0.8, Transform = Matrix2D.Rotation(30) };
         var gradient = new ShapeStyle(
             LinearGradientPaint.Between(new RgbaColor(255, 0, 0, 128), RgbaColor.White, 45),
             new StrokeStyle(new SolidPaint(RgbaColor.Black), 2.5, [4, 2], StrokeCap.Round, StrokeJoin.Bevel));
@@ -63,17 +63,17 @@ public sealed class ProjectSerializerTests : IDisposable
             IsLocked = true,
             Transform = Matrix2D.Translation(10, 20) * Matrix2D.Scale(2, 1),
         });
-        group.Children.Add(new VectorShape("Estrella", new PolygonGeometry(5, 40, IsStar: true, InnerRatio: 0.4),
+        group.Children.Add(new VectorShape("Star", new PolygonGeometry(5, 40, IsStar: true, InnerRatio: 0.4),
             new ShapeStyle(RadialGradientPaint.Between(RgbaColor.White, RgbaColor.Black), null)));
         var path = new PathGeometry([new PathFigure([
             PathNode.Corner(0, 0),
             new PathNode(new Point2(50, 0), new Point2(40, -10), new Point2(60, 10), NodeKind.Smooth),
             PathNode.Corner(50, 50)], IsClosed: true)], FillRule.EvenOdd);
         document.LayerAt(0).Children.Add(group);
-        document.LayerAt(0).Children.Add(new VectorShape("Trazado", path));
-        document.LayerAt(0).Children.Add(new VectorShape("Texto", new TextGeometry("Hola\nmundo", "DejaVu Sans", 24, Bold: true)));
+        document.LayerAt(0).Children.Add(new VectorShape("Path", path));
+        document.LayerAt(0).Children.Add(new VectorShape("Text", new TextGeometry("Hello\nworld", "DejaVu Sans", 24, Bold: true)));
         document.Images["img1"] = [1, 2, 3, 4];
-        document.LayerAt(0).Children.Add(new VectorShape("Foto", new ImageGeometry("img1", 30, 20)));
+        document.LayerAt(0).Children.Add(new VectorShape("Photo", new ImageGeometry("img1", 30, 20)));
         document.Images["unused"] = [9];
 
         var loaded = await RoundTrip(document);
@@ -92,7 +92,7 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(new PolygonGeometry(5, 40, true, 0.4), ((VectorShape)loadedGroup.Children[1]).Geometry);
         Assert.IsType<RadialGradientPaint>(((VectorShape)loadedGroup.Children[1]).Style.Fill);
         Assert.Equal(path, ((VectorShape)layer.Children[1]).Geometry);
-        Assert.Equal(new TextGeometry("Hola\nmundo", "DejaVu Sans", 24, Bold: true), ((VectorShape)layer.Children[2]).Geometry);
+        Assert.Equal(new TextGeometry("Hello\nworld", "DejaVu Sans", 24, Bold: true), ((VectorShape)layer.Children[2]).Geometry);
         Assert.Equal([1, 2, 3, 4], loaded.Images["img1"]);
         Assert.False(loaded.Images.ContainsKey("unused"));
     }
@@ -156,7 +156,7 @@ public sealed class ProjectSerializerTests : IDisposable
             await using var writer = new StreamWriter(entry.Open());
             await writer.WriteAsync("""
                 {"format":"lienzo","formatVersion":2,"appVersion":"0","savedAt":"2026-12-19T00:00:00Z","kind":"Video",
-                 "id":"11111111-1111-1111-1111-111111111111","title":"Viejo",
+                 "id":"11111111-1111-1111-1111-111111111111","title":"Old",
                  "video":{"settings":{"width":1280,"height":720,"framesPerSecond":29.97,"sampleRate":48000},"media":[],
                   "tracks":[{"id":"22222222-2222-2222-2222-222222222222","kind":"Video","name":"V1","muted":false,"solo":false,"volume":1,
                    "clips":[{"id":"33333333-3333-3333-3333-333333333333","mediaId":"44444444-4444-4444-4444-444444444444",
@@ -255,7 +255,7 @@ public sealed class ProjectSerializerTests : IDisposable
     public async Task Failed_save_keeps_previous_file_intact()
     {
         var path = _temp.File("keep.lienzo");
-        var original = RasterDocument.CreateBlank("Original", 2, 2, "Fondo", null);
+        var original = RasterDocument.CreateBlank("Original", 2, 2, "Background", null);
         await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(original), path, TestContext.Current.CancellationToken);
         var before = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
 
@@ -269,7 +269,7 @@ public sealed class ProjectSerializerTests : IDisposable
     [Fact]
     public void Snapshot_is_isolated_from_later_edits()
     {
-        var document = RasterDocument.CreateBlank("Foto", 2, 2, "Fondo", null);
+        var document = RasterDocument.CreateBlank("Photo", 2, 2, "Background", null);
         var snapshot = ProjectSerializer.CreateSnapshot(document);
         document.Layers[0].Pixels.Pixels[0] = 200;
         document.Title = "Changed";
@@ -279,7 +279,7 @@ public sealed class ProjectSerializerTests : IDisposable
         stream.Position = 0;
         var loaded = Assert.IsType<RasterDocument>(_serializer.Load(stream, null, _temp.Path));
 
-        Assert.Equal("Foto", loaded.Title);
+        Assert.Equal("Photo", loaded.Title);
         Assert.Equal(0, loaded.Layers[0].Pixels.Pixels[0]);
     }
 

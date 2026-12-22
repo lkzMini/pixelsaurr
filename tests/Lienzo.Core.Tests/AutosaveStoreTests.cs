@@ -15,8 +15,8 @@ public sealed class AutosaveStoreTests : IDisposable
     public async Task Live_session_is_not_recoverable_but_crashed_one_is()
     {
         var crashed = new AutosaveStore(_temp.Path);
-        var document = RasterDocument.CreateBlank("Sin guardar", 2, 2, "Fondo", null);
-        await crashed.SaveAsync(_serializer, ProjectSerializer.CreateSnapshot(document), "/home/u/foto.lienzo", TestContext.Current.CancellationToken);
+        var document = RasterDocument.CreateBlank("Unsaved", 2, 2, "Background", null);
+        await crashed.SaveAsync(_serializer, ProjectSerializer.CreateSnapshot(document), "/home/u/photo.lienzo", TestContext.Current.CancellationToken);
 
         using var current = new AutosaveStore(_temp.Path);
         Assert.Empty(current.FindRecoverable());
@@ -25,8 +25,8 @@ public sealed class AutosaveStoreTests : IDisposable
         var recoverable = Assert.Single(current.FindRecoverable());
 
         Assert.Equal(document.Id, recoverable.Info.DocumentId);
-        Assert.Equal("Sin guardar", recoverable.Info.Title);
-        Assert.Equal("/home/u/foto.lienzo", recoverable.Info.OriginalPath);
+        Assert.Equal("Unsaved", recoverable.Info.Title);
+        Assert.Equal("/home/u/photo.lienzo", recoverable.Info.OriginalPath);
         Assert.Equal(DocumentKind.Raster, recoverable.Info.Kind);
         var recovered = _serializer.Load(recoverable.ProjectFile, _temp.File("embedded"));
         Assert.Equal(document.Id, recovered.Id);

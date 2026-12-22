@@ -5,7 +5,7 @@ namespace Lienzo.Core.Tests;
 
 public sealed class VectorSceneTests
 {
-    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Capa 1");
+    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Layer 1");
 
     private VectorGroup Layer => _document.LayerAt(0);
 
@@ -38,7 +38,7 @@ public sealed class VectorSceneTests
         var worldA = a.WorldTransform;
         var worldB = b.WorldTransform;
 
-        var group = SceneOperations.Group(_document, [a, b], "Grupo", "Vec_Group")!;
+        var group = SceneOperations.Group(_document, [a, b], "Group", "Vec_Group")!;
 
         Assert.Same(group, a.Parent);
         Assert.Same(group, b.Parent);

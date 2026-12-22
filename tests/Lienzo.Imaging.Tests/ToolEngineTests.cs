@@ -7,7 +7,7 @@ namespace Lienzo.Imaging.Tests;
 public class ToolEngineTests
 {
     private static RasterDocument Blank(int w, int h, (byte R, byte G, byte B, byte A) fill) =>
-        RasterDocument.CreateBlank("t", w, h, "Fondo", fill);
+        RasterDocument.CreateBlank("t", w, h, "Background", fill);
 
     private static (int R, int G, int B, int A) At(PixelBuffer b, int x, int y)
     {

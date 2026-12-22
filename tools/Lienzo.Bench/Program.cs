@@ -4,10 +4,10 @@ using Lienzo.Core.Raster;
 using Lienzo.Imaging;
 using SkiaSharp;
 
-// Timings on a 24 MP photo (docs/PROGRESS.md, "Métricas por fase").
+// Timings on a 24 MP photo (docs/PROGRESS.md, "Metrics per phase").
 // Usage: dotnet run -c Release --project tools/Lienzo.Bench -- [photo.jpg]
 //        dotnet run -c Release --project tools/Lienzo.Bench -- --three-layers out.lienzo [photo.jpg]
-//        (writes the 24 MP, 3-layer project used for the "24 MP y 3 capas" memory row)
+//        (writes the 24 MP, 3-layer project used for the "24 MP and 3 layers" memory row)
 //        dotnet run -c Release --project tools/Lienzo.Bench -- --vector [scene.lienzo]
 //        dotnet run -c Release --project tools/Lienzo.Bench -- --playback video.mp4 [seconds]
 //        (2000-object illustration: record, zoom/pan frames, click/marquee selection and drag; optionally saves it)
@@ -25,14 +25,14 @@ if (args is ["--vector", ..])
 
 if (args is ["--three-layers", var output, ..])
 {
-    var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("tres capas", "Fondo");
-    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), "Copia");
+    var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("three layers", "Background");
+    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), "Copy");
     copy.BlendMode = BlendMode.Multiply;
     copy.Opacity = 0.6;
     var paint = new PixelBuffer(photo.Width, photo.Height);
     PixelCopy.Write(paint, new PixelRect(500, 500, 2000, 1000), Enumerable.Repeat((byte)200, 2000 * 1000 * 4).ToArray());
     photo.Layers.Add(copy);
-    photo.Layers.Add(new RasterLayer("Pintura", paint));
+    photo.Layers.Add(new RasterLayer("Paint", paint));
     await new Lienzo.Core.Projects.ProjectSerializer(new SkiaRasterCodec(), "bench")
         .SaveAsync(Lienzo.Core.Projects.ProjectSerializer.CreateSnapshot(photo), output);
     Console.WriteLine($"Wrote {output}");
@@ -44,7 +44,7 @@ Console.WriteLine($"Image: {path}");
 
 Measure("open (decode to layer)", 3, () => _ = ImageImporter.Import(path));
 var result = ImageImporter.Import(path);
-var document = result.ToDocument("bench", "Fondo");
+var document = result.ToDocument("bench", "Background");
 Console.WriteLine($"Size: {document.Width} × {document.Height} ({document.Width * (long)document.Height / 1_000_000.0:0.0} MP)");
 
 Measure("composite all tiles (display cache)", 3, () =>

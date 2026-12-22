@@ -6,7 +6,7 @@ namespace Lienzo.Vector.Tests;
 
 public sealed class SceneEngineTests
 {
-    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Capa 1");
+    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Layer 1");
 
     private VectorShape Add(ShapeGeometry geometry, ShapeStyle style, Matrix2D transform)
     {

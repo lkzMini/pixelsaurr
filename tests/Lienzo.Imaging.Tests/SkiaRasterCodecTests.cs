@@ -48,7 +48,7 @@ public class SkiaRasterCodecTests
         try
         {
             var serializer = new ProjectSerializer(_codec, "test");
-            var document = RasterDocument.CreateBlank("Foto", 64, 48, "Fondo", (B: 0, G: 128, R: 255, A: 255));
+            var document = RasterDocument.CreateBlank("Photo", 64, 48, "Background", (B: 0, G: 128, R: 255, A: 255));
 
             await serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), path, TestContext.Current.CancellationToken);
             var loaded = Assert.IsType<RasterDocument>(serializer.Load(path, Path.GetTempPath()));

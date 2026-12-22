@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Lienzo.App.Services;
+using Lienzo.Core.Settings;
 
 namespace Lienzo.App.Tests;
 
@@ -15,8 +16,8 @@ public class LocalizationTests
     [Fact]
     public void Spanish_and_english_have_the_same_keys()
     {
-        var spanish = Read("Strings.resx");
-        var english = Read("Strings.en.resx");
+        var english = Read("Strings.resx");
+        var spanish = Read("Strings.es.resx");
 
         Assert.Empty(spanish.Keys.Except(english.Keys));
         Assert.Empty(english.Keys.Except(spanish.Keys));
@@ -25,8 +26,8 @@ public class LocalizationTests
     [Fact]
     public void Format_placeholders_match_between_languages()
     {
-        var spanish = Read("Strings.resx");
-        var english = Read("Strings.en.resx");
+        var english = Read("Strings.resx");
+        var spanish = Read("Strings.es.resx");
         static string Placeholders(string text) =>
             string.Join(",", System.Text.RegularExpressions.Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).Order());
 
@@ -54,18 +55,19 @@ public class LocalizationTests
     }
 
     [Fact]
-    public void Spanish_is_the_default_and_english_resolves()
+    public void English_is_the_default_and_spanish_resolves()
     {
+        Assert.Equal("en", new AppSettings().Language);
         try
         {
-            Localizer.Instance.SetLanguage("es");
-            Assert.Equal("Abrir…", Localizer.Instance["Cmd_Open"]);
             Localizer.Instance.SetLanguage("en");
             Assert.Equal("Open…", Localizer.Instance["Cmd_Open"]);
+            Localizer.Instance.SetLanguage("es");
+            Assert.Equal("Abrir…", Localizer.Instance["Cmd_Open"]);
         }
         finally
         {
-            Localizer.Instance.SetLanguage("es");
+            Localizer.Instance.SetLanguage("en");
         }
     }
 }

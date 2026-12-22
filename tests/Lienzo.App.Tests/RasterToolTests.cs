@@ -11,14 +11,14 @@ namespace Lienzo.App.Tests;
 public sealed class RasterToolTests : IDisposable
 {
     private readonly FakeDialogs _dialogs = new();
-    private readonly RasterDocument _document = RasterDocument.CreateBlank("Prueba", 200, 100, "Fondo", (255, 255, 255, 255));
+    private readonly RasterDocument _document = RasterDocument.CreateBlank("Test", 200, 100, "Background", (255, 255, 255, 255));
     private readonly RasterDocumentViewModel _viewModel;
     private readonly ICanvasInputHandler _input;
     private readonly string _dir = Directory.CreateTempSubdirectory("lienzo-tools-").FullName;
 
     public RasterToolTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         _viewModel = new RasterDocumentViewModel(_document, _dir, _dialogs);
         _input = _viewModel;
     }
@@ -74,7 +74,7 @@ public sealed class RasterToolTests : IDisposable
 
         Assert.Equal((255, 255, 255, 255), At(70, 50));
         Assert.Equal(0, _document.History.UndoCount);
-        Assert.Equal("La capa está bloqueada.", _viewModel.StatusMessage);
+        Assert.Equal("The layer is locked.", _viewModel.StatusMessage);
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class RasterToolTests : IDisposable
         Assert.Equal(5, dialog.Parameters.Count);
         Assert.Equal([0, 255, 1, 0, 255], dialog.Values);
         Assert.Equal(2, changes);
-        Assert.Equal("Niveles", dialog.Title);
+        Assert.Equal("Levels", dialog.Title);
     }
 
     [Fact]

@@ -7,7 +7,7 @@ using Avalonia.Markup.Xaml;
 namespace Lienzo.App.Services;
 
 /// <summary>
-/// UI strings from Resources/Strings*.resx (Spanish is the neutral language). Bindings to the indexer update
+/// UI strings from Resources/Strings*.resx (English is the neutral language). Bindings to the indexer update
 /// live when the language changes, so switching languages does not need a restart.
 /// </summary>
 public sealed class Localizer : INotifyPropertyChanged
@@ -24,7 +24,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
     public static Localizer Instance { get; } = new();
 
-    public CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("es");
+    public CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("en");
 
     public string this[string key] => Resources.GetString(key, Culture) ?? $"[{key}]";
 
@@ -33,14 +33,14 @@ public sealed class Localizer : INotifyPropertyChanged
     public void SetLanguage(string languageCode)
     {
         var culture = CultureInfo.GetCultureInfo(languageCode);
+        CultureInfo.CurrentUICulture = culture;
+        CultureInfo.CurrentCulture = culture;
         if (Equals(culture, Culture))
         {
             return;
         }
 
         Culture = culture;
-        CultureInfo.CurrentUICulture = culture;
-        CultureInfo.CurrentCulture = culture;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }

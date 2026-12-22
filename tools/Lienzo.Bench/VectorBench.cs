@@ -6,7 +6,7 @@ using Lienzo.Vector;
 using SkiaSharp;
 
 /// <summary>
-/// The 2000-object illustration benchmark (docs/PROGRESS.md, "Métricas por fase"). Frames are drawn on the CPU into
+/// The 2000-object illustration benchmark (docs/PROGRESS.md, "Metrics per phase"). Frames are drawn on the CPU into
 /// a 1366 × 768 surface, the reference laptop's screen: the app draws on the GPU, so these are upper bounds.
 /// </summary>
 internal static class VectorBench
@@ -148,8 +148,8 @@ internal static class VectorBench
     /// </summary>
     public static VectorDocument BuildScene(int count, Random random)
     {
-        var document = VectorDocument.CreateBlank("2000 objetos", Artboard.Presets[3], "Capa 1");
-        document.Layers.Add(new VectorGroup("Capa 2"));
+        var document = VectorDocument.CreateBlank("2000 objects", Artboard.Presets[3], "Layer 1");
+        document.Layers.Add(new VectorGroup("Layer 2"));
         RgbaColor Color() => new((byte)random.Next(256), (byte)random.Next(256), (byte)random.Next(256), (byte)(random.Next(4) == 0 ? 160 : 255));
         for (var i = 0; i < count; i++)
         {
@@ -177,13 +177,13 @@ internal static class VectorBench
                 transform = Matrix2D.Rotation(random.Next(360)) * transform;
             }
 
-            var shape = new VectorShape($"Objeto {i}", geometry, new ShapeStyle(fill, stroke ?? (geometry.CanFill ? null : StrokeStyle.Solid(RgbaColor.Black, 1)))) { Transform = transform };
+            var shape = new VectorShape($"Object {i}", geometry, new ShapeStyle(fill, stroke ?? (geometry.CanFill ? null : StrokeStyle.Solid(RgbaColor.Black, 1)))) { Transform = transform };
             var layer = document.LayerAt((i / 50) % 2);
             if (i % 50 < 5)
             {
                 if (i % 50 == 0)
                 {
-                    layer.Children.Add(new VectorGroup($"Grupo {i / 50}"));
+                    layer.Children.Add(new VectorGroup($"Group {i / 50}"));
                 }
 
                 ((VectorGroup)layer.Children.Last(n => n is VectorGroup)).Children.Add(shape);

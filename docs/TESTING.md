@@ -1,352 +1,359 @@
-# Pruebas manuales — Lienzo
+# Manual tests — Lienzo
 
-Cada fase agrega acá su checklist de pruebas manuales (sobre todo de la UI, que no cubren los tests automáticos). Mini la recorre y marca cada ítem.
+Each phase adds its checklist of manual tests here (mostly UI, which the automated tests do not cover). Mini goes through it and marks each item.
 
-Leyenda: `[ ]` sin probar · `[x]` funciona · `[!]` falla (anotar el detalle debajo)
+Legend: `[ ]` not tried · `[x]` works · `[!]` fails (write the detail underneath)
 
-Hardware de referencia: Lenovo V330-15IKB, Intel Core i5-8250U, Intel UHD 620, 12 GB de RAM, Linux Mint 22.3 (X11).
+UI labels quoted below are the English ones, the default language.
 
-## Cómo prueba Code la UI (display aislado)
+Reference hardware: Lenovo V330-15IKB, Intel Core i5-8250U, Intel UHD 620, 12 GB of RAM, Linux Mint 22.3 (X11).
 
-Code **nunca** maneja la sesión real de Mini (ni su mouse, ni su teclado, ni su display `:0`). Para toda prueba interactiva usa `tools/run-isolated.sh`:
+## How Code tests the UI (isolated display)
+
+Code **never** drives Mini's real session (not their mouse, keyboard or `:0` display). For every interactive test it uses `tools/run-isolated.sh`:
 
 ```bash
-tools/run-isolated.sh start               # Xvfb en un DISPLAY libre (:90, :91, …), 1366×768, render por software
+tools/run-isolated.sh start               # Xvfb on a free DISPLAY (:90, :91, …), 1366×768, software rendering
 tools/run-isolated.sh xdo mousemove 220 300 click 1
 tools/run-isolated.sh xdo key ctrl+n
-tools/run-isolated.sh type "texto"
-tools/run-isolated.sh shot /ruta/temporal/captura.png
+tools/run-isolated.sh type "text"
+tools/run-isolated.sh shot /temporary/path/capture.png
 tools/run-isolated.sh stop
-tools/run-isolated.sh gpu-check           # qué backend de render usa la app de verdad
-tools/run-isolated.sh start --gpu         # gamescope headless: Xwayland sobre la GPU real, sin ventana visible
+tools/run-isolated.sh gpu-check           # which render backend the app really uses
+tools/run-isolated.sh start --gpu         # headless gamescope: Xwayland on the real GPU, no visible window
 ```
 
-- `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` y `XDG_RUNTIME_DIR` apuntan a una carpeta temporal (`$LIENZO_UI_DIR`, por defecto `/tmp/lienzo-ui`). La app corre con un D-Bus de sesión privado (`dbus-run-session`), así que los diálogos de archivo, el portal y el llavero se abren en ese display aislado y nunca en el escritorio de Mini.
-- Xvfb no tiene GPU: ahí Avalonia dibuja por software. Sirve para probar el comportamiento y sacar capturas. Para medir rendimiento o verificar la GPU se usa `--gpu` (gamescope con el backend headless), que no permite capturas.
-- Los archivos de prueba se crean solo dentro del proyecto o de carpetas temporales.
-- Para ver el backend en la sesión real, Mini puede abrir Ajustes → "Render" o correr `lienzo --render-info` (imprime el backend del primer cuadro y sale).
+- `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` point to a temporary folder (`$LIENZO_UI_DIR`, `/tmp/lienzo-ui` by default). The app runs with a private session D-Bus (`dbus-run-session`), so file dialogs, the portal and the keyring open on that isolated display and never on Mini's desktop.
+- Xvfb has no GPU: Avalonia draws in software there. It is good for checking behavior and taking captures. To measure performance or check the GPU, `--gpu` is used (gamescope with the headless backend), which does not allow captures.
+- Test files are created only inside the project or temporary folders.
+- To see the backend on the real session, Mini can open Settings → "Rendering" or run `lienzo --render-info` (prints the backend of the first frame and exits).
 
 ---
 
-## Fase 0 — Entorno y esqueleto
+## Phase 0 — Environment and skeleton
 
-Automático (Code lo corrió el 2026-12-19 en el hardware de referencia): compila en Debug y Release con 0 warnings y 0 errores; 29/29 tests pasan.
+Automated (Code ran it on 2026-12-19 on the reference hardware): builds in Debug and Release with 0 warnings and 0 errors; 29/29 tests pass.
 
-- [ ] `./build.sh` compila sin errores ni warnings.
-- [ ] `./build.sh test` termina con `failed: 0` (incluye los tests de entorno: FFmpeg 6.1, OpenAL, Magick.NET, Svg.Skia).
-- [ ] `./build.sh run` abre una ventana titulada "Lienzo" (desde la fase 1 mide 1240×680), centrada en la pantalla.
-- [ ] La ventana usa el tema oscuro (fondo oscuro, texto "Lienzo" gris en el centro).
-- [ ] La ventana se puede mover, redimensionar (no baja de 800×500), maximizar y cerrar con la X; al cerrarla, el proceso termina (la terminal vuelve al prompt).
-- [ ] Arranque: con `./build.sh build Release` y después `src/Lienzo.App/bin/Release/net10.0/lienzo`, la ventana aparece en menos de 2 s. (Code midió 1,55 s.)
-- [ ] Memoria en reposo: `ps -o rss= -C lienzo` muestra menos de 200 MB. (Code midió unos 180 MB: está cerca del límite, ver PROGRESS.md.)
-- [ ] `./build.sh publish` genera `publish/linux-x64/lienzo` y ese ejecutable abre la ventana.
-- [ ] Windows 11: ver la checklist "Windows 11" al final.
+- [ ] `./build.sh` builds without errors or warnings.
+- [ ] `./build.sh test` ends with `failed: 0` (includes the environment tests: FFmpeg 6.1, OpenAL, Magick.NET, Svg.Skia).
+- [ ] `./build.sh run` opens a window titled "Lienzo" (1240×680 since phase 1), centered on the screen.
+- [ ] The window uses the dark theme (dark background, gray "Lienzo" text in the center).
+- [ ] The window can be moved, resized (not below 800×500), maximized and closed with the X; on closing, the process ends (the terminal returns to the prompt).
+- [ ] Startup: with `./build.sh build Release` and then `src/Lienzo.App/bin/Release/net10.0/lienzo`, the window appears in under 2 s. (Code measured 1.55 s.)
+- [ ] Idle memory: `ps -o rss= -C lienzo` shows less than 200 MB. (Code measured about 180 MB: it is close to the limit, see PROGRESS.md.)
+- [ ] `./build.sh publish` produces `publish/linux-x64/lienzo` and that executable opens the window.
+- [ ] Windows 11: see the "Windows 11" checklist at the end.
 
 ---
 
-## Fase 1 — Base (shell, documentos, undo, formato, ajustes, autoguardado)
+## Phase 1 — Foundation (shell, documents, undo, format, settings, autosave)
 
-Automático (Code lo corrió el 2026-12-19 en el hardware de referencia): compila en Debug y Release con 0 warnings; 127/127 tests pasan (Core 60, Imaging 26, Media 15, Vector 1, App 25). Los ítems marcados con ✔︎ Code ya los probó en vivo manejando la app con XTest (clics y teclas reales sobre X11), con carpetas XDG temporales. Igual conviene repasarlos.
+Automated (Code ran it on 2026-12-19 on the reference hardware): builds in Debug and Release with 0 warnings; 127/127 tests pass (Core 60, Imaging 26, Media 15, Vector 1, App 25). Code already tried the items marked with ✔︎ live, driving the app with XTest (real clicks and keys over X11), with temporary XDG folders. It is still worth going over them.
 
-Para no mezclar con tu configuración real, podés probar con carpetas temporales:
+To avoid mixing with your real configuration, you can test with temporary folders:
 
 ```bash
 XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./build.sh run
 ```
 
-**Pantalla de inicio y pestañas**
-- [ ] ✔︎ Arranca en español, con tema oscuro y la pestaña "Inicio" (sin botón de cerrar).
-- [ ] ✔︎ "Nueva imagen…" abre el diálogo (nombre, ancho, alto, fondo); Enter crea el documento en una pestaña nueva.
-- [ ] "Nueva ilustración…": elegir cada preset (A4, Carta, 1080 × 1080, Full HD) y "Personalizado" (aparecen ancho y alto).
-- [ ] "Nuevo proyecto de video…": 1080p o 720p y los fps; se crea con "Video 1" y "Audio 1".
-- [ ] Con varias pestañas: Ctrl+PageDown / Ctrl+PageUp las recorren; la ✕ de cada pestaña la cierra.
+**Start screen and tabs**
+- [ ] ✔︎ Starts in English, with the dark theme and the "Start" tab (no close button).
+- [ ] ✔︎ "New image…" opens the dialog (name, width, height, background); Enter creates the document in a new tab.
+- [ ] "New illustration…": choose each preset (A4, Letter, 1080 × 1080, Full HD) and "Custom" (width and height appear).
+- [ ] "New video project…": 1080p or 720p and the fps; it is created with "Video 1" and "Audio 1".
+- [ ] With several tabs: Ctrl+PageDown / Ctrl+PageUp cycle through them; each tab's ✕ closes it.
 
-**Deshacer y rehacer**
-- [ ] ✔︎ "Agregar capa" agrega una capa, la pestaña muestra "•" y el título de la ventana también.
-- [ ] ✔︎ Ctrl+Z deshace; el menú Editar muestra "Deshacer: Agregar capa" y "Rehacer: Agregar capa".
-- [ ] Ctrl+Y y Ctrl+Shift+Z rehacen.
-- [ ] Al volver con Ctrl+Z hasta el estado guardado, desaparece el "•".
-- [ ] En Ajustes, poné "Pasos de deshacer" en 3, agregá 5 capas y comprobá que Ctrl+Z deshace solo 3.
+**Undo and redo**
+- [ ] ✔︎ "Add layer" adds a layer, the tab shows "•" and so does the window title.
+- [ ] ✔︎ Ctrl+Z undoes; the Edit menu shows "Undo: Add layer" and "Redo: Add layer".
+- [ ] Ctrl+Y and Ctrl+Shift+Z redo.
+- [ ] Going back with Ctrl+Z to the saved state removes the "•".
+- [ ] In Settings, set "Undo steps" to 3, add 5 layers and check that Ctrl+Z undoes only 3.
 
-**Guardar y abrir**
-- [ ] ✔︎ Ctrl+S en un documento nuevo abre "Guardar como"; al guardar, la pestaña toma el nombre del archivo y desaparece el "•".
-- [ ] ✔︎ El `.lienzo` es un zip con `manifest.json` y una PNG por capa (`unzip -l archivo.lienzo`).
-- [ ] Ctrl+Shift+S guarda una copia con otro nombre.
-- [ ] Cerrá la pestaña, abrí el archivo con Ctrl+O: vuelven las mismas capas.
-- [ ] ✔︎ El archivo aparece en "Recientes" (en el inicio y en Archivo → Abrir reciente); si lo borrás del disco, figura como "(no se encuentra)" y deshabilitado.
-- [ ] Abrir un archivo que ya está abierto solo cambia a su pestaña.
-- [ ] Abrir un `.lienzo` dañado (por ejemplo, un `.txt` renombrado) muestra "no es un proyecto de Lienzo válido" y la app sigue funcionando.
-- [ ] ✔︎ Abrir una imagen, un SVG o un video muestra un mensaje que dice en qué fase llega, sin crashear.
+**Save and open**
+- [ ] ✔︎ Ctrl+S on a new document opens "Save as"; on saving, the tab takes the file name and the "•" disappears.
+- [ ] ✔︎ The `.lienzo` is a zip with `manifest.json` and one PNG per layer (`unzip -l file.lienzo`).
+- [ ] Ctrl+Shift+S saves a copy under another name.
+- [ ] Close the tab, open the file with Ctrl+O: the same layers come back.
+- [ ] ✔︎ The file shows up under "Recent" (on the start screen and in File → Open recent); if you delete it from disk, it appears as "(not found)" and disabled.
+- [ ] Opening a file that is already open just switches to its tab.
+- [ ] Opening a damaged `.lienzo` (for example, a renamed `.txt`) shows "is not a valid Lienzo project" and the app keeps working.
+- [ ] ✔︎ Opening an image, an SVG or a video shows a message saying in which phase it arrives, without crashing.
 
-**Arrastrar y soltar**
-- [ ] Arrastrar un `.lienzo` desde el gestor de archivos (Nemo) a la ventana lo abre.
-- [ ] Arrastrar varios archivos a la vez abre todos (y avisa por los que todavía no se soportan).
+**Drag and drop**
+- [ ] Dragging a `.lienzo` from the file manager (Nemo) onto the window opens it.
+- [ ] Dragging several files at once opens all of them (and warns about the ones not supported yet).
 
-**Cerrar con cambios**
-- [ ] ✔︎ Ctrl+Q con cambios sin guardar pregunta "Guardar / No guardar / Cancelar"; "Guardar" guarda y sale.
-- [ ] "Cancelar" deja la app abierta; "No guardar" sale sin guardar.
-- [ ] Lo mismo al cerrar la ventana con la X y al cerrar una pestaña con cambios.
+**Closing with changes**
+- [ ] ✔︎ Ctrl+Q with unsaved changes asks "Save / Don't save / Cancel"; "Save" saves and exits.
+- [ ] "Cancel" leaves the app open; "Don't save" exits without saving.
+- [ ] The same when closing the window with the X and when closing a tab with changes.
 
-**Autoguardado y recuperación**
-- [ ] ✔︎ Con un documento modificado, esperá un minuto, matá la app (`pkill -9 lienzo`) y volvé a abrirla: aparece "Recuperar documentos" con el título, la hora y la ruta.
-- [ ] ✔︎ "Recuperar seleccionados" abre el documento con los cambios y marcado como modificado ("•").
-- [ ] "Descartar todos" borra los autoguardados (no vuelven a aparecer en el próximo arranque).
-- [ ] Cerrar el diálogo de recuperación con la X o Esc no borra nada: vuelve a aparecer en el próximo arranque.
-- [ ] Con dos ventanas de Lienzo abiertas a la vez, ninguna ofrece recuperar los documentos de la otra.
-- [ ] Una salida normal no deja nada en `~/.local/state/lienzo/autosave/`.
+**Autosave and recovery**
+- [ ] ✔︎ With a modified document, wait a minute, kill the app (`pkill -9 lienzo`) and open it again: "Recover documents" appears with the title, time and path.
+- [ ] ✔︎ "Recover selected" opens the document with its changes and marked as modified ("•").
+- [ ] "Discard all" deletes the autosaves (they do not come back on the next start).
+- [ ] Closing the recovery dialog with the X or Esc deletes nothing: it appears again on the next start.
+- [ ] With two Lienzo windows open at once, neither offers to recover the other's documents.
+- [ ] A normal exit leaves nothing in `~/.local/state/lienzo/autosave/`.
 
-**Ajustes (Ctrl+,)**
-- [ ] ✔︎ Cambiar el idioma a English y guardar: toda la interfaz pasa a inglés al instante, menús incluidos.
-- [ ] ✔︎ Cambiar el tema a Claro: se aplica al instante. También desde Ver → Tema oscuro / Tema claro.
-- [ ] ✔︎ Audio: la lista de salida muestra "Predeterminado del sistema" y tu placa de sonido. Revisá también la lista de entrada (micrófono).
-- [ ] "Detectar" en ffmpeg muestra "Funciona: /usr/bin/ffmpeg (ffmpeg version 6.1.1…)". Una ruta inválida muestra el aviso de que no se encontró.
-- [ ] Los ajustes persisten al reiniciar (`~/.config/lienzo/settings.json`).
-- [ ] Si `settings.json` está dañado (escribí basura adentro), al arrancar avisa y lo renombra a `settings.json.corrupt`.
+**Settings (Ctrl+,)**
+- [ ] ✔︎ Change the language to Español and save: the whole UI switches to Spanish immediately, menus included. Switch back to English the same way.
+- [ ] ✔︎ Change the theme to Light: it applies immediately. Also from View → Dark theme / Light theme.
+- [ ] ✔︎ Audio: the output list shows "System default" and your sound card. Also check the input (microphone) list.
+- [ ] "Detect" for ffmpeg shows "Works: /usr/bin/ffmpeg (ffmpeg version 6.1.1…)". An invalid path shows the not-found notice.
+- [ ] Settings persist across restarts (`~/.config/lienzo/settings.json`).
+- [ ] If `settings.json` is damaged (write garbage into it), on start it warns and renames it to `settings.json.corrupt`.
 
-**Atajos**
-- [ ] ✔︎ F1 abre el panel de atajos; Esc o F1 lo cierran.
-- [ ] Probar cada atajo de la lista.
+**Shortcuts**
+- [ ] ✔︎ F1 opens the shortcuts panel; Esc or F1 closes it.
+- [ ] Try each shortcut in the list.
 
-**Rendimiento (hardware de referencia)**
-- [ ] `./build.sh publish` y después `tools/measure.sh`: la ventana aparece en menos de 2 s (Code midió ~0,83 s) y el RSS en reposo queda por debajo de 200 MB (Code midió ~181 MB RSS y ~122 MB PSS). En la columna "heavy libs" no aparecen Magick, libav ni OpenAL.
-
----
-
-> **2026-12-19, prueba manual de Mini (sesión real, con GPU) de los builds de las fases 2 y 3:** funcionan pincel, zoom, fotos del celular, ajustes, pluma, lápiz, booleanas y exportaciones. Están marcados `[x]` los ítems de esas áreas; el resto de cada checklist sigue sin probar.
-
-## Fase 2a — Lienzo raster, capas, abrir/exportar y operaciones de imagen
-
-Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 202 tests (incluyen los modos de fusión contra valores calculados a mano, el undo por tiles con 24 MP, abrir y exportar todos los formatos generables y rotar, voltear, lienzo y redimensionar). Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
-
-**Abrir**
-- [ ] ✔︎ Abrir un JPEG grande (Archivo → Abrir, o `lienzo foto.jpg`): aparece una superposición "Abriendo…" y después la imagen ajustada a la ventana.
-- [x] Probar con fotos reales tuyas: JPG de celular (debe salir derecho, sin rotar), PNG con transparencia, WebP, GIF animado (avisa que abrió el primer cuadro), BMP, TIFF, ICO.
-- [ ] HEIC/HEIF y AVIF de un celular. Un RAW de cámara (DNG, CR2, NEF…), si tenés. Un PSD con capas: deberían verse las capas con sus nombres.
-- [ ] SVG: pide el tamaño (con proporción) y lo abre rasterizado.
-- [ ] Un archivo dañado (por ejemplo, un `.jpg` que en realidad es texto) muestra un mensaje claro, sin crash.
-- [ ] "Cancelar" en la superposición mientras abre una imagen muy grande: no se abre nada.
-
-**Lienzo**
-- [x] Rueda del mouse: zoom centrado en el cursor; la barra de estado muestra el % y la posición en píxeles.
-- [x] Botón del medio y arrastrar desplaza. También Espacio + arrastrar con el botón izquierdo.
-- [ ] Shift + rueda desplaza en horizontal y Ctrl + rueda en vertical.
-- [ ] Ctrl+0 ajusta a la pantalla, Ctrl+1 va al 100 %, Ctrl+= y Ctrl+- acercan y alejan.
-- [ ] ✔︎ Reglas arriba y a la izquierda, con los números del zoom actual; Ctrl+R las oculta.
-- [ ] Una imagen con transparencia muestra el fondo de cuadros.
-- [ ] Con zoom alto (800 % o más) se ven los píxeles nítidos; alejado, la imagen se ve suave, sin "dientes".
-- [x] Con una foto de 24 MP, el zoom y el desplazamiento se sienten fluidos en tu notebook.
-
-**Capas**
-- [ ] ✔︎ "+" agrega una capa arriba de la seleccionada; Ctrl+J la duplica ("… copia").
-- [ ] ↑ y ↓ cambian el orden; "✕" la borra (no deja borrar la última).
-- [ ] El ojo oculta y muestra; el candado bloquea (en la fase 2b las herramientas no pintan sobre capas bloqueadas).
-- [ ] Cambiar el nombre desde el cuadro de texto.
-- [ ] Opacidad: al arrastrar el slider la imagen se actualiza en vivo; un Ctrl+Z deshace todo el arrastre de una vez.
-- [ ] Modos de fusión: con una capa de color sobre una foto, probar Multiplicar, Trama, Superponer, Oscurecer y Aclarar.
-- [ ] Combinar hacia abajo (Ctrl+E) y Capa → Aplanar imagen; los dos se deshacen con Ctrl+Z.
-
-**Imagen**
-- [ ] ✔︎ Rotar 90° a la derecha y Ctrl+Z.
-- [ ] Rotar 90° a la izquierda, 180° y voltear horizontal y vertical.
-- [ ] Tamaño de imagen (Ctrl+Alt+I): con "Mantener proporción" el alto sigue al ancho; probar los 4 métodos (vecino más cercano sobre una imagen chica para ver píxeles nítidos).
-- [ ] Tamaño de lienzo (Ctrl+Alt+C): agrandar con la posición en una esquina y relleno blanco; achicar recorta.
-
-**Exportar (Ctrl+Shift+E)**
-- [x] Exportar a PNG, JPEG (con una calidad baja se nota la diferencia), WebP con y sin pérdida, AVIF, TIFF, BMP e ICO, y abrir cada archivo en otro visor.
-- [x] JPEG de una imagen con transparencia: el diálogo avisa y el resultado tiene fondo blanco.
-- [x] Foto de celular con "Conservar metadatos": el archivo exportado conserva fecha, cámara, etc. (por ejemplo con `exiftool` o las propiedades del archivo). Sin la opción, no tiene EXIF.
-- [ ] La barra de estado muestra "Exportado en …".
-
-**Guardar**
-- [ ] Guardar como `.lienzo` una foto con varias capas, opacidades y modos; cerrar y volver a abrir: queda todo igual.
+**Performance (reference hardware)**
+- [ ] `./build.sh publish` and then `tools/measure.sh`: the window appears in under 2 s (Code measured ~0.83 s) and idle RSS stays below 200 MB (Code measured ~181 MB RSS and ~122 MB PSS). Magick, libav and OpenAL do not appear in the "heavy libs" column.
 
 ---
 
-## Fase 2b — Herramientas y ajustes
+> **2026-12-19, Mini's manual test (real session, with GPU) of the phase 2 and 3 builds:** brush, zoom, phone photos, adjustments, pen, pencil, booleans and exports work. The items in those areas are marked `[x]`; the rest of each checklist is still untried.
 
-Automático (Code lo corrió el 2026-12-19): compila con 0 warnings y pasan 241 tests. Los ítems con ✔︎ Code los probó en un display aislado (Xvfb, render por software).
+## Phase 2a — Raster canvas, layers, open/export and image operations
 
-**Herramientas** (barra de la izquierda; la tecla entre paréntesis las elige)
-- [x] Pincel (B): pintar con el mouse; cambiar tamaño, dureza y opacidad arriba. `[` y `]` achican y agrandan. Con opacidad 50 %, repasar el mismo lugar en un mismo trazo no lo oscurece más. Shift+clic traza una recta desde el final del trazo anterior.
-- [x] **Fluidez:** con una foto de 24 MP y un pincel de 50–300 px, el trazo sigue al mouse sin retraso visible.
-- [ ] Borrador (E): deja transparente (se ve el fondo de cuadros).
-- [ ] ✔︎ Selección rectangular (M): aparece el contorno punteado. Probar también elíptica (O) y lazo (L). Shift al empezar suma, Alt resta.
-- [ ] Clic sin arrastrar con una herramienta de selección deselecciona. Ctrl+A, Ctrl+D y Ctrl+Shift+I (invertir) desde el teclado y desde el menú Editar.
-- [ ] Con una selección activa, el pincel, el borrador, el bote y los ajustes solo afectan lo seleccionado. Supr borra el contenido seleccionado.
-- [ ] Mover (V): arrastrar mueve la capa en vivo; con selección, mueve lo seleccionado y el contorno. Las flechas mueven 1 px (Shift: 10 px).
-- [ ] ✔︎ Bote (G): rellena la zona parecida al punto del clic; probar tolerancia 0 y 100, y "Contiguo" desactivado.
-- [ ] Cuentagotas (I): clic toma el color frontal; clic derecho, el de fondo.
-- [ ] ✔︎ Texto (T): clic en la imagen, escribir, elegir fuente, tamaño, negrita y color, y Aceptar. Ctrl+Z lo quita.
-- [ ] ✔︎ Recorte (C): arrastrar un marco (se oscurece lo de afuera); Enter o "Recortar" aplica, Esc o "Cancelar" lo descarta. Probar las proporciones 1:1 y 16:9 (arrastrando más alto que ancho, la proporción se da vuelta).
-- [ ] ✔︎ Formas (U): rectángulo, elipse y línea; con y sin "Relleno"; Shift hace cuadrado/círculo o línea a 45°.
-- [ ] Colores: abrir el selector del color frontal y del de fondo; X los intercambia y D vuelve a negro y blanco.
-- [ ] Una capa bloqueada u oculta no se pinta y la barra de estado dice por qué.
-- [ ] Las letras de herramienta funcionan después de cerrar un diálogo o de hacer clic en el panel de capas, pero no mientras escribís el nombre de la capa.
+Automated (Code ran it on 2026-12-19): builds with 0 warnings and 202 tests pass (including blend modes against hand-computed values, tile-based undo with 24 MP, opening and exporting every format that can be generated, and rotate, flip, canvas and resize). Code tried the items with ✔︎ on an isolated display (Xvfb, software rendering).
 
-**Ajustes** (Imagen → Ajustes)
-- [x] Tono y saturación: al mover un slider la imagen cambia en vivo; "Cancelar" la deja como estaba.
-- [x] Brillo y contraste, Exposición, Niveles, Desenfoque gaussiano y Enfocar: vista previa en vivo, "Restablecer" y "Aceptar" (un solo Ctrl+Z lo deshace).
-- [x] Escala de grises e Invertir se aplican directo.
-- [x] Con una foto de 24 MP, mover los sliders no congela la ventana.
-- [x] Desmarcar "Vista previa" muestra la imagen original; marcarla vuelve a mostrar el ajuste.
+**Open**
+- [ ] ✔︎ Open a large JPEG (File → Open, or `lienzo photo.jpg`): an "Opening…" overlay appears and then the image fitted to the window.
+- [x] Try real photos of yours: phone JPG (must come out upright, not rotated), PNG with transparency, WebP, animated GIF (warns that it opened the first frame), BMP, TIFF, ICO.
+- [ ] HEIC/HEIF and AVIF from a phone. A camera RAW (DNG, CR2, NEF…), if you have one. A PSD with layers: the layers should show with their names.
+- [ ] SVG: asks for the size (keeping proportion) and opens it rasterized.
+- [ ] A damaged file (for example, a `.jpg` that is really text) shows a clear message, without crashing.
+- [ ] "Cancel" on the overlay while a very large image opens: nothing is opened.
 
-**Atajos**
-- [ ] F1 muestra el grupo nuevo "Herramientas de imagen" con las letras de cada herramienta.
+**Canvas**
+- [x] Mouse wheel: zoom centered on the cursor; the status bar shows the % and the position in pixels.
+- [x] Middle button and drag pans. So does Space + drag with the left button.
+- [ ] Shift + wheel pans horizontally and Ctrl + wheel vertically.
+- [ ] Ctrl+0 fits to screen, Ctrl+1 goes to 100%, Ctrl+= and Ctrl+- zoom in and out.
+- [ ] ✔︎ Rulers at the top and left, with the numbers of the current zoom; Ctrl+R hides them.
+- [ ] An image with transparency shows the checkerboard background.
+- [ ] At high zoom (800% or more) pixels look sharp; zoomed out, the image looks smooth, without jagged edges.
+- [x] With a 24 MP photo, zoom and panning feel smooth on your laptop.
 
-## Fase 3a — Ilustración: formas, selección y organización
+**Layers**
+- [ ] ✔︎ "+" adds a layer above the selected one; Ctrl+J duplicates it ("… copy").
+- [ ] ↑ and ↓ change the order; "✕" deletes it (the last one cannot be deleted).
+- [ ] The eye hides and shows; the lock locks (in phase 2b the tools do not paint on locked layers).
+- [ ] Change the name from the text box.
+- [ ] Opacity: dragging the slider updates the image live; one Ctrl+Z undoes the whole drag at once.
+- [ ] Blend modes: with a color layer over a photo, try Multiply, Screen, Overlay, Darken and Lighten.
+- [ ] Merge down (Ctrl+E) and Layer → Flatten image; both are undone with Ctrl+Z.
 
-Los ítems con ✔︎ ya los comprobó Code en el display aislado (Xvfb). Igual conviene repetirlos con el mouse real.
+**Image**
+- [ ] ✔︎ Rotate 90° clockwise and Ctrl+Z.
+- [ ] Rotate 90° counter-clockwise, 180°, and flip horizontally and vertically.
+- [ ] Image size (Ctrl+Alt+I): with "Keep aspect ratio" the height follows the width; try the 4 methods (nearest neighbour on a small image to see sharp pixels).
+- [ ] Canvas size (Ctrl+Alt+C): enlarge with the position in a corner and a white fill; shrinking crops.
 
-**Dibujar y seleccionar**
-- [ ] ✔︎ Nueva ilustración → A4: se ve la mesa de trabajo con sombra.
-- [ ] ✔︎ Rectángulo (M), elipse (L), línea (U) y polígono/estrella (Y): arrastrar crea la forma y queda seleccionada. Shift hace proporciones iguales.
-- [ ] ✔︎ Con la flecha (V): un clic selecciona y arrastrar mueve. Un solo Ctrl+Z deshace todo el arrastre.
-- [ ] ✔︎ Un tirador de esquina escala; afuera de una esquina, rota. La forma no se deforma al rotar y escalar.
-- [ ] Un marco desde un lugar vacío selecciona lo que toca. Shift suma o quita.
-- [ ] La línea fina se puede elegir haciendo clic cerca, también con zoom de 10 % y de 800 %.
-- [ ] Una elipse sin relleno solo se elige por su borde.
-- [ ] Esc durante un arrastre lo cancela. Las flechas mueven 1 pt y con Shift 10 pt. Alt+arrastrar duplica.
+**Export (Ctrl+Shift+E)**
+- [x] Export to PNG, JPEG (at low quality the difference shows), WebP lossy and lossless, AVIF, TIFF, BMP and ICO, and open each file in another viewer.
+- [x] JPEG of an image with transparency: the dialog warns and the result has a white background.
+- [x] Phone photo with "Keep metadata": the exported file keeps date, camera, etc. (for example with `exiftool` or the file properties). Without the option it has no EXIF.
+- [ ] The status bar shows "Exported to …".
 
-**Organizar**
-- [ ] ✔︎ Ctrl+A y Ctrl+G agrupan. Ctrl+Shift+G desagrupa.
-- [ ] Ctrl+] y Ctrl+[ cambian el orden; con Shift va al frente o al fondo.
-- [ ] Los botones de alinear y distribuir de la barra funcionan con 3 objetos.
-- [ ] Ajustar a objetos muestra guías al mover. Ajustar a la grilla con 10 pt se engancha.
-
-**Propiedades y árbol**
-- [ ] Relleno sólido, degradado lineal y radial (cambiar el ángulo y los colores). Sin relleno.
-- [ ] Trazo: color, grosor, guiones ("4 2"), extremo, unión y opacidad.
-- [ ] X, Y, ancho, alto y rotación desde el panel. Radio de esquinas y número de puntas de la estrella.
-- [ ] ✔︎ Renombrar en el árbol: Ctrl+A y Supr borran el texto del campo, no la selección.
-- [ ] El ojo oculta y el candado impide seleccionar. Las capas se agregan y se borran.
-
-**Archivo**
-- [ ] Guardar como `.lienzo`, cerrar y abrir: la escena vuelve editable (grupos, degradados, rotaciones).
-- [ ] ✔︎ Cierre forzado: la recuperación restaura la ilustración.
-
-## Fase 3b — Pluma, lápiz, texto, booleanas, importar y exportar
-
-Los ítems con ✔︎ ya los comprobó Code en Xvfb.
-
-**Pluma y nodos**
-- [x] Pluma (P): clic agrega una esquina, arrastrar saca tiradores, Enter termina. Un clic sobre el primer nodo cierra la forma.
-- [x] Retroceso borra el último nodo; Esc o doble clic terminan.
-- [x] Selección directa (A): clic en una forma muestra los nodos; arrastrar un nodo lo mueve y un Ctrl+Z lo deshace.
-- [x] Alt+clic en un nodo lo pasa de esquina a suave; Alt+arrastrar un tirador rompe la simetría.
-- [x] Doble clic sobre un segmento agrega un nodo; "Borrar nodos" y Supr los quitan.
-- [x] Un rectángulo rotado se puede editar por nodos (se convierte en trazado sin moverse).
-
-**Lápiz y texto**
-- [x] Lápiz (N): un trazo cerrado cerca del inicio queda cerrado. Con más suavizado salen menos nodos.
-- [ ] ✔︎ Texto (T): clic, escribir y Aceptar. El tamaño está en pt.
-- [ ] Doble clic sobre un texto lo edita. Fuente, tamaño, negrita, cursiva y alineación desde el panel.
-
-**Booleanas**
-- [x] Elipse + rectángulo → Restar el frente: la curva se conserva.
-- [x] Unión, intersección y exclusión. Convertir en trazado una estrella rotada.
-
-**Importar y exportar**
-- [ ] ✔︎ Abrir un `.svg`: se abre como ilustración editable, con nombres en español.
-- [ ] Un SVG con filtros o máscaras avisa qué se salteó.
-- [ ] Colocar archivo: un SVG entra como grupo; un PNG o JPG como imagen.
-- [x] Exportar (Ctrl+Shift+E): el diálogo muestra opciones según el formato y el tamaño en px.
-- [x] Exportar SVG y abrirlo en Firefox o Inkscape. Con "convertir texto en trazados" el texto queda como contorno.
-- [x] Exportar PDF y ver en el visor que el texto se puede seleccionar (fuente incrustada).
-- [x] Exportar PNG @2x y con fondo transparente. "Solo la selección" recorta al objeto.
-
-**Escena grande**
-- [ ] ✔︎ Abrir la escena de 2000 objetos: la lista de capas responde; expandir un grupo, clic y Ctrl+clic.
-- [x] Zoom y desplazamiento con el mouse real: se sienten fluidos.
-
-
-## Fase 4a — Video: modelo, importación, biblioteca y visor
-
-Antes de probar: `tools/fetch-ffmpeg.sh` y compilar. Para comprobar con tus propios videos, ponelos en `samples/local/`.
-
-**Importar y biblioteca**
-- [ ] ✔︎ Archivo → Importar medios (Ctrl+I) con un mp4: aparece en la biblioteca con miniatura, duración y datos (resolución, códec, fps, audio).
-- [ ] Importar mkv, webm, mov, avi, mp3, wav, flac, ogg y m4a: todos entran (los de audio sin miniatura de video).
-- [ ] Importar una imagen: queda como clip fijo de 5 s.
-- [ ] Abrir un video desde el inicio, con Abrir o arrastrándolo a la ventana: crea un proyecto del tamaño y fps del video con el clip en la línea de tiempo.
-- [ ] Un archivo que no es medio, o corrupto, muestra un mensaje claro y no cierra la app.
-- [ ] La segunda vez que se importa el mismo archivo, la miniatura sale al instante (caché en `~/.cache/lienzo/library`).
-- [ ] Doble clic sobre un medio, o "Agregar a la línea de tiempo": entra con su audio vinculado en la pista de audio.
-
-**Visor**
-- [ ] ✔︎ Espacio reproduce y pausa; el cabezal avanza y el tiempo coincide con el video.
-- [ ] ✔︎ Clic y arrastre en la regla o en las pistas mueve el cabezal; la imagen sigue sin trabarse.
-- [ ] ←/→ avanza un cuadro; Shift+←/→, 10 cuadros; Inicio y Fin saltan a los extremos.
-- [ ] L reproduce; L varias veces sube a 2× y 4×. J reproduce hacia atrás (lento con GOP largo, esperado). K pausa.
-- [ ] Vista previa 1/2 y 1/4: la imagen baja de resolución y la reproducción sigue fluida. Con 1080p, ver "cuadros perdidos" en la línea de estado.
-- [ ] Un video con GOP largo o velocidad variable: arrastrar el cabezal cae siempre en el cuadro pedido.
-- [ ] El audio todavía **no suena** (fase 5).
-
-**Proyecto**
-- [ ] Guardar y reabrir el `.lienzo`: la línea de tiempo vuelve igual.
-- [ ] Renombrar o mover un video y reabrir el proyecto: aparece "Volver a vincular" con la lista de faltantes; "Buscar…" elige uno, "Buscar en carpeta…" resuelve varios.
-- [ ] Cancelar el diálogo deja los clips en la línea de tiempo, sin imagen, y avisa.
-
-**Pistas**
-- [ ] Agregar pista de video y de audio desde los botones.
-
-## Fase 4b — Edición en la línea de tiempo
-
-Probá con `publish/fase4/lienzo un_video.mp4`. Todo se puede deshacer con Ctrl+Z.
-
-**Selección y movimiento**
-- [ ] ✔︎ Clic en un clip lo selecciona (borde amarillo); Shift o Ctrl+clic suma o quita. Clic en el vacío deselecciona y mueve el cabezal.
-- [ ] ✔︎ Arrastrar un clip lo mueve; su audio vinculado va con él. No se superpone con sus vecinos.
-- [ ] Arrastrar un clip de video a otra pista de video (agregá una con "Agregar pista de video"); no entra en una pista de audio.
-- [ ] Imán: al acercar el borde del clip a 8 px del cabezal, de otro clip o del 0, se pega.
-- [ ] Varios clips seleccionados se mueven juntos.
-
-**Recortar y dividir**
-- [ ] ✔︎ Arrastrar el borde izquierdo o derecho de un clip lo recorta (el cursor cambia); no pasa del largo del medio ni de los vecinos. El audio vinculado se recorta igual.
-- [ ] ✔︎ S divide en el cabezal (o el botón "Dividir"); con clips seleccionados, solo esos. Repetirlo muchas veces no mueve los cortes (caen en cuadros exactos).
-- [ ] Sin clip bajo el cabezal, S avisa y no hace nada.
-
-**Borrar**
-- [ ] ✔︎ Supr borra los clips seleccionados (y su pareja vinculada) y deja el hueco.
-- [ ] ✔︎ Shift+Supr, o "Borrar y cerrar hueco", corre lo que sigue hacia la izquierda.
-- [ ] "Separar audio": después se puede borrar o mover el video sin el audio (y al revés).
-
-**Zoom y miniaturas**
-- [ ] Ctrl+rueda acerca y aleja en el cursor; los botones − y + y "Ajustar" también; la rueda sola desplaza.
-- [ ] ✔︎ Los clips de video muestran miniaturas que cambian con el contenido; al acercar el zoom se ven más. La segunda vez que abrís el proyecto salen al instante (caché `~/.cache/lienzo/filmstrips`).
-- [ ] Ctrl+Z / Ctrl+Y deshacen y rehacen cada operación (mover, recortar, dividir, borrar) de un solo paso.
-- [ ] Guardar y reabrir conserva los cortes y las posiciones exactas.
-- [ ] Con un video propio de 1080p: reproducir con vista previa 1/2 y 1/4 sin saltos; mirá "cuadros perdidos" en la barra del visor.
+**Save**
+- [ ] Save as `.lienzo` a photo with several layers, opacities and modes; close and reopen: everything stays the same.
 
 ---
 
-## Fase 5e — Controles de audio
+## Phase 2b — Tools and adjustments
 
-Automático (Code, 2026-12-21): 454/454 tests en verde. Para probar a mano: `./build.sh run`, con un video con sonido y un archivo de música.
+Automated (Code ran it on 2026-12-19): builds with 0 warnings and 241 tests pass. Code tried the items with ✔︎ on an isolated display (Xvfb, software rendering).
 
-- [ ] Abrir el video, importar la música y agregarla a la línea de tiempo en una segunda pista de audio ("Agregar pista de audio", después arrastrar el clip).
-- [ ] Reproducir y mover el volumen de una pista: cambia enseguida, sin cortes ni chasquidos.
-- [ ] M silencia la pista y S deja sonando solo las marcadas, también mientras se reproduce.
-- [ ] Clic en el clip de video: el volumen de "Propiedades del clip" afecta a su sonido.
-- [ ] Poner 2 s de entrada y 2 s de salida: el sonido sube al empezar y baja al terminar.
-- [ ] Ctrl+Z y Ctrl+Y deshacen y rehacen cada cambio, y los controles se mueven solos.
-- [ ] Guardar, cerrar y reabrir: se conservan los valores.
+**Tools** (bar on the left; the key in parentheses selects them)
+- [x] Brush (B): paint with the mouse; change size, hardness and opacity at the top. `[` and `]` shrink and enlarge. At 50% opacity, going over the same spot within one stroke does not darken it further. Shift+click draws a straight line from the end of the previous stroke.
+- [x] **Smoothness:** with a 24 MP photo and a 50–300 px brush, the stroke follows the mouse with no visible lag.
+- [ ] Eraser (E): leaves transparency (the checkerboard shows).
+- [ ] ✔︎ Rectangular selection (M): the dashed outline appears. Also try elliptical (O) and lasso (L). Shift at the start adds, Alt subtracts.
+- [ ] Clicking without dragging with a selection tool deselects. Ctrl+A, Ctrl+D and Ctrl+Shift+I (invert) from the keyboard and from the Edit menu.
+- [ ] With an active selection, the brush, eraser, bucket and adjustments only affect what is selected. Del clears the selected content.
+- [ ] Move (V): dragging moves the layer live; with a selection, it moves the selected pixels and the outline. Arrows move 1 px (Shift: 10 px).
+- [ ] ✔︎ Bucket (G): fills the area similar to the clicked point; try tolerance 0 and 100, and "Contiguous" turned off.
+- [ ] Eyedropper (I): click takes the foreground color; right click, the background one.
+- [ ] ✔︎ Text (T): click on the image, type, choose font, size, bold and color, and OK. Ctrl+Z removes it.
+- [ ] ✔︎ Crop (C): drag a frame (the outside darkens); Enter or "Crop" applies, Esc or "Cancel" discards it. Try the 1:1 and 16:9 ratios (dragging taller than wide flips the ratio).
+- [ ] ✔︎ Shapes (U): rectangle, ellipse and line; with and without "Filled"; Shift makes a square/circle or a line at 45°.
+- [ ] Colors: open the foreground and background color pickers; X swaps them and D goes back to black and white.
+- [ ] A locked or hidden layer is not painted and the status bar says why.
+- [ ] Tool letters work after closing a dialog or clicking in the layers panel, but not while typing the layer name.
+
+**Adjustments** (Image → Adjustments)
+- [x] Hue and saturation: moving a slider changes the image live; "Cancel" leaves it as it was.
+- [x] Brightness and contrast, Exposure, Levels, Gaussian blur and Sharpen: live preview, "Reset" and "OK" (one Ctrl+Z undoes it).
+- [x] Grayscale and Invert apply directly.
+- [x] With a 24 MP photo, moving the sliders does not freeze the window.
+- [x] Unchecking "Preview" shows the original image; checking it shows the adjustment again.
+
+**Shortcuts**
+- [ ] F1 shows the new "Image tools" group with each tool's letter.
+
+## Phase 3a — Illustration: shapes, selection and arrangement
+
+Code already checked the items with ✔︎ on the isolated display (Xvfb). It is still worth repeating them with the real mouse.
+
+**Draw and select**
+- [ ] ✔︎ New illustration → A4: the artboard shows with a shadow.
+- [ ] ✔︎ Rectangle (M), ellipse (L), line (U) and polygon/star (Y): dragging creates the shape and leaves it selected. Shift makes equal proportions.
+- [ ] ✔︎ With the arrow (V): a click selects and dragging moves. A single Ctrl+Z undoes the whole drag.
+- [ ] ✔︎ A corner handle scales; outside a corner, it rotates. The shape does not distort when rotating and scaling.
+- [ ] A marquee from an empty spot selects what it touches. Shift adds or removes.
+- [ ] A thin line can be picked by clicking near it, also at 10% and 800% zoom.
+- [ ] An ellipse with no fill is picked only by its edge.
+- [ ] Esc during a drag cancels it. Arrows move 1 pt and with Shift 10 pt. Alt+drag duplicates.
+
+**Arrange**
+- [ ] ✔︎ Ctrl+A and Ctrl+G group. Ctrl+Shift+G ungroups.
+- [ ] Ctrl+] and Ctrl+[ change the order; with Shift it goes to the front or back.
+- [ ] The align and distribute buttons on the bar work with 3 objects.
+- [ ] Snap to objects shows guides while moving. Snap to grid with 10 pt catches.
+
+**Properties and tree**
+- [ ] Solid fill, linear and radial gradient (change the angle and colors). No fill.
+- [ ] Stroke: color, width, dashes ("4 2"), cap, join and opacity.
+- [ ] X, Y, width, height and rotation from the panel. Corner radius and number of star points.
+- [ ] ✔︎ Rename in the tree: Ctrl+A and Del delete the field's text, not the selection.
+- [ ] The eye hides and the lock prevents selecting. Layers can be added and deleted.
+
+**File**
+- [ ] Save as `.lienzo`, close and open: the scene comes back editable (groups, gradients, rotations).
+- [ ] ✔︎ Forced shutdown: recovery restores the illustration.
+
+## Phase 3b — Pen, pencil, text, booleans, import and export
+
+Code already checked the items with ✔︎ on Xvfb.
+
+**Pen and nodes**
+- [x] Pen (P): a click adds a corner, dragging pulls handles, Enter finishes. A click on the first node closes the shape.
+- [x] Backspace deletes the last node; Esc or double click finish.
+- [x] Direct selection (A): clicking a shape shows its nodes; dragging a node moves it and one Ctrl+Z undoes it.
+- [x] Alt+click on a node turns it from corner to smooth; Alt+dragging a handle breaks the symmetry.
+- [x] Double click on a segment adds a node; "Delete nodes" and Del remove them.
+- [x] A rotated rectangle can be edited by nodes (it becomes a path without moving).
+
+**Pencil and text**
+- [x] Pencil (N): a stroke that ends near its start stays closed. More smoothing gives fewer nodes.
+- [ ] ✔︎ Text (T): click, type and OK. The size is in pt.
+- [ ] Double click on a text edits it. Font, size, bold, italic and alignment from the panel.
+
+**Booleans**
+- [x] Ellipse + rectangle → Subtract front: the curve is preserved.
+- [x] Union, intersect and exclude. Convert to path a rotated star.
+
+**Import and export**
+- [ ] ✔︎ Open an `.svg`: it opens as an editable illustration, with names in the UI language.
+- [ ] An SVG with filters or masks warns about what was skipped.
+- [ ] Place file: an SVG comes in as a group; a PNG or JPG as an image.
+- [x] Export (Ctrl+Shift+E): the dialog shows options according to the format and the size in px.
+- [x] Export SVG and open it in Firefox or Inkscape. With "Convert text to paths" the text stays as outlines.
+- [x] Export PDF and check in the viewer that the text can be selected (embedded font).
+- [x] Export PNG @2x and with a transparent background. "Export the selection only" crops to the object.
+
+**Large scene**
+- [ ] ✔︎ Open the 2000-object scene: the layer list responds; expand a group, click and Ctrl+click.
+- [x] Zoom and panning with the real mouse: they feel smooth.
+
+
+## Phase 4a — Video: model, import, library and viewer
+
+Before testing: `tools/fetch-ffmpeg.sh` and build. To check with your own videos, put them in `samples/local/`.
+
+**Import and library**
+- [ ] ✔︎ File → Import media (Ctrl+I) with an mp4: it appears in the library with thumbnail, duration and data (resolution, codec, fps, audio).
+- [ ] Import mkv, webm, mov, avi, mp3, wav, flac, ogg and m4a: they all come in (audio ones without a video thumbnail).
+- [ ] Import an image: it becomes a 5 s still clip.
+- [ ] Open a video from the start screen, with Open or by dragging it onto the window: it creates a project with the video's size and fps and the clip on the timeline.
+- [ ] A file that is not media, or is corrupt, shows a clear message and does not close the app.
+- [ ] The second time the same file is imported, the thumbnail appears instantly (cache in `~/.cache/lienzo/library`).
+- [ ] Double click on a media item, or "Add to timeline": it comes in with its linked audio on the audio track.
+
+**Viewer**
+- [ ] ✔︎ Space plays and pauses; the playhead advances and the time matches the video.
+- [ ] ✔︎ Click and drag on the ruler or the tracks moves the playhead; the picture follows without stalling.
+- [ ] ←/→ step one frame; Shift+←/→, 10 frames; Home and End jump to the ends.
+- [ ] L plays; L several times goes up to 2× and 4×. J plays backwards (slow with a long GOP, expected). K pauses.
+- [ ] 1/2 and 1/4 preview: the picture drops in resolution and playback stays smooth. With 1080p, look at "dropped" frames in the status line.
+- [ ] A video with a long GOP or variable rate: dragging the playhead always lands on the requested frame.
+- [ ] Audio **does not play** yet (phase 5).
+
+**Project**
+- [ ] Save and reopen the `.lienzo`: the timeline comes back the same.
+- [ ] Rename or move a video and reopen the project: "Relink media" appears with the list of missing files; "Locate…" picks one, "Search a folder…" resolves several.
+- [ ] Cancelling the dialog leaves the clips on the timeline, without picture, and warns.
+
+**Tracks**
+- [ ] Add video and audio tracks with the buttons.
+
+## Phase 4b — Timeline editing
+
+Test with `publish/fase4/lienzo a_video.mp4`. Everything can be undone with Ctrl+Z.
+
+**Selection and movement**
+- [ ] ✔︎ Clicking a clip selects it (yellow border); Shift or Ctrl+click adds or removes. Clicking empty space deselects and moves the playhead.
+- [ ] ✔︎ Dragging a clip moves it; its linked audio goes with it. It does not overlap its neighbors.
+- [ ] Drag a video clip to another video track (add one with "Add video track"); it does not go into an audio track.
+- [ ] Snapping: bringing the clip edge within 8 px of the playhead, another clip or 0 makes it stick.
+- [ ] Several selected clips move together.
+
+**Trim and split**
+- [ ] ✔︎ Dragging a clip's left or right edge trims it (the cursor changes); it does not go past the media length or the neighbors. The linked audio is trimmed the same way.
+- [ ] ✔︎ S splits at the playhead (or the "Split (S)" button); with clips selected, only those. Repeating it many times does not move the cuts (they land on exact frames).
+- [ ] With no clip under the playhead, S warns and does nothing.
+
+**Delete**
+- [ ] ✔︎ Del deletes the selected clips (and their linked partner) and leaves the gap.
+- [ ] ✔︎ Shift+Del, or "Ripple delete", shifts what follows to the left.
+- [ ] "Detach audio": afterwards the video can be deleted or moved without the audio (and vice versa).
+
+**Zoom and thumbnails**
+- [ ] Ctrl+wheel zooms in and out at the cursor; the − and + buttons and "Fit" do too; the wheel alone scrolls.
+- [ ] ✔︎ Video clips show thumbnails that change with the content; zooming in shows more. The second time you open the project they appear instantly (cache `~/.cache/lienzo/filmstrips`).
+- [ ] Ctrl+Z / Ctrl+Y undo and redo each operation (move, trim, split, delete) in a single step.
+- [ ] Saving and reopening keeps the exact cuts and positions.
+- [ ] With your own 1080p video: play with 1/2 and 1/4 preview without skips; look at "dropped" in the viewer bar.
 
 ---
 
-## Windows 11 (adaptación, D-028)
+## Phase 5e — Audio controls
 
-Automático (Code lo corrió el 2026-12-21): `.\build.ps1 test` pasa los 454 tests, `build Release` y `publish` sin warnings. Code **no abrió la app**: en Windows no hay display aislado.
+Automated (Code, 2026-12-21): 454/454 tests passing. To test by hand: `./build.sh run`, with a video with sound and a music file.
 
-- [ ] `.\publish\win-x64\lienzo.exe` abre la pantalla de inicio sin ventana de consola.
-- [ ] Ajustes: "Detectar" encuentra `ffmpeg.exe`; aparecen los dispositivos de salida y los micrófonos; "Render" dice GPU.
-- [ ] Abrir una foto, pintar con el pincel, deshacer, guardar `.lienzo` y exportar PNG y JPG.
-- [ ] Ilustración: rectángulo, pluma, texto y exportar SVG y PDF.
-- [ ] Video: importar un mp4 y un mp3, ver miniaturas y formas de onda, reproducir con Espacio. El sonido sale y va sincronizado.
-- [ ] Reproducir un video de 60 fps: el contador de cuadros perdidos del visor se queda cerca de 0.
-- [ ] La checklist de la fase 5e (controles de audio).
-- [ ] Elegir otro dispositivo de salida en Ajustes y reproducir.
-- [ ] Arrastrar y soltar un archivo desde el Explorador; abrir uno con la ruta como argumento.
-- [ ] Rutas con espacios, acentos y "ñ" (abrir, guardar, miniaturas).
-- [ ] Matar la app con cambios sin guardar (Administrador de tareas) y recuperar al volver a abrir.
-- [ ] El código de tiempo del visor no "baila" al reproducir (fuente monoespaciada).
+- [ ] Open the video, import the music and add it to the timeline on a second audio track ("Add audio track", then drag the clip).
+- [ ] Play and move a track's volume: it changes right away, without cuts or clicks.
+- [ ] M mutes the track and S leaves only the marked ones playing, also during playback.
+- [ ] Click the video clip: the volume under "Clip properties" affects its sound.
+- [ ] Set 2 s of fade in and 2 s of fade out: the sound rises at the start and falls at the end.
+- [ ] Ctrl+Z and Ctrl+Y undo and redo each change, and the controls move on their own.
+- [ ] Save, close and reopen: the values are kept.
 
+---
+
+## Windows 11 (port, D-028)
+
+Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, `build Release` and `publish` without warnings. Code **did not open the app**: there is no isolated display on Windows. Mini opened it on Windows and reported that it works (2026-12-21); the items below have not been marked one by one.
+
+- [ ] `.\publish\win-x64\lienzo.exe` opens the start screen without a console window.
+- [ ] Settings: "Detect" finds `ffmpeg.exe`; output devices and microphones appear; "Rendering" says GPU.
+- [ ] Open a photo, paint with the brush, undo, save `.lienzo` and export PNG and JPG.
+- [ ] Illustration: rectangle, pen, text, and export SVG and PDF.
+- [ ] Video: import an mp4 and an mp3, see thumbnails and waveforms, play with Space. Sound plays and stays in sync.
+- [ ] Play a 60 fps video: the viewer's dropped-frame counter stays close to 0.
+- [ ] The phase 5e checklist (audio controls).
+- [ ] Choose another output device in Settings and play.
+- [ ] Drag and drop a file from Explorer; open one passing the path as an argument.
+- [ ] Paths with spaces, accents and "ñ" (open, save, thumbnails).
+- [ ] Kill the app with unsaved changes (Task Manager) and recover on reopening.
+- [ ] The viewer's timecode does not jitter during playback (monospace font).
+
+## Default language (D-029)
+
+- [ ] With no `settings.json`, the app starts in English.
+- [ ] Settings → Language → Español switches everything to Spanish, and it is still Spanish after restarting.
+- [ ] A `settings.json` that already says `"language": "es"` still starts in Spanish.

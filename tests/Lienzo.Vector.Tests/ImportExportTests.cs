@@ -9,7 +9,7 @@ public sealed class ImportExportTests
 {
     private static readonly string Family = SKTypeface.Default.FamilyName;
 
-    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Capa 1");
+    private readonly VectorDocument _document = VectorDocument.CreateBlank("V", Artboard.Presets[2], "Layer 1");
 
     private VectorShape Add(ShapeGeometry geometry, ShapeStyle style, Matrix2D transform, VectorGroup? parent = null)
     {
@@ -36,11 +36,11 @@ public sealed class ImportExportTests
         Add(new LineGeometry(new Point2(0, 0), new Point2(150, 40)), new ShapeStyle(null, StrokeStyle.Solid(new RgbaColor(10, 20, 30), 2)), Matrix2D.Translation(50, 400));
         Add(new PolygonGeometry(5, 60, IsStar: true, InnerRatio: 0.45), new ShapeStyle(new SolidPaint(new RgbaColor(250, 200, 0)), null), Matrix2D.Translation(700, 200));
         Add(Wave(), new ShapeStyle(null, StrokeStyle.Solid(RgbaColor.Black, 4)), Matrix2D.Translation(300, 500));
-        var group = new VectorGroup("Grupo") { Transform = Matrix2D.Rotation(-15, new Point2(600, 600)), Opacity = 0.8 };
+        var group = new VectorGroup("Group") { Transform = Matrix2D.Rotation(-15, new Point2(600, 600)), Opacity = 0.8 };
         _document.LayerAt(0).Children.Add(group);
         Add(new RectangleGeometry(60, 60), new ShapeStyle(new SolidPaint(new RgbaColor(200, 50, 50)), null), Matrix2D.Translation(560, 560), group);
         Add(new EllipseGeometry(40, 40), new ShapeStyle(new SolidPaint(new RgbaColor(50, 50, 200, 128)), null), Matrix2D.Translation(640, 580), group);
-        Add(new TextGeometry("Hola\nLienzo", Family, 36, Bold: true, Alignment: TextAlignment.Center), new ShapeStyle(new SolidPaint(new RgbaColor(30, 30, 30)), null), Matrix2D.Translation(540, 900));
+        Add(new TextGeometry("Hello\nLienzo", Family, 36, Bold: true, Alignment: TextAlignment.Center), new ShapeStyle(new SolidPaint(new RgbaColor(30, 30, 30)), null), Matrix2D.Translation(540, 900));
     }
 
     private static SvgImport RoundTrip(VectorDocument document, VectorExportOptions? options = null)
@@ -53,7 +53,7 @@ public sealed class ImportExportTests
 
     private static VectorDocument Into(SvgImport import)
     {
-        var document = VectorDocument.CreateBlank("R", new Artboard("custom", import.Width, import.Height), "Capa");
+        var document = VectorDocument.CreateBlank("R", new Artboard("custom", import.Width, import.Height), "Layer");
         foreach (var node in import.Nodes)
         {
             document.LayerAt(0).Children.Add(node);
@@ -151,7 +151,7 @@ public sealed class ImportExportTests
         var group = Into(import).AllNodes().OfType<VectorGroup>().Single(g => g.Children.Count == 2);
         Assert.Equal(0.8, group.Opacity, 3);
         var text = Assert.IsType<TextGeometry>(back[^1].Geometry);
-        Assert.Equal("Hola\nLienzo", text.Text);
+        Assert.Equal("Hello\nLienzo", text.Text);
         Assert.True(text.Bold);
         Assert.Equal(TextAlignment.Center, text.Alignment);
         Assert.Equal(36, text.FontSize, 3);
@@ -160,12 +160,12 @@ public sealed class ImportExportTests
     [Fact]
     public void Svg_export_writes_text_as_text_or_as_outlines_on_request()
     {
-        Add(new TextGeometry("Hola", Family, 24), new ShapeStyle(new SolidPaint(RgbaColor.Black), null), Matrix2D.Translation(10, 50));
+        Add(new TextGeometry("Hello", Family, 24), new ShapeStyle(new SolidPaint(RgbaColor.Black), null), Matrix2D.Translation(10, 50));
         using var asText = new MemoryStream();
         VectorExport.Export(_document, VectorExportFormat.Svg, new VectorExportOptions(), asText);
         var svg = Encoding.UTF8.GetString(asText.ToArray());
         Assert.Contains("<text", svg, StringComparison.Ordinal);
-        Assert.Contains(">Hola</tspan>", svg, StringComparison.Ordinal);
+        Assert.Contains(">Hello</tspan>", svg, StringComparison.Ordinal);
 
         using var asPaths = new MemoryStream();
         VectorExport.Export(_document, VectorExportFormat.Svg, new VectorExportOptions(TextAsPaths: true), asPaths);

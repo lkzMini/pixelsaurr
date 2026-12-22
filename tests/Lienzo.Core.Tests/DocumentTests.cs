@@ -37,7 +37,7 @@ public class DocumentTests
     [Fact]
     public void Blank_raster_fills_background_premultiplied()
     {
-        var document = RasterDocument.CreateBlank("R", 2, 1, "Fondo", (B: 200, G: 100, R: 50, A: 128));
+        var document = RasterDocument.CreateBlank("R", 2, 1, "Background", (B: 200, G: 100, R: 50, A: 128));
 
         var pixels = document.Layers[0].Pixels.Pixels;
         Assert.Equal([100, 50, 25, 128], pixels[..4]);
@@ -61,15 +61,15 @@ public class DocumentTests
     }
 
     [Theory]
-    [InlineData("foto.JPG", FileCategory.RasterImage)]
+    [InlineData("photo.JPG", FileCategory.RasterImage)]
     [InlineData("scan.heic", FileCategory.RasterImage)]
     [InlineData("raw.CR2", FileCategory.RasterImage)]
     [InlineData("logo.svg", FileCategory.VectorImage)]
     [InlineData("clip.mkv", FileCategory.Video)]
     [InlineData("voz.flac", FileCategory.Audio)]
-    [InlineData("proyecto.lienzo", FileCategory.Project)]
-    [InlineData("notas.txt", FileCategory.Unknown)]
-    [InlineData("sin-extension", FileCategory.Unknown)]
+    [InlineData("project.lienzo", FileCategory.Project)]
+    [InlineData("notes.txt", FileCategory.Unknown)]
+    [InlineData("no-extension", FileCategory.Unknown)]
     public void Classifies_files_by_extension(string path, FileCategory expected)
     {
         Assert.Equal(expected, FileTypes.Classify(path));

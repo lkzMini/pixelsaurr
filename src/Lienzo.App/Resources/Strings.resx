@@ -4,539 +4,539 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Menu_File" xml:space="preserve"><value>_Archivo</value></data>
-  <data name="Menu_Edit" xml:space="preserve"><value>_Editar</value></data>
-  <data name="Menu_View" xml:space="preserve"><value>_Ver</value></data>
-  <data name="Menu_Help" xml:space="preserve"><value>Ay_uda</value></data>
-  <data name="Cmd_NewImage" xml:space="preserve"><value>Nueva imagen…</value></data>
-  <data name="Cmd_NewIllustration" xml:space="preserve"><value>Nueva ilustración…</value></data>
-  <data name="Cmd_NewVideo" xml:space="preserve"><value>Nuevo proyecto de video…</value></data>
-  <data name="Cmd_Open" xml:space="preserve"><value>Abrir…</value></data>
-  <data name="Cmd_OpenRecent" xml:space="preserve"><value>Abrir reciente</value></data>
-  <data name="Cmd_Save" xml:space="preserve"><value>Guardar</value></data>
-  <data name="Cmd_SaveAs" xml:space="preserve"><value>Guardar como…</value></data>
-  <data name="Cmd_CloseTab" xml:space="preserve"><value>Cerrar pestaña</value></data>
-  <data name="Cmd_Exit" xml:space="preserve"><value>Salir</value></data>
-  <data name="Cmd_Undo" xml:space="preserve"><value>Deshacer</value></data>
-  <data name="Cmd_Redo" xml:space="preserve"><value>Rehacer</value></data>
-  <data name="Cmd_UndoWith" xml:space="preserve"><value>Deshacer: {0}</value></data>
-  <data name="Cmd_RedoWith" xml:space="preserve"><value>Rehacer: {0}</value></data>
-  <data name="Cmd_Settings" xml:space="preserve"><value>Ajustes…</value></data>
-  <data name="Cmd_Shortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
-  <data name="Cmd_StartPage" xml:space="preserve"><value>Pantalla de inicio</value></data>
-  <data name="Cmd_NextTab" xml:space="preserve"><value>Pestaña siguiente</value></data>
-  <data name="Cmd_PreviousTab" xml:space="preserve"><value>Pestaña anterior</value></data>
-  <data name="Cmd_ThemeDark" xml:space="preserve"><value>Tema oscuro</value></data>
-  <data name="Cmd_ThemeLight" xml:space="preserve"><value>Tema claro</value></data>
-  <data name="Menu_RecentEmpty" xml:space="preserve"><value>(sin archivos recientes)</value></data>
-  <data name="Tab_Start" xml:space="preserve"><value>Inicio</value></data>
-  <data name="Start_Subtitle" xml:space="preserve"><value>Imagen, ilustración y video en una sola aplicación liviana.</value></data>
-  <data name="Start_Create" xml:space="preserve"><value>Crear</value></data>
-  <data name="Start_Recent" xml:space="preserve"><value>Recientes</value></data>
-  <data name="Start_NoRecent" xml:space="preserve"><value>Todavía no abriste ningún archivo.</value></data>
-  <data name="Start_DropHint" xml:space="preserve"><value>También podés arrastrar archivos a esta ventana para abrirlos.</value></data>
-  <data name="Start_Missing" xml:space="preserve"><value>(no se encuentra)</value></data>
-  <data name="Doc_UntitledRaster" xml:space="preserve"><value>Imagen sin título</value></data>
-  <data name="Doc_UntitledVector" xml:space="preserve"><value>Ilustración sin título</value></data>
-  <data name="Doc_UntitledVideo" xml:space="preserve"><value>Video sin título</value></data>
-  <data name="Doc_KindRaster" xml:space="preserve"><value>Imagen</value></data>
-  <data name="Doc_KindVector" xml:space="preserve"><value>Ilustración</value></data>
-  <data name="Doc_KindVideo" xml:space="preserve"><value>Proyecto de video</value></data>
-  <data name="Doc_BackgroundLayer" xml:space="preserve"><value>Fondo</value></data>
-  <data name="Doc_LayerN" xml:space="preserve"><value>Capa {0}</value></data>
+  <data name="Menu_File" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>_View</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>_Help</value></data>
+  <data name="Cmd_NewImage" xml:space="preserve"><value>New image…</value></data>
+  <data name="Cmd_NewIllustration" xml:space="preserve"><value>New illustration…</value></data>
+  <data name="Cmd_NewVideo" xml:space="preserve"><value>New video project…</value></data>
+  <data name="Cmd_Open" xml:space="preserve"><value>Open…</value></data>
+  <data name="Cmd_OpenRecent" xml:space="preserve"><value>Open recent</value></data>
+  <data name="Cmd_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cmd_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Cmd_CloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Cmd_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Cmd_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Cmd_Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Cmd_UndoWith" xml:space="preserve"><value>Undo: {0}</value></data>
+  <data name="Cmd_RedoWith" xml:space="preserve"><value>Redo: {0}</value></data>
+  <data name="Cmd_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Cmd_Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Cmd_StartPage" xml:space="preserve"><value>Start page</value></data>
+  <data name="Cmd_NextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="Cmd_PreviousTab" xml:space="preserve"><value>Previous tab</value></data>
+  <data name="Cmd_ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="Cmd_ThemeLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="Menu_RecentEmpty" xml:space="preserve"><value>(no recent files)</value></data>
+  <data name="Tab_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Start_Subtitle" xml:space="preserve"><value>Image, illustration and video in one lightweight app.</value></data>
+  <data name="Start_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Start_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Start_NoRecent" xml:space="preserve"><value>You haven't opened any files yet.</value></data>
+  <data name="Start_DropHint" xml:space="preserve"><value>You can also drag files onto this window to open them.</value></data>
+  <data name="Start_Missing" xml:space="preserve"><value>(not found)</value></data>
+  <data name="Doc_UntitledRaster" xml:space="preserve"><value>Untitled image</value></data>
+  <data name="Doc_UntitledVector" xml:space="preserve"><value>Untitled illustration</value></data>
+  <data name="Doc_UntitledVideo" xml:space="preserve"><value>Untitled video</value></data>
+  <data name="Doc_KindRaster" xml:space="preserve"><value>Image</value></data>
+  <data name="Doc_KindVector" xml:space="preserve"><value>Illustration</value></data>
+  <data name="Doc_KindVideo" xml:space="preserve"><value>Video project</value></data>
+  <data name="Doc_BackgroundLayer" xml:space="preserve"><value>Background</value></data>
+  <data name="Doc_LayerN" xml:space="preserve"><value>Layer {0}</value></data>
   <data name="Doc_VideoTrackN" xml:space="preserve"><value>Video {0}</value></data>
   <data name="Doc_AudioTrackN" xml:space="preserve"><value>Audio {0}</value></data>
-  <data name="Doc_AddLayer" xml:space="preserve"><value>Agregar capa</value></data>
-  <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Agregar pista de video</value></data>
-  <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Agregar pista de audio</value></data>
-  <data name="Doc_Layers" xml:space="preserve"><value>Capas</value></data>
-  <data name="Doc_Tracks" xml:space="preserve"><value>Pistas</value></data>
+  <data name="Doc_AddLayer" xml:space="preserve"><value>Add layer</value></data>
+  <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Add video track</value></data>
+  <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Add audio track</value></data>
+  <data name="Doc_Layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="Doc_Tracks" xml:space="preserve"><value>Tracks</value></data>
   <data name="Doc_SizePx" xml:space="preserve"><value>{0} × {1} px</value></data>
   <data name="Doc_VideoFormat" xml:space="preserve"><value>{0} × {1} · {2} fps</value></data>
   <data name="Doc_ArtboardFormat" xml:space="preserve"><value>{0} · {1} × {2}</value></data>
-  <data name="Doc_History" xml:space="preserve"><value>Pasos para deshacer: {0} · memoria del historial: {1}</value></data>
-  <data name="Doc_NotSaved" xml:space="preserve"><value>Sin guardar</value></data>
-  <data name="Doc_UnsavedChanges" xml:space="preserve"><value>Cambios sin guardar</value></data>
-  <data name="New_TitleRaster" xml:space="preserve"><value>Nueva imagen</value></data>
-  <data name="New_TitleVector" xml:space="preserve"><value>Nueva ilustración</value></data>
-  <data name="New_TitleVideo" xml:space="preserve"><value>Nuevo proyecto de video</value></data>
-  <data name="New_Name" xml:space="preserve"><value>Nombre</value></data>
-  <data name="New_Width" xml:space="preserve"><value>Ancho (px)</value></data>
-  <data name="New_Height" xml:space="preserve"><value>Alto (px)</value></data>
-  <data name="New_Background" xml:space="preserve"><value>Fondo</value></data>
-  <data name="New_BgWhite" xml:space="preserve"><value>Blanco</value></data>
-  <data name="New_BgTransparent" xml:space="preserve"><value>Transparente</value></data>
-  <data name="New_BgBlack" xml:space="preserve"><value>Negro</value></data>
-  <data name="New_Preset" xml:space="preserve"><value>Tamaño</value></data>
-  <data name="New_Custom" xml:space="preserve"><value>Personalizado</value></data>
-  <data name="New_Fps" xml:space="preserve"><value>Cuadros por segundo</value></data>
-  <data name="New_Create" xml:space="preserve"><value>Crear</value></data>
+  <data name="Doc_History" xml:space="preserve"><value>Undo steps: {0} · history memory: {1}</value></data>
+  <data name="Doc_NotSaved" xml:space="preserve"><value>Not saved</value></data>
+  <data name="Doc_UnsavedChanges" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="New_TitleRaster" xml:space="preserve"><value>New image</value></data>
+  <data name="New_TitleVector" xml:space="preserve"><value>New illustration</value></data>
+  <data name="New_TitleVideo" xml:space="preserve"><value>New video project</value></data>
+  <data name="New_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="New_Width" xml:space="preserve"><value>Width (px)</value></data>
+  <data name="New_Height" xml:space="preserve"><value>Height (px)</value></data>
+  <data name="New_Background" xml:space="preserve"><value>Background</value></data>
+  <data name="New_BgWhite" xml:space="preserve"><value>White</value></data>
+  <data name="New_BgTransparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="New_BgBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="New_Preset" xml:space="preserve"><value>Size</value></data>
+  <data name="New_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="New_Fps" xml:space="preserve"><value>Frames per second</value></data>
+  <data name="New_Create" xml:space="preserve"><value>Create</value></data>
   <data name="Preset_A4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
-  <data name="Preset_Letter" xml:space="preserve"><value>Carta (8,5 × 11 in)</value></data>
-  <data name="Preset_1080x1080" xml:space="preserve"><value>Cuadrado 1080 × 1080</value></data>
+  <data name="Preset_Letter" xml:space="preserve"><value>Letter (8.5 × 11 in)</value></data>
+  <data name="Preset_1080x1080" xml:space="preserve"><value>Square 1080 × 1080</value></data>
   <data name="Preset_1920x1080" xml:space="preserve"><value>Full HD 1920 × 1080</value></data>
   <data name="Preset_Video1080" xml:space="preserve"><value>1080p (1920 × 1080)</value></data>
   <data name="Preset_Video720" xml:space="preserve"><value>720p (1280 × 720)</value></data>
-  <data name="Common_Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="Common_Ok" xml:space="preserve"><value>Aceptar</value></data>
-  <data name="Common_Close" xml:space="preserve"><value>Cerrar</value></data>
-  <data name="Settings_Title" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_General" xml:space="preserve"><value>General</value></data>
-  <data name="Settings_Language" xml:space="preserve"><value>Idioma</value></data>
-  <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
-  <data name="Theme_Dark" xml:space="preserve"><value>Oscuro</value></data>
-  <data name="Theme_Light" xml:space="preserve"><value>Claro</value></data>
-  <data name="Settings_Tools" xml:space="preserve"><value>Herramientas externas</value></data>
-  <data name="Settings_Ffmpeg" xml:space="preserve"><value>Ruta de ffmpeg (exportación de video)</value></data>
-  <data name="Settings_FfmpegAuto" xml:space="preserve"><value>Vacío = detección automática</value></data>
-  <data name="Settings_Detect" xml:space="preserve"><value>Detectar</value></data>
-  <data name="Settings_Browse" xml:space="preserve"><value>Examinar…</value></data>
-  <data name="Settings_Checking" xml:space="preserve"><value>Comprobando…</value></data>
-  <data name="Settings_FfmpegFound" xml:space="preserve"><value>Funciona: {0}</value></data>
-  <data name="Settings_FfmpegNotFound" xml:space="preserve"><value>No se encontró un ffmpeg que funcione. Instalalo (ver docs/SETUP.md) o indicá la ruta.</value></data>
-  <data name="Settings_Cache" xml:space="preserve"><value>Carpeta de caché</value></data>
-  <data name="Settings_CacheDefault" xml:space="preserve"><value>Vacío = {0}</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings_Tools" xml:space="preserve"><value>External tools</value></data>
+  <data name="Settings_Ffmpeg" xml:space="preserve"><value>ffmpeg path (video export)</value></data>
+  <data name="Settings_FfmpegAuto" xml:space="preserve"><value>Empty = detect automatically</value></data>
+  <data name="Settings_Detect" xml:space="preserve"><value>Detect</value></data>
+  <data name="Settings_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Settings_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Settings_FfmpegFound" xml:space="preserve"><value>Works: {0}</value></data>
+  <data name="Settings_FfmpegNotFound" xml:space="preserve"><value>No working ffmpeg was found. Install it (see docs/SETUP.md) or enter its path.</value></data>
+  <data name="Settings_Cache" xml:space="preserve"><value>Cache folder</value></data>
+  <data name="Settings_CacheDefault" xml:space="preserve"><value>Empty = {0}</value></data>
   <data name="Settings_Audio" xml:space="preserve"><value>Audio</value></data>
-  <data name="Settings_AudioOutput" xml:space="preserve"><value>Salida</value></data>
-  <data name="Settings_AudioInput" xml:space="preserve"><value>Entrada (micrófono)</value></data>
-  <data name="Settings_AudioDefault" xml:space="preserve"><value>Predeterminado del sistema</value></data>
-  <data name="Settings_AudioLoading" xml:space="preserve"><value>Buscando dispositivos…</value></data>
-  <data name="Settings_AudioUnavailable" xml:space="preserve"><value>OpenAL no está disponible, así que no se pueden listar los dispositivos.</value></data>
-  <data name="Settings_Editing" xml:space="preserve"><value>Edición</value></data>
-  <data name="Settings_UndoSteps" xml:space="preserve"><value>Pasos de deshacer</value></data>
-  <data name="Settings_UndoMemory" xml:space="preserve"><value>Memoria máxima para deshacer (MB)</value></data>
-  <data name="Settings_Autosave" xml:space="preserve"><value>Autoguardado cada (segundos, 0 = desactivado)</value></data>
-  <data name="Settings_Save" xml:space="preserve"><value>Guardar</value></data>
-  <data name="Shortcuts_Title" xml:space="preserve"><value>Atajos de teclado</value></data>
-  <data name="Shortcuts_GroupFile" xml:space="preserve"><value>Archivo</value></data>
-  <data name="Shortcuts_GroupEdit" xml:space="preserve"><value>Edición</value></data>
-  <data name="Shortcuts_GroupWindow" xml:space="preserve"><value>Ventana</value></data>
-  <data name="Shortcuts_Note" xml:space="preserve"><value>Cada editor suma sus propios atajos en las fases siguientes.</value></data>
-  <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>Cambios sin guardar</value></data>
-  <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>¿Querés guardar los cambios de «{0}» antes de cerrarlo?</value></data>
-  <data name="Dialog_Save" xml:space="preserve"><value>Guardar</value></data>
-  <data name="Dialog_DontSave" xml:space="preserve"><value>No guardar</value></data>
-  <data name="Error_OpenTitle" xml:space="preserve"><value>No se pudo abrir el archivo</value></data>
-  <data name="Error_SaveTitle" xml:space="preserve"><value>No se pudo guardar</value></data>
+  <data name="Settings_AudioOutput" xml:space="preserve"><value>Output</value></data>
+  <data name="Settings_AudioInput" xml:space="preserve"><value>Input (microphone)</value></data>
+  <data name="Settings_AudioDefault" xml:space="preserve"><value>System default</value></data>
+  <data name="Settings_AudioLoading" xml:space="preserve"><value>Looking for devices…</value></data>
+  <data name="Settings_AudioUnavailable" xml:space="preserve"><value>OpenAL is not available, so devices cannot be listed.</value></data>
+  <data name="Settings_Editing" xml:space="preserve"><value>Editing</value></data>
+  <data name="Settings_UndoSteps" xml:space="preserve"><value>Undo steps</value></data>
+  <data name="Settings_UndoMemory" xml:space="preserve"><value>Maximum undo memory (MB)</value></data>
+  <data name="Settings_Autosave" xml:space="preserve"><value>Autosave every (seconds, 0 = off)</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Shortcuts_Title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Shortcuts_GroupFile" xml:space="preserve"><value>File</value></data>
+  <data name="Shortcuts_GroupEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Shortcuts_GroupWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="Shortcuts_Note" xml:space="preserve"><value>Each editor adds its own shortcuts in later phases.</value></data>
+  <data name="Dialog_SaveChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Dialog_SaveChangesMessage" xml:space="preserve"><value>Do you want to save the changes to “{0}” before closing it?</value></data>
+  <data name="Dialog_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Dialog_DontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="Error_OpenTitle" xml:space="preserve"><value>Could not open the file</value></data>
+  <data name="Error_SaveTitle" xml:space="preserve"><value>Could not save</value></data>
   <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
-  <data name="Error_NotAProject" xml:space="preserve"><value>«{0}» no es un proyecto de Lienzo válido.</value></data>
-  <data name="Error_CorruptManifest" xml:space="preserve"><value>El proyecto «{0}» está dañado: no se puede leer su manifest.json.</value></data>
-  <data name="Error_UnsupportedVersion" xml:space="preserve"><value>«{0}» se guardó con una versión más nueva de Lienzo. Actualizá la aplicación para abrirlo.</value></data>
-  <data name="Error_MissingResource" xml:space="preserve"><value>Al proyecto «{0}» le falta un recurso interno ({1}).</value></data>
-  <data name="Error_CorruptResource" xml:space="preserve"><value>Un recurso interno del proyecto «{0}» está dañado ({1}).</value></data>
-  <data name="Error_FileNotFound" xml:space="preserve"><value>No existe el archivo «{0}».</value></data>
-  <data name="Error_AccessDenied" xml:space="preserve"><value>No hay permiso para acceder a «{0}».</value></data>
-  <data name="Error_Io" xml:space="preserve"><value>Error de lectura o escritura con «{0}»: {1}</value></data>
-  <data name="Error_UnknownFormat" xml:space="preserve"><value>No se reconoce el formato de «{0}».</value></data>
-  <data name="Error_Unexpected" xml:space="preserve"><value>Ocurrió un error inesperado. Quedó registrado en {0}.
+  <data name="Error_NotAProject" xml:space="preserve"><value>“{0}” is not a valid Lienzo project.</value></data>
+  <data name="Error_CorruptManifest" xml:space="preserve"><value>The project “{0}” is damaged: its manifest.json cannot be read.</value></data>
+  <data name="Error_UnsupportedVersion" xml:space="preserve"><value>“{0}” was saved by a newer version of Lienzo. Update the app to open it.</value></data>
+  <data name="Error_MissingResource" xml:space="preserve"><value>The project “{0}” is missing an internal resource ({1}).</value></data>
+  <data name="Error_CorruptResource" xml:space="preserve"><value>An internal resource of the project “{0}” is damaged ({1}).</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>The file “{0}” does not exist.</value></data>
+  <data name="Error_AccessDenied" xml:space="preserve"><value>Access to “{0}” was denied.</value></data>
+  <data name="Error_Io" xml:space="preserve"><value>Read or write error with “{0}”: {1}</value></data>
+  <data name="Error_UnknownFormat" xml:space="preserve"><value>The format of “{0}” is not recognized.</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>An unexpected error occurred. It was logged to {0}.
 
 {1}</value></data>
-  <data name="Warning_Title" xml:space="preserve"><value>Aviso</value></data>
-  <data name="Warning_SettingsCorrupt" xml:space="preserve"><value>El archivo de ajustes estaba dañado y se restauraron los valores predeterminados. La copia dañada quedó en {0}.</value></data>
-  <data name="Recovery_Title" xml:space="preserve"><value>Recuperar documentos</value></data>
-  <data name="Recovery_Message" xml:space="preserve"><value>Lienzo se cerró de forma inesperada. Estos documentos tienen cambios autoguardados:</value></data>
-  <data name="Recovery_Recover" xml:space="preserve"><value>Recuperar seleccionados</value></data>
-  <data name="Recovery_DiscardAll" xml:space="preserve"><value>Descartar todos</value></data>
-  <data name="Recovery_SavedAt" xml:space="preserve"><value>Autoguardado: {0}</value></data>
-  <data name="Recovery_NeverSaved" xml:space="preserve"><value>Nunca se guardó</value></data>
-  <data name="FileType_Supported" xml:space="preserve"><value>Archivos compatibles</value></data>
-  <data name="FileType_Lienzo" xml:space="preserve"><value>Proyecto de Lienzo</value></data>
-  <data name="FileType_Images" xml:space="preserve"><value>Imágenes</value></data>
-  <data name="FileType_Media" xml:space="preserve"><value>Video y audio</value></data>
-  <data name="Settings_Render" xml:space="preserve"><value>Render</value></data>
-  <data name="Settings_RenderPending" xml:space="preserve"><value>Todavía no se dibujó ningún cuadro.</value></data>
-  <data name="Error_ImageUnsupported" xml:space="preserve"><value>No se reconoce el formato de imagen de «{0}», o el archivo no es una imagen.</value></data>
-  <data name="Error_ImageMissingDelegate" xml:space="preserve"><value>No se puede abrir «{0}»: a ImageMagick le falta el componente (delegate) para este formato.
+  <data name="Warning_Title" xml:space="preserve"><value>Notice</value></data>
+  <data name="Warning_SettingsCorrupt" xml:space="preserve"><value>The settings file was damaged and the defaults were restored. The damaged copy was kept at {0}.</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Recover documents</value></data>
+  <data name="Recovery_Message" xml:space="preserve"><value>Lienzo closed unexpectedly. These documents have autosaved changes:</value></data>
+  <data name="Recovery_Recover" xml:space="preserve"><value>Recover selected</value></data>
+  <data name="Recovery_DiscardAll" xml:space="preserve"><value>Discard all</value></data>
+  <data name="Recovery_SavedAt" xml:space="preserve"><value>Autosaved: {0}</value></data>
+  <data name="Recovery_NeverSaved" xml:space="preserve"><value>Never saved</value></data>
+  <data name="FileType_Supported" xml:space="preserve"><value>Supported files</value></data>
+  <data name="FileType_Lienzo" xml:space="preserve"><value>Lienzo project</value></data>
+  <data name="FileType_Images" xml:space="preserve"><value>Images</value></data>
+  <data name="FileType_Media" xml:space="preserve"><value>Video and audio</value></data>
+  <data name="Settings_Render" xml:space="preserve"><value>Rendering</value></data>
+  <data name="Settings_RenderPending" xml:space="preserve"><value>No frame has been drawn yet.</value></data>
+  <data name="Error_ImageUnsupported" xml:space="preserve"><value>The image format of “{0}” is not recognized, or the file is not an image.</value></data>
+  <data name="Error_ImageMissingDelegate" xml:space="preserve"><value>“{0}” cannot be opened: ImageMagick is missing the component (delegate) for this format.
 
-Detalle: {1}</value></data>
-  <data name="Error_ImageCorrupt" xml:space="preserve"><value>La imagen «{0}» está dañada o incompleta.
+Detail: {1}</value></data>
+  <data name="Error_ImageCorrupt" xml:space="preserve"><value>The image “{0}” is damaged or incomplete.
 
-Detalle: {1}</value></data>
-  <data name="Error_ImageTooLarge" xml:space="preserve"><value>«{0}» es demasiado grande ({1} px). El máximo es de {2} megapíxeles.</value></data>
-  <data name="Error_ImageWrite" xml:space="preserve"><value>No se pudo escribir «{0}».
+Detail: {1}</value></data>
+  <data name="Error_ImageTooLarge" xml:space="preserve"><value>“{0}” is too large ({1} px). The maximum is {2} megapixels.</value></data>
+  <data name="Error_ImageWrite" xml:space="preserve"><value>“{0}” could not be written.
 
-Detalle: {1}</value></data>
-  <data name="Error_ImageRead" xml:space="preserve"><value>No se pudo leer la imagen «{0}».
+Detail: {1}</value></data>
+  <data name="Error_ImageRead" xml:space="preserve"><value>The image “{0}” could not be read.
 
-Detalle: {1}</value></data>
-  <data name="Menu_Image" xml:space="preserve"><value>_Imagen</value></data>
-  <data name="Menu_Layer" xml:space="preserve"><value>_Capa</value></data>
-  <data name="Cmd_Export" xml:space="preserve"><value>Exportar…</value></data>
-  <data name="Cmd_ZoomIn" xml:space="preserve"><value>Acercar</value></data>
-  <data name="Cmd_ZoomOut" xml:space="preserve"><value>Alejar</value></data>
-  <data name="Cmd_FitToScreen" xml:space="preserve"><value>Ajustar a la pantalla</value></data>
-  <data name="Cmd_ActualSize" xml:space="preserve"><value>Tamaño real (100 %)</value></data>
-  <data name="Cmd_Rulers" xml:space="preserve"><value>Reglas</value></data>
-  <data name="Cmd_NewLayer" xml:space="preserve"><value>Nueva capa</value></data>
-  <data name="Cmd_DuplicateLayer" xml:space="preserve"><value>Duplicar capa</value></data>
-  <data name="Cmd_DeleteLayer" xml:space="preserve"><value>Borrar capa</value></data>
-  <data name="Cmd_MoveLayerUp" xml:space="preserve"><value>Subir capa</value></data>
-  <data name="Cmd_MoveLayerDown" xml:space="preserve"><value>Bajar capa</value></data>
-  <data name="Cmd_MergeDown" xml:space="preserve"><value>Combinar hacia abajo</value></data>
-  <data name="Cmd_Flatten" xml:space="preserve"><value>Aplanar imagen</value></data>
-  <data name="Cmd_ResizeImage" xml:space="preserve"><value>Tamaño de imagen…</value></data>
-  <data name="Cmd_CanvasSize" xml:space="preserve"><value>Tamaño de lienzo…</value></data>
-  <data name="Cmd_RotateCw" xml:space="preserve"><value>Rotar 90° a la derecha</value></data>
-  <data name="Cmd_RotateCcw" xml:space="preserve"><value>Rotar 90° a la izquierda</value></data>
-  <data name="Cmd_Rotate180" xml:space="preserve"><value>Rotar 180°</value></data>
-  <data name="Cmd_FlipHorizontal" xml:space="preserve"><value>Voltear horizontalmente</value></data>
-  <data name="Cmd_FlipVertical" xml:space="preserve"><value>Voltear verticalmente</value></data>
-  <data name="Shortcuts_GroupImage" xml:space="preserve"><value>Imagen</value></data>
+Detail: {1}</value></data>
+  <data name="Menu_Image" xml:space="preserve"><value>_Image</value></data>
+  <data name="Menu_Layer" xml:space="preserve"><value>_Layer</value></data>
+  <data name="Cmd_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Cmd_ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Cmd_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Cmd_FitToScreen" xml:space="preserve"><value>Fit to screen</value></data>
+  <data name="Cmd_ActualSize" xml:space="preserve"><value>Actual size (100%)</value></data>
+  <data name="Cmd_Rulers" xml:space="preserve"><value>Rulers</value></data>
+  <data name="Cmd_NewLayer" xml:space="preserve"><value>New layer</value></data>
+  <data name="Cmd_DuplicateLayer" xml:space="preserve"><value>Duplicate layer</value></data>
+  <data name="Cmd_DeleteLayer" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="Cmd_MoveLayerUp" xml:space="preserve"><value>Move layer up</value></data>
+  <data name="Cmd_MoveLayerDown" xml:space="preserve"><value>Move layer down</value></data>
+  <data name="Cmd_MergeDown" xml:space="preserve"><value>Merge down</value></data>
+  <data name="Cmd_Flatten" xml:space="preserve"><value>Flatten image</value></data>
+  <data name="Cmd_ResizeImage" xml:space="preserve"><value>Image size…</value></data>
+  <data name="Cmd_CanvasSize" xml:space="preserve"><value>Canvas size…</value></data>
+  <data name="Cmd_RotateCw" xml:space="preserve"><value>Rotate 90° clockwise</value></data>
+  <data name="Cmd_RotateCcw" xml:space="preserve"><value>Rotate 90° counter-clockwise</value></data>
+  <data name="Cmd_Rotate180" xml:space="preserve"><value>Rotate 180°</value></data>
+  <data name="Cmd_FlipHorizontal" xml:space="preserve"><value>Flip horizontally</value></data>
+  <data name="Cmd_FlipVertical" xml:space="preserve"><value>Flip vertically</value></data>
+  <data name="Shortcuts_GroupImage" xml:space="preserve"><value>Image</value></data>
   <data name="Blend_Normal" xml:space="preserve"><value>Normal</value></data>
-  <data name="Blend_Multiply" xml:space="preserve"><value>Multiplicar</value></data>
-  <data name="Blend_Screen" xml:space="preserve"><value>Trama</value></data>
-  <data name="Blend_Overlay" xml:space="preserve"><value>Superponer</value></data>
-  <data name="Blend_Darken" xml:space="preserve"><value>Oscurecer</value></data>
-  <data name="Blend_Lighten" xml:space="preserve"><value>Aclarar</value></data>
-  <data name="Layer_Opacity" xml:space="preserve"><value>Opacidad</value></data>
-  <data name="Layer_Blend" xml:space="preserve"><value>Fusión</value></data>
-  <data name="Layer_Duplicate" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="Layer_Merge" xml:space="preserve"><value>Combinar</value></data>
-  <data name="Layer_Flatten" xml:space="preserve"><value>Aplanar</value></data>
-  <data name="Layer_Visible" xml:space="preserve"><value>Mostrar u ocultar</value></data>
-  <data name="Layer_Locked" xml:space="preserve"><value>Bloquear</value></data>
-  <data name="Doc_LayerCopy" xml:space="preserve"><value>{0} copia</value></data>
-  <data name="Doc_LayerOpacity" xml:space="preserve"><value>Opacidad de capa</value></data>
-  <data name="Doc_LayerBlend" xml:space="preserve"><value>Modo de fusión</value></data>
-  <data name="Doc_LayerRename" xml:space="preserve"><value>Renombrar capa</value></data>
-  <data name="Doc_DuplicateLayer" xml:space="preserve"><value>Duplicar capa</value></data>
-  <data name="Doc_DeleteLayer" xml:space="preserve"><value>Borrar capa</value></data>
-  <data name="Doc_MoveLayer" xml:space="preserve"><value>Mover capa</value></data>
-  <data name="Doc_LayerVisibility" xml:space="preserve"><value>Mostrar u ocultar capa</value></data>
-  <data name="Doc_LayerLock" xml:space="preserve"><value>Bloquear capa</value></data>
-  <data name="Doc_MergeDown" xml:space="preserve"><value>Combinar hacia abajo</value></data>
-  <data name="Doc_Flatten" xml:space="preserve"><value>Aplanar imagen</value></data>
-  <data name="Doc_Rotate" xml:space="preserve"><value>Rotar imagen</value></data>
-  <data name="Doc_Flip" xml:space="preserve"><value>Voltear imagen</value></data>
-  <data name="Doc_Resize" xml:space="preserve"><value>Tamaño de imagen</value></data>
-  <data name="Doc_CanvasSize" xml:space="preserve"><value>Tamaño de lienzo</value></data>
-  <data name="Busy_Working" xml:space="preserve"><value>Procesando…</value></data>
-  <data name="Busy_Opening" xml:space="preserve"><value>Abriendo «{0}»…</value></data>
-  <data name="Busy_Exporting" xml:space="preserve"><value>Exportando «{0}»…</value></data>
-  <data name="Status_Exported" xml:space="preserve"><value>Exportado en {0}</value></data>
-  <data name="Resize_Title" xml:space="preserve"><value>Tamaño de imagen</value></data>
-  <data name="Resize_Original" xml:space="preserve"><value>Tamaño actual: {0} × {1} px</value></data>
-  <data name="Resize_KeepAspect" xml:space="preserve"><value>Mantener proporción</value></data>
-  <data name="Resize_Method" xml:space="preserve"><value>Remuestreo</value></data>
-  <data name="Resample_Lanczos" xml:space="preserve"><value>Lanczos (más nítido, recomendado)</value></data>
-  <data name="Resample_Bicubic" xml:space="preserve"><value>Bicúbico</value></data>
-  <data name="Resample_Bilinear" xml:space="preserve"><value>Bilineal (suave)</value></data>
-  <data name="Resample_Nearest" xml:space="preserve"><value>Vecino más cercano (pixel art)</value></data>
-  <data name="Svg_Title" xml:space="preserve"><value>Rasterizar SVG</value></data>
-  <data name="CanvasSize_Title" xml:space="preserve"><value>Tamaño de lienzo</value></data>
-  <data name="CanvasSize_Anchor" xml:space="preserve"><value>Posición de la imagen</value></data>
-  <data name="CanvasSize_Fill" xml:space="preserve"><value>Relleno del área nueva (capa de abajo)</value></data>
-  <data name="Export_Title" xml:space="preserve"><value>Exportar imagen</value></data>
-  <data name="Export_Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Blend_Multiply" xml:space="preserve"><value>Multiply</value></data>
+  <data name="Blend_Screen" xml:space="preserve"><value>Screen</value></data>
+  <data name="Blend_Overlay" xml:space="preserve"><value>Overlay</value></data>
+  <data name="Blend_Darken" xml:space="preserve"><value>Darken</value></data>
+  <data name="Blend_Lighten" xml:space="preserve"><value>Lighten</value></data>
+  <data name="Layer_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Layer_Blend" xml:space="preserve"><value>Blend</value></data>
+  <data name="Layer_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Layer_Merge" xml:space="preserve"><value>Merge</value></data>
+  <data name="Layer_Flatten" xml:space="preserve"><value>Flatten</value></data>
+  <data name="Layer_Visible" xml:space="preserve"><value>Show or hide</value></data>
+  <data name="Layer_Locked" xml:space="preserve"><value>Lock</value></data>
+  <data name="Doc_LayerCopy" xml:space="preserve"><value>{0} copy</value></data>
+  <data name="Doc_LayerOpacity" xml:space="preserve"><value>Layer opacity</value></data>
+  <data name="Doc_LayerBlend" xml:space="preserve"><value>Blend mode</value></data>
+  <data name="Doc_LayerRename" xml:space="preserve"><value>Rename layer</value></data>
+  <data name="Doc_DuplicateLayer" xml:space="preserve"><value>Duplicate layer</value></data>
+  <data name="Doc_DeleteLayer" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="Doc_MoveLayer" xml:space="preserve"><value>Move layer</value></data>
+  <data name="Doc_LayerVisibility" xml:space="preserve"><value>Show or hide layer</value></data>
+  <data name="Doc_LayerLock" xml:space="preserve"><value>Lock layer</value></data>
+  <data name="Doc_MergeDown" xml:space="preserve"><value>Merge down</value></data>
+  <data name="Doc_Flatten" xml:space="preserve"><value>Flatten image</value></data>
+  <data name="Doc_Rotate" xml:space="preserve"><value>Rotate image</value></data>
+  <data name="Doc_Flip" xml:space="preserve"><value>Flip image</value></data>
+  <data name="Doc_Resize" xml:space="preserve"><value>Image size</value></data>
+  <data name="Doc_CanvasSize" xml:space="preserve"><value>Canvas size</value></data>
+  <data name="Busy_Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Busy_Opening" xml:space="preserve"><value>Opening “{0}”…</value></data>
+  <data name="Busy_Exporting" xml:space="preserve"><value>Exporting “{0}”…</value></data>
+  <data name="Status_Exported" xml:space="preserve"><value>Exported to {0}</value></data>
+  <data name="Resize_Title" xml:space="preserve"><value>Image size</value></data>
+  <data name="Resize_Original" xml:space="preserve"><value>Current size: {0} × {1} px</value></data>
+  <data name="Resize_KeepAspect" xml:space="preserve"><value>Keep aspect ratio</value></data>
+  <data name="Resize_Method" xml:space="preserve"><value>Resampling</value></data>
+  <data name="Resample_Lanczos" xml:space="preserve"><value>Lanczos (sharpest, recommended)</value></data>
+  <data name="Resample_Bicubic" xml:space="preserve"><value>Bicubic</value></data>
+  <data name="Resample_Bilinear" xml:space="preserve"><value>Bilinear (smooth)</value></data>
+  <data name="Resample_Nearest" xml:space="preserve"><value>Nearest neighbour (pixel art)</value></data>
+  <data name="Svg_Title" xml:space="preserve"><value>Rasterize SVG</value></data>
+  <data name="CanvasSize_Title" xml:space="preserve"><value>Canvas size</value></data>
+  <data name="CanvasSize_Anchor" xml:space="preserve"><value>Image position</value></data>
+  <data name="CanvasSize_Fill" xml:space="preserve"><value>Fill for the new area (bottom layer)</value></data>
+  <data name="Export_Title" xml:space="preserve"><value>Export image</value></data>
+  <data name="Export_Format" xml:space="preserve"><value>Format</value></data>
   <data name="Export_FormatPng" xml:space="preserve"><value>PNG</value></data>
   <data name="Export_FormatJpeg" xml:space="preserve"><value>JPEG</value></data>
   <data name="Export_FormatWebP" xml:space="preserve"><value>WebP</value></data>
   <data name="Export_FormatAvif" xml:space="preserve"><value>AVIF</value></data>
   <data name="Export_FormatTiff" xml:space="preserve"><value>TIFF</value></data>
   <data name="Export_FormatBmp" xml:space="preserve"><value>BMP</value></data>
-  <data name="Export_FormatIco" xml:space="preserve"><value>ICO (ícono)</value></data>
-  <data name="Export_Quality" xml:space="preserve"><value>Calidad</value></data>
-  <data name="Export_Lossless" xml:space="preserve"><value>Sin pérdida</value></data>
-  <data name="Export_KeepMetadata" xml:space="preserve"><value>Conservar metadatos (EXIF, XMP)</value></data>
-  <data name="Export_AlphaWarning" xml:space="preserve"><value>Este formato no admite transparencia: las zonas transparentes se rellenan de blanco.</value></data>
-  <data name="Export_IconNote" xml:space="preserve"><value>Los íconos tienen como máximo 256 × 256 px; las imágenes más grandes se reducen.</value></data>
-  <data name="Warning_FirstFrameOnly" xml:space="preserve"><value>«{0}» tiene varios cuadros o páginas. Se abrió solo el primero.</value></data>
-  <data name="Warning_PsdFlattened" xml:space="preserve"><value>ImageMagick no expone las capas de «{0}», así que se abrió aplanado en una sola capa.</value></data>
-  <data name="Tool_Move" xml:space="preserve"><value>Mover</value></data>
-  <data name="Tool_RectangleSelect" xml:space="preserve"><value>Selección rectangular</value></data>
-  <data name="Tool_EllipseSelect" xml:space="preserve"><value>Selección elíptica</value></data>
-  <data name="Tool_Lasso" xml:space="preserve"><value>Lazo</value></data>
-  <data name="Tool_Brush" xml:space="preserve"><value>Pincel</value></data>
-  <data name="Tool_Eraser" xml:space="preserve"><value>Borrador</value></data>
-  <data name="Tool_Fill" xml:space="preserve"><value>Bote de pintura</value></data>
-  <data name="Tool_Eyedropper" xml:space="preserve"><value>Cuentagotas</value></data>
-  <data name="Tool_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="Tool_Crop" xml:space="preserve"><value>Recortar</value></data>
-  <data name="Tool_Shape" xml:space="preserve"><value>Formas</value></data>
-  <data name="Shape_Rectangle" xml:space="preserve"><value>Rectángulo</value></data>
-  <data name="Shape_Ellipse" xml:space="preserve"><value>Elipse</value></data>
-  <data name="Shape_Line" xml:space="preserve"><value>Línea</value></data>
-  <data name="Crop_Free" xml:space="preserve"><value>Libre</value></data>
+  <data name="Export_FormatIco" xml:space="preserve"><value>ICO (icon)</value></data>
+  <data name="Export_Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="Export_Lossless" xml:space="preserve"><value>Lossless</value></data>
+  <data name="Export_KeepMetadata" xml:space="preserve"><value>Keep metadata (EXIF, XMP)</value></data>
+  <data name="Export_AlphaWarning" xml:space="preserve"><value>This format has no transparency: transparent areas are filled with white.</value></data>
+  <data name="Export_IconNote" xml:space="preserve"><value>Icons are at most 256 × 256 px; larger images are scaled down.</value></data>
+  <data name="Warning_FirstFrameOnly" xml:space="preserve"><value>“{0}” has several frames or pages. Only the first one was opened.</value></data>
+  <data name="Warning_PsdFlattened" xml:space="preserve"><value>ImageMagick does not expose the layers of “{0}”, so it was opened flattened into one layer.</value></data>
+  <data name="Tool_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Tool_RectangleSelect" xml:space="preserve"><value>Rectangular selection</value></data>
+  <data name="Tool_EllipseSelect" xml:space="preserve"><value>Elliptical selection</value></data>
+  <data name="Tool_Lasso" xml:space="preserve"><value>Lasso</value></data>
+  <data name="Tool_Brush" xml:space="preserve"><value>Brush</value></data>
+  <data name="Tool_Eraser" xml:space="preserve"><value>Eraser</value></data>
+  <data name="Tool_Fill" xml:space="preserve"><value>Paint bucket</value></data>
+  <data name="Tool_Eyedropper" xml:space="preserve"><value>Eyedropper</value></data>
+  <data name="Tool_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Tool_Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Tool_Shape" xml:space="preserve"><value>Shapes</value></data>
+  <data name="Shape_Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="Shape_Ellipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="Shape_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Crop_Free" xml:space="preserve"><value>Free</value></data>
   <data name="Crop_Original" xml:space="preserve"><value>Original</value></data>
-  <data name="Opt_Size" xml:space="preserve"><value>Tamaño</value></data>
-  <data name="Opt_Hardness" xml:space="preserve"><value>Dureza</value></data>
-  <data name="Opt_Opacity" xml:space="preserve"><value>Opacidad</value></data>
-  <data name="Opt_Tolerance" xml:space="preserve"><value>Tolerancia</value></data>
-  <data name="Opt_Contiguous" xml:space="preserve"><value>Contiguo</value></data>
-  <data name="Opt_Ratio" xml:space="preserve"><value>Proporción</value></data>
-  <data name="Opt_CropApply" xml:space="preserve"><value>Recortar</value></data>
-  <data name="Opt_Filled" xml:space="preserve"><value>Relleno</value></data>
-  <data name="Opt_StrokeWidth" xml:space="preserve"><value>Grosor</value></data>
-  <data name="Opt_SelectionHint" xml:space="preserve"><value>Shift: sumar · Alt: restar · Shift+Alt: intersecar</value></data>
-  <data name="Color_Foreground" xml:space="preserve"><value>Color frontal</value></data>
-  <data name="Color_Background" xml:space="preserve"><value>Color de fondo</value></data>
-  <data name="Cmd_SwapColors" xml:space="preserve"><value>Intercambiar colores</value></data>
-  <data name="Cmd_ResetColors" xml:space="preserve"><value>Colores predeterminados (negro y blanco)</value></data>
-  <data name="Cmd_SelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
-  <data name="Cmd_Deselect" xml:space="preserve"><value>Deseleccionar</value></data>
-  <data name="Cmd_InvertSelection" xml:space="preserve"><value>Invertir selección</value></data>
-  <data name="Cmd_ClearSelection" xml:space="preserve"><value>Borrar contenido de la selección</value></data>
-  <data name="Menu_Adjustments" xml:space="preserve"><value>Ajustes</value></data>
-  <data name="Adjust_BrightnessContrast" xml:space="preserve"><value>Brillo y contraste…</value></data>
-  <data name="Adjust_HueSaturation" xml:space="preserve"><value>Tono y saturación…</value></data>
-  <data name="Adjust_Exposure" xml:space="preserve"><value>Exposición…</value></data>
-  <data name="Adjust_Levels" xml:space="preserve"><value>Niveles…</value></data>
-  <data name="Adjust_Grayscale" xml:space="preserve"><value>Escala de grises</value></data>
-  <data name="Adjust_Invert" xml:space="preserve"><value>Invertir</value></data>
-  <data name="Adjust_GaussianBlur" xml:space="preserve"><value>Desenfoque gaussiano…</value></data>
-  <data name="Adjust_Sharpen" xml:space="preserve"><value>Enfocar…</value></data>
-  <data name="Adjust_Brightness" xml:space="preserve"><value>Brillo</value></data>
-  <data name="Adjust_Contrast" xml:space="preserve"><value>Contraste</value></data>
-  <data name="Adjust_Hue" xml:space="preserve"><value>Tono (°)</value></data>
-  <data name="Adjust_Saturation" xml:space="preserve"><value>Saturación</value></data>
-  <data name="Adjust_Lightness" xml:space="preserve"><value>Luminosidad</value></data>
+  <data name="Opt_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Opt_Hardness" xml:space="preserve"><value>Hardness</value></data>
+  <data name="Opt_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Opt_Tolerance" xml:space="preserve"><value>Tolerance</value></data>
+  <data name="Opt_Contiguous" xml:space="preserve"><value>Contiguous</value></data>
+  <data name="Opt_Ratio" xml:space="preserve"><value>Ratio</value></data>
+  <data name="Opt_CropApply" xml:space="preserve"><value>Crop</value></data>
+  <data name="Opt_Filled" xml:space="preserve"><value>Filled</value></data>
+  <data name="Opt_StrokeWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="Opt_SelectionHint" xml:space="preserve"><value>Shift: add · Alt: subtract · Shift+Alt: intersect</value></data>
+  <data name="Color_Foreground" xml:space="preserve"><value>Foreground color</value></data>
+  <data name="Color_Background" xml:space="preserve"><value>Background color</value></data>
+  <data name="Cmd_SwapColors" xml:space="preserve"><value>Swap colors</value></data>
+  <data name="Cmd_ResetColors" xml:space="preserve"><value>Default colors (black and white)</value></data>
+  <data name="Cmd_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Cmd_Deselect" xml:space="preserve"><value>Deselect</value></data>
+  <data name="Cmd_InvertSelection" xml:space="preserve"><value>Invert selection</value></data>
+  <data name="Cmd_ClearSelection" xml:space="preserve"><value>Clear selection content</value></data>
+  <data name="Menu_Adjustments" xml:space="preserve"><value>Adjustments</value></data>
+  <data name="Adjust_BrightnessContrast" xml:space="preserve"><value>Brightness and contrast…</value></data>
+  <data name="Adjust_HueSaturation" xml:space="preserve"><value>Hue and saturation…</value></data>
+  <data name="Adjust_Exposure" xml:space="preserve"><value>Exposure…</value></data>
+  <data name="Adjust_Levels" xml:space="preserve"><value>Levels…</value></data>
+  <data name="Adjust_Grayscale" xml:space="preserve"><value>Grayscale</value></data>
+  <data name="Adjust_Invert" xml:space="preserve"><value>Invert</value></data>
+  <data name="Adjust_GaussianBlur" xml:space="preserve"><value>Gaussian blur…</value></data>
+  <data name="Adjust_Sharpen" xml:space="preserve"><value>Sharpen…</value></data>
+  <data name="Adjust_Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Adjust_Contrast" xml:space="preserve"><value>Contrast</value></data>
+  <data name="Adjust_Hue" xml:space="preserve"><value>Hue (°)</value></data>
+  <data name="Adjust_Saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="Adjust_Lightness" xml:space="preserve"><value>Lightness</value></data>
   <data name="Adjust_Gamma" xml:space="preserve"><value>Gamma</value></data>
-  <data name="Adjust_InputBlack" xml:space="preserve"><value>Negro de entrada</value></data>
-  <data name="Adjust_InputWhite" xml:space="preserve"><value>Blanco de entrada</value></data>
-  <data name="Adjust_OutputBlack" xml:space="preserve"><value>Negro de salida</value></data>
-  <data name="Adjust_OutputWhite" xml:space="preserve"><value>Blanco de salida</value></data>
-  <data name="Adjust_Radius" xml:space="preserve"><value>Radio (px)</value></data>
-  <data name="Adjust_Amount" xml:space="preserve"><value>Cantidad (%)</value></data>
-  <data name="Adjust_Preview" xml:space="preserve"><value>Vista previa</value></data>
-  <data name="Adjust_Reset" xml:space="preserve"><value>Restablecer</value></data>
-  <data name="Text_Placeholder" xml:space="preserve"><value>Escribí el texto…</value></data>
-  <data name="Text_Bold" xml:space="preserve"><value>Negrita</value></data>
-  <data name="Text_Italic" xml:space="preserve"><value>Cursiva</value></data>
+  <data name="Adjust_InputBlack" xml:space="preserve"><value>Input black</value></data>
+  <data name="Adjust_InputWhite" xml:space="preserve"><value>Input white</value></data>
+  <data name="Adjust_OutputBlack" xml:space="preserve"><value>Output black</value></data>
+  <data name="Adjust_OutputWhite" xml:space="preserve"><value>Output white</value></data>
+  <data name="Adjust_Radius" xml:space="preserve"><value>Radius (px)</value></data>
+  <data name="Adjust_Amount" xml:space="preserve"><value>Amount (%)</value></data>
+  <data name="Adjust_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Adjust_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Text_Placeholder" xml:space="preserve"><value>Type the text…</value></data>
+  <data name="Text_Bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="Text_Italic" xml:space="preserve"><value>Italic</value></data>
   <data name="Text_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Status_NoLayer" xml:space="preserve"><value>No hay una capa seleccionada.</value></data>
-  <data name="Status_LayerLocked" xml:space="preserve"><value>La capa está bloqueada.</value></data>
-  <data name="Status_LayerHidden" xml:space="preserve"><value>La capa está oculta.</value></data>
-  <data name="Doc_Paint" xml:space="preserve"><value>Pincel</value></data>
-  <data name="Doc_Erase" xml:space="preserve"><value>Borrador</value></data>
-  <data name="Doc_Fill" xml:space="preserve"><value>Relleno</value></data>
-  <data name="Doc_Shape" xml:space="preserve"><value>Forma</value></data>
-  <data name="Doc_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="Doc_Move" xml:space="preserve"><value>Mover</value></data>
-  <data name="Doc_Crop" xml:space="preserve"><value>Recortar</value></data>
-  <data name="Doc_Select" xml:space="preserve"><value>Selección</value></data>
-  <data name="Doc_SelectAll" xml:space="preserve"><value>Seleccionar todo</value></data>
-  <data name="Doc_Deselect" xml:space="preserve"><value>Deseleccionar</value></data>
-  <data name="Doc_InvertSelection" xml:space="preserve"><value>Invertir selección</value></data>
-  <data name="Doc_ClearSelection" xml:space="preserve"><value>Borrar selección</value></data>
-  <data name="Shortcuts_GroupTools" xml:space="preserve"><value>Herramientas de imagen (con el lienzo activo)</value></data>
-  <data name="Key_BrushSize" xml:space="preserve"><value>Achicar / agrandar el pincel</value></data>
-  <data name="Key_SelectionModes" xml:space="preserve"><value>Al empezar una selección: sumar / restar</value></data>
-  <data name="Key_CropApply" xml:space="preserve"><value>Aplicar / cancelar el recorte</value></data>
-  <data name="Key_Nudge" xml:space="preserve"><value>Mover 1 px con la herramienta Mover (Shift: 10 px)</value></data>
-  <data name="Key_Pan" xml:space="preserve"><value>Mantener y arrastrar para desplazar</value></data>
-  <data name="Align_Left" xml:space="preserve"><value>Alinear a la izquierda</value></data>
-  <data name="Align_CenterHorizontal" xml:space="preserve"><value>Centrar horizontalmente</value></data>
-  <data name="Align_Right" xml:space="preserve"><value>Alinear a la derecha</value></data>
-  <data name="Align_Top" xml:space="preserve"><value>Alinear arriba</value></data>
-  <data name="Align_CenterVertical" xml:space="preserve"><value>Centrar verticalmente</value></data>
-  <data name="Align_Bottom" xml:space="preserve"><value>Alinear abajo</value></data>
-  <data name="Distribute_Horizontal" xml:space="preserve"><value>Distribuir horizontalmente</value></data>
-  <data name="Distribute_Vertical" xml:space="preserve"><value>Distribuir verticalmente</value></data>
-  <data name="Cap_Butt" xml:space="preserve"><value>Plano</value></data>
-  <data name="Cap_Round" xml:space="preserve"><value>Redondeado</value></data>
-  <data name="Cap_Square" xml:space="preserve"><value>Cuadrado</value></data>
-  <data name="Join_Miter" xml:space="preserve"><value>En ángulo</value></data>
-  <data name="Join_Round" xml:space="preserve"><value>Redondeada</value></data>
-  <data name="Join_Bevel" xml:space="preserve"><value>Biselada</value></data>
-  <data name="Fill_None" xml:space="preserve"><value>Sin relleno</value></data>
-  <data name="Fill_Solid" xml:space="preserve"><value>Color sólido</value></data>
-  <data name="Fill_Linear" xml:space="preserve"><value>Degradado lineal</value></data>
-  <data name="Fill_Radial" xml:space="preserve"><value>Degradado radial</value></data>
-  <data name="Cmd_Group" xml:space="preserve"><value>Agrupar</value></data>
-  <data name="Cmd_Ungroup" xml:space="preserve"><value>Desagrupar</value></data>
-  <data name="Cmd_BringForward" xml:space="preserve"><value>Traer adelante</value></data>
-  <data name="Cmd_SendBackward" xml:space="preserve"><value>Enviar atrás</value></data>
-  <data name="Cmd_BringToFront" xml:space="preserve"><value>Traer al frente</value></data>
-  <data name="Cmd_SendToBack" xml:space="preserve"><value>Enviar al fondo</value></data>
-  <data name="Cmd_DuplicateObjects" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="Menu_Object" xml:space="preserve"><value>_Objeto</value></data>
-  <data name="Menu_Arrange" xml:space="preserve"><value>Organizar</value></data>
-  <data name="Menu_Align" xml:space="preserve"><value>Alinear y distribuir</value></data>
-  <data name="Key_VecConstrain" xml:space="preserve"><value>Restringir: cuadrado, círculo, 45°, proporciones, eje o giros de 15°</value></data>
-  <data name="Key_VecFromCenter" xml:space="preserve"><value>Desde el centro al dibujar o escalar; duplicar al arrastrar</value></data>
-  <data name="Key_VecEscape" xml:space="preserve"><value>Cancelar el arrastre o deseleccionar</value></data>
-  <data name="Shortcuts_GroupIllustration" xml:space="preserve"><value>Ilustración</value></data>
-  <data name="Shortcuts_GroupVectorTools" xml:space="preserve"><value>Herramientas de ilustración</value></data>
-  <data name="Status_NoVectorLayer" xml:space="preserve"><value>No hay una capa visible y desbloqueada donde dibujar</value></data>
-  <data name="VecObj_Select" xml:space="preserve"><value>Objeto</value></data>
-  <data name="VecObj_DirectSelect" xml:space="preserve"><value>Objeto</value></data>
-  <data name="VecObj_Rectangle" xml:space="preserve"><value>Rectángulo</value></data>
-  <data name="VecObj_Ellipse" xml:space="preserve"><value>Elipse</value></data>
-  <data name="VecObj_Line" xml:space="preserve"><value>Línea</value></data>
-  <data name="VecObj_Polygon" xml:space="preserve"><value>Polígono</value></data>
-  <data name="VecObj_Pen" xml:space="preserve"><value>Trazado</value></data>
-  <data name="VecObj_Pencil" xml:space="preserve"><value>Trazo a mano</value></data>
-  <data name="VecObj_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="VecObj_Group" xml:space="preserve"><value>Grupo</value></data>
-  <data name="VecTool_Select" xml:space="preserve"><value>Selección</value></data>
-  <data name="VecTool_DirectSelect" xml:space="preserve"><value>Selección directa (nodos)</value></data>
-  <data name="VecTool_Rectangle" xml:space="preserve"><value>Rectángulo</value></data>
-  <data name="VecTool_Ellipse" xml:space="preserve"><value>Elipse</value></data>
-  <data name="VecTool_Line" xml:space="preserve"><value>Línea</value></data>
-  <data name="VecTool_Polygon" xml:space="preserve"><value>Polígono y estrella</value></data>
-  <data name="VecTool_Pen" xml:space="preserve"><value>Pluma</value></data>
-  <data name="VecTool_Pencil" xml:space="preserve"><value>Lápiz</value></data>
-  <data name="VecTool_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="Vec_Add" xml:space="preserve"><value>Agregar objeto</value></data>
-  <data name="Vec_Align" xml:space="preserve"><value>Alinear</value></data>
-  <data name="Vec_Arrange" xml:space="preserve"><value>Orden de apilamiento</value></data>
-  <data name="Vec_Delete" xml:space="preserve"><value>Borrar objetos</value></data>
-  <data name="Vec_Distribute" xml:space="preserve"><value>Distribuir</value></data>
-  <data name="Vec_Duplicate" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="Vec_Geometry" xml:space="preserve"><value>Cambiar forma</value></data>
-  <data name="Vec_Group" xml:space="preserve"><value>Agrupar</value></data>
-  <data name="Vec_Ungroup" xml:space="preserve"><value>Desagrupar</value></data>
-  <data name="Vec_Move" xml:space="preserve"><value>Mover</value></data>
-  <data name="Vec_Scale" xml:space="preserve"><value>Escalar</value></data>
-  <data name="Vec_Rotate" xml:space="preserve"><value>Rotar</value></data>
-  <data name="Vec_Opacity" xml:space="preserve"><value>Opacidad</value></data>
-  <data name="Vec_Rename" xml:space="preserve"><value>Renombrar</value></data>
-  <data name="Vec_Style" xml:space="preserve"><value>Cambiar estilo</value></data>
-  <data name="Vec_Transform" xml:space="preserve"><value>Transformar</value></data>
-  <data name="Vec_Angle" xml:space="preserve"><value>Ángulo</value></data>
-  <data name="Vec_Cap" xml:space="preserve"><value>Extremo</value></data>
-  <data name="Vec_Join" xml:space="preserve"><value>Unión</value></data>
+  <data name="Status_NoLayer" xml:space="preserve"><value>No layer is selected.</value></data>
+  <data name="Status_LayerLocked" xml:space="preserve"><value>The layer is locked.</value></data>
+  <data name="Status_LayerHidden" xml:space="preserve"><value>The layer is hidden.</value></data>
+  <data name="Doc_Paint" xml:space="preserve"><value>Brush</value></data>
+  <data name="Doc_Erase" xml:space="preserve"><value>Eraser</value></data>
+  <data name="Doc_Fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="Doc_Shape" xml:space="preserve"><value>Shape</value></data>
+  <data name="Doc_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Doc_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Doc_Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Doc_Select" xml:space="preserve"><value>Selection</value></data>
+  <data name="Doc_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Doc_Deselect" xml:space="preserve"><value>Deselect</value></data>
+  <data name="Doc_InvertSelection" xml:space="preserve"><value>Invert selection</value></data>
+  <data name="Doc_ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Shortcuts_GroupTools" xml:space="preserve"><value>Image tools (with the canvas focused)</value></data>
+  <data name="Key_BrushSize" xml:space="preserve"><value>Smaller / larger brush</value></data>
+  <data name="Key_SelectionModes" xml:space="preserve"><value>When starting a selection: add / subtract</value></data>
+  <data name="Key_CropApply" xml:space="preserve"><value>Apply / cancel the crop</value></data>
+  <data name="Key_Nudge" xml:space="preserve"><value>Nudge 1 px with the Move tool (Shift: 10 px)</value></data>
+  <data name="Key_Pan" xml:space="preserve"><value>Hold and drag to pan</value></data>
+  <data name="Align_Left" xml:space="preserve"><value>Align left</value></data>
+  <data name="Align_CenterHorizontal" xml:space="preserve"><value>Center horizontally</value></data>
+  <data name="Align_Right" xml:space="preserve"><value>Align right</value></data>
+  <data name="Align_Top" xml:space="preserve"><value>Align top</value></data>
+  <data name="Align_CenterVertical" xml:space="preserve"><value>Center vertically</value></data>
+  <data name="Align_Bottom" xml:space="preserve"><value>Align bottom</value></data>
+  <data name="Distribute_Horizontal" xml:space="preserve"><value>Distribute horizontally</value></data>
+  <data name="Distribute_Vertical" xml:space="preserve"><value>Distribute vertically</value></data>
+  <data name="Cap_Butt" xml:space="preserve"><value>Butt</value></data>
+  <data name="Cap_Round" xml:space="preserve"><value>Round</value></data>
+  <data name="Cap_Square" xml:space="preserve"><value>Square</value></data>
+  <data name="Join_Miter" xml:space="preserve"><value>Miter</value></data>
+  <data name="Join_Round" xml:space="preserve"><value>Round</value></data>
+  <data name="Join_Bevel" xml:space="preserve"><value>Bevel</value></data>
+  <data name="Fill_None" xml:space="preserve"><value>No fill</value></data>
+  <data name="Fill_Solid" xml:space="preserve"><value>Solid color</value></data>
+  <data name="Fill_Linear" xml:space="preserve"><value>Linear gradient</value></data>
+  <data name="Fill_Radial" xml:space="preserve"><value>Radial gradient</value></data>
+  <data name="Cmd_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Cmd_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Cmd_BringForward" xml:space="preserve"><value>Bring forward</value></data>
+  <data name="Cmd_SendBackward" xml:space="preserve"><value>Send backward</value></data>
+  <data name="Cmd_BringToFront" xml:space="preserve"><value>Bring to front</value></data>
+  <data name="Cmd_SendToBack" xml:space="preserve"><value>Send to back</value></data>
+  <data name="Cmd_DuplicateObjects" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Menu_Object" xml:space="preserve"><value>_Object</value></data>
+  <data name="Menu_Arrange" xml:space="preserve"><value>Arrange</value></data>
+  <data name="Menu_Align" xml:space="preserve"><value>Align and distribute</value></data>
+  <data name="Key_VecConstrain" xml:space="preserve"><value>Constrain: square, circle, 45°, proportions, axis or 15° steps</value></data>
+  <data name="Key_VecFromCenter" xml:space="preserve"><value>From the center when drawing or scaling; duplicate when dragging</value></data>
+  <data name="Key_VecEscape" xml:space="preserve"><value>Cancel the drag or deselect</value></data>
+  <data name="Shortcuts_GroupIllustration" xml:space="preserve"><value>Illustration</value></data>
+  <data name="Shortcuts_GroupVectorTools" xml:space="preserve"><value>Illustration tools</value></data>
+  <data name="Status_NoVectorLayer" xml:space="preserve"><value>There is no visible, unlocked layer to draw on</value></data>
+  <data name="VecObj_Select" xml:space="preserve"><value>Object</value></data>
+  <data name="VecObj_DirectSelect" xml:space="preserve"><value>Object</value></data>
+  <data name="VecObj_Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="VecObj_Ellipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="VecObj_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="VecObj_Polygon" xml:space="preserve"><value>Polygon</value></data>
+  <data name="VecObj_Pen" xml:space="preserve"><value>Path</value></data>
+  <data name="VecObj_Pencil" xml:space="preserve"><value>Freehand path</value></data>
+  <data name="VecObj_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="VecObj_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="VecTool_Select" xml:space="preserve"><value>Selection</value></data>
+  <data name="VecTool_DirectSelect" xml:space="preserve"><value>Direct selection (nodes)</value></data>
+  <data name="VecTool_Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="VecTool_Ellipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="VecTool_Line" xml:space="preserve"><value>Line</value></data>
+  <data name="VecTool_Polygon" xml:space="preserve"><value>Polygon and star</value></data>
+  <data name="VecTool_Pen" xml:space="preserve"><value>Pen</value></data>
+  <data name="VecTool_Pencil" xml:space="preserve"><value>Pencil</value></data>
+  <data name="VecTool_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Vec_Add" xml:space="preserve"><value>Add object</value></data>
+  <data name="Vec_Align" xml:space="preserve"><value>Align</value></data>
+  <data name="Vec_Arrange" xml:space="preserve"><value>Stacking order</value></data>
+  <data name="Vec_Delete" xml:space="preserve"><value>Delete objects</value></data>
+  <data name="Vec_Distribute" xml:space="preserve"><value>Distribute</value></data>
+  <data name="Vec_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Vec_Geometry" xml:space="preserve"><value>Change shape</value></data>
+  <data name="Vec_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Vec_Ungroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="Vec_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Vec_Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="Vec_Rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="Vec_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Vec_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Vec_Style" xml:space="preserve"><value>Change style</value></data>
+  <data name="Vec_Transform" xml:space="preserve"><value>Transform</value></data>
+  <data name="Vec_Angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Vec_Cap" xml:space="preserve"><value>Cap</value></data>
+  <data name="Vec_Join" xml:space="preserve"><value>Join</value></data>
   <data name="Vec_Color" xml:space="preserve"><value>Color</value></data>
-  <data name="Vec_Color2" xml:space="preserve"><value>Color final</value></data>
-  <data name="Vec_CornerRadius" xml:space="preserve"><value>Radio de esquinas</value></data>
-  <data name="Vec_Dash" xml:space="preserve"><value>Guiones</value></data>
-  <data name="Vec_DashHint" xml:space="preserve"><value>Largos de trazo y hueco separados por espacios, por ejemplo «4 2». Vacío: línea continua.</value></data>
-  <data name="Vec_Fill" xml:space="preserve"><value>Relleno</value></data>
-  <data name="Vec_Stroke" xml:space="preserve"><value>Trazo</value></data>
-  <data name="Vec_HasStroke" xml:space="preserve"><value>Con trazo</value></data>
-  <data name="Vec_Width" xml:space="preserve"><value>Grosor</value></data>
-  <data name="Vec_GridSize" xml:space="preserve"><value>Tamaño de la grilla</value></data>
-  <data name="Vec_W" xml:space="preserve"><value>An.</value></data>
-  <data name="Vec_H" xml:space="preserve"><value>Al.</value></data>
-  <data name="Vec_InnerRatio" xml:space="preserve"><value>Radio interior</value></data>
-  <data name="Vec_Points" xml:space="preserve"><value>Puntas</value></data>
-  <data name="Vec_Star" xml:space="preserve"><value>Estrella</value></data>
-  <data name="Vec_LayersAndObjects" xml:space="preserve"><value>Capas y objetos</value></data>
-  <data name="Vec_Properties" xml:space="preserve"><value>Propiedades</value></data>
-  <data name="Vec_RenameHint" xml:space="preserve"><value>Nombre del objeto o de la capa seleccionada</value></data>
-  <data name="Vec_Shape" xml:space="preserve"><value>Forma</value></data>
-  <data name="Vec_ShowGrid" xml:space="preserve"><value>Grilla</value></data>
-  <data name="Vec_SnapGrid" xml:space="preserve"><value>Ajustar a la grilla</value></data>
-  <data name="Vec_SnapObjects" xml:space="preserve"><value>Ajustar a objetos</value></data>
-  <data name="TextAlign_Left" xml:space="preserve"><value>Izquierda</value></data>
-  <data name="TextAlign_Center" xml:space="preserve"><value>Centro</value></data>
-  <data name="TextAlign_Right" xml:space="preserve"><value>Derecha</value></data>
-  <data name="Status_BooleanEmpty" xml:space="preserve"><value>La operación no dejó nada: los objetos no se superponen así.</value></data>
-  <data name="Status_SvgSkipped" xml:space="preserve"><value>Se omitió lo que no se puede editar: {0}</value></data>
-  <data name="Warning_SvgSkipped" xml:space="preserve"><value>«{0}» se abrió, pero estas partes no se pueden editar y se omitieron: {1}</value></data>
-  <data name="Error_ExportTitle" xml:space="preserve"><value>No se pudo exportar</value></data>
-  <data name="Vec_Smoothing" xml:space="preserve"><value>Suavizado</value></data>
-  <data name="Vec_ToggleNodes" xml:space="preserve"><value>Esquina ↔ suave</value></data>
-  <data name="Vec_ToggleNodesHint" xml:space="preserve"><value>Convierte los nodos seleccionados entre esquina y suave (también Alt+clic en un nodo)</value></data>
-  <data name="Vec_DeleteNodes" xml:space="preserve"><value>Borrar nodos</value></data>
-  <data name="Vec_AddNode" xml:space="preserve"><value>Agregar nodo</value></data>
-  <data name="Vec_EditNodes" xml:space="preserve"><value>Editar nodos</value></data>
-  <data name="Vec_ConvertNode" xml:space="preserve"><value>Convertir nodo</value></data>
-  <data name="Vec_EditText" xml:space="preserve"><value>Editar texto</value></data>
-  <data name="Vec_ConvertToPath" xml:space="preserve"><value>Convertir en trazado</value></data>
-  <data name="Vec_Boolean_Union" xml:space="preserve"><value>Unión</value></data>
-  <data name="Vec_Boolean_Subtract" xml:space="preserve"><value>Resta</value></data>
-  <data name="Vec_Boolean_Intersect" xml:space="preserve"><value>Intersección</value></data>
-  <data name="Vec_Boolean_Exclude" xml:space="preserve"><value>Exclusión</value></data>
-  <data name="Vec_Text" xml:space="preserve"><value>Texto</value></data>
-  <data name="Vec_TextAlign" xml:space="preserve"><value>Alineación</value></data>
-  <data name="Text_Font" xml:space="preserve"><value>Fuente</value></data>
-  <data name="Text_Size" xml:space="preserve"><value>Tamaño</value></data>
-  <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Abrir SVG como imagen…</value></data>
-  <data name="Cmd_Place" xml:space="preserve"><value>Colocar archivo…</value></data>
-  <data name="Menu_Boolean" xml:space="preserve"><value>Operaciones booleanas</value></data>
-  <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Unión</value></data>
-  <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Restar el frente</value></data>
-  <data name="Cmd_BooleanIntersect" xml:space="preserve"><value>Intersección</value></data>
-  <data name="Cmd_BooleanExclude" xml:space="preserve"><value>Exclusión</value></data>
-  <data name="Cmd_ConvertToPath" xml:space="preserve"><value>Convertir en trazado</value></data>
-  <data name="VecExport_Title" xml:space="preserve"><value>Exportar ilustración</value></data>
-  <data name="VecExportFormat_Svg" xml:space="preserve"><value>SVG (vectorial, editable)</value></data>
-  <data name="VecExportFormat_Pdf" xml:space="preserve"><value>PDF (vectorial, fuentes incrustadas)</value></data>
-  <data name="VecExportFormat_Png" xml:space="preserve"><value>PNG (imagen)</value></data>
-  <data name="VecExport_Scale" xml:space="preserve"><value>Escala</value></data>
-  <data name="VecExport_CustomScale" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="Vec_Color2" xml:space="preserve"><value>End color</value></data>
+  <data name="Vec_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
+  <data name="Vec_Dash" xml:space="preserve"><value>Dashes</value></data>
+  <data name="Vec_DashHint" xml:space="preserve"><value>Dash and gap lengths separated by spaces, e.g. "4 2". Empty: solid line.</value></data>
+  <data name="Vec_Fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="Vec_Stroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="Vec_HasStroke" xml:space="preserve"><value>Stroke</value></data>
+  <data name="Vec_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Vec_GridSize" xml:space="preserve"><value>Grid size</value></data>
+  <data name="Vec_W" xml:space="preserve"><value>W</value></data>
+  <data name="Vec_H" xml:space="preserve"><value>H</value></data>
+  <data name="Vec_InnerRatio" xml:space="preserve"><value>Inner radius</value></data>
+  <data name="Vec_Points" xml:space="preserve"><value>Points</value></data>
+  <data name="Vec_Star" xml:space="preserve"><value>Star</value></data>
+  <data name="Vec_LayersAndObjects" xml:space="preserve"><value>Layers and objects</value></data>
+  <data name="Vec_Properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="Vec_RenameHint" xml:space="preserve"><value>Name of the selected object or layer</value></data>
+  <data name="Vec_Shape" xml:space="preserve"><value>Shape</value></data>
+  <data name="Vec_ShowGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Vec_SnapGrid" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="Vec_SnapObjects" xml:space="preserve"><value>Snap to objects</value></data>
+  <data name="TextAlign_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="TextAlign_Center" xml:space="preserve"><value>Center</value></data>
+  <data name="TextAlign_Right" xml:space="preserve"><value>Right</value></data>
+  <data name="Status_BooleanEmpty" xml:space="preserve"><value>The operation left nothing: the objects do not overlap that way.</value></data>
+  <data name="Status_SvgSkipped" xml:space="preserve"><value>Skipped what cannot be edited: {0}</value></data>
+  <data name="Warning_SvgSkipped" xml:space="preserve"><value>“{0}” was opened, but these parts cannot be edited and were skipped: {1}</value></data>
+  <data name="Error_ExportTitle" xml:space="preserve"><value>Could not export</value></data>
+  <data name="Vec_Smoothing" xml:space="preserve"><value>Smoothing</value></data>
+  <data name="Vec_ToggleNodes" xml:space="preserve"><value>Corner ↔ smooth</value></data>
+  <data name="Vec_ToggleNodesHint" xml:space="preserve"><value>Converts the selected nodes between corner and smooth (also Alt+click on a node)</value></data>
+  <data name="Vec_DeleteNodes" xml:space="preserve"><value>Delete nodes</value></data>
+  <data name="Vec_AddNode" xml:space="preserve"><value>Add node</value></data>
+  <data name="Vec_EditNodes" xml:space="preserve"><value>Edit nodes</value></data>
+  <data name="Vec_ConvertNode" xml:space="preserve"><value>Convert node</value></data>
+  <data name="Vec_EditText" xml:space="preserve"><value>Edit text</value></data>
+  <data name="Vec_ConvertToPath" xml:space="preserve"><value>Convert to path</value></data>
+  <data name="Vec_Boolean_Union" xml:space="preserve"><value>Union</value></data>
+  <data name="Vec_Boolean_Subtract" xml:space="preserve"><value>Subtract</value></data>
+  <data name="Vec_Boolean_Intersect" xml:space="preserve"><value>Intersect</value></data>
+  <data name="Vec_Boolean_Exclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Vec_Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Vec_TextAlign" xml:space="preserve"><value>Alignment</value></data>
+  <data name="Text_Font" xml:space="preserve"><value>Font</value></data>
+  <data name="Text_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Open SVG as image…</value></data>
+  <data name="Cmd_Place" xml:space="preserve"><value>Place file…</value></data>
+  <data name="Menu_Boolean" xml:space="preserve"><value>Boolean operations</value></data>
+  <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Union</value></data>
+  <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Subtract front</value></data>
+  <data name="Cmd_BooleanIntersect" xml:space="preserve"><value>Intersect</value></data>
+  <data name="Cmd_BooleanExclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Cmd_ConvertToPath" xml:space="preserve"><value>Convert to path</value></data>
+  <data name="VecExport_Title" xml:space="preserve"><value>Export illustration</value></data>
+  <data name="VecExportFormat_Svg" xml:space="preserve"><value>SVG (vector, editable)</value></data>
+  <data name="VecExportFormat_Pdf" xml:space="preserve"><value>PDF (vector, embedded fonts)</value></data>
+  <data name="VecExportFormat_Png" xml:space="preserve"><value>PNG (image)</value></data>
+  <data name="VecExport_Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="VecExport_CustomScale" xml:space="preserve"><value>Custom</value></data>
   <data name="VecExport_PixelSize" xml:space="preserve"><value>{0} × {1} px</value></data>
-  <data name="VecExport_Transparent" xml:space="preserve"><value>Fondo transparente</value></data>
-  <data name="VecExport_TextAsPaths" xml:space="preserve"><value>Convertir texto en trazados</value></data>
-  <data name="VecExport_SelectionOnly" xml:space="preserve"><value>Exportar solo la selección</value></data>
-  <data name="Key_PenEnter" xml:space="preserve"><value>Pluma: terminar el trazado (o doble clic); Retroceso borra el último nodo</value></data>
+  <data name="VecExport_Transparent" xml:space="preserve"><value>Transparent background</value></data>
+  <data name="VecExport_TextAsPaths" xml:space="preserve"><value>Convert text to paths</value></data>
+  <data name="VecExport_SelectionOnly" xml:space="preserve"><value>Export the selection only</value></data>
+  <data name="Key_PenEnter" xml:space="preserve"><value>Pen: finish the path (or double-click); Backspace removes the last node</value></data>
   <data name="VecObj_Image" xml:space="preserve">
-    <value>Imagen</value>
+    <value>Image</value>
   </data>
-  <data name="Cmd_ImportMedia" xml:space="preserve"><value>Importar medios…</value></data>
-  <data name="Cmd_AddToTimeline" xml:space="preserve"><value>Agregar a la línea de tiempo</value></data>
-  <data name="Cmd_RemoveMedia" xml:space="preserve"><value>Quitar de la biblioteca</value></data>
-  <data name="Cmd_RelinkMedia" xml:space="preserve"><value>Volver a vincular medios</value></data>
-  <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
-  <data name="Library_Empty" xml:space="preserve"><value>Importá videos, audios o imágenes con «Importar medios» o arrastralos a la ventana.</value></data>
-  <data name="Library_Importing" xml:space="preserve"><value>Importando medios…</value></data>
-  <data name="Library_Imported" xml:space="preserve"><value>{0} archivo(s) importado(s).</value></data>
-  <data name="Library_InUse" xml:space="preserve"><value>«{0}» se usa en la línea de tiempo; borrá primero sus clips.</value></data>
-  <data name="Library_Missing" xml:space="preserve"><value>Archivo no encontrado</value></data>
+  <data name="Cmd_ImportMedia" xml:space="preserve"><value>Import media…</value></data>
+  <data name="Cmd_AddToTimeline" xml:space="preserve"><value>Add to timeline</value></data>
+  <data name="Cmd_RemoveMedia" xml:space="preserve"><value>Remove from library</value></data>
+  <data name="Cmd_RelinkMedia" xml:space="preserve"><value>Relink media</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Media library</value></data>
+  <data name="Library_Empty" xml:space="preserve"><value>Import videos, audio or images with “Import media” or drag them onto the window.</value></data>
+  <data name="Library_Importing" xml:space="preserve"><value>Importing media…</value></data>
+  <data name="Library_Imported" xml:space="preserve"><value>{0} file(s) imported.</value></data>
+  <data name="Library_InUse" xml:space="preserve"><value>“{0}” is used on the timeline; delete its clips first.</value></data>
+  <data name="Library_Missing" xml:space="preserve"><value>File not found</value></data>
   <data name="Library_Mono" xml:space="preserve"><value>mono</value></data>
-  <data name="Library_Stereo" xml:space="preserve"><value>estéreo</value></data>
-  <data name="Viewer_GoStart" xml:space="preserve"><value>Ir al inicio (Inicio)</value></data>
-  <data name="Viewer_StepBack" xml:space="preserve"><value>Cuadro anterior (←)</value></data>
-  <data name="Viewer_Play" xml:space="preserve"><value>Reproducir / pausa (Espacio)</value></data>
-  <data name="Viewer_StepForward" xml:space="preserve"><value>Cuadro siguiente (→)</value></data>
-  <data name="Viewer_GoEnd" xml:space="preserve"><value>Ir al final (Fin)</value></data>
-  <data name="Viewer_Resolution" xml:space="preserve"><value>Vista previa</value></data>
-  <data name="Viewer_ResFull" xml:space="preserve"><value>Completa</value></data>
+  <data name="Library_Stereo" xml:space="preserve"><value>stereo</value></data>
+  <data name="Viewer_GoStart" xml:space="preserve"><value>Go to start (Home)</value></data>
+  <data name="Viewer_StepBack" xml:space="preserve"><value>Previous frame (←)</value></data>
+  <data name="Viewer_Play" xml:space="preserve"><value>Play / pause (Space)</value></data>
+  <data name="Viewer_StepForward" xml:space="preserve"><value>Next frame (→)</value></data>
+  <data name="Viewer_GoEnd" xml:space="preserve"><value>Go to end (End)</value></data>
+  <data name="Viewer_Resolution" xml:space="preserve"><value>Preview</value></data>
+  <data name="Viewer_ResFull" xml:space="preserve"><value>Full</value></data>
   <data name="Viewer_ResHalf" xml:space="preserve"><value>1/2</value></data>
   <data name="Viewer_ResQuarter" xml:space="preserve"><value>1/4</value></data>
-  <data name="Viewer_Stats" xml:space="preserve"><value>{0} cuadros · {1} perdidos · decodificación {2} ms (máx. {3}) · {4}</value></data>
-  <data name="Viewer_MissingFile" xml:space="preserve"><value>No se encuentra el archivo «{0}». Abrí el proyecto de nuevo para volver a vincularlo.</value></data>
-  <data name="Viewer_NoCodec" xml:space="preserve"><value>No se pudo abrir «{0}»: falta el códec en las librerías de FFmpeg incluidas.</value></data>
-  <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>Faltan las librerías de FFmpeg incluidas con la app. Corré tools/fetch-ffmpeg.sh (ver docs/SETUP.md).</value></data>
-  <data name="Viewer_CannotDecode" xml:space="preserve"><value>No se pudo decodificar «{0}».</value></data>
-  <data name="Error_ImportTitle" xml:space="preserve"><value>No se pudo importar</value></data>
-  <data name="Error_MediaUnsupported" xml:space="preserve"><value>«{0}» no es un archivo de audio, video o imagen que se pueda leer. Puede estar dañado o usar un formato que las librerías de FFmpeg incluidas no soportan.</value></data>
-  <data name="Error_MediaNoCodec" xml:space="preserve"><value>«{0}» usa un códec que las librerías de FFmpeg incluidas no pueden decodificar.</value></data>
-  <data name="Relink_Title" xml:space="preserve"><value>Volver a vincular medios</value></data>
-  <data name="Relink_Heading" xml:space="preserve"><value>Faltan archivos del proyecto</value></data>
-  <data name="Relink_Explain" xml:space="preserve"><value>Estos archivos ya no están donde el proyecto los dejó. Buscá cada uno, o elegí una carpeta y se buscan por nombre.</value></data>
-  <data name="Relink_Locate" xml:space="preserve"><value>Buscar…</value></data>
-  <data name="Relink_SearchFolder" xml:space="preserve"><value>Buscar en una carpeta…</value></data>
-  <data name="Relink_Apply" xml:space="preserve"><value>Vincular</value></data>
-  <data name="Relink_Skip" xml:space="preserve"><value>Más tarde</value></data>
-  <data name="Relink_NotFound" xml:space="preserve"><value>Sin encontrar</value></data>
-  <data name="Relink_PickTitle" xml:space="preserve"><value>Buscar «{0}»</value></data>
+  <data name="Viewer_Stats" xml:space="preserve"><value>{0} frames · {1} dropped · decode {2} ms (max {3}) · {4}</value></data>
+  <data name="Viewer_MissingFile" xml:space="preserve"><value>The file “{0}” was not found. Reopen the project to relink it.</value></data>
+  <data name="Viewer_NoCodec" xml:space="preserve"><value>Could not open “{0}”: the bundled FFmpeg libraries have no decoder for it.</value></data>
+  <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>The FFmpeg libraries bundled with the app are missing. Run tools/fetch-ffmpeg.sh (see docs/SETUP.md).</value></data>
+  <data name="Viewer_CannotDecode" xml:space="preserve"><value>Could not decode “{0}”.</value></data>
+  <data name="Error_ImportTitle" xml:space="preserve"><value>Could not import</value></data>
+  <data name="Error_MediaUnsupported" xml:space="preserve"><value>“{0}” is not an audio, video or image file that can be read. It may be damaged or use a format the bundled FFmpeg libraries do not support.</value></data>
+  <data name="Error_MediaNoCodec" xml:space="preserve"><value>“{0}” uses a codec the bundled FFmpeg libraries cannot decode.</value></data>
+  <data name="Relink_Title" xml:space="preserve"><value>Relink media</value></data>
+  <data name="Relink_Heading" xml:space="preserve"><value>Project files are missing</value></data>
+  <data name="Relink_Explain" xml:space="preserve"><value>These files are no longer where the project left them. Locate each one, or pick a folder and they are searched by name.</value></data>
+  <data name="Relink_Locate" xml:space="preserve"><value>Locate…</value></data>
+  <data name="Relink_SearchFolder" xml:space="preserve"><value>Search a folder…</value></data>
+  <data name="Relink_Apply" xml:space="preserve"><value>Relink</value></data>
+  <data name="Relink_Skip" xml:space="preserve"><value>Later</value></data>
+  <data name="Relink_NotFound" xml:space="preserve"><value>Not found</value></data>
+  <data name="Relink_PickTitle" xml:space="preserve"><value>Locate “{0}”</value></data>
   <data name="Shortcuts_GroupVideo" xml:space="preserve"><value>Video</value></data>
-  <data name="Shortcuts_GroupVideoKeys" xml:space="preserve"><value>Editor de video</value></data>
-  <data name="Key_VideoPlay" xml:space="preserve"><value>Reproducir / pausa</value></data>
-  <data name="Key_VideoJkl" xml:space="preserve"><value>Retroceder / pausa / avanzar (más veces = más rápido)</value></data>
-  <data name="Key_VideoStep" xml:space="preserve"><value>Cuadro a cuadro</value></data>
-  <data name="Key_VideoStep10" xml:space="preserve"><value>Diez cuadros</value></data>
-  <data name="Key_VideoHomeEnd" xml:space="preserve"><value>Ir al inicio / al final</value></data>
-  <data name="Cmd_SplitClip" xml:space="preserve"><value>Dividir clip</value></data>
-  <data name="Cmd_MoveClips" xml:space="preserve"><value>Mover clips</value></data>
-  <data name="Cmd_TrimClip" xml:space="preserve"><value>Recortar clip</value></data>
-  <data name="Cmd_DeleteClips" xml:space="preserve"><value>Borrar clips</value></data>
-  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
-  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
-  <data name="Timeline_NothingToSplit" xml:space="preserve"><value>No hay ningún clip bajo el cabezal para dividir.</value></data>
-  <data name="Timeline_NoLinkedAudio" xml:space="preserve"><value>Elegí un clip de video con audio vinculado.</value></data>
-  <data name="Timeline_ZoomIn" xml:space="preserve"><value>Acercar</value></data>
-  <data name="Timeline_ZoomOut" xml:space="preserve"><value>Alejar</value></data>
-  <data name="Timeline_Fit" xml:space="preserve"><value>Ajustar</value></data>
-  <data name="Timeline_Split" xml:space="preserve"><value>Dividir (S)</value></data>
-  <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
-  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar hueco</value></data>
-  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
-  <data name="Track_Mute" xml:space="preserve"><value>Silenciar pista</value></data>
-  <data name="Track_Solo" xml:space="preserve"><value>Solo: escuchar solo las pistas marcadas</value></data>
-  <data name="Track_Volume" xml:space="preserve"><value>Volumen de la pista</value></data>
-  <data name="Clip_Properties" xml:space="preserve"><value>Propiedades del clip</value></data>
-  <data name="Clip_Volume" xml:space="preserve"><value>Volumen</value></data>
-  <data name="Clip_FadeIn" xml:space="preserve"><value>Entrada (s)</value></data>
-  <data name="Clip_FadeOut" xml:space="preserve"><value>Salida (s)</value></data>
-  <data name="Clip_NoAudio" xml:space="preserve"><value>Este clip no tiene audio vinculado. Si separaste el audio, elegí el clip de la pista de audio.</value></data>
-  <data name="Clip_SelectOne" xml:space="preserve"><value>Elegí un solo clip para ajustar su audio.</value></data>
-  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Silenciar pista</value></data>
-  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Solo de pista</value></data>
-  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Volumen de pista</value></data>
-  <data name="Cmd_ClipVolume" xml:space="preserve"><value>Volumen del clip</value></data>
-  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fundido de entrada</value></data>
-  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fundido de salida</value></data>
+  <data name="Shortcuts_GroupVideoKeys" xml:space="preserve"><value>Video editor</value></data>
+  <data name="Key_VideoPlay" xml:space="preserve"><value>Play / pause</value></data>
+  <data name="Key_VideoJkl" xml:space="preserve"><value>Reverse / pause / forward (repeat = faster)</value></data>
+  <data name="Key_VideoStep" xml:space="preserve"><value>Step one frame</value></data>
+  <data name="Key_VideoStep10" xml:space="preserve"><value>Step ten frames</value></data>
+  <data name="Key_VideoHomeEnd" xml:space="preserve"><value>Go to start / end</value></data>
+  <data name="Cmd_SplitClip" xml:space="preserve"><value>Split clip</value></data>
+  <data name="Cmd_MoveClips" xml:space="preserve"><value>Move clips</value></data>
+  <data name="Cmd_TrimClip" xml:space="preserve"><value>Trim clip</value></data>
+  <data name="Cmd_DeleteClips" xml:space="preserve"><value>Delete clips</value></data>
+  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Ripple delete</value></data>
+  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Detach audio</value></data>
+  <data name="Timeline_NothingToSplit" xml:space="preserve"><value>There is no clip under the playhead to split.</value></data>
+  <data name="Timeline_NoLinkedAudio" xml:space="preserve"><value>Select a video clip with linked audio.</value></data>
+  <data name="Timeline_ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Timeline_ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Timeline_Fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="Timeline_Split" xml:space="preserve"><value>Split (S)</value></data>
+  <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Ripple delete</value></data>
+  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Detach audio</value></data>
+  <data name="Track_Mute" xml:space="preserve"><value>Mute track</value></data>
+  <data name="Track_Solo" xml:space="preserve"><value>Solo: hear only the marked tracks</value></data>
+  <data name="Track_Volume" xml:space="preserve"><value>Track volume</value></data>
+  <data name="Clip_Properties" xml:space="preserve"><value>Clip properties</value></data>
+  <data name="Clip_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Clip_FadeIn" xml:space="preserve"><value>Fade in (s)</value></data>
+  <data name="Clip_FadeOut" xml:space="preserve"><value>Fade out (s)</value></data>
+  <data name="Clip_NoAudio" xml:space="preserve"><value>This clip has no linked audio. If you separated the audio, select the clip on the audio track.</value></data>
+  <data name="Clip_SelectOne" xml:space="preserve"><value>Select a single clip to adjust its audio.</value></data>
+  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Mute track</value></data>
+  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Solo track</value></data>
+  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Track volume</value></data>
+  <data name="Cmd_ClipVolume" xml:space="preserve"><value>Clip volume</value></data>
+  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fade in</value></data>
+  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fade out</value></data>
 </root>

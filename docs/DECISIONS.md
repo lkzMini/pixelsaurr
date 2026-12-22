@@ -1,386 +1,398 @@
-# Decisiones — Lienzo
+# Decisions — Lienzo
 
-Formato de cada entrada: qué se decidió, por qué, qué alternativas se descartaron y la fecha. Las entradas no se borran; si una decisión cambia, se agrega una nueva que reemplaza a la anterior y se marca la vieja como "Reemplazada por D-XXX".
+Format of each entry: what was decided, why, which alternatives were discarded, and the date. Entries are not deleted; if a decision changes, a new one is added that replaces the previous one, and the old one is marked "Replaced by D-XXX".
 
 ---
 
-## D-001 — Stack nativo con .NET 10 y Avalonia
+## D-001 — Native stack with .NET 10 and Avalonia
 
-- **Fecha:** 2026-12-19 (antes de empezar el código)
-- **Decisión:** .NET 10 (LTS) con C#, UI en Avalonia y MVVM con CommunityToolkit.Mvvm. Render con SkiaSharp.
-- **Por qué:** es multiplataforma (Linux X11/Wayland y Windows) con un solo código, es nativo, no usa web y Mini ya trabaja en C#. Avalonia usa Skia internamente, así que los lienzos propios comparten el mismo motor de render.
-- **Descartado:**
-  - Electron, Tauri, WebView y cualquier UI web, por la filosofía del proyecto.
-  - WinUI 3, que solo corre en Windows.
-  - Qt/C++, por la curva de aprendizaje y porque el resto del ecosistema de Mini es C#.
-  - GTK# o Gir.Core, que tienen soporte flojo en Windows.
-  - ReactiveUI: CommunityToolkit.Mvvm es más simple y suficiente.
+- **Date:** 2026-12-19 (before starting the code)
+- **Decision:** .NET 10 (LTS) with C#, UI in Avalonia and MVVM with CommunityToolkit.Mvvm. Rendering with SkiaSharp.
+- **Why:** it is cross-platform (Linux X11/Wayland and Windows) with a single codebase, it is native, it does not use the web, and Mini already works in C#. Avalonia uses Skia internally, so the custom canvases share the same rendering engine.
+- **Discarded:**
+  - Electron, Tauri, WebView and any web UI, because of the project's philosophy.
+  - WinUI 3, which only runs on Windows.
+  - Qt/C++, because of the learning curve and because the rest of Mini's ecosystem is C#.
+  - GTK# or Gir.Core, which have weak support on Windows.
+  - ReactiveUI: CommunityToolkit.Mvvm is simpler and enough.
 
-## D-002 — Dos vías para FFmpeg: librerías LGPL incluidas para la preview, ejecutable del sistema para exportar
+## D-002 — Two routes for FFmpeg: bundled LGPL libraries for the preview, system executable for export
 
-- **Fecha:** 2026-12-19 (abierta en la fase 0; **cerrada antes de la fase 4**)
-- **Decisión:**
-  - **Preview y decodificación:** librerías compartidas **LGPL** de FFmpeg, de una versión fija, **incluidas con la app** y cargadas desde `<carpeta de la app>/ffmpeg`, nunca desde el sistema. Bindings: FFmpeg.AutoGen de la misma versión.
-    - Versión fijada: **FFmpeg 8.1** (BtbN FFmpeg-Builds, release `autobuild-2026-11-30-12-45`; `ffmpeg-n8.1.3-1018-g945159fc5b-<plataforma>-lgpl-shared-8.1`) con **FFmpeg.AutoGen 8.1.0**.
-    - Linux: `libavcodec.so.62`, `libavformat.so.62`, `libavutil.so.60`, `libswscale.so.9`, `libswresample.so.6`. Windows: las DLL equivalentes de la build `win64`.
-    - Se obtienen con `tools/fetch-ffmpeg.sh` (Linux) o `tools/fetch-ffmpeg.ps1` (Windows), que descargan el archivo fijado, **verifican el SHA-256** y copian las librerías a `third_party/ffmpeg/<plataforma>` (ignorada por git: no se versionan binarios). El `.csproj` de `Lienzo.Media` las copia a `ffmpeg/` junto al ejecutable.
-    - SHA-256 Linux `179ac9ed630bb93420b17fd21a4c790cf32e10e6a171ea40decff096d103f727` (verificado descargando); Windows `ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e` (tomado del digest de GitHub; el script de Windows **no se corrió**).
-  - **Exportación:** el ejecutable `ffmpeg` del sistema, o el que se elija en Ajustes, lanzado como proceso con un `filter_complex` generado desde el timeline y el progreso por `-progress pipe:1`.
-- **Por qué:**
-  - FFmpeg.AutoGen ata el código a una versión mayor; con una versión incluida, Mint, Fedora y Windows ejecutan **el mismo código y las mismas librerías**.
-  - La preview necesita acceso cuadro a cuadro con poca latencia; el CLI es lo más robusto para códecs y aceleración por hardware al exportar, y separa sus fallos de los de la app.
-- **Por qué la licencia GPL del `ffmpeg` de exportación no afecta a Lienzo:**
-  - Se lanza como **proceso independiente**, comunicándose por argumentos y pipes. No se enlaza ni se redistribuye con la app: es el del usuario (o el que él elija).
-  - Lo único enlazado por Lienzo son las librerías **LGPL** (sin `--enable-gpl`, sin libx264/libx265), de forma dinámica y reemplazables por el usuario.
-  - Obligaciones de la LGPL al redistribuir: incluir `LICENSE.txt` y el aviso de que se usa FFmpeg (lo copia el script junto a las `.so`), y ofrecer el código fuente de esa build (BtbN publica el commit exacto: `n8.1.3-1018-g945159fc5b`).
-  - Consecuencia: la build LGPL **no trae libx264/libx265**, pero no se usa para codificar; para exportar H.264 hace falta el `ffmpeg` del sistema.
-- **Descartado:**
-  - Depender del FFmpeg del sistema (6.1 en Mint, 7+ en Fedora, nada en Windows): obliga a un backend por versión.
-  - FFmpeg 7.1: BtbN ya no la publica (solo 8.1 y 9.1).
-  - LibVLCSharp (mal control cuadro a cuadro) y GStreamer (pesado en Windows).
-  - Exportar con las librerías: mucho más código y más fallas posibles.
-- **Costo:** las librerías pesan unos **140 MB** (libavcodec 95 MB). Recortar (build propia con solo los códecs necesarios) queda para la fase 7.
-- **Verificado:** carga y versión en tests (`FFmpegLibrariesTests`), decodificación H.264/VP9/audio/imágenes, seeks exactos con GOP largo y VFR. **Sin verificar:** Windows y Fedora.
+- **Date:** 2026-12-19 (opened in phase 0; **closed before phase 4**)
+- **Decision:**
+  - **Preview and decoding:** **LGPL** shared FFmpeg libraries, of a fixed version, **bundled with the app** and loaded from `<app folder>/ffmpeg`, never from the system. Bindings: FFmpeg.AutoGen of the same version.
+    - Pinned version: **FFmpeg 8.1** (BtbN FFmpeg-Builds, release `autobuild-2026-11-30-12-45`; `ffmpeg-n8.1.3-1018-g945159fc5b-<platform>-lgpl-shared-8.1`) with **FFmpeg.AutoGen 8.1.0**.
+    - Linux: `libavcodec.so.62`, `libavformat.so.62`, `libavutil.so.60`, `libswscale.so.9`, `libswresample.so.6`. Windows: the equivalent DLLs of the `win64` build.
+    - They are obtained with `tools/fetch-ffmpeg.sh` (Linux) or `tools/fetch-ffmpeg.ps1` (Windows), which download the pinned file, **verify the SHA-256** and copy the libraries to `third_party/ffmpeg/<platform>` (ignored by git: no binaries are versioned). The `.csproj` of `Lienzo.Media` copies them to `ffmpeg/` next to the executable.
+    - SHA-256 Linux `179ac9ed630bb93420b17fd21a4c790cf32e10e6a171ea40decff096d103f727` (verified by downloading); Windows `ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e` (taken from the GitHub digest; the Windows script **was not run**).
+  - **Export:** the system `ffmpeg` executable, or the one chosen in Settings, run as a process with a `filter_complex` generated from the timeline and progress through `-progress pipe:1`.
+- **Why:**
+  - FFmpeg.AutoGen ties the code to a major version; with a bundled version, Mint, Fedora and Windows run **the same code and the same libraries**.
+  - The preview needs frame-by-frame access with low latency; the CLI is the most robust option for codecs and hardware acceleration when exporting, and it keeps its failures separate from the app's.
+- **Why the GPL license of the export `ffmpeg` does not affect Lienzo:**
+  - It is run as an **independent process**, communicating through arguments and pipes. It is neither linked nor redistributed with the app: it is the user's own (or the one they choose).
+  - The only thing linked by Lienzo are the **LGPL** libraries (without `--enable-gpl`, without libx264/libx265), dynamically and replaceable by the user.
+  - LGPL obligations when redistributing: include `LICENSE.txt` and the notice that FFmpeg is used (the script copies it next to the `.so` files), and offer the source code of that build (BtbN publishes the exact commit: `n8.1.3-1018-g945159fc5b`).
+  - Consequence: the LGPL build **does not include libx264/libx265**, but it is not used for encoding; exporting H.264 needs the system `ffmpeg`.
+- **Discarded:**
+  - Depending on the system FFmpeg (6.1 on Mint, 7+ on Fedora, nothing on Windows): it forces one backend per version.
+  - FFmpeg 7.1: BtbN no longer publishes it (only 8.1 and 9.1).
+  - LibVLCSharp (poor frame-by-frame control) and GStreamer (heavy on Windows).
+  - Exporting with the libraries: much more code and more possible failures.
+- **Cost:** the libraries weigh about **140 MB** (libavcodec 95 MB). Trimming them (an own build with only the needed codecs) is left for phase 7.
+- **Verified:** loading and version in tests (`FFmpegLibrariesTests`), H.264/VP9/audio/image decoding, exact seeks with long GOP and VFR. **Unverified:** Windows and Fedora.
 
-## D-020 — VAAPI en la preview: solo si libva del sistema es suficientemente nueva
+## D-020 — VAAPI in the preview: only if the system libva is new enough
 
-- **Fecha:** 2026-12-19
-- **Hallazgo:** las librerías de BtbN llaman a libva a través de trampolines (implib-gen). Si falta un símbolo, el proceso **aborta entero** (`Assertion in generated code`; no es una excepción capturable). Esta build necesita `vaMapBuffer2` (libva ≥ 2.21) y **Mint 22 trae libva 2.20**, así que VAAPI **no se puede usar** con las librerías incluidas en Mint 22.
-- **Decisión:**
-  - `FFmpegLibraries.IsVaapiUsable` comprueba con `NativeLibrary` que `libva.so.2` exporte `vaMapBuffer2`, que exista `/dev/dri` y que esté libva-drm; si no, se decodifica por software (sin error visible).
-  - La opción `PreviewHardwareDecoding` queda en `false` por defecto.
-  - El camino VAAPI (dispositivo, `get_format`, `av_hwframe_transfer_data`) está implementado, pero **no se pudo comprobar en ninguna máquina**.
-- **Descartado:** compilar FFmpeg propio contra libva 2.20 (mantener un build propio); intentar variantes hasta que arranque (la causa raíz ya está identificada).
-- **Impacto:** en el hardware de referencia la preview es por software; las métricas de la fase 4 lo reflejan. La **exportación** por VAAPI no se ve afectada (usa el `ffmpeg` del sistema).
+- **Date:** 2026-12-19
+- **Finding:** BtbN's libraries call libva through trampolines (implib-gen). If a symbol is missing, the **whole process aborts** (`Assertion in generated code`; it is not a catchable exception). This build needs `vaMapBuffer2` (libva ≥ 2.21) and **Mint 22 ships libva 2.20**, so VAAPI **cannot be used** with the bundled libraries on Mint 22.
+- **Decision:**
+  - `FFmpegLibraries.IsVaapiUsable` checks with `NativeLibrary` that `libva.so.2` exports `vaMapBuffer2`, that `/dev/dri` exists and that libva-drm is there; if not, decoding is in software (with no visible error).
+  - The `PreviewHardwareDecoding` option is `false` by default.
+  - The VAAPI path (device, `get_format`, `av_hwframe_transfer_data`) is implemented, but **it could not be checked on any machine**.
+- **Discarded:** compiling an own FFmpeg against libva 2.20 (maintaining an own build); trying variants until one starts (the root cause is already identified).
+- **Impact:** on the reference hardware the preview is in software; the phase 4 metrics reflect it. **Export** through VAAPI is not affected (it uses the system `ffmpeg`).
 
-## D-021 — Tiempo exacto y timeline inmutable
+## D-021 — Exact time and immutable timeline
 
-- **Fecha:** 2026-12-19
-- **Decisión:**
-  - Todo el modelo usa `MediaTime(long Ticks)` con **705 600 000 ticks por segundo**, divisible por 24/25/30/48/50/60, sus variantes 1000/1001 y por 44,1/48 kHz. Nunca `double` de segundos. `FrameRate(Num, Den)` es racional; las conversiones usan `Int128`.
-  - Cortar y recortar se ajustan a un cuadro exacto.
-  - Los `Clip` son `record` inmutables; cada edición reemplaza el `ImmutableArray<Clip>` de las pistas afectadas (`TimelineEdit`), y el undo intercambia el antes y el después.
-  - El visor sigue un `IPlaybackClock` abstracto (hoy el reloj del sistema; en la fase 5 el audio será el reloj maestro sin reescribir el visor).
-  - Decodificación fuera del hilo de UI, con caché de cuadros acotada por bytes (160 MB), cancelación del último seek pendiente y descarte de cuadros atrasados (contados).
-- **Por qué:** con `double`, cortes repetidos acumulan error; los ticks enteros lo evitan (test de 200 cortes aleatorios en 4 velocidades de cuadro, sin deriva).
-- **Seek preciso:** se retrocede al keyframe anterior y se decodifica hacia adelante (continúa en secuencia si el destino está a menos de 3 s). Tests con GOP largo y VFR generados con ffmpeg.
-- **Descartado:** segundos `double`, tiempo en cuadros enteros (no sirve para audio ni VFR).
+- **Date:** 2026-12-19
+- **Decision:**
+  - The whole model uses `MediaTime(long Ticks)` with **705,600,000 ticks per second**, divisible by 24/25/30/48/50/60, their 1000/1001 variants and by 44.1/48 kHz. Never `double` seconds. `FrameRate(Num, Den)` is rational; conversions use `Int128`.
+  - Cutting and trimming snap to an exact frame.
+  - `Clip`s are immutable `record`s; each edit replaces the `ImmutableArray<Clip>` of the affected tracks (`TimelineEdit`), and undo swaps before and after.
+  - The viewer follows an abstract `IPlaybackClock` (today the system clock; in phase 5 audio will be the master clock without rewriting the viewer).
+  - Decoding off the UI thread, with a frame cache bounded by bytes (160 MB), cancellation of the last pending seek and dropping of late frames (counted).
+- **Why:** with `double`, repeated cuts accumulate error; integer ticks avoid it (test of 200 random cuts at 4 frame rates, with no drift).
+- **Precise seek:** it goes back to the previous keyframe and decodes forward (it continues sequentially if the target is less than 3 s away). Tests with long GOP and VFR generated with ffmpeg.
+- **Discarded:** `double` seconds, time in integer frames (useless for audio and VFR).
 
-## D-022 — Audio decodificado a 48 kHz estéreo float32, por muestra
+## D-022 — Audio decoded to 48 kHz stereo float32, by sample
 
-- **Fecha:** 2026-12-20
-- **Decisión:**
-  - `IAudioDecoder` (implementado por `FFmpegAudioDecoder` con `libswresample`) entrega siempre PCM entrelazado **float32, 48 kHz, 2 canales**, sin importar la tasa o los canales de origen.
-  - `ReadAt(position)` devuelve un bloque que empieza exactamente en la muestra que contiene `position` (redondeo hacia abajo): retrocede al paquete anterior, decodifica hacia adelante y descarta las muestras previas. Llamadas consecutivas cubren el stream sin huecos ni solapamientos. Si el PTS salta o empieza negativo (priming), recorta o inserta silencio para alinear el tiempo 0.
-  - El remuestreador se vacía al final del stream para no perder las últimas muestras.
-- **Por qué:** 48 kHz es la tasa del proyecto (`VideoSettings.SampleRate`) y divide exacto en ticks (14 700 ticks por muestra); float evita cuantizar en la mezcla y en los fundidos (la conversión a 16 bits, si hace falta, va a la salida); el contrato por muestra simplifica el mezclador de la fase 5b.
-- **Descartado:** entregar la tasa nativa de cada archivo (obligaría a remuestrear en cada clip al mezclar), 16 bits (pierde rango dinámico en la mezcla), bloques alineados solo por PTS sin recorte por muestra (huecos o solapamientos de una muestra).
+- **Date:** 2026-12-20
+- **Decision:**
+  - `IAudioDecoder` (implemented by `FFmpegAudioDecoder` with `libswresample`) always delivers interleaved **float32, 48 kHz, 2-channel** PCM, whatever the source rate or channel count.
+  - `ReadAt(position)` returns a block that starts exactly at the sample containing `position` (rounding down): it goes back to the previous packet, decodes forward and discards the earlier samples. Consecutive calls cover the stream with no gaps or overlaps. If the PTS jumps or starts negative (priming), it trims or inserts silence to align time 0.
+  - The resampler is flushed at the end of the stream so the last samples are not lost.
+- **Why:** 48 kHz is the project rate (`VideoSettings.SampleRate`) and divides exactly into ticks (14,700 ticks per sample); float avoids quantizing in the mix and in fades (conversion to 16 bits, if needed, happens at the output); the per-sample contract simplifies the phase 5b mixer.
+- **Discarded:** delivering each file's native rate (it would force resampling each clip when mixing), 16 bits (loses dynamic range in the mix), blocks aligned only by PTS without per-sample trimming (one-sample gaps or overlaps).
 
-## D-023 — Mezcla de audio: pistas de audio, solo/silencio, fundidos lineales y float sin recortar
+## D-023 — Audio mixing: audio tracks, solo/mute, linear fades and unclipped float
 
-- **Fecha:** 2026-12-20
-- **Decisión:**
-  - `AudioTimeline` es una copia inmutable de las pistas de audio (se construye en el hilo de UI, como `PreviewTimeline`). `AudioMixer` mezcla bloques de 48 kHz estéreo float pedidos por **índice de muestra** (`Mix(startSample, frameCount)`), sin leer el documento.
-  - El sonido sale **solo de los clips de pistas de audio**: el audio vinculado de un video es un clip en una pista de audio y, después de "Separar audio", sigue ahí una sola vez. El clip de video nunca suma audio por su cuenta, así que no hay doble sonido.
-  - **Silenciar / solo:** una pista de audio suena si no está silenciada y, cuando hay alguna pista en solo, si está en solo. Silenciar gana sobre solo. Los volúmenes de pista y de clip se multiplican (lineales; un valor negativo equivale a 0).
-  - **Fundidos:** entrada de 0 a 1 a lo largo de `FadeIn` y salida de 1 a 0 a lo largo de `FadeOut`, por muestra; si se superponen se multiplican y si duran más que el clip se recortan a su duración.
-  - **Sin recorte en la mezcla:** se suma en float y se conserva el headroom; la conversión/limitación a la salida queda para el motor OpenAL (5d).
-  - Cada clip ocupa las muestras más cercanas a sus tiempos de timeline y la muestra de origen se mapea 1:1 a 48 kHz.
-  - Los decodificadores se abren por clip, se reutilizan y se cierran por LRU (16 por defecto). Un archivo faltante o un error de decodificación aporta silencio sin cortar la mezcla.
-- **Por qué:** el modelo ya guarda el audio de un video como clip vinculado en una pista de audio; mezclar ambos duplicaría el sonido tras separar. El contrato por muestra hace que el reloj de audio (5d) pida bloques contiguos sin huecos.
-- **Descartado:** mezclar también el clip de video (doble audio), recortar a [-1, 1] por bloque (pierde rango en mezclas con varias pistas), reabrir decodificadores en cada bloque.
+- **Date:** 2026-12-20
+- **Decision:**
+  - `AudioTimeline` is an immutable copy of the audio tracks (built on the UI thread, like `PreviewTimeline`). `AudioMixer` mixes 48 kHz stereo float blocks requested by **sample index** (`Mix(startSample, frameCount)`), without reading the document.
+  - Sound comes **only from clips on audio tracks**: a video's linked audio is a clip on an audio track and, after "Detach audio", it is still there exactly once. The video clip never adds audio on its own, so there is no doubled sound.
+  - **Mute / solo:** an audio track sounds if it is not muted and, when any track is soloed, if it is soloed. Mute wins over solo. Track and clip volumes are multiplied (linear; a negative value counts as 0).
+  - **Fades:** fade in from 0 to 1 over `FadeIn` and fade out from 1 to 0 over `FadeOut`, per sample; if they overlap they are multiplied, and if they last longer than the clip they are cut to its duration.
+  - **No clipping in the mix:** it sums in float and keeps the headroom; conversion/limiting at the output is left to the OpenAL engine (5d).
+  - Each clip occupies the samples closest to its timeline times, and the source sample maps 1:1 at 48 kHz.
+  - Decoders are opened per clip, reused and closed by LRU (16 by default). A missing file or a decoding error contributes silence without stopping the mix.
+- **Why:** the model already stores a video's audio as a linked clip on an audio track; mixing both would double the sound after detaching. The per-sample contract lets the audio clock (5d) request contiguous blocks without gaps.
+- **Discarded:** also mixing the video clip (double audio), clipping to [-1, 1] per block (loses range in mixes with several tracks), reopening decoders on every block.
 
-## D-024 — Formas de onda: picos mín/máx por bucket, caché binaria y dibujo muestreado por píxel
+## D-024 — Waveforms: min/max peaks per bucket, binary cache and drawing sampled per pixel
 
-- **Fecha:** 2026-12-20
-- **Decisión:**
-  - `WaveformBuilder` decodifica el archivo con `IMediaBackend.OpenAudio` y guarda por bucket el mínimo y el máximo de ambos canales: 50 buckets por segundo, acotado entre 32 y 4096 buckets. El bucket de cada cuadro se calcula sobre la duración declarada del medio; si el audio termina antes, los buckets restantes quedan en 0.
-  - La caché va en `<caché>/waveforms/<clave>.wave` (binaria: magic `LZW1`, duración, cantidad y pares float32 mín/máx). La clave SHA-256 incluye ruta absoluta, tamaño, fecha de modificación y cantidad de buckets; un archivo dañado o con tamaño incorrecto se reconstruye.
-  - Se genera en segundo plano la primera vez que `TimelineCanvas` dibuja un clip de audio (`VideoDocumentViewModel.WaveformOf`), reutilizando el patrón de las miniaturas de video. Al cambiar la ruta de un medio (volver a vincular) se descarta su entrada y se invalida el dibujo; una construcción en curso de la ruta vieja se ignora al terminar.
-  - El dibujo muestrea el bucket correspondiente a cada píxel visible del clip (mapeando `SourceIn` y la duración del clip) y traza una línea vertical de mínimo a máximo, con la amplitud recortada a [-1, 1], debajo del nombre del clip.
-- **Por qué:** una sola tira de picos por archivo ocupa pocos KB y se dibuja sin decodificar en el hilo de UI; la clave por ruta+tamaño+fecha evita mostrar formas de onda viejas tras un recambio o relink. El audio vinculado de un video también se ve porque el clip en la pista de audio referencia el mismo medio.
-- **Descartado:** decodificar en el hilo de UI en cada repintado (bloquea la interfaz), guardar una imagen PNG (depende del zoom y gasta más disco), resolución fija en buckets independiente de la duración (mala para clips cortos o largos) y no invalidar la caché al volver a vincular.
+- **Date:** 2026-12-20
+- **Decision:**
+  - `WaveformBuilder` decodes the file with `IMediaBackend.OpenAudio` and stores per bucket the minimum and maximum of both channels: 50 buckets per second, bounded between 32 and 4096 buckets. Each frame's bucket is computed over the declared duration of the media; if the audio ends earlier, the remaining buckets stay at 0.
+  - The cache goes in `<cache>/waveforms/<key>.wave` (binary: magic `LZW1`, duration, count and float32 min/max pairs). The SHA-256 key includes absolute path, size, modification date and bucket count; a damaged file or one with the wrong size is rebuilt.
+  - It is generated in the background the first time `TimelineCanvas` draws an audio clip (`VideoDocumentViewModel.WaveformOf`), reusing the video thumbnail pattern. When a media path changes (relink) its entry is discarded and the drawing invalidated; a build in progress for the old path is ignored when it finishes.
+  - The drawing samples the bucket corresponding to each visible pixel of the clip (mapping `SourceIn` and the clip duration) and draws a vertical line from minimum to maximum, with the amplitude clipped to [-1, 1], below the clip name.
+- **Why:** a single strip of peaks per file takes a few KB and is drawn without decoding on the UI thread; the path+size+date key avoids showing stale waveforms after a replacement or relink. A video's linked audio also shows because the clip on the audio track references the same media.
+- **Discarded:** decoding on the UI thread on every repaint (blocks the interface), saving a PNG image (depends on zoom and uses more disk), a fixed bucket resolution independent of duration (bad for short or long clips) and not invalidating the cache on relink.
 
-## D-025 — Motor de salida OpenAL y reloj maestro de audio
+## D-025 — OpenAL output engine and audio master clock
 
-- **Fecha:** 2026-12-20
-- **Decisión:**
-  - **Formato de mezcla y salida:** el motor consume el PCM de `AudioMixer` tal como lo define D-022: **48 kHz, estéreo, float32 entrelazado**, sin recortar en la mezcla (D-023). Justo antes de encolar cada bloque se recorta cada muestra a [-1, 1] (limitador duro, sin compresor) y se envía a OpenAL como `AL_FORMAT_STEREO_FLOAT32` (extensión `AL_EXT_float32`, presente en OpenAL Soft 1.23.1). Si una implementación no la expone, se convierte al mismo formato en `AL_FORMAT_STEREO16` con el mismo recorte. El contexto se crea pidiendo 48 kHz (`ALC_FREQUENCY`); el motor no hace conversión de frecuencia propia.
-  - **Arquitectura:** `OpenAlAudioOutput` implementa `IAudioOutput` y es el único que toca OpenAL: abre el dispositivo elegido en Ajustes (`AudioOutputDevice`, o el predeterminado), crea un contexto y una fuente, y administra los buffers. `IAudioOutput` permite una salida falsa en tests. `AudioPlaybackClock` implementa `IPlaybackClock`, es el reloj maestro de `PreviewPlayer` (D-021) y tiene un hilo dedicado ("Lienzo audio") que mezcla, recorta, encola y sondea la salida; los buffers y arrays del motor son fijos y se reutilizan (el `AudioMixer` escribe con `MixInto` en un buffer del motor, sin que el motor asigne memoria en régimen estable). La UI nunca decodifica ni mezcla. OpenAL se carga recién al primer `Play` con audio, no al arrancar ni al abrir el documento.
-  - **Reloj del sistema:** si el proyecto no tiene ningún clip de audio (`AudioTimeline.HasAudio == false`), no se abre el dispositivo y el reloj es `SystemPlaybackClock`. También se usa `SystemPlaybackClock` si OpenAL no está disponible o el dispositivo falla (se registra el motivo una vez y la vista previa sigue sin sonido), y para velocidades sin audio (ver abajo). Si estando en pausa o reproduciendo se agregan clips de audio, el motor pasa al reloj de audio desde la posición actual; si se quitan todos, vuelve al reloj del sistema y cierra el dispositivo.
-  - **Latencia y buffers:** constantes públicas y fáciles de ajustar en `AudioPlaybackClock`: **`BufferFrames = 1024`** cuadros (21,33 ms a 48 kHz), **`BufferCount = 4`** buffers reutilizables por fuente (85,33 ms de audio encolado como máximo) y **`PollIntervalMilliseconds = 5`** ms de sondeo. Objetivo de latencia total (mezcla + cola + período del dispositivo): **80–120 ms**; aceptable hasta ~150 ms. Al iniciar se llenan los 4 buffers antes de llamar a `Play`; durante la reproducción se reponen apenas hay buffers procesados, manteniendo la cola llena. El hilo se despierta además ante cualquier comando.
-  - **Silencios y huecos:** `AudioMixer` devuelve ceros en los huecos entre clips y fuera de los clips; el motor encola esos buffers igual que los demás para que el reloj siga avanzando. Un hueco del timeline no es un underrun. Un proyecto sin ningún clip de audio no abre el dispositivo (ver arriba).
-  - **Underrun:** si el transporte está reproduciendo en modo audio, no hay seek/pausa/cambio de velocidad pendiente y la fuente se detiene porque se agotó la cola (o se detiene inesperadamente), se incrementa el contador `Underruns` y se registra en el log con su número, y **se congela el reloj en la última muestra realmente reproducida** (el cursor de mezcla al final del último buffer encolado). No se detiene el transporte, no se repite audio viejo ni se inserta silencio artificial: el hilo de audio descarta lo que quede, vuelve a mezclar desde ese mismo cursor, llena los 4 buffers y reinicia la fuente. El video sigue al reloj, así que puede dar un tirón breve, pero audio y video no se desincronizan ni acumulan deriva. Un flush intencional por seek, pausa, cambio de velocidad o cambio de timeline no cuenta como underrun.
-  - **Posición del reloj:** cada buffer encolado lleva la muestra de timeline de su primera muestra de salida. El hilo de audio desencola los buffers procesados, lee `AL_SAMPLE_OFFSET` de la fuente (offset en cuadros dentro del buffer que está sonando) y calcula `posición_en_muestras = inicio_del_buffer_actual + offset_cuadros × velocidad`, con `posición = posición_en_muestras × (TicksPerSecond / 48000)` usando `Int128` (14 700 ticks por muestra a 1×, 29 400 a 2×). La posición se publica en un snapshot protegido en cada sondeo (≤5 ms) y en cada cambio de buffer o comando; `Position` devuelve ese snapshot, sin consultar OpenAL desde el hilo de UI. En pausa queda congelada en la última posición publicada. En un seek o start pendiente devuelve el destino hasta que la fuente arranca. Un seek mientras reproduce actualiza el destino al instante, vacía la cola y hace que el hilo de audio detenga la fuente, descarte buffers, mezcle desde el destino y vuelva a llenar y arrancar. Un cambio de timeline reemplaza el `AudioTimeline` inmutable y el `AudioMixer` y hace lo mismo desde la posición actual.
-  - **Velocidades:** el audio suena solo a **1× y 2×**. A 1× se encolan las muestras de la mezcla tal cual. A 2× se mezcla el doble de muestras de timeline y se toma una de cada dos (decimación entera, sin interpolación), con el tono una octava arriba; el reloj avanza 29 400 ticks por cuadro de salida. En cualquier otra velocidad (**4×, reversa**, y 0,5× si en el futuro se expone) el reloj lo lleva `SystemPlaybackClock` con la velocidad y dirección correctas y el audio queda **en silencio**: se detiene y descarta la cola y no se encola nada hasta volver a 1× o 2×. `IPlaybackClock.Speed` sigue siendo `int`; no se agrega un tipo de velocidad racional. La UI de J/K/L sigue usando ±1, ±2 y ±4. Cambiar de velocidad equivale a un `Start` desde la posición actual.
-- **Por qué:** el audio ya está normalizado a 48 kHz estéreo float (D-022/D-023), así que el motor solo tiene que recortar, encolar y contar muestras; usar el dispositivo como reloj maestro es lo que pide D-021 y evita que el video se adelante o atrase. Congelar el reloj en un underrun prioriza mantener el sincronismo y no perder audio sobre seguir a toda costa; 1024×4 da ~100 ms de latencia total, suficientemente baja para la vista previa y tolerante a la decodificación en el i5 de referencia. Limitar el audio a 1× y 2× evita resampling, time-stretch y seeks de decodificador en reversa sin afectar la navegación de la vista previa, que sigue funcionando a cualquier velocidad con el reloj del sistema.
-- **Descartado:** time-stretch que conserve el tono (vocoder de fase, demasiado pesado para la vista previa), reproducir audio a 0,5×/4×/reversa con interpolación o ventanas inversas (complejidad y seeks constantes; se prefiere silencio con reloj correcto), usar `AL_PITCH` para la velocidad (desacopla el avance real de las muestras del reloj), mezclar en el hilo de UI, insertar silencio y saltar audio en un underrun (desincroniza o pierde contenido), buffers de 2048×3 (128 ms de cola, más latencia para grabar voz en off en 5f) y tocar OpenAL desde varios hilos.
-- **Riesgos conocidos:** el valor exacto de `AL_SAMPLE_OFFSET` y la latencia del dispositivo pueden variar entre PipeWire, PulseAudio y Windows; si al probar a mano se mide un desfase sistemático mayor a un cuadro, se agregará una compensación constante en una revisión posterior. En un underrun el video se congela brevemente porque el reloj es el audio; si en la práctica molesta, se puede reconsiderar insertar silencio en una decisión posterior. La reversa y 4× no tienen audio por diseño (solo silencio con reloj correcto). Los tests del motor usan una salida falsa que simula buffers, offset y estado de la fuente; la salida OpenAL real tiene un test de humo con buffers en silencio (fuente, offset y cola), pero la escucha y la sincronía reales se prueban a mano en la notebook.
+- **Date:** 2026-12-20
+- **Decision:**
+  - **Mix and output format:** the engine consumes the `AudioMixer` PCM as D-022 defines it: **48 kHz, stereo, interleaved float32**, unclipped in the mix (D-023). Just before queueing each block every sample is clipped to [-1, 1] (hard limiter, no compressor) and sent to OpenAL as `AL_FORMAT_STEREO_FLOAT32` (`AL_EXT_float32` extension, present in OpenAL Soft 1.23.1). If an implementation does not expose it, it is converted to the same format as `AL_FORMAT_STEREO16` with the same clipping. The context is created asking for 48 kHz (`ALC_FREQUENCY`); the engine does no rate conversion of its own.
+  - **Architecture:** `OpenAlAudioOutput` implements `IAudioOutput` and is the only thing that touches OpenAL: it opens the device chosen in Settings (`AudioOutputDevice`, or the default), creates a context and a source, and manages the buffers. `IAudioOutput` allows a fake output in tests. `AudioPlaybackClock` implements `IPlaybackClock`, is the master clock of `PreviewPlayer` (D-021) and has a dedicated thread ("Lienzo audio") that mixes, clips, queues and polls the output; the engine's buffers and arrays are fixed and reused (`AudioMixer` writes with `MixInto` into an engine buffer, without the engine allocating memory in steady state). The UI never decodes or mixes. OpenAL is loaded only on the first `Play` with audio, not at startup or when opening the document.
+  - **System clock:** if the project has no audio clips (`AudioTimeline.HasAudio == false`), the device is not opened and the clock is `SystemPlaybackClock`. `SystemPlaybackClock` is also used if OpenAL is not available or the device fails (the reason is logged once and the preview goes on without sound), and for speeds without audio (see below). If audio clips are added while paused or playing, the engine switches to the audio clock from the current position; if all are removed, it goes back to the system clock and closes the device.
+  - **Latency and buffers:** public, easy-to-tune constants in `AudioPlaybackClock`: **`BufferFrames = 1024`** frames (21.33 ms at 48 kHz), **`BufferCount = 4`** reusable buffers per source (85.33 ms of queued audio at most) and **`PollIntervalMilliseconds = 5`** ms of polling. Total latency goal (mix + queue + device period): **80–120 ms**; acceptable up to ~150 ms. On start the 4 buffers are filled before calling `Play`; during playback they are refilled as soon as there are processed buffers, keeping the queue full. The thread also wakes on any command.
+  - **Silences and gaps:** `AudioMixer` returns zeros in the gaps between clips and outside clips; the engine queues those buffers like any other so the clock keeps advancing. A timeline gap is not an underrun. A project with no audio clips does not open the device (see above).
+  - **Underrun:** if the transport is playing in audio mode, there is no pending seek/pause/speed change and the source stops because the queue ran out (or stops unexpectedly), the `Underruns` counter is incremented and logged with its number, and **the clock freezes at the last sample actually played** (the mix cursor at the end of the last queued buffer). The transport is not stopped, no old audio is repeated and no artificial silence is inserted: the audio thread discards what is left, mixes again from that same cursor, fills the 4 buffers and restarts the source. The video follows the clock, so it may hiccup briefly, but audio and video do not drift apart or accumulate drift. An intentional flush due to seek, pause, speed change or timeline change does not count as an underrun.
+  - **Clock position:** each queued buffer carries the timeline sample of its first output sample. The audio thread unqueues processed buffers, reads `AL_SAMPLE_OFFSET` from the source (offset in frames inside the buffer that is playing) and computes `position_in_samples = current_buffer_start + frame_offset × speed`, with `position = position_in_samples × (TicksPerSecond / 48000)` using `Int128` (14,700 ticks per sample at 1×, 29,400 at 2×). The position is published in a protected snapshot on every poll (≤5 ms) and on every buffer change or command; `Position` returns that snapshot, without querying OpenAL from the UI thread. When paused it stays frozen at the last published position. On a pending seek or start it returns the target until the source starts. A seek during playback updates the target instantly, empties the queue and makes the audio thread stop the source, discard buffers, mix from the target, refill and start again. A timeline change replaces the immutable `AudioTimeline` and the `AudioMixer` and does the same from the current position.
+  - **Speeds:** audio sounds only at **1× and 2×**. At 1× the mix samples are queued as they are. At 2× twice as many timeline samples are mixed and one of every two is taken (integer decimation, no interpolation), with the pitch one octave up; the clock advances 29,400 ticks per output frame. At any other speed (**4×, reverse**, and 0.5× if exposed in the future) `SystemPlaybackClock` keeps the clock with the correct speed and direction and the audio is **silent**: it stops, discards the queue and queues nothing until back at 1× or 2×. `IPlaybackClock.Speed` stays an `int`; no rational speed type is added. The J/K/L UI keeps using ±1, ±2 and ±4. Changing speed is equivalent to a `Start` from the current position.
+- **Why:** audio is already normalized to 48 kHz stereo float (D-022/D-023), so the engine only has to clip, queue and count samples; using the device as master clock is what D-021 asks for and keeps the video from running ahead or behind. Freezing the clock on an underrun puts keeping sync and not losing audio above carrying on at any cost; 1024×4 gives ~100 ms of total latency, low enough for the preview and tolerant of decoding on the reference i5. Limiting audio to 1× and 2× avoids resampling, time-stretch and reverse decoder seeks without affecting preview navigation, which keeps working at any speed with the system clock.
+- **Discarded:** pitch-preserving time-stretch (phase vocoder, too heavy for the preview), playing audio at 0.5×/4×/reverse with interpolation or reversed windows (complexity and constant seeks; silence with a correct clock is preferred), using `AL_PITCH` for speed (decouples the real sample advance from the clock), mixing on the UI thread, inserting silence and skipping audio on an underrun (desyncs or loses content), 2048×3 buffers (128 ms of queue, more latency for recording voice-over in 5f) and touching OpenAL from several threads.
+- **Known risks:** the exact value of `AL_SAMPLE_OFFSET` and the device latency may vary between PipeWire, PulseAudio and Windows; if manual testing measures a systematic offset larger than one frame, a constant compensation will be added in a later revision. On an underrun the video freezes briefly because the clock is the audio; if it bothers in practice, inserting silence can be reconsidered in a later decision. Reverse and 4× have no audio by design (only silence with a correct clock). The engine tests use a fake output that simulates buffers, offset and source state; the real OpenAL output has a smoke test with silent buffers (source, offset and queue), but listening and real sync are tested by hand on the laptop.
 
-## D-026 — Defecto de audio en `ReadAt`: bloques descartados, seeks por bloque y pre-roll
+## D-026 — Audio defect in `ReadAt`: discarded blocks, per-block seeks and pre-roll
 
-- **Fecha:** 2026-12-21 (corrección de la fase 5d)
-- **Defecto:** con audio real (el AAC del `.mp4` de OBS y un MP3 generado con ffmpeg), `AudioMixer` en bloques de 1024 y `ReadAt` en bloques de 1024 divergían de la lectura secuencial y de la referencia de ffmpeg desde el segundo 1024, con un máximo de 0.316. La reproducción de la vista previa usaba bloques de 1024, así que sonaba mal.
-- **Causa:** `ReadAt` devolvía bloques de hasta 2048 muestras, pero el mezclador pedía 1024 y descartaba la mitad del bloque. El siguiente `ReadAt` caía detrás de `_bufferStart`, forzaba un `Seek` al inicio de cada paquete AAC y el primer cuadro decodificado perdía el solapamiento del cuadro anterior. En MP3, además, el primer paquete trae `AV_PKT_DATA_SKIP_SAMPLES` (1105 muestras) y el decodificador no ajustaba el PTS del cuadro parcial: el primer cuadro se descartaba y todo el resto quedaba corrido.
-- **Corrección (en `FFmpegAudioDecoder`, sin cambiar `AudioMixer`):**
-  - **Caché del último bloque:** `ReadBlock` guarda el bloque devuelto (`_lastBlock`, `_lastBlockStart`). `ReadAt` sirve desde ahí cualquier pedido que empiece dentro del bloque (devolviendo el remanente desde el offset pedido) y `Seek` la invalida. Las lecturas secuenciales en bloques de 1024 ya no descartan la mitad ni buscan hacia atrás.
-  - **Pre-roll de búsqueda:** `SeekPreRollFrames = 48000` (1 s). `Seek` busca con `AVSEEK_FLAG_BACKWARD` a `max(0, target - pre-roll)`, decodifica hacia adelante y `AppendAnchored` descarta lo anterior al objetivo. Un segundo de pre-roll cubre el solapamiento de AAC, el bit reservoir de MP3 y el solapamiento de Vorbis/Opus. En `target = 0` el timestamp se busca un tick antes para no perder el primer paquete con skip.
-  - **Skip samples:** los paquetes con `AV_PKT_DATA_SKIP_SAMPLES` se registran por PTS y el PTS del cuadro decodificado se corre la cantidad indicada antes de anclarlo. Así el arranque de MP3 coincide con el de `ffmpeg` y el primer cuadro no se pierde.
-- **Verificación:** contra la referencia de ffmpeg, `ReadNext`, `ReadAt` en bloques de 1024 y 2048 y `AudioMixer` en bloques de 1024 coinciden con diferencia máxima **0** en el AAC de OBS (10 s y 18 s) y en AAC/MP3 generados para los tests; los seeks a límites de paquete y entre paquetes también coinciden (el AAC del fixture se genera con `-aac_pns 0` porque PNS usa estado aleatorio del decodificador y un seek no reproduce la misma secuencia de ruido; con PNS la diferencia es ~1e-5, ~-100 dB).
-- **Tests nuevos:** `AudioCompressedTests` (8 casos) con un fixture que genera AAC y MP3 reales con el `ffmpeg` del sistema y sus referencias `f32le`: `ReadAt` 1024/2048 vs secuencial y referencia, `AudioMixer` 1024 vs referencia, y seeks en límites de paquete y entre paquetes vs la referencia desde esa posición. Total: 448 en verde.
-- **Descartado:** cambiar `AudioMixer` para pedir bloques de 2048 (no arregla seeks sueltos y ata el mezclador al tamaño interno del decodificador), buscar directamente al paquete objetivo (los códecs con estado entre cuadros no dan las muestras exactas sin decodificar antes) y tolerar diferencias de mezcla (el objetivo es exactitud bit a bit).
+- **Date:** 2026-12-21 (phase 5d fix)
+- **Defect:** with real audio (the AAC from the OBS `.mp4` and an MP3 generated with ffmpeg), `AudioMixer` in 1024 blocks and `ReadAt` in 1024 blocks diverged from the sequential read and from the ffmpeg reference from second 1024, with a maximum of 0.316. Preview playback used 1024 blocks, so it sounded wrong.
+- **Cause:** `ReadAt` returned blocks of up to 2048 samples, but the mixer asked for 1024 and discarded half the block. The next `ReadAt` fell behind `_bufferStart`, forced a `Seek` to the start of each AAC packet, and the first decoded frame lost the overlap with the previous frame. With MP3, in addition, the first packet carries `AV_PKT_DATA_SKIP_SAMPLES` (1105 samples) and the decoder did not adjust the PTS of the partial frame: the first frame was discarded and everything after was shifted.
+- **Fix (in `FFmpegAudioDecoder`, without changing `AudioMixer`):**
+  - **Last block cache:** `ReadBlock` keeps the returned block (`_lastBlock`, `_lastBlockStart`). `ReadAt` serves from it any request that starts inside the block (returning the remainder from the requested offset) and `Seek` invalidates it. Sequential reads in 1024 blocks no longer discard half or seek backwards.
+  - **Seek pre-roll:** `SeekPreRollFrames = 48000` (1 s). `Seek` searches with `AVSEEK_FLAG_BACKWARD` to `max(0, target - pre-roll)`, decodes forward and `AppendAnchored` discards what precedes the target. One second of pre-roll covers the AAC overlap, the MP3 bit reservoir and the Vorbis/Opus overlap. At `target = 0` the timestamp is sought one tick earlier so the first packet with skip is not lost.
+  - **Skip samples:** packets with `AV_PKT_DATA_SKIP_SAMPLES` are recorded by PTS, and the decoded frame's PTS is shifted by the given amount before anchoring it. This way the MP3 start matches `ffmpeg`'s and the first frame is not lost.
+- **Verification:** against the ffmpeg reference, `ReadNext`, `ReadAt` in 1024 and 2048 blocks and `AudioMixer` in 1024 blocks match with a maximum difference of **0** on the OBS AAC (10 s and 18 s) and on AAC/MP3 generated for the tests; seeks to packet boundaries and between packets also match (the AAC fixture is generated with `-aac_pns 0` because PNS uses random decoder state and a seek does not reproduce the same noise sequence; with PNS the difference is ~1e-5, ~-100 dB).
+- **New tests:** `AudioCompressedTests` (8 cases) with a fixture that generates real AAC and MP3 with the system `ffmpeg` and their `f32le` references: `ReadAt` 1024/2048 vs sequential and reference, `AudioMixer` 1024 vs reference, and seeks at packet boundaries and between packets vs the reference from that position. Total: 448 passing.
+- **Discarded:** changing `AudioMixer` to request 2048 blocks (does not fix isolated seeks and ties the mixer to the decoder's internal size), seeking directly to the target packet (codecs with inter-frame state do not give the exact samples without decoding earlier ones) and tolerating mix differences (the goal is bit exactness).
 
-## D-003 — Audio con OpenAL Soft (Silk.NET.OpenAL)
+## D-003 — Audio with OpenAL Soft (Silk.NET.OpenAL)
 
-- **Fecha:** 2026-12-19
-- **Decisión:** OpenAL Soft para reproducir, mezclar y capturar el micrófono.
-- **Por qué:** es multiplataforma, tiene captura de entrada y en Linux corre sobre PipeWire o PulseAudio.
-- **Descartado (por ahora):** PortAudio, miniaudio y NAudio (este último solo para Windows). Si OpenAL da problemas reales con la latencia de captura o la sincronización, se propone el cambio acá antes de hacerlo.
+- **Date:** 2026-12-19
+- **Decision:** OpenAL Soft to play, mix and capture the microphone.
+- **Why:** it is cross-platform, has input capture and on Linux runs on top of PipeWire or PulseAudio.
+- **Discarded (for now):** PortAudio, miniaudio and NAudio (the last one Windows only). If OpenAL has real problems with capture latency or synchronization, the change is proposed here before making it.
 
-## D-004 — Licencias
+## D-004 — Licenses
 
-- **Fecha:** 2026-12-19 (completada en la fase 0)
-- **Decisión:** todas las dependencias son MIT, Apache 2.0, BSD o LGPL enlazada dinámicamente. Ninguna obliga a abrir el código de Lienzo mientras no se redistribuyan binarios GPL junto con la app.
-- **Detalle por dependencia:**
-  - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent: **MIT**. Avalonia.Fonts.Inter incluye la fuente Inter (**SIL OFL 1.1**: se puede redistribuir, no se puede vender sola).
+- **Date:** 2026-12-19 (completed in phase 0)
+- **Decision:** all dependencies are MIT, Apache 2.0, BSD or dynamically linked LGPL. None forces Lienzo's code to be opened as long as no GPL binaries are redistributed with the app.
+- **Detail per dependency:**
+  - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent: **MIT**. Avalonia.Fonts.Inter includes the Inter font (**SIL OFL 1.1**: it can be redistributed, it cannot be sold on its own).
   - CommunityToolkit.Mvvm: **MIT**.
-  - SkiaSharp: **MIT**; el Skia nativo es **BSD-3**.
+  - SkiaSharp: **MIT**; native Skia is **BSD-3**.
   - Svg.Skia: **MIT**.
-  - Magick.NET-Q8-AnyCPU: **Apache 2.0**. Trae ImageMagick nativo (licencia ImageMagick, compatible con Apache 2.0) con sus delegates compilados adentro (libheif, libraw, libjxl, libwebp, etc., cada uno con su licencia: varias LGPL). Antes de publicar un paquete hay que copiar el aviso de licencias de Magick.Native a `docs/` o al instalador.
-  - FFmpeg.AutoGen: **LGPL 3.0**. Es un ensamblado aparte que se usa sin modificar, así que la app puede tener otra licencia.
-  - FFmpeg del sistema (Mint): la build de Ubuntu es **GPL** (`--enable-gpl`, libx264, libx265). Usarla en la máquina del usuario no tiene problema: no la redistribuimos. El ejecutable `ffmpeg` se lanza como proceso aparte (no es enlace). **Si algún día se redistribuyen las DLL o `.so` de FFmpeg** (Windows, AppImage), tienen que ser una build **LGPL** (sin libx264/libx265); el ffmpeg GPL se puede ofrecer como descarga separada o usar el que tenga instalado el usuario.
-  - Silk.NET.OpenAL: **MIT**. OpenAL Soft (sistema en Linux; `Silk.NET.OpenAL.Soft.Native` 1.23.1 en Windows, fase 5): **LGPL 2.0 o posterior**, enlazado dinámicamente.
-  - xUnit v3: **Apache 2.0**, solo para los tests (no se distribuye).
+  - Magick.NET-Q8-AnyCPU: **Apache 2.0**. It brings native ImageMagick (ImageMagick license, compatible with Apache 2.0) with its delegates compiled in (libheif, libraw, libjxl, libwebp, etc., each with its own license: several LGPL). Before publishing a package, the Magick.Native license notice has to be copied to `docs/` or the installer.
+  - FFmpeg.AutoGen: **LGPL 3.0**. It is a separate assembly used unmodified, so the app can have another license.
+  - System FFmpeg (Mint): Ubuntu's build is **GPL** (`--enable-gpl`, libx264, libx265). Using it on the user's machine is no problem: we do not redistribute it. The `ffmpeg` executable is run as a separate process (not linking). **If the FFmpeg DLLs or `.so` files are ever redistributed** (Windows, AppImage), they have to be an **LGPL** build (without libx264/libx265); the GPL ffmpeg can be offered as a separate download, or the one the user has installed can be used.
+  - Silk.NET.OpenAL: **MIT**. OpenAL Soft (system on Linux; `Silk.NET.OpenAL.Soft.Native` 1.23.1 on Windows, phase 5): **LGPL 2.0 or later**, dynamically linked.
+  - xUnit v3: **Apache 2.0**, tests only (not distributed).
 
 ---
 
-## Versiones de paquetes verificadas
+## Verified package versions
 
-Consultadas en nuget.org el **2026-12-19** (`api.nuget.org/v3-flatcontainer/<paquete>/index.json`). Las versiones se fijan una sola vez en `Directory.Packages.props` (gestión central de paquetes).
+Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package>/index.json`). Versions are pinned in a single place, `Directory.Packages.props` (central package management).
 
-| Paquete | Versión | Licencia | Verificado el |
-|---------|---------|----------|---------------|
+| Package | Version | License | Verified on |
+|---------|---------|---------|-------------|
 | Avalonia (+ Desktop, Themes.Fluent, Fonts.Inter) | 12.2.2 | MIT (Inter: OFL 1.1) | 2026-12-19 |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | 2026-12-19 |
-| SkiaSharp (+ NativeAssets.Linux) | **3.119.4** (la última es 4.159.0; ver D-005) | MIT | 2026-12-19 |
-| Magick.NET (variante **Q8**, AnyCPU) | 15.1.2 | Apache 2.0 | 2026-12-19 |
-| Svg.Skia | **5.1.1** (la última es 5.2.5; ver D-005) | MIT | 2026-12-19 |
-| FFmpeg.AutoGen | **6.1.0.1** (coincide con FFmpeg 6.1.1 del sistema) | LGPL 3.0 | 2026-12-19 |
-| Silk.NET.OpenAL (+ OpenAL Soft 1.23.1 del sistema) | 2.23.0 | MIT (OpenAL Soft: LGPL 2.0+) | 2026-12-19 |
+| SkiaSharp (+ NativeAssets.Linux) | **3.119.4** (the latest is 4.159.0; see D-005) | MIT | 2026-12-19 |
+| Magick.NET (**Q8** variant, AnyCPU) | 15.1.2 | Apache 2.0 | 2026-12-19 |
+| Svg.Skia | **5.1.1** (the latest is 5.2.5; see D-005) | MIT | 2026-12-19 |
+| FFmpeg.AutoGen | **6.1.0.1** (matches the system FFmpeg 6.1.1) | LGPL 3.0 | 2026-12-19 |
+| Silk.NET.OpenAL (+ system OpenAL Soft 1.23.1) | 2.23.0 | MIT (OpenAL Soft: LGPL 2.0+) | 2026-12-19 |
 | xUnit (xunit.v3) | 4.0.4 | Apache 2.0 | 2026-12-19 |
 
-## D-005 — SkiaSharp fijado en la versión de Avalonia (3.119.4) y Svg.Skia 5.1.1
+## D-005 — SkiaSharp pinned to Avalonia's version (3.119.4) and Svg.Skia 5.1.1
 
-- **Fecha:** 2026-12-19
-- **Decisión:** SkiaSharp queda fijado en **3.119.4**, la versión de la que depende `Avalonia.Skia` 12.2.2, con fijación transitiva activada. Svg.Skia se usa en la versión **5.1.1**, la última que depende de SkiaSharp 3.x (5.2.0 en adelante pide SkiaSharp 4.x).
-- **Por qué:** CLAUDE.md pide usar el mismo Skia que Avalonia, y SkiaSharp 4 cambia el binario nativo y la API. Mezclar versiones forzaría a Avalonia a correr con un SkiaSharp con el que no fue compilado. El test `Vector.Tests/EnvironmentTests` comprueba que Svg.Skia 5.1.1 renderiza con 3.119.4.
-- **Descartado:** SkiaSharp 4.159.0 con Svg.Skia 5.2.5 (rompe la compatibilidad con Avalonia 12.2.2).
-- **Revisar:** cuando salga una Avalonia que dependa de SkiaSharp 4, subir las dos juntas.
+- **Date:** 2026-12-19
+- **Decision:** SkiaSharp is pinned to **3.119.4**, the version `Avalonia.Skia` 12.2.2 depends on, with transitive pinning enabled. Svg.Skia is used at version **5.1.1**, the last one that depends on SkiaSharp 3.x (5.2.0 onwards asks for SkiaSharp 4.x).
+- **Why:** CLAUDE.md asks for the same Skia as Avalonia, and SkiaSharp 4 changes the native binary and the API. Mixing versions would force Avalonia to run with a SkiaSharp it was not compiled against. The `Vector.Tests/EnvironmentTests` test checks that Svg.Skia 5.1.1 renders with 3.119.4.
+- **Discarded:** SkiaSharp 4.159.0 with Svg.Skia 5.2.5 (breaks compatibility with Avalonia 12.2.2).
+- **Revisit:** when an Avalonia that depends on SkiaSharp 4 comes out, upgrade both together.
 
-## D-006 — Magick.NET en variante Q8
+## D-006 — Magick.NET in the Q8 variant
 
-- **Fecha:** 2026-12-19
-- **Decisión:** `Magick.NET-Q8-AnyCPU`.
-- **Por qué:** internamente se trabaja con `SKBitmap` de 8 bits por canal, así que la profundidad Q16 no se aprovecha. Q8 usa la mitad de memoria por píxel en Magick: con una foto de 24 MP y 12 GB de RAM, importa.
-- **Descartado:** Q16 y Q16-HDRI (el doble de memoria, sin beneficio con el pipeline de 8 bits). Si más adelante se quiere edición en 16 bits, habría que revisar esto junto con el formato interno.
-- **Comprobado:** Magick.NET lee HEIC pero **no lo escribe** (la spec tampoco pide exportar HEIC). Declara lectura de DNG, CR2 y NEF.
+- **Date:** 2026-12-19
+- **Decision:** `Magick.NET-Q8-AnyCPU`.
+- **Why:** internally the app works with 8-bit-per-channel `SKBitmap`, so Q16 depth would not be used. Q8 uses half the memory per pixel in Magick: with a 24 MP photo and 12 GB of RAM, it matters.
+- **Discarded:** Q16 and Q16-HDRI (twice the memory, with no benefit in the 8-bit pipeline). If 16-bit editing is wanted later, this would have to be revisited together with the internal format.
+- **Checked:** Magick.NET reads HEIC but **does not write it** (the spec does not ask to export HEIC either). It declares reading of DNG, CR2 and NEF.
 
-## D-007 — Tests con xUnit v3 sobre Microsoft.Testing.Platform
+## D-007 — Tests with xUnit v3 on Microsoft.Testing.Platform
 
-- **Fecha:** 2026-12-19
-- **Decisión:** xunit.v3 4.0.4, con el runner Microsoft.Testing.Platform activado en `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`). Se corre con `dotnet test --solution Lienzo.sln` (o `./build.sh test`).
-- **Por qué:** el SDK de .NET 10 ya no permite el modo VSTest con los paquetes actuales de xUnit v3 (`dotnet test` falla con "Testing with VSTest target is no longer supported"). Con MTP no hacen falta `Microsoft.NET.Test.Sdk` ni `xunit.runner.visualstudio`.
-- **Descartado:** xUnit 2.9.3 (en mantenimiento, la línea nueva es v3).
+- **Date:** 2026-12-19
+- **Decision:** xunit.v3 4.0.4, with the Microsoft.Testing.Platform runner enabled in `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`). Run with `dotnet test --solution Lienzo.sln` (or `./build.sh test`).
+- **Why:** the .NET 10 SDK no longer allows VSTest mode with the current xUnit v3 packages (`dotnet test` fails with "Testing with VSTest target is no longer supported"). With MTP, `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not needed.
+- **Discarded:** xUnit 2.9.3 (in maintenance, the new line is v3).
 
-## D-008 — Configuración común de compilación
+## D-008 — Common build configuration
 
-- **Fecha:** 2026-12-19
-- **Decisión:** `Directory.Build.props` fija net10.0, `Nullable`, analizadores `latest-recommended`, estilo de código en la compilación y **warnings como errores**. `Directory.Packages.props` centraliza las versiones de NuGet. `global.json` fija el SDK 10.0.1xx con `rollForward: latestFeature`.
-- **Por qué:** arrancar con cero warnings es mucho más barato que limpiarlos después, y las versiones en un solo lugar evitan mezclas como la de D-005.
+- **Date:** 2026-12-19
+- **Decision:** `Directory.Build.props` sets net10.0, `Nullable`, `latest-recommended` analyzers, code style in build and **warnings as errors**. `Directory.Packages.props` centralizes NuGet versions. `global.json` pins SDK 10.0.1xx with `rollForward: latestFeature`.
+- **Why:** starting with zero warnings is much cheaper than cleaning them up later, and versions in a single place avoid mixes like the one in D-005.
 
-## D-009 — Arranque y memoria: ReadyToRun y carga diferida de lo pesado
+## D-009 — Startup and memory: ReadyToRun and deferred loading of the heavy parts
 
-- **Fecha:** 2026-12-19 (antes de la fase 1, a pedido de Mini)
-- **Cómo se mide:** `tools/measure.sh [binario] [corridas]`. Lanza la app, mide el tiempo hasta que aparece la ventana (con `wmctrl`), espera 5 s en reposo y lee `Rss`, `Pss` y `Anonymous` de `/proc/<pid>/smaps_rollup`. También lista qué librerías nativas pesadas quedaron mapeadas (Magick, libav*, OpenAL, GL). Siempre en Release y sobre el ejecutable publicado.
-- **Línea base (ventana vacía de la fase 0, Release sin publicar, JIT):** ventana en ~1,35 s; RSS 175 MB; PSS 87 MB; memoria anónima 50 MB.
-- **Qué se probó y qué dio:**
+- **Date:** 2026-12-19 (before phase 1, at Mini's request)
+- **How it is measured:** `tools/measure.sh [binary] [runs]`. It launches the app, measures the time until the window appears (with `wmctrl`), waits 5 s at idle and reads `Rss`, `Pss` and `Anonymous` from `/proc/<pid>/smaps_rollup`. It also lists which heavy native libraries ended up mapped (Magick, libav*, OpenAL, GL). Always in Release and on the published executable.
+- **Baseline (empty phase 0 window, Release without publishing, JIT):** window in ~1.35 s; RSS 175 MB; PSS 87 MB; anonymous memory 50 MB.
+- **What was tried and what it gave:**
 
-  | Variante (ventana vacía) | Ventana | RSS | PSS | Anónima |
+  | Variant (empty window) | Window | RSS | PSS | Anonymous |
   |---|---|---|---|---|
-  | Línea base (JIT) | ~1,35 s | 175 MB | 87 MB | 50 MB |
-  | GC no concurrente (`DOTNET_gcConcurrent=0`) | ~1,3 s | 175 MB | 87 MB | 50 MB |
-  | gen0 de 4 MB (`DOTNET_GCgen0size`) | ~1,4 s | 175 MB | 87 MB | 50 MB |
-  | Sin PGO dinámico (`DOTNET_TieredPGO=0`) | ~1,3 s | 174 MB | 87 MB | 50 MB |
-  | Sin W^X (`DOTNET_EnableWriteXorExecute=0`) | ~1,4 s | 175 MB | 87 MB | 67 MB |
-  | `MALLOC_ARENA_MAX=2` (con R2R) | ~0,75 s | 167 MB | 80 MB | 36 MB |
-  | **ReadyToRun** (runtime del sistema) | **~0,75 s** | **168 MB** | **80 MB** | **36 MB** |
-  | ReadyToRun self-contained | ~0,78 s | 168 MB | 104 MB | 36 MB |
+  | Baseline (JIT) | ~1.35 s | 175 MB | 87 MB | 50 MB |
+  | Non-concurrent GC (`DOTNET_gcConcurrent=0`) | ~1.3 s | 175 MB | 87 MB | 50 MB |
+  | 4 MB gen0 (`DOTNET_GCgen0size`) | ~1.4 s | 175 MB | 87 MB | 50 MB |
+  | No dynamic PGO (`DOTNET_TieredPGO=0`) | ~1.3 s | 174 MB | 87 MB | 50 MB |
+  | No W^X (`DOTNET_EnableWriteXorExecute=0`) | ~1.4 s | 175 MB | 87 MB | 67 MB |
+  | `MALLOC_ARENA_MAX=2` (with R2R) | ~0.75 s | 167 MB | 80 MB | 36 MB |
+  | **ReadyToRun** (system runtime) | **~0.75 s** | **168 MB** | **80 MB** | **36 MB** |
+  | ReadyToRun self-contained | ~0.78 s | 168 MB | 104 MB | 36 MB |
 
-- **Decisión:**
-  - `PublishReadyToRun=true` al publicar con RID (`./build.sh publish`). Es la única mejora medible: el arranque baja un 45 % y la memoria anónima de 50 a 36 MB, porque el JIT compila mucho menos al arrancar.
-  - El GC queda explícito en el `.csproj` pero con los valores por defecto: Workstation (`ServerGarbageCollection=false`), concurrente (`ConcurrentGarbageCollection=true`) y compilación por niveles activa. Ninguna variante del GC movió más de 1 MB, porque el heap administrado en reposo es chico. El GC concurrente se mantiene porque reduce las pausas de gen2 cuando haya imágenes grandes en memoria.
-  - **Magick.NET, FFmpeg y OpenAL no se cargan al arrancar.** FFmpeg se carga en el primer `FFmpegLibraries.EnsureLoaded()` (al analizar o decodificar un medio). OpenAL se carga la primera vez que se listan dispositivos (al abrir Ajustes). Magick.NET todavía no se usa en la app (fase 2). `tools/measure.sh` lo comprueba: en reposo solo aparecen las librerías de GL.
-- **De dónde sale el resto:** el RSS incluye páginas compartidas que no son costo real de Lienzo. Las más grandes son `libLLVM` de Mesa (40 MB de RSS, ~12 MB de PSS, lo carga el driver de GL), `System.Private.CoreLib` y `libcoreclr`. Por eso, además del RSS, se reporta el **PSS**, que reparte las páginas compartidas entre los procesos que las usan. El self-contained tiene más PSS porque su runtime no se comparte con otras apps .NET.
-- **Descartado:**
-  - Render por software (sin GL): ahorraría las librerías de Mesa, pero el lienzo de 24 MP y el timeline necesitan GPU.
-  - Recorte de ensamblados (trimming): es arriesgado con los bindings por reflexión de Avalonia (`ReflectionBinding` del localizador). Se reevalúa en la fase 7.
-  - `InvariantGlobalization`: hace falta ICU para formatear números y fechas en español e inglés.
-- **Al cerrar la fase 1** (shell completo, self-contained con R2R): ventana en ~0,83 s; RSS ~181 MB; PSS ~122 MB. Con el runtime del sistema: ~0,9 s; RSS 180 MB; PSS 96 MB. Queda margen respecto de 200 MB, pero poco: hay que medir en cada fase (tabla en `PROGRESS.md`).
+- **Decision:**
+  - `PublishReadyToRun=true` when publishing with a RID (`./build.sh publish`). It is the only measurable improvement: startup drops 45% and anonymous memory from 50 to 36 MB, because the JIT compiles much less at startup.
+  - The GC is explicit in the `.csproj` but with the default values: Workstation (`ServerGarbageCollection=false`), concurrent (`ConcurrentGarbageCollection=true`) and tiered compilation on. No GC variant moved more than 1 MB, because the managed heap at idle is small. Concurrent GC is kept because it reduces gen2 pauses when there are large images in memory.
+  - **Magick.NET, FFmpeg and OpenAL are not loaded at startup.** FFmpeg is loaded on the first `FFmpegLibraries.EnsureLoaded()` (when analyzing or decoding a media file). OpenAL is loaded the first time devices are listed (when opening Settings). Magick.NET is not used in the app yet (phase 2). `tools/measure.sh` checks it: at idle only the GL libraries appear.
+- **Where the rest comes from:** RSS includes shared pages that are not a real cost of Lienzo. The largest are Mesa's `libLLVM` (40 MB of RSS, ~12 MB of PSS, loaded by the GL driver), `System.Private.CoreLib` and `libcoreclr`. That is why, besides RSS, **PSS** is reported, which splits shared pages among the processes that use them. The self-contained build has more PSS because its runtime is not shared with other .NET apps.
+- **Discarded:**
+  - Software rendering (without GL): it would save the Mesa libraries, but the 24 MP canvas and the timeline need the GPU.
+  - Assembly trimming: risky with Avalonia's reflection bindings (the localizer's `ReflectionBinding`). To be reassessed in phase 7.
+  - `InvariantGlobalization`: ICU is needed to format numbers and dates in Spanish and English.
+- **At the close of phase 1** (full shell, self-contained with R2R): window in ~0.83 s; RSS ~181 MB; PSS ~122 MB. With the system runtime: ~0.9 s; RSS 180 MB; PSS 96 MB. There is room with respect to 200 MB, but not much: it has to be measured in every phase (table in `PROGRESS.md`).
 
-## D-010 — Modelo de Core: buffers propios, comandos e historial con límites
+## D-010 — Core model: own buffers, commands and history with limits
 
-- **Fecha:** 2026-12-19 (fase 1)
-- **Decisión:**
-  - `Lienzo.Core` no depende de Skia ni de Magick. Los píxeles de las capas son un `PixelBuffer` propio (BGRA premultiplicado, sin relleno entre filas), que coincide con el formato nativo N32 de Skia en x64. Imaging lo puede envolver sin copiar. La codificación PNG del formato de proyecto entra por la interfaz `IRasterCodec`, que implementa `Lienzo.Imaging.SkiaRasterCodec`.
-  - La geometría vectorial se guarda como datos de path SVG (texto). La fase 3 la convierte a `SKPath` en `Lienzo.Vector`.
-  - Deshacer y rehacer: `IUndoableCommand` (con `EstimatedBytes`) más `UndoHistory`, con límite de pasos y de memoria (por defecto 100 pasos o 1 GB), que se aplica también al cambiar los Ajustes con documentos abiertos. Cuando hay que recortar se descartan los comandos más viejos (y se liberan si son `IDisposable`); el último comando siempre se conserva. Los cambios consecutivos de la misma propiedad se fusionan en un solo paso (`IMergeableCommand`), salvo que haya un punto de guardado en el medio. El estado de "modificado" se calcula por identidad del comando que estaba arriba al guardar. `CaptureSavePoint()` permite guardar en segundo plano sin perder la marca de modificado si el usuario edita mientras se guarda.
-  - La descripción de cada comando es una **clave de recurso**, no un texto, para que "Deshacer: …" cambie de idioma junto con la interfaz.
-- **Descartado:** un historial por instantáneas del documento completo (usa demasiada memoria con imágenes de 24 MP) y usar `SKBitmap` directamente en Core (rompería la regla de que Core se testee sin librerías nativas).
+- **Date:** 2026-12-19 (phase 1)
+- **Decision:**
+  - `Lienzo.Core` depends on neither Skia nor Magick. Layer pixels are an own `PixelBuffer` (premultiplied BGRA, no padding between rows), which matches Skia's native N32 format on x64. Imaging can wrap it without copying. The PNG encoding of the project format comes in through the `IRasterCodec` interface, implemented by `Lienzo.Imaging.SkiaRasterCodec`.
+  - Vector geometry is stored as SVG path data (text). Phase 3 converts it to `SKPath` in `Lienzo.Vector`.
+  - Undo and redo: `IUndoableCommand` (with `EstimatedBytes`) plus `UndoHistory`, with step and memory limits (100 steps or 1 GB by default), also applied when Settings change with documents open. When trimming is needed the oldest commands are discarded (and disposed if `IDisposable`); the last command is always kept. Consecutive changes of the same property are merged into one step (`IMergeableCommand`), unless there is a save point in between. The "modified" state is computed from the identity of the command that was on top when saving. `CaptureSavePoint()` allows saving in the background without losing the modified mark if the user edits while saving.
+  - Each command's description is a **resource key**, not a text, so that "Undo: …" changes language along with the interface.
+- **Discarded:** a history of whole-document snapshots (uses too much memory with 24 MP images) and using `SKBitmap` directly in Core (it would break the rule that Core is tested without native libraries).
 
-## D-011 — Formato `.lienzo` versión 1
+## D-011 — `.lienzo` format version 1
 
-- **Fecha:** 2026-12-19 (fase 1)
-- **Decisión:** zip con `manifest.json` (`format: "lienzo"`, `formatVersion: 1`, `appVersion`, `kind`, `id`, `title` y el contenido del tipo de documento), `layers/<id>.png` sin recomprimir (`NoCompression`, porque la PNG ya está comprimida) y `media/<id>.<ext>` para las grabaciones de voz embebidas. Video y audio externos se **referencian**: se guardan la ruta absoluta y la ruta relativa a la carpeta del proyecto. Al abrir se usa la absoluta y, si no existe, la relativa, así un proyecto movido junto con sus medios sigue funcionando. Los que faltan quedan en `VideoDocument.MissingMedia` para el diálogo de volver a vincular (fase 4).
-  - El manifest se lee en dos pasos: primero solo `format` y `formatVersion`, así un archivo de una versión más nueva falla con un error claro (`UnsupportedVersion`) y no con un error de JSON.
-  - JSON con generación de código (`JsonSerializerContext`): sin reflexión, más rápido al arrancar y compatible con un futuro recorte de ensamblados.
-  - **Guardado en dos etapas:** `CreateSnapshot()` copia el estado en el hilo de UI (incluidos los buffers de píxeles). Después, `SaveAsync()` codifica, comprime y escribe en segundo plano en un archivo temporal, que reemplaza al final con `File.Move` (atómico en el mismo sistema de archivos). Si falla, el archivo anterior queda intacto (hay un test que lo comprueba).
-  - Los errores de lectura son `ProjectFormatException` con un código (`NotAProject`, `CorruptManifest`, `UnsupportedVersion`, `MissingResource`, `CorruptResource`), que la UI traduce a un mensaje claro en el idioma elegido.
-- **Riesgo anotado:** la copia de los píxeles para la instantánea duplica por un momento la memoria de las capas (con una capa de 24 MP son ~96 MB extra mientras se guarda). Si en la fase 2 molesta, se pasa a buffers de copia por escritura.
+- **Date:** 2026-12-19 (phase 1)
+- **Decision:** zip with `manifest.json` (`format: "lienzo"`, `formatVersion: 1`, `appVersion`, `kind`, `id`, `title` and the content of the document type), `layers/<id>.png` not recompressed (`NoCompression`, since the PNG is already compressed) and `media/<id>.<ext>` for embedded voice recordings. External video and audio are **referenced**: the absolute path and the path relative to the project folder are stored. On opening, the absolute one is used and, if it does not exist, the relative one, so a project moved together with its media keeps working. Missing ones stay in `VideoDocument.MissingMedia` for the relink dialog (phase 4).
+  - The manifest is read in two steps: first only `format` and `formatVersion`, so a file from a newer version fails with a clear error (`UnsupportedVersion`) and not with a JSON error.
+  - JSON with source generation (`JsonSerializerContext`): no reflection, faster startup and compatible with a future assembly trimming.
+  - **Two-stage saving:** `CreateSnapshot()` copies the state on the UI thread (including the pixel buffers). Then `SaveAsync()` encodes, compresses and writes in the background to a temporary file, which replaces the target at the end with `File.Move` (atomic on the same file system). If it fails, the previous file stays intact (there is a test that checks it).
+  - Read errors are `ProjectFormatException` with a code (`NotAProject`, `CorruptManifest`, `UnsupportedVersion`, `MissingResource`, `CorruptResource`), which the UI translates into a clear message in the chosen language.
+- **Noted risk:** copying the pixels for the snapshot briefly doubles the layer memory (with a 24 MP layer that is ~96 MB extra while saving). If it bothers in phase 2, move to copy-on-write buffers.
 
-## D-012 — Autoguardado con bloqueo por sesión
+## D-012 — Autosave with a per-session lock
 
-- **Fecha:** 2026-12-19 (fase 1)
-- **Decisión:** cada instancia crea `autosave/<fecha>-<pid>-<id>/` dentro de la carpeta de estado (`$XDG_STATE_HOME/lienzo` o `~/.local/state/lienzo`; en Windows, `%LOCALAPPDATA%\Lienzo\state`). La carpeta tiene un `session.lock` abierto con `FileShare.None` mientras el proceso vive (en Linux, .NET lo implementa con `flock`, que el kernel libera si el proceso muere). Cada N segundos (60 por defecto; 0 lo desactiva) se guarda cada documento modificado que cambió desde el último autoguardado, con el mismo serializador del guardado normal y un `.json` al lado con el título, el tipo y la ruta original. Un cierre limpio borra la carpeta de la sesión. Al arrancar, toda carpeta cuyo lock se pueda tomar corresponde a una sesión caída, y se ofrece recuperar sus documentos. Si el usuario cierra el diálogo sin decidir, no se borra nada.
-- **Por qué:** distingue entre "otra ventana de Lienzo abierta" y "Lienzo se cerró de golpe" sin archivos PID ni heurísticas. Además, guardar con el mismo formato evita un segundo formato que mantener.
-- **Descartado:** autoguardar junto al archivo original (ensucia las carpetas del usuario y falla con documentos nunca guardados) y guardar en la caché (se puede borrar sin aviso).
+- **Date:** 2026-12-19 (phase 1)
+- **Decision:** each instance creates `autosave/<date>-<pid>-<id>/` inside the state folder (`$XDG_STATE_HOME/lienzo` or `~/.local/state/lienzo`; on Windows, `%LOCALAPPDATA%\Lienzo\state`). The folder has a `session.lock` opened with `FileShare.None` while the process lives (on Linux, .NET implements it with `flock`, which the kernel releases if the process dies). Every N seconds (60 by default; 0 disables it) each modified document that changed since the last autosave is saved, with the same serializer as a normal save and a `.json` next to it with the title, type and original path. A clean exit deletes the session folder. On startup, every folder whose lock can be taken belongs to a crashed session, and recovering its documents is offered. If the user closes the dialog without deciding, nothing is deleted.
+- **Why:** it distinguishes between "another Lienzo window open" and "Lienzo crashed" without PID files or heuristics. In addition, saving in the same format avoids a second format to maintain.
+- **Discarded:** autosaving next to the original file (clutters the user's folders and fails with never-saved documents) and saving in the cache (can be deleted without notice).
 
-## D-013 — Shell: idiomas, atajos, diálogos y decodificación detrás de interfaces
+## D-013 — Shell: languages, shortcuts, dialogs and decoding behind interfaces
 
-- **Fecha:** 2026-12-19 (fase 1)
-- **Decisiones:**
-  - **Idiomas:** `Resources/Strings.resx` (español, idioma neutro: `NeutralLanguage=es`) y `Strings.en.resx` (ensamblado satélite). En XAML se usa `{l:Tr Clave}`, una extensión que crea un binding al indexador del `Localizer`. Al cambiar de idioma en Ajustes, toda la interfaz se actualiza sin reiniciar. Tests: las dos lenguas tienen las mismas claves y los mismos marcadores `{0}`, y toda clave usada en el código existe.
-  - **Atajos:** `ShortcutCatalog` es la única fuente para los `KeyBinding`, los gestos que muestra el menú y el panel de atajos (F1). Cambiar de pestaña es Ctrl+PageDown / Ctrl+PageUp, porque Ctrl+Tab lo consume la navegación de foco.
-  - **Diálogos:** los ViewModels solo conocen `IDialogService`. La implementación real usa ventanas de Avalonia y el selector de archivos del sistema (portal de GTK en Mint). Esto permite testear sin UI todo el flujo de abrir, guardar, cerrar con cambios y recuperar (`tests/Lienzo.App.Tests`).
-  - **Errores:** `Dispatcher.UIThread.UnhandledException` registra en `~/.local/state/lienzo/logs/lienzo.log`, muestra un mensaje y la app sigue funcionando. Ya se comprobó en vivo con un error real de XAML.
-  - **Medios (D-002):** `IMediaBackend` (analizar un archivo y abrir un `IVideoDecoder` con seek preciso y escala a BGRA) separa la app de FFmpeg. La única implementación, `FFmpegMediaBackend`, vive en `Lienzo.Media/FFmpeg/`. Los errores salen como `MediaException` con un código.
-  - **Lista de dispositivos de audio:** interop mínima con `alcGetString` (salida, captura y predeterminados) sobre la misma `libopenal` que usa Silk.NET. La extensión de enumeración de Silk.NET no lista los dispositivos de captura, y el micrófono es lo prioritario de la fase 5. No se agregó ningún paquete.
+- **Date:** 2026-12-19 (phase 1)
+- **Note:** the neutral and default language is replaced by D-029; the rest still applies.
+- **Decisions:**
+  - **Languages:** `Resources/Strings.resx` (Spanish, neutral language: `NeutralLanguage=es`) and `Strings.en.resx` (satellite assembly). In XAML `{l:Tr Key}` is used, an extension that creates a binding to the `Localizer` indexer. When the language is changed in Settings, the whole interface updates without restarting. Tests: both languages have the same keys and the same `{0}` placeholders, and every key used in the code exists.
+  - **Shortcuts:** `ShortcutCatalog` is the single source for the `KeyBinding`s, the gestures shown in the menu and the shortcuts panel (F1). Switching tabs is Ctrl+PageDown / Ctrl+PageUp, because Ctrl+Tab is consumed by focus navigation.
+  - **Dialogs:** ViewModels only know `IDialogService`. The real implementation uses Avalonia windows and the system file picker (GTK portal on Mint). This allows testing the whole flow of opening, saving, closing with changes and recovering without UI (`tests/Lienzo.App.Tests`).
+  - **Errors:** `Dispatcher.UIThread.UnhandledException` logs to `~/.local/state/lienzo/logs/lienzo.log`, shows a message and the app keeps running. It has already been checked live with a real XAML error.
+  - **Media (D-002):** `IMediaBackend` (analyze a file and open an `IVideoDecoder` with precise seek and scaling to BGRA) separates the app from FFmpeg. The only implementation, `FFmpegMediaBackend`, lives in `Lienzo.Media/FFmpeg/`. Errors come out as `MediaException` with a code.
+  - **Audio device list:** minimal interop with `alcGetString` (output, capture and defaults) on the same `libopenal` that Silk.NET uses. Silk.NET's enumeration extension does not list capture devices, and the microphone is the priority of phase 5. No package was added.
 
-## D-014 — Pruebas de UI aisladas y verificación de la GPU
+## D-014 — Isolated UI tests and GPU verification
 
-- **Fecha:** 2026-12-19 (inicio de la fase 2, a pedido de Mini)
-- **Decisión:** toda prueba interactiva corre en un display propio con `tools/run-isolated.sh`. Por defecto usa Xvfb, con xdotool para la entrada y `ffmpeg -f x11grab` para las capturas. Para lo que necesita GPU se usa gamescope con el backend `headless`: levanta un Xwayland propio que renderiza con la GPU real (iris), sin ninguna ventana en el escritorio de Mini. La app corre con HOME, XDG_* y XDG_RUNTIME_DIR temporales y con un D-Bus de sesión privado, así que los portales, el llavero y los diálogos de archivo no tocan la sesión real.
-- **GPU:** la app reporta el backend real desde adentro de un cuadro (`RenderProbe`: un `ICustomDrawOperation` que pide `ISkiaSharpApiLeaseFeature`; si hay `GRContext`, lee `GL_RENDERER` del contexto GL). Lo escribe en el log, lo muestra en Ajustes → "Render" y `lienzo --render-info` lo imprime y sale. Resultado el 2026-12-19: **`GPU · OpenGL · Mesa Intel(R) UHD Graphics 620 (KBL GT2) · 4.6 (Core Profile) Mesa 25.2.8`** en el display con GPU (GLX sobre DRI3, el mismo camino que usa el Xorg de Cinnamon). En Xvfb sale `Software · Skia raster`, como corresponde: Avalonia no usa llvmpipe, cae directo al rasterizador de Skia.
-- **Descartado:** Xephyr con glamor (abre una ventana en el escritorio de Mini) y Xorg con driver dummy (no tiene GPU y necesita privilegios).
+- **Date:** 2026-12-19 (start of phase 2, at Mini's request)
+- **Decision:** every interactive test runs on its own display with `tools/run-isolated.sh`. By default it uses Xvfb, with xdotool for input and `ffmpeg -f x11grab` for captures. For what needs a GPU, gamescope with the `headless` backend is used: it brings up its own Xwayland that renders with the real GPU (iris), with no window on Mini's desktop. The app runs with temporary HOME, XDG_* and XDG_RUNTIME_DIR and with a private session D-Bus, so portals, the keyring and file dialogs do not touch the real session.
+- **GPU:** the app reports the real backend from inside a frame (`RenderProbe`: an `ICustomDrawOperation` that asks for `ISkiaSharpApiLeaseFeature`; if there is a `GRContext`, it reads `GL_RENDERER` from the GL context). It writes it to the log, shows it in Settings → "Rendering", and `lienzo --render-info` prints it and exits. Result on 2026-12-19: **`GPU · OpenGL · Mesa Intel(R) UHD Graphics 620 (KBL GT2) · 4.6 (Core Profile) Mesa 25.2.8`** on the GPU display (GLX over DRI3, the same path Cinnamon's Xorg uses). On Xvfb it says `Software · Skia raster`, as expected: Avalonia does not use llvmpipe, it falls straight back to Skia's rasterizer.
+- **Discarded:** Xephyr with glamor (opens a window on Mini's desktop) and Xorg with the dummy driver (has no GPU and needs privileges).
 
-## D-015 — Editor raster: buffers contiguos, tiles para cambios y caché de pantalla en segundo plano
+## D-015 — Raster editor: contiguous buffers, tiles for changes and a background display cache
 
-- **Fecha:** 2026-12-19 (fase 2a)
-- **Almacenamiento:** cada capa sigue siendo un `PixelBuffer` contiguo (BGRA premultiplicado) del tamaño del lienzo. La grilla de tiles de 256 × 256 (`TileGrid`) es la unidad para:
-  - **Undo de pintura:** `PixelEditRecorder` copia un tile la primera vez que una edición lo toca y `PixelEditCommand` guarda solo esos tiles, antes y después. Un trazo sobre una foto de 24 MP que cruza 4 tiles ocupa 2 MB de historial, no 96 MB (test `Paint_undo_on_a_24_megapixel_layer_stores_only_touched_tiles`).
-  - **Operaciones que cambian toda la pila** (combinar, aplanar, rotar, voltear, redimensionar, tamaño de lienzo y recorte en 2b): crean capas **nuevas** y `ReplaceLayersCommand` intercambia las listas. El undo no copia nada.
-  - **Pantalla:** `CompositeTileCache` guarda un `SKImage` por tile con la composición de las capas. Los tiles invalidados se recomponen en un hilo de fondo (primero los visibles, en lotes de 16 y en paralelo) mientras se sigue dibujando el tile viejo. Por eso mover un slider de opacidad o pintar nunca bloquea la UI. La caché la posee el ViewModel del documento (`RasterDisplay`), así que sobrevive al cambio de pestaña.
-- **Composición:** con los modos de mezcla de Skia (`SrcOver`, `Multiply`, `Screen`, `Overlay`, `Darken`, `Lighten`), que implementan las fórmulas separables de W3C Compositing en alfa premultiplicado; la opacidad de la capa escala la fuente. Los tests comparan contra valores calculados a mano (opaco, opacidad 50 % y ambos translúcidos) con ±1 de tolerancia por el redondeo a 8 bits.
-- **Lienzo en pantalla:** `RasterCanvas` es un control con `ICustomDrawOperation` que dibuja con el `SKCanvas` de Avalonia (GPU iris en el hardware de referencia, D-014). Usa muestreo vecino desde el 100 % de zoom (píxeles nítidos) y lineal con mipmaps por debajo. El fondo de cuadros es un shader en espacio de pantalla. Las reglas son un control aparte que sigue al `Viewport`.
-- **Abrir:** JPEG, PNG, WebP, BMP, GIF e ICO se decodifican con **Skia** (24 MP en ~0,26 s contra ~0,75 s con Magick) y se convierten a sRGB al decodificar. La orientación EXIF se aplica a los píxeles. EXIF y XMP se leen con un lector propio de contenedores (`MetadataReader`), así que abrir esos formatos **no carga Magick.NET** (~30 MB de PSS menos). Todo lo demás (TIFF, HEIC/HEIF, AVIF, PSD, RAW, y lo que Skia rechace) pasa por Magick, que convierte a sRGB si hay perfil ICC. Del PSD se toman las capas que expone Magick (nombre, desplazamiento, visibilidad y modo); si no expone capas, se abre aplanado con aviso. Los GIF/WebP animados y los TIFF de varias páginas abren el primer cuadro con aviso. Los errores son `ImageException` con código (falta un delegate, dañado, demasiado grande, etc.) y se muestran traducidos.
-- **SVG en la fase 2:** abrir un SVG pide el tamaño y lo rasteriza con Svg.Skia. En la fase 3, el SVG pasa a abrir en el editor vectorial y esto queda como "abrir como imagen".
-- **Exportar:** con Magick.NET (PNG, JPEG, WebP con o sin pérdida, AVIF, TIFF con ZIP, BMP e ICO hasta 256 px), escrito en un temporal y después renombrado. JPEG rellena la transparencia con blanco (con aviso en el diálogo). "Conservar metadatos" escribe el EXIF y el XMP de origen, con la orientación en 1 porque los píxeles ya están derechos. El ICC de origen no se conserva: los píxeles ya son sRGB.
-- **Redimensionar:** con Magick (Lanczos, Catmull-Rom, bilineal o vecino), que pondera por alfa. Es la operación más lenta: ~2,5 s para 24 MP → 12 MP con Lanczos, siempre en segundo plano y cancelable.
-- **Descartado:**
-  - Capas en tiles dispersos (estilo Krita): ahorra memoria en capas casi vacías, pero complica filtros, Skia y Magick. Se revisa si la memoria con muchas capas pasa a ser un problema.
-  - Mezclar los modos en C# propio: más lento que Skia y sin ventaja de exactitud.
-  - Componer en el hilo de UI: congelaba al mover sliders con 24 MP.
-- **Costo conocido:** con una foto de 24 MP abierta, la caché de pantalla duplica la capa en CPU (96 MB). Para la fase 7 queda pendiente evaluar subir los tiles a texturas y liberar la copia en CPU (exige liberar las texturas en el hilo de render).
+- **Date:** 2026-12-19 (phase 2a)
+- **Storage:** each layer is still a contiguous `PixelBuffer` (premultiplied BGRA) the size of the canvas. The grid of 256 × 256 tiles (`TileGrid`) is the unit for:
+  - **Paint undo:** `PixelEditRecorder` copies a tile the first time an edit touches it, and `PixelEditCommand` stores only those tiles, before and after. A stroke on a 24 MP photo that crosses 4 tiles takes 2 MB of history, not 96 MB (test `Paint_undo_on_a_24_megapixel_layer_stores_only_touched_tiles`).
+  - **Operations that change the whole stack** (merge, flatten, rotate, flip, resize, canvas size and crop in 2b): they create **new** layers and `ReplaceLayersCommand` swaps the lists. Undo copies nothing.
+  - **Display:** `CompositeTileCache` keeps one `SKImage` per tile with the composition of the layers. Invalidated tiles are recomposited on a background thread (visible ones first, in batches of 16 and in parallel) while the old tile keeps being drawn. That is why moving an opacity slider or painting never blocks the UI. The cache is owned by the document's ViewModel (`RasterDisplay`), so it survives switching tabs.
+- **Composition:** with Skia's blend modes (`SrcOver`, `Multiply`, `Screen`, `Overlay`, `Darken`, `Lighten`), which implement the W3C Compositing separable formulas in premultiplied alpha; the layer opacity scales the source. The tests compare against hand-computed values (opaque, 50% opacity and both translucent) with ±1 tolerance for 8-bit rounding.
+- **On-screen canvas:** `RasterCanvas` is a control with an `ICustomDrawOperation` that draws with Avalonia's `SKCanvas` (iris GPU on the reference hardware, D-014). It uses nearest-neighbour sampling from 100% zoom (sharp pixels) and linear with mipmaps below. The checkerboard background is a shader in screen space. The rulers are a separate control that follows the `Viewport`.
+- **Opening:** JPEG, PNG, WebP, BMP, GIF and ICO are decoded with **Skia** (24 MP in ~0.26 s against ~0.75 s with Magick) and converted to sRGB on decoding. The EXIF orientation is applied to the pixels. EXIF and XMP are read with an own container reader (`MetadataReader`), so opening those formats **does not load Magick.NET** (~30 MB less PSS). Everything else (TIFF, HEIC/HEIF, AVIF, PSD, RAW, and whatever Skia rejects) goes through Magick, which converts to sRGB if there is an ICC profile. From PSD the layers Magick exposes are taken (name, offset, visibility and mode); if it exposes none, it is opened flattened with a notice. Animated GIF/WebP and multi-page TIFF open the first frame with a notice. Errors are `ImageException` with a code (missing delegate, damaged, too large, etc.) and are shown translated.
+- **SVG in phase 2:** opening an SVG asks for the size and rasterizes it with Svg.Skia. In phase 3, SVG moves to open in the vector editor and this remains as "open as image".
+- **Export:** with Magick.NET (PNG, JPEG, lossy or lossless WebP, AVIF, TIFF with ZIP, BMP and ICO up to 256 px), written to a temporary file and then renamed. JPEG fills transparency with white (with a notice in the dialog). "Keep metadata" writes the source EXIF and XMP, with orientation set to 1 because the pixels are already upright. The source ICC is not kept: the pixels are already sRGB.
+- **Resize:** with Magick (Lanczos, Catmull-Rom, bilinear or nearest), which weighs by alpha. It is the slowest operation: ~2.5 s for 24 MP → 12 MP with Lanczos, always in the background and cancellable.
+- **Discarded:**
+  - Layers in sparse tiles (Krita style): saves memory on nearly empty layers, but complicates filters, Skia and Magick. To be revisited if memory with many layers becomes a problem.
+  - Blending modes in own C#: slower than Skia and no accuracy advantage.
+  - Compositing on the UI thread: it froze when moving sliders with 24 MP.
+- **Known cost:** with a 24 MP photo open, the display cache duplicates the layer on the CPU (96 MB). For phase 7 it remains to evaluate uploading the tiles to textures and freeing the CPU copy (this requires releasing the textures on the render thread).
 
-## D-016 — Herramientas raster: máscara de trazo, selección como contorno + máscara, ajustes con filtros de Skia
+## D-016 — Raster tools: stroke mask, selection as outline + mask, adjustments with Skia filters
 
-- **Fecha:** 2026-12-19 (fase 2b)
-- **Pintura (`PaintStroke`):** pincel, borrador, formas, texto y bote acumulan cobertura en una máscara de 8 bits del tamaño de la imagen (cada dab escribe el **máximo**, no se suma). Después se recompone solo el rectángulo tocado: `antes ⊕ color × cobertura × opacidad × selección`. Así la opacidad del trazo es un tope y no se "carga" al repasar, igual que en los editores conocidos. El "antes" son los tiles que ya guarda el `PixelEditRecorder` para el undo: no hay segunda copia. Los dabs del pincel se calculan en C# (círculo con caída suave según la dureza, espaciado de 12 % del diámetro); las formas y el texto se dibujan con Skia sobre la máscara. Medido: 3 ms por movimiento del puntero con 24 MP.
-- **Selección (`RasterSelection`):** se guarda el contorno (path SVG) y una máscara de 8 bits con bordes suavizados rasterizada por Skia. Sumar, restar, intersecar, invertir y mover son booleanas de `SKPath` sobre el contorno, y la máscara se vuelve a rasterizar. Es inmutable: el undo (`SetSelectionCommand`) solo intercambia referencias. La máscara limita pintura, relleno, borrado y ajustes.
-- **Mover:** la capa entera se previsualiza con un desplazamiento en `LayerState` (el compositor dibuja la capa corrida, sin copiar píxeles) y al soltar se crea la capa nueva con `ReplaceLayersCommand`. Con selección, al soltar se recorta y se pega lo seleccionado; durante el arrastre solo se mueve el contorno.
-- **Ajustes:** los de tono son filtros de color de Skia (tablas por canal o matriz de color, que Skia aplica sobre color sin premultiplicar); desenfoque y enfoque usan el desenfoque gaussiano de Skia (con los bordes extendidos, no transparentes). Se procesan por franjas de 128 filas en paralelo y se revisa la cancelación entre franjas. La vista previa en vivo escribe en la capa desde una copia de la región; si el slider se mueve, se cancela la pasada en curso y se recalcula con el último valor. Cancelar restaura la copia y Aceptar arma el undo con `PixelEditCommand.FromRegion` a partir de esa misma copia.
-- **Dependencia nueva: `Avalonia.Controls.ColorPicker` 12.2.2** (MIT, paquete oficial de Avalonia, misma versión que el resto). Evita escribir un selector de color propio.
-- **Teclas de herramienta:** el lienzo las recibe cuando tiene el foco y, si no, la ventana se las reenvía al documento raster activo, salvo que el foco esté en un campo de texto. No son `KeyBinding` de ventana porque son letras sueltas.
-- **Descartado:**
-  - Pintar directamente sobre la capa con `SrcOver` por dab: la opacidad se acumula y los bordes suaves se endurecen.
-  - Vista previa de ajustes sobre una versión reducida: más rápida, pero no muestra el resultado real a 100 %, y la versión completa ya responde en 0,1–0,2 s con 24 MP.
-  - Editar el texto después de rasterizarlo (capa de texto viva): queda para una mejora futura; por ahora el texto se rasteriza al aceptar el diálogo, con undo.
+- **Date:** 2026-12-19 (phase 2b)
+- **Painting (`PaintStroke`):** brush, eraser, shapes, text and bucket accumulate coverage in an 8-bit mask the size of the image (each dab writes the **maximum**, it does not add). Then only the touched rectangle is recomposed: `before ⊕ color × coverage × opacity × selection`. This way the stroke opacity is a ceiling and does not "build up" when going over it, as in well-known editors. The "before" is the tiles the `PixelEditRecorder` already keeps for undo: there is no second copy. Brush dabs are computed in C# (circle with soft falloff according to hardness, spacing of 12% of the diameter); shapes and text are drawn with Skia on the mask. Measured: 3 ms per pointer move with 24 MP.
+- **Selection (`RasterSelection`):** the outline (SVG path) and an 8-bit mask with anti-aliased edges rasterized by Skia are stored. Add, subtract, intersect, invert and move are `SKPath` booleans on the outline, and the mask is rasterized again. It is immutable: undo (`SetSelectionCommand`) only swaps references. The mask limits painting, fill, clearing and adjustments.
+- **Move:** the whole layer is previewed with an offset in `LayerState` (the compositor draws the shifted layer, without copying pixels) and on release the new layer is created with `ReplaceLayersCommand`. With a selection, on release the selection is cut and pasted; during the drag only the outline moves.
+- **Adjustments:** the tone ones are Skia color filters (per-channel tables or color matrix, which Skia applies to unpremultiplied color); blur and sharpen use Skia's Gaussian blur (with extended, not transparent, edges). They are processed in 128-row bands in parallel and cancellation is checked between bands. The live preview writes into the layer from a copy of the region; if the slider moves, the pass in progress is cancelled and recomputed with the latest value. Cancel restores the copy and OK builds the undo with `PixelEditCommand.FromRegion` from that same copy.
+- **New dependency: `Avalonia.Controls.ColorPicker` 12.2.2** (MIT, official Avalonia package, same version as the rest). It avoids writing an own color picker.
+- **Tool keys:** the canvas receives them when it has focus and, if not, the window forwards them to the active raster document, unless focus is in a text field. They are not window `KeyBinding`s because they are single letters.
+- **Discarded:**
+  - Painting directly on the layer with `SrcOver` per dab: opacity accumulates and soft edges harden.
+  - Previewing adjustments on a reduced version: faster, but does not show the real result at 100%, and the full version already responds in 0.1–0.2 s with 24 MP.
+  - Editing text after rasterizing it (live text layer): left as a future improvement; for now text is rasterized when the dialog is accepted, with undo.
 
-## D-017 — Memoria con fotos grandes: de dónde sale y la copia que se elimina
+## D-017 — Memory with large photos: where it comes from and the copy that is removed
 
-**Desglose** con una foto de 24 MP (6000 × 4000) abierta, medido con `BREAKDOWN=1 tools/measure.sh` (sonda `LIENZO_MEMORY_PROBE`, apagada por defecto). En reposo, sin documentos, el PSS es de 120 MB. Al abrir la foto, antes de este cambio, subía +218 MB:
+**Breakdown** with a 24 MP photo (6000 × 4000) open, measured with `BREAKDOWN=1 tools/measure.sh` (`LIENZO_MEMORY_PROBE` probe, off by default). At idle, with no documents, PSS is 120 MB. On opening the photo, before this change, it went up by +218 MB:
 
-| Parte | Tamaño | Qué es |
+| Part | Size | What it is |
 |---|---|---|
-| Píxeles de la capa | 92 MB | El `PixelBuffer` BGRA premultiplicado. Es el documento: no se puede liberar. |
-| Caché de composición (tiles de pantalla) | 91 MB | Una copia compuesta de la imagen entera, en `SKImage` de 256 × 256. |
-| Caché de recursos de Skia en la GPU | 27 MB | Texturas de los tiles visibles. Con gráficos integrados viven en RAM: unos 20 MB se ven como mapeos del driver. |
-| Resto | ~8 MB | Heap administrado, arenas de malloc del decodificador y estructuras de la UI. |
+| Layer pixels | 92 MB | The premultiplied BGRA `PixelBuffer`. It is the document: it cannot be freed. |
+| Composition cache (display tiles) | 91 MB | A composited copy of the whole image, in 256 × 256 `SKImage`s. |
+| Skia resource cache on the GPU | 27 MB | Textures of the visible tiles. With integrated graphics they live in RAM: about 20 MB show up as driver mappings. |
+| Rest | ~8 MB | Managed heap, decoder malloc arenas and UI structures. |
 
-**Qué se descartó como sospechoso:** no quedan buffers de Magick ni de Skia vivos después de abrir. Un JPEG se decodifica con `SKCodec` directo al buffer de la capa, sin copia intermedia, y Magick ni se carga. Al abrir con Magick (PSD, HEIC…), el arreglo que devuelve se copia a un buffer propio y queda libre para el GC.
+**What was ruled out as a suspect:** no Magick or Skia buffers stay alive after opening. A JPEG is decoded with `SKCodec` straight into the layer buffer, with no intermediate copy, and Magick is not even loaded. When opening with Magick (PSD, HEIC…), the returned array is copied into an own buffer and is left to the GC.
 
-**Cambio:** cuando hay una sola capa visible, con opacidad 100 %, sin desplazamiento y del tamaño del lienzo, la composición sobre fondo transparente es la capa misma. Eso vale para cualquier modo de fusión, porque con fondo de alfa 0 todas las fórmulas dan el color de origen. En ese caso, los tiles de pantalla son `SKImage` que apuntan a la memoria de la capa, sin copiarla. Para eso, los `PixelBuffer` de 1 MB o más se reservan en el *pinned object heap* (`GC.AllocateArray(pinned: true)`), así nunca se mueven. Un tile compartido muestra el contenido actual de la capa, y después de pintar se crea un `SKImage` nuevo (sin copia), para que Skia suba una textura nueva.
+**Change:** when there is a single visible layer, with 100% opacity, no offset and the size of the canvas, the composition over a transparent background is the layer itself. That holds for any blend mode, because with an alpha-0 background all the formulas give the source color. In that case, the display tiles are `SKImage`s that point to the layer's memory, without copying it. For that, `PixelBuffer`s of 1 MB or more are allocated on the *pinned object heap* (`GC.AllocateArray(pinned: true)`), so they never move. A shared tile shows the current content of the layer, and after painting a new `SKImage` is created (without copying), so that Skia uploads a new texture.
 
-**Resultado:** con una foto de 24 MP, el PSS baja de 342 a ~250 MB (−92 MB) y la caché de composición pasa a 0. Con varias capas visibles la caché sigue siendo necesaria. Con 24 MP y 3 capas, el PSS es de ~545 MB: 3 capas × 92 MB + 91 MB de caché + 27 MB de GPU + unos 19 MB de PNG del `.lienzo` que esperan al próximo GC de generación 2.
+**Result:** with a 24 MP photo, PSS drops from 342 to ~250 MB (−92 MB) and the composition cache goes to 0. With several visible layers the cache is still needed. With 24 MP and 3 layers, PSS is ~545 MB: 3 layers × 92 MB + 91 MB of cache + 27 MB of GPU + about 19 MB of `.lienzo` PNG waiting for the next generation 2 GC.
 
-**Alternativas descartadas por ahora:**
-- **Componer en la GPU** (una textura por capa): ahorraría la caché también con varias capas, pero cambia todo el camino de render y depende del driver. Se revisa en la fase 7 si hace falta.
-- **Comprimir los tiles que están fuera de pantalla:** más CPU en cada desplazamiento.
+**Alternatives discarded for now:**
+- **Compositing on the GPU** (one texture per layer): it would save the cache with several layers too, but it changes the whole render path and depends on the driver. To be revisited in phase 7 if needed.
+- **Compressing off-screen tiles:** more CPU on every pan.
 
-## D-018 — Ilustración: escena propia con matriz por nodo, geometría inmutable y `SKPicture`
+## D-018 — Illustration: own scene with a matrix per node, immutable geometry and `SKPicture`
 
-**Qué se decidió:**
-- **Modelo en `Lienzo.Core.Vector`, sin Skia.** Es un árbol de grupos y formas. Cada nodo guarda su `Matrix2D` (convención SVG `a b c d e f`).
-- **La geometría es un record inmutable** (rectángulo, elipse, línea, polígono, trazado Bézier cúbico, texto, imagen) en coordenadas locales. Mover, escalar y rotar cambian solo la matriz; las booleanas y "convertir en trazado" sí hornean la matriz en la geometría.
-- **Los degradados usan unidades relativas a la caja (0..1)**, igual que `objectBoundingBox` en SVG. Así sobreviven a cambios de tamaño y exportan directo.
-- **Undo:** `SceneEdit` captura el estado previo de los nodos tocados (y los hijos de los grupos que cambian). Al soltar el mouse confirma un solo `CompositeCommand`, así que un arrastre es un paso. Esc revierte sin dejar nada en el historial.
-- **Render:** la escena se graba en un `SKPicture` en el hilo de UI. Mientras se arrastra, los nodos en movimiento se graban en un segundo picture "vivo", y el resto no se vuelve a grabar. El `SKPath` de cada geometría se cachea con una `ConditionalWeakTable`.
-- **Selección por clic:** el relleno contiene el punto, o lo contiene el contorno real del trazo (`GetFillPath`) más una banda de 4 px de pantalla dividida por el zoom. Un objeto sin relleno solo se elige por su trazo.
-- **Formato:** versión 2 del manifest, con la escena completa y las imágenes colocadas en `images/`. Las entradas "shape" de la v1 (un esqueleto que nunca tuvo editor) se dejaron de leer.
+**What was decided:**
+- **Model in `Lienzo.Core.Vector`, without Skia.** It is a tree of groups and shapes. Each node stores its `Matrix2D` (SVG `a b c d e f` convention).
+- **Geometry is an immutable record** (rectangle, ellipse, line, polygon, cubic Bézier path, text, image) in local coordinates. Moving, scaling and rotating change only the matrix; booleans and "convert to path" do bake the matrix into the geometry.
+- **Gradients use units relative to the box (0..1)**, like `objectBoundingBox` in SVG. This way they survive size changes and export directly.
+- **Undo:** `SceneEdit` captures the previous state of the touched nodes (and the children of the groups that change). On mouse release it commits a single `CompositeCommand`, so a drag is one step. Esc reverts without leaving anything in the history.
+- **Rendering:** the scene is recorded into an `SKPicture` on the UI thread. While dragging, the moving nodes are recorded into a second "live" picture, and the rest is not recorded again. The `SKPath` of each geometry is cached with a `ConditionalWeakTable`.
+- **Click selection:** the fill contains the point, or the real stroke outline contains it (`GetFillPath`) plus a band of 4 screen px divided by the zoom. An object with no fill is picked only by its stroke.
+- **Format:** manifest version 2, with the whole scene and the placed images in `images/`. The v1 "shape" entries (a skeleton that never had an editor) are no longer read.
 
-**Alternativas descartadas:**
-- **Guardar `SKPath` directamente en el modelo:** ata Core a Skia y no se puede serializar de forma estable.
-- **Hornear las transformaciones en la geometría:** pierde el rectángulo redondeado editable y acumula error con cada rotación.
-- **Redibujar todo en cada movimiento sin pictures:** con 2000 objetos cuesta más. Medido en la 3b: grabar la escena completa tarda ~5 ms (después de cachear las fuentes, ver D-019) y cada cuadro solo reproduce los pictures.
+**Discarded alternatives:**
+- **Storing `SKPath` directly in the model:** ties Core to Skia and cannot be serialized stably.
+- **Baking transforms into the geometry:** loses the editable rounded rectangle and accumulates error with each rotation.
+- **Redrawing everything on every move without pictures:** with 2000 objects it costs more. Measured in 3b: recording the whole scene takes ~5 ms (after caching fonts, see D-019) and each frame only replays the pictures.
 
-## D-019 — Ilustración 3b: SVG propio, booleanas, cachés y lista de objetos virtualizada
+## D-019 — Illustration 3b: own SVG, booleans, caches and virtualized object list
 
-**Qué se decidió:**
-- **Importador SVG propio** (`SvgImporter`, sobre `System.Xml` y `SKPath.ParseSvgPathData`) en lugar de Svg.Skia. Svg.Skia convierte el SVG en un `SKPicture` (dibujo), no en objetos: no hay rectángulos, textos ni degradados editables. El importador propio crea objetos de la escena: rect, circle/ellipse, line, polyline/polygon, path, text/tspan, image, g/svg/use/symbol, degradados (con `href` y `userSpaceOnUse` pasado a unidades de caja), CSS simple (etiqueta, `.clase`, `#id`) y transformaciones. Lo que no entiende (filtros, máscaras, recortes, selectores CSS complejos) lo saltea con un aviso, nunca falla. El XML se lee sin DTD y sin resolver entidades externas. Svg.Skia sigue en uso para "Abrir SVG como imagen" en el editor raster.
-- **Exportador SVG propio** que escribe XML a mano en lugar de `SKSvgCanvas`. `SKSvgCanvas` escribe lo que se dibuja: el texto sale como glifos o con atributos que se pierden, los degradados se repiten por objeto y no hay grupos. El propio escribe `<rect>`, `<ellipse>`, `<path>`, `<text>` (con `xml:space` y `text-anchor`), `<g>` con su `transform` y degradados en `objectBoundingBox`, así que el archivo se vuelve a abrir editable en Lienzo, Inkscape o un navegador. Las imágenes van embebidas como data URI.
-- **PDF con `SKDocument.CreatePdf`:** Skia incrusta un subconjunto de cada fuente usada (`/FontFile2`). "Convertir texto en trazados" dibuja el contorno de los glifos en SVG y PDF.
-- **Unidades:** 1 unidad del documento = 1 pt = 1 px de SVG. Al importar, mm/cm/in se pasan a pt, y si el `viewBox` no coincide con el tamaño se escala con "meet" uniforme.
-- **Booleanas** con `SKPath.Op` en coordenadas del mundo; el resultado se lleva al espacio local del padre de la forma de más abajo. El estilo es el de la forma de abajo en la resta (como en Illustrator: lo que queda es esa forma) y el de la de arriba en el resto. Las cónicas de 90° o menos que devuelve Skia se pasan a **una** cúbica (k = 4w/(3(1+w))), no a varias cuadráticas; si no, una exclusión de dos elipses daba ~100 nodos.
-- **Lápiz:** los puntos se ajustan con el algoritmo de Schneider (cúbicas con reparametrización de Newton). La tolerancia va de 0,5 a 8,5 px de pantalla según el suavizado, y se divide por el zoom.
-- **Cachés para la escena grande:** `TextLayout` cachea las `SKTypeface` por familia y estilo (buscar una fuente con fontconfig cuesta milisegundos; con 100 textos, grabar la escena pasaba de 5 a 415 ms). `GeometryBuilder.LocalBounds` cachea la caja de cada geometría inmutable con una `ConditionalWeakTable`.
-- **Lista de objetos virtualizada:** el árbol de capas y objetos ahora es un `ListBox` virtualizado con filas planas (sangría por profundidad y flecha de expandir), armado desde el mismo modelo jerárquico. El `TreeView` de Avalonia no virtualiza: con 2000 objetos creaba los controles de las 2000 filas (~170 KB cada una), y la escena de prueba ocupaba 535 MB de PSS. Con la lista, ocupa 166 MB, y el heap administrado bajó de 354 a 17 MB.
+**What was decided:**
+- **Own SVG importer** (`SvgImporter`, on `System.Xml` and `SKPath.ParseSvgPathData`) instead of Svg.Skia. Svg.Skia turns the SVG into an `SKPicture` (a drawing), not into objects: there are no editable rectangles, texts or gradients. The own importer creates scene objects: rect, circle/ellipse, line, polyline/polygon, path, text/tspan, image, g/svg/use/symbol, gradients (with `href` and `userSpaceOnUse` converted to box units), simple CSS (tag, `.class`, `#id`) and transforms. What it does not understand (filters, masks, clips, complex CSS selectors) it skips with a warning, it never fails. The XML is read without DTD and without resolving external entities. Svg.Skia is still in use for "Open SVG as image" in the raster editor.
+- **Own SVG exporter** that writes XML by hand instead of `SKSvgCanvas`. `SKSvgCanvas` writes what is drawn: text comes out as glyphs or with attributes that are lost, gradients are repeated per object and there are no groups. The own one writes `<rect>`, `<ellipse>`, `<path>`, `<text>` (with `xml:space` and `text-anchor`), `<g>` with its `transform` and gradients in `objectBoundingBox`, so the file opens editable again in Lienzo, Inkscape or a browser. Images are embedded as data URIs.
+- **PDF with `SKDocument.CreatePdf`:** Skia embeds a subset of each font used (`/FontFile2`). "Convert text to paths" draws the glyph outlines in SVG and PDF.
+- **Units:** 1 document unit = 1 pt = 1 SVG px. On import, mm/cm/in are converted to pt, and if the `viewBox` does not match the size it is scaled with uniform "meet".
+- **Booleans** with `SKPath.Op` in world coordinates; the result is brought into the local space of the parent of the bottom-most shape. The style is that of the bottom shape in subtraction (as in Illustrator: what remains is that shape) and that of the top one in the rest. The conics of 90° or less that Skia returns are turned into **one** cubic (k = 4w/(3(1+w))), not several quadratics; otherwise an exclusion of two ellipses gave ~100 nodes.
+- **Pencil:** the points are fitted with Schneider's algorithm (cubics with Newton reparameterization). The tolerance goes from 0.5 to 8.5 screen px according to smoothing, and is divided by the zoom.
+- **Caches for the large scene:** `TextLayout` caches `SKTypeface`s by family and style (finding a font with fontconfig costs milliseconds; with 100 texts, recording the scene went from 5 to 415 ms). `GeometryBuilder.LocalBounds` caches the box of each immutable geometry with a `ConditionalWeakTable`.
+- **Virtualized object list:** the layer and object tree is now a virtualized `ListBox` with flat rows (indent by depth and expand arrow), built from the same hierarchical model. Avalonia's `TreeView` does not virtualize: with 2000 objects it created the controls of all 2000 rows (~170 KB each), and the test scene took 535 MB of PSS. With the list it takes 166 MB, and the managed heap dropped from 354 to 17 MB.
 
-**Alternativas descartadas:**
-- **Svg.Skia para importar:** sin objetos editables (ver arriba).
-- **`SKSvgCanvas` para exportar:** sin texto editable ni estructura.
-- **Booleanas con una librería de clipping (Clipper2):** trabaja con polígonos, así que pierde las curvas. `SKPath.Op` las conserva.
-- **Hornear un degradado al convertir una forma rotada en trazado:** el degradado queda en unidades de la caja nueva (alineada a los ejes), así que en una forma rotada y convertida el degradado puede verse distinto. Se acepta, como en otros editores; los colores se conservan.
+**Discarded alternatives:**
+- **Svg.Skia for importing:** no editable objects (see above).
+- **`SKSvgCanvas` for exporting:** no editable text or structure.
+- **Booleans with a clipping library (Clipper2):** it works with polygons, so it loses the curves. `SKPath.Op` keeps them.
+- **Baking a gradient when converting a rotated shape to a path:** the gradient stays in units of the new (axis-aligned) box, so on a rotated and converted shape the gradient may look different. It is accepted, as in other editors; the colors are kept.
 
-## D-027 — Los cambios de niveles no reinician el audio
+## D-027 — Level changes do not restart the audio
 
-- **Fecha:** 2026-12-21
-- **Decisión:** si una `AudioTimeline` nueva tiene los mismos clips en los mismos lugares (`HasSameLayout`) y solo cambian volumen, silenciar, solo o fundidos, `AudioPlaybackClock` no vacía la cola ni recrea el mezclador: `AudioMixer.UpdateLevels` los toma en el siguiente buffer y conserva los decodificadores abiertos. El cambio se oye con el retardo de la cola (hasta 4 × 1024 muestras, unos 85 ms). Cualquier cambio de clips sigue reiniciando como en D-025.
-- **Por qué:** al arrastrar un slider llegan muchas timelines por segundo; reiniciar en cada una cortaba el audio y reabría los decodificadores (con 1 s de pre-roll en AAC y MP3, D-026).
-- **Descartado:** aplicar el valor recién al soltar el slider (no se oye mientras se ajusta).
+- **Date:** 2026-12-21
+- **Decision:** if a new `AudioTimeline` has the same clips in the same places (`HasSameLayout`) and only volume, mute, solo or fades change, `AudioPlaybackClock` does not empty the queue or recreate the mixer: `AudioMixer.UpdateLevels` picks them up in the next buffer and keeps the decoders open. The change is heard after the queue delay (up to 4 × 1024 samples, about 85 ms). Any change of clips still restarts as in D-025.
+- **Why:** dragging a slider sends many timelines per second; restarting on each one cut the audio and reopened the decoders (with 1 s of pre-roll in AAC and MP3, D-026).
+- **Discarded:** applying the value only on releasing the slider (it is not heard while adjusting).
 
-## D-028 — Windows 11 como plataforma de primera clase
+## D-028 — Windows 11 as a first-class platform
 
-- **Fecha:** 2026-12-21
-- **Decisión:** el mismo código y la misma solución compilan y pasan los tests en Windows 11 y en Linux.
-  - **OpenAL:** en Windows se usa OpenAL Soft de `Silk.NET.OpenAL.Soft.Native` 1.23.1 (`soft_oal.dll`, LGPL, enlazado dinámicamente, D-004). La referencia es condicional a compilar en Windows: el paquete también trae `libopenal.so`, que en Linux taparía a la del sistema.
-  - **Tests sin audio real en Windows:** `tests/alsoft.ini` (`drivers = null,`) se copia junto a cada ejecutable de tests. La reproducción va al backend mudo "null" y la captura sigue enumerando micrófonos con WASAPI. Los tests de `OpenALTests` que abren un dispositivo comprueban antes que la salida sea "No Output" y fallan sin abrir nada si no lo es. En Linux los tests siguen usando la salida del sistema, como hasta ahora (con buffers en silencio).
-  - **Rutas:** sin cambios; `AppPaths` ya usaba `%LOCALAPPDATA%\Lienzo\cache`, `%LOCALAPPDATA%\Lienzo\state` (autoguardado y logs) y `%APPDATA%\Lienzo` (ajustes).
-  - **Scripts:** `build.ps1` tiene los mismos comandos que `build.sh`; `tools\fetch-ffmpeg.ps1` ya se corrió y su SHA-256 quedó verificado (actualiza la nota de D-002).
-  - **Fin de línea:** `.gitattributes` fuerza LF en el árbol de trabajo (salvo `*.ps1`), para que un clon en Windows con `core.autocrlf=true` no rompa los `.sh`.
-  - **Resolución del temporizador:** Windows redondea cada espera al tick de 15,6 ms (una de 5 ms tardaba 15 y una de 20, 31), así que la posición de audio avanzaba en saltos de hasta 47 ms y la vista previa salteaba cuadros (el test de reproducción fallaba en 8 de 20 corridas). `PreviewPlayer` pide ticks de 1 ms con `timeBeginPeriod` (`TimerResolution`) solo mientras reproduce; con eso los saltos bajan a 20 ms y la suite pasó 30 de 30 corridas. Se descartó relajar el test (el defecto se veía en la app, sobre todo a 60 fps), pedirlo para todo el proceso (gasta batería en reposo) y reescribir las esperas con temporizadores de alta resolución (más código para el mismo efecto).
-  - **Fuente monoespaciada:** `monospace` es un alias de fontconfig; se agregan `Cascadia Mono` y `Consolas` como alternativas.
-- **Diferencias de Windows que se aceptan:**
-  - Un archivo que un decodificador tiene abierto no se puede mover ni borrar hasta cerrar la pestaña del proyecto.
-  - La preview decodifica por software (VAAPI es solo de Linux; D3D11VA no está implementado).
-  - `tools/measure.sh`, `tools/run-isolated.sh` y el modo GPU de `Lienzo.Bench` son solo de Linux.
-- **Referencia de audio en los tests:** un `ffmpeg` nuevo recorta el relleno final del AAC y las librerías incluidas (8.1) y el `ffmpeg` 6.1 de Mint no. El test compara la parte común y admite menos de un paquete (1024 muestras) de diferencia al final.
-- **Descartado:** omitir los tests de audio en Windows (no probarían la carga de OpenAL ni la salida); definir `ALSOFT_DRIVERS` solo en `build.ps1` (un `dotnet test` directo sonaría por los parlantes); instalar OpenAL Soft en el sistema (un paso manual más y sin versión fija).
+- **Date:** 2026-12-21
+- **Decision:** the same code and the same solution build and pass the tests on Windows 11 and on Linux.
+  - **OpenAL:** Windows uses OpenAL Soft from `Silk.NET.OpenAL.Soft.Native` 1.23.1 (`soft_oal.dll`, LGPL, dynamically linked, D-004). The reference is conditional on building on Windows: the package also brings `libopenal.so`, which on Linux would shadow the system one.
+  - **Tests without real audio on Windows:** `tests/alsoft.ini` (`drivers = null,`) is copied next to each test executable. Playback goes to the silent "null" backend and capture still enumerates microphones with WASAPI. The `OpenALTests` tests that open a device check first that the output is "No Output" and fail without opening anything if it is not. On Linux the tests keep using the system output, as before (with silent buffers).
+  - **Paths:** unchanged; `AppPaths` already used `%LOCALAPPDATA%\Lienzo\cache`, `%LOCALAPPDATA%\Lienzo\state` (autosave and logs) and `%APPDATA%\Lienzo` (settings).
+  - **Scripts:** `build.ps1` has the same commands as `build.sh`; `tools\fetch-ffmpeg.ps1` has now been run and its SHA-256 was verified (this updates the note in D-002).
+  - **Line endings:** `.gitattributes` forces LF in the working tree (except `*.ps1`), so that a clone on Windows with `core.autocrlf=true` does not break the `.sh` files.
+  - **Timer resolution:** Windows rounds every wait up to the 15.6 ms tick (a 5 ms wait took 15 and a 20 ms one, 31), so the audio position advanced in jumps of up to 47 ms and the preview skipped frames (the playback test failed in 8 of 20 runs). `PreviewPlayer` asks for 1 ms ticks with `timeBeginPeriod` (`TimerResolution`) only while playing; with that the jumps drop to 20 ms and the suite passed 30 of 30 runs. Discarded: relaxing the test (the defect showed in the app, especially at 60 fps), requesting it for the whole process (wastes battery at idle) and rewriting the waits with high-resolution timers (more code for the same effect).
+  - **Monospace font:** `monospace` is a fontconfig alias; `Cascadia Mono` and `Consolas` are added as alternatives.
+- **Accepted Windows differences:**
+  - A file a decoder has open cannot be moved or deleted until the project tab is closed.
+  - The preview decodes in software (VAAPI is Linux only; D3D11VA is not implemented).
+  - `tools/measure.sh`, `tools/run-isolated.sh` and the GPU mode of `Lienzo.Bench` are Linux only.
+- **Audio reference in the tests:** a new `ffmpeg` trims the AAC tail padding and the bundled libraries (8.1) and Mint's `ffmpeg` 6.1 do not. The test compares the common part and allows less than one packet (1024 samples) of difference at the end.
+- **Discarded:** skipping the audio tests on Windows (they would not test OpenAL loading or output); setting `ALSOFT_DRIVERS` only in `build.ps1` (a direct `dotnet test` would play through the speakers); installing OpenAL Soft on the system (one more manual step and no pinned version).
+
+## D-029 — English as the default language and as the project's language
+
+- **Date:** 2026-12-21 (at Mini's request; replaces the language part of D-013)
+- **Decision:**
+  - Everything written into the project is in English (code, comments, logs, tests, scripts, documentation, commits). Chat replies to Mini stay in Spanish.
+  - The UI starts in English; Spanish is the second language. `Resources/Strings.resx` is English (neutral, `NeutralLanguage=en`) and `Strings.es.resx` is the Spanish satellite; `AppSettings.Language` defaults to `en`, also for unsupported values.
+  - `Localizer.SetLanguage` applies the culture to the thread even when the language does not change, so that starting in the default language formats numbers and dates the same way as switching to it.
+- **Existing settings:** a `settings.json` that already stores `"language": "es"` (written by any earlier run) keeps Spanish. It is not migrated: a stored value cannot be told apart from a deliberate choice.
+- **Discarded:** keeping Spanish as the neutral resource and only changing the default (a missing key would fall back to Spanish in an English-first app); migrating stored settings (would override a user's choice).
+- **Not rewritten:** git history keeps its earlier content.

@@ -21,14 +21,14 @@ public sealed class VideoDocumentViewModelTests : IDisposable
 
     public VideoDocumentViewModelTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         Directory.CreateDirectory(_root);
         var env = new Dictionary<string, string> { ["HOME"] = _root };
         _services = new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec());
         _main = new MainWindowViewModel(_services, _dialogs);
         _clip = Path.Combine(_root, "clip.mp4");
-        _tone = Path.Combine(_root, "tono.wav");
-        _photo = Path.Combine(_root, "foto.png");
+        _tone = Path.Combine(_root, "tone.wav");
+        _photo = Path.Combine(_root, "photo.png");
         Ffmpeg("-f lavfi -i testsrc=size=320x240:rate=25:duration=2 -f lavfi -i sine=frequency=440:duration=2 -c:v libx264 -pix_fmt yuv420p -g 10 -c:a aac -shortest \"" + _clip + "\"");
         Ffmpeg("-f lavfi -i sine=frequency=440:duration=1 -ar 48000 \"" + _tone + "\"");
         ImageExporter.Export(new PixelBuffer(64, 48), null, _photo, new ExportOptions(ExportFormat.Png));
@@ -125,7 +125,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         Assert.Equal(2, viewModel.Project.Tracks[1].Clips.Length);
         var message = Assert.Single(_dialogs.Messages);
         Assert.Contains("roto.mp4", message.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("tono.wav", message.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("tone.wav", message.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
 
         Assert.InRange(viewModel.Stats.FramesShown, 40, 51);
         Assert.True(viewModel.Stats.FramesDropped <= 3, $"shown {viewModel.Stats.FramesShown} dropped {viewModel.Stats.FramesDropped} worst {viewModel.Stats.WorstDecodeMilliseconds:0} avg {viewModel.Stats.AverageDecodeMilliseconds:0.0}");
-        Assert.Contains("cuadros", viewModel.StatsText, StringComparison.Ordinal);
+        Assert.Contains("frames", viewModel.StatsText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         var projectPath = Path.Combine(_root, "p.lienzo");
         _dialogs.SavePath = projectPath;
         await _main.SaveCommand.ExecuteAsync(null);
-        var moved = Path.Combine(_root, "otro", "clip.mp4");
+        var moved = Path.Combine(_root, "other", "clip.mp4");
         Directory.CreateDirectory(Path.GetDirectoryName(moved)!);
         _main.CloseTabCommand.Execute(null);
         RetryWhileInUse(() => File.Move(_clip, moved));
@@ -255,10 +255,10 @@ public sealed class VideoDocumentViewModelTests : IDisposable
     public async Task Relink_dialog_searches_a_folder_by_file_name()
     {
         var media = new MediaReference(MediaKind.Video, Path.Combine(_root, "perdido", "clip.mp4"));
-        var nested = Path.Combine(_root, "nuevo", "sub");
+        var nested = Path.Combine(_root, "new", "sub");
         Directory.CreateDirectory(nested);
         File.Copy(_clip, Path.Combine(nested, "clip.mp4"));
-        _dialogs.Folder = Path.Combine(_root, "nuevo");
+        _dialogs.Folder = Path.Combine(_root, "new");
         var relink = new RelinkViewModel([media], _dialogs);
 
         await relink.SearchFolderCommand.ExecuteAsync(null);
@@ -583,7 +583,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         Assert.Equal(waveform.BucketCount, waveform.Min.Length);
         Assert.Equal(waveform.BucketCount, waveform.Max.Length);
 
-        var moved = Path.Combine(_root, "tono-relinked.wav");
+        var moved = Path.Combine(_root, "tone-relinked.wav");
         File.Copy(media.Path, moved);
         var before = raised;
         media.Path = moved;

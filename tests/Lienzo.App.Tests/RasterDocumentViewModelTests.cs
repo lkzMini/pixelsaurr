@@ -8,13 +8,13 @@ namespace Lienzo.App.Tests;
 public sealed class RasterDocumentViewModelTests : IDisposable
 {
     private readonly FakeDialogs _dialogs = new();
-    private readonly RasterDocument _document = RasterDocument.CreateBlank("Prueba", 40, 20, "Fondo", (255, 255, 255, 255));
+    private readonly RasterDocument _document = RasterDocument.CreateBlank("Test", 40, 20, "Background", (255, 255, 255, 255));
     private readonly RasterDocumentViewModel _viewModel;
     private readonly string _dir = Directory.CreateTempSubdirectory("lienzo-raster-vm-").FullName;
 
     public RasterDocumentViewModelTests()
     {
-        Localizer.Instance.SetLanguage("es");
+        Localizer.Instance.SetLanguage("en");
         _viewModel = new RasterDocumentViewModel(_document, _dir, _dialogs);
     }
 
@@ -29,7 +29,7 @@ public sealed class RasterDocumentViewModelTests : IDisposable
     {
         _viewModel.AddLayerCommand.Execute(null);
 
-        Assert.Equal(["Capa 2", "Fondo"], _viewModel.LayersTopFirst.Select(l => l.Name));
+        Assert.Equal(["Layer 2", "Background"], _viewModel.LayersTopFirst.Select(l => l.Name));
         Assert.Same(_document.Layers[1], _viewModel.SelectedLayer);
     }
 
@@ -37,11 +37,11 @@ public sealed class RasterDocumentViewModelTests : IDisposable
     public void Duplicate_delete_and_reorder_are_undoable()
     {
         _viewModel.DuplicateLayerCommand.Execute(null);
-        Assert.Equal("Fondo copia", _document.Layers[1].Name);
+        Assert.Equal("Background copy", _document.Layers[1].Name);
         Assert.NotSame(_document.Layers[0].Pixels, _document.Layers[1].Pixels);
 
         _viewModel.MoveLayerDownCommand.Execute(null);
-        Assert.Equal("Fondo copia", _document.Layers[0].Name);
+        Assert.Equal("Background copy", _document.Layers[0].Name);
 
         _viewModel.DeleteLayerCommand.Execute(null);
         Assert.Single(_document.Layers);
@@ -50,7 +50,7 @@ public sealed class RasterDocumentViewModelTests : IDisposable
         _document.History.Undo();
         _document.History.Undo();
         _document.History.Undo();
-        Assert.Equal(["Fondo"], _document.Layers.Select(l => l.Name));
+        Assert.Equal(["Background"], _document.Layers.Select(l => l.Name));
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class RasterDocumentViewModelTests : IDisposable
         await _viewModel.MergeDownCommand.ExecuteAsync(null);
 
         var merged = Assert.Single(_document.Layers);
-        Assert.Equal("Fondo", merged.Name);
+        Assert.Equal("Background", merged.Name);
         Assert.Equal(new byte[] { 0, 0, 255, 255 }, merged.Pixels.Pixels[..4]);
 
         _document.History.Undo();
@@ -123,7 +123,7 @@ public sealed class RasterDocumentViewModelTests : IDisposable
         _document.History.Undo();
         _document.History.Undo();
         Assert.Equal((40, 20), (_document.Width, _document.Height));
-        Assert.Equal("Fondo", _viewModel.SelectedLayer?.Name);
+        Assert.Equal("Background", _viewModel.SelectedLayer?.Name);
     }
 
     [Fact]

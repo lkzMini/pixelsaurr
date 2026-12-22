@@ -5,8 +5,8 @@
     <RootNamespace>Lienzo.App</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <NeutralLanguage>es</NeutralLanguage>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
   </PropertyGroup>
   <!-- Startup and memory tuning, measured in docs/DECISIONS.md D-009. -->
   <PropertyGroup>

@@ -103,8 +103,8 @@ public sealed class ImportExportTests : IDisposable
         Assert.True(At(result.Layers[0].Pixels, 5, 3).R > 200, "orientation 6 puts the left (red) half on top");
         Assert.NotNull(result.Metadata?.Exif);
 
-        var kept = PathOf("con-metadatos.jpg");
-        var stripped = PathOf("sin-metadatos.jpg");
+        var kept = PathOf("with-metadata.jpg");
+        var stripped = PathOf("without-metadata.jpg");
         ImageExporter.Export(result.Layers[0].Pixels, result.Metadata, kept, new ExportOptions(ExportFormat.Jpeg, KeepMetadata: true));
         ImageExporter.Export(result.Layers[0].Pixels, result.Metadata, stripped, new ExportOptions(ExportFormat.Jpeg, KeepMetadata: false));
 
@@ -136,13 +136,13 @@ public sealed class ImportExportTests : IDisposable
     [Fact]
     public void Layered_psd_opens_layers_with_names_offsets_and_visibility()
     {
-        var path = PathOf("capas.psd");
+        var path = PathOf("layers.psd");
         using (var collection = new MagickImageCollection())
         {
             // First image = merged composite. It must not be grey, or Magick writes the whole PSD as greyscale.
             collection.Add(new MagickImage(MagickColors.Red, 40, 30));
-            var red = new MagickImage(MagickColors.Red, 40, 30) { Label = "Rojo" };
-            var blue = new MagickImage(MagickColors.Blue, 10, 10) { Label = "Azul", Page = new MagickGeometry(5, 8, 10, 10) };
+            var red = new MagickImage(MagickColors.Red, 40, 30) { Label = "Red" };
+            var blue = new MagickImage(MagickColors.Blue, 10, 10) { Label = "Blue", Page = new MagickGeometry(5, 8, 10, 10) };
             collection.Add(red);
             collection.Add(blue);
             collection.Write(path, MagickFormat.Psd);
@@ -153,7 +153,7 @@ public sealed class ImportExportTests : IDisposable
         Assert.Equal((40, 30), (result.Width, result.Height));
         Assert.Equal(2, result.Layers.Count);
         var top = result.Layers[^1];
-        Assert.Equal("Azul", top.Name);
+        Assert.Equal("Blue", top.Name);
         Assert.Equal(0, At(top.Pixels, 2, 2).A);
         Assert.True(At(top.Pixels, 7, 10).B > 200);
         Assert.True(At(result.Layers[^2].Pixels, 30, 20).R > 200);
@@ -194,7 +194,7 @@ public sealed class ImportExportTests : IDisposable
     public void Text_file_with_image_extension_is_rejected_clearly()
     {
         var path = PathOf("falsa.tif");
-        File.WriteAllText(path, "esto no es una imagen");
+        File.WriteAllText(path, "this is not an image");
 
         var error = Assert.Throws<ImageException>(() => ImageImporter.Import(path)).Error;
 

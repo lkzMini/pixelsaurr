@@ -115,8 +115,8 @@ public class CompositorTests
     [Fact]
     public void Merge_down_keeps_lower_properties_and_bakes_upper_mode()
     {
-        var lower = new RasterLayer("Abajo", Pixel(200, 100, 50, 255)) { Opacity = 0.8, BlendMode = BlendMode.Darken };
-        var upper = new RasterLayer("Arriba", Pixel(100, 150, 250, 255)) { BlendMode = BlendMode.Multiply };
+        var lower = new RasterLayer("Bottom", Pixel(200, 100, 50, 255)) { Opacity = 0.8, BlendMode = BlendMode.Darken };
+        var upper = new RasterLayer("Top", Pixel(100, 150, 250, 255)) { BlendMode = BlendMode.Multiply };
 
         var merged = Compositor.MergeDown(upper, lower);
 
