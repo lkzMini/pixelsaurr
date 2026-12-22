@@ -692,13 +692,20 @@ public sealed class TimelineCanvas : Control
     {
         base.OnPointerPressed(e);
         Focus();
-        if (ViewModel is not { } viewModel || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (ViewModel is not { } viewModel)
         {
             return;
         }
 
         var point = e.GetPosition(this);
-        if (point.X < HeaderWidth)
+        var buttons = e.GetCurrentPoint(this).Properties;
+        if (buttons.IsRightButtonPressed)
+        {
+            SelectForMenu(viewModel, point);
+            return;
+        }
+
+        if (!buttons.IsLeftButtonPressed || point.X < HeaderWidth)
         {
             return;
         }
@@ -769,6 +776,19 @@ public sealed class TimelineCanvas : Control
         }
 
         viewModel.SeekTo(viewModel.Viewport.ToTime(point.X - HeaderWidth));
+    }
+
+    /// <summary>The menu acts on the selection, so a right click first selects what is under the pointer.</summary>
+    private void SelectForMenu(VideoDocumentViewModel viewModel, Point point)
+    {
+        if (point.X < HeaderWidth || point.Y <= RulerHeight || ClipAt(point) is not { } hit)
+        {
+            viewModel.ClearSelection();
+        }
+        else if (!viewModel.SelectedClips.Contains(hit.Clip.Id))
+        {
+            viewModel.SelectClip(hit.Clip.Id, additive: false);
+        }
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)

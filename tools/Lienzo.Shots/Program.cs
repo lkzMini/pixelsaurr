@@ -235,11 +235,55 @@ void Capture(AppTheme theme, string language, string folder)
     Shot("context-library");
     library.ContextMenu.Close();
     Tooltip<ToggleButton>("track", _ => true);
-    var options = window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is not null && b.IsEffectivelyVisible && b is not DropDownButton);
-    options.Flyout!.ShowAt(options);
-    Shot("record-options");
-    Dropdowns("record-options", window);
-    options.Flyout.Hide();
+    Button WithFlyout(Func<Button, bool> pick) =>
+        window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is not null && b is not DropDownButton && b.IsEffectivelyVisible && pick(b));
+
+    void OpenFlyout(Button button, string name)
+    {
+        button.Flyout!.ShowAt(button);
+        Shot(name);
+        Dropdowns(name, window);
+        button.Flyout.Hide();
+    }
+
+    OpenFlyout(WithFlyout(b => b.Flyout is Flyout), "record-options");
+    OpenFlyout(WithFlyout(b => b.Flyout is MenuFlyout && !b.Classes.Contains("rowmenu")), "timeline-more");
+    OpenFlyout(WithFlyout(b => b.Classes.Contains("rowmenu")), "row-menu");
+    {
+        var canvas = window.GetVisualDescendants().OfType<TimelineCanvas>().First();
+        canvas.ContextMenu!.Open(canvas);
+        Shot("context-clip");
+        canvas.ContextMenu.Close();
+    }
+
+    // The sound panel, with the music row improved.
+    video.ClearSelection();
+    video.ShowEnhancementCommand.Execute(video.Project.Tracks.First(t => t.Kind == TrackKind.Audio && !t.Clips.IsEmpty));
+    Shot("video-sound-panel");
+    video.ImproveVoiceCommand.Execute(null);
+    Wait(video.ProfilesReady);
+    Settle(30);
+    Shot("video-sound-improved");
+    Dropdowns("sound", window);
+    video.RemoveImprovementsCommand.Execute(null);
+    video.ClearSelection();
+
+    // A take in the middle of being recorded.
+    var wait = video.CountdownIndex;
+    video.CountdownIndex = 0;
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.Zero);
+    Wait(video.ToggleRecordingCommand.ExecuteAsync(null));
+    var recorded = System.Diagnostics.Stopwatch.StartNew();
+    while (recorded.Elapsed < TimeSpan.FromSeconds(4))
+    {
+        Settle(3);
+        video.Tick();
+    }
+
+    Shot("video-recording");
+    video.StopRecording();
+    video.CountdownIndex = wait;
+    video.Document.History.Undo();
 
     // Transitions, driven with the mouse as a user would.
     video.ClearSelection();
@@ -273,6 +317,11 @@ void Capture(AppTheme theme, string language, string folder)
 
     Drag(OnTimeline(4, 11), OnTimeline(4, 11));
     Report("click +");
+    var libraryTabs = window.GetVisualDescendants().OfType<Lienzo.App.Views.VideoEditorView>().First(v => v.IsEffectivelyVisible)
+        .GetVisualDescendants().OfType<TabControl>().First();
+    libraryTabs.SelectedIndex = 1;
+    Settle(10);
+    Shot("video-transitions-tab");
     var chips = window.GetVisualDescendants().OfType<Button>().Where(b => b.Tag is TransitionKind).ToList();
     var black = chips.First(b => b.Tag is TransitionKind.FadeBlack);
     Drag(black.TranslatePoint(new Point(black.Bounds.Width / 2, black.Bounds.Height / 2), window)!.Value, OnTimeline(8, 20));
@@ -439,34 +488,34 @@ static void Ffmpeg(string arguments)
     }
 }
 
-/// <summary>A microphone that hears a steady tone, so the level meter shows something.</summary>
+/// <summary>A microphone that hears something like speech, at the pace of a real one, so the meter and the take show it.</summary>
 internal sealed class SilentMicrophone : IAudioInput
 {
-    private bool _read;
+    private const int Rate = 48000;
+
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private long _read;
 
     public bool IsConnected => true;
 
-    public int AvailableFrames => 0;
+    public int AvailableFrames => (int)Math.Max(0, (long)(_clock.Elapsed.TotalSeconds * Rate) - _read);
 
-    public void StartCapture()
-    {
-    }
+    public void StartCapture() => _clock.Start();
 
     public int Read(Span<short> destination)
     {
-        _read = !_read;
-        if (!_read)
+        var frames = Math.Min(AvailableFrames, destination.Length);
+        for (var i = 0; i < frames; i++)
         {
-            return 0;
+            var seconds = (double)_read++ / Rate;
+            var syllable = Math.Abs(Math.Sin(seconds * 9)) * (Math.Sin(seconds * 2.3) > -0.5 ? 1 : 0.05);
+            destination[i] = (short)(9000 * syllable * Math.Sin(seconds * 2 * Math.PI * 210));
         }
 
-        destination[..480].Fill(6000);
-        return 480;
+        return frames;
     }
 
-    public void StopCapture()
-    {
-    }
+    public void StopCapture() => _clock.Stop();
 
     public void Dispose()
     {

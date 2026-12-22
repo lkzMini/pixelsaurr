@@ -130,9 +130,6 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     [ObservableProperty]
     public partial int ResolutionIndex { get; set; }
 
-    [ObservableProperty]
-    public partial string StatsText { get; set; } = string.Empty;
-
     /// <summary>Why the viewer shows no picture (missing file, no codec…), or empty.</summary>
     [ObservableProperty]
     public partial string ProblemText { get; set; } = string.Empty;
@@ -180,7 +177,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     private void ApplyResolution() =>
         _player.SetResolution(Divisors[Math.Clamp(ResolutionIndex, 0, Divisors.Length - 1)], _services.Settings.PreviewHardwareDecoding);
 
-    /// <summary>Called by the view about 30 times a second while visible: refreshes the playhead and the statistics.</summary>
+    /// <summary>Called by the view about 30 times a second while visible: refreshes the playhead and the microphone meter.</summary>
     public void Tick()
     {
         if (_closed)
@@ -195,11 +192,6 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         }
 
         TickRecording();
-
-        var stats = _player.Stats;
-        StatsText = stats.FramesShown == 0
-            ? string.Empty
-            : Loc.Format("Viewer_Stats", stats.FramesShown, stats.FramesDropped, stats.AverageDecodeMilliseconds.ToString("0.0", Loc.Culture), stats.WorstDecodeMilliseconds.ToString("0", Loc.Culture), stats.Hardware ? "VAAPI" : "CPU");
     }
 
     /// <summary>Moves the playhead (snapped to a frame) and shows that frame.</summary>

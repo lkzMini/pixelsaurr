@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Lienzo.App.Controls;
 using Lienzo.Core.Documents;
 
@@ -14,10 +15,13 @@ public sealed class TrackHeaderViewModel : ObservableObject, IDisposable
     {
         _owner = owner;
         Track = track;
+        ImproveCommand = new RelayCommand(() => owner.ShowEnhancementCommand.Execute(track));
         track.PropertyChanged += OnTrackChanged;
     }
 
     public Track Track { get; }
+
+    public IRelayCommand ImproveCommand { get; }
 
     public double Height => HasAudioControls ? TimelineCanvas.AudioTrackHeight : TimelineCanvas.VideoTrackHeight;
 

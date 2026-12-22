@@ -169,6 +169,12 @@ public sealed partial class VideoDocumentViewModel
     [RelayCommand]
     private void ShowEnhancement(Track? track)
     {
+        // Asked in general while a clip's sound is already on screen: leave it.
+        if (track is null && ShowsEnhancement)
+        {
+            return;
+        }
+
         track ??= Tracks.FirstOrDefault(t => t.Id == _document.VoiceTrackId) ?? Tracks.FirstOrDefault(t => t.Kind == TrackKind.Audio && !t.Clips.IsEmpty);
         if (track is null || track.Clips.IsEmpty)
         {

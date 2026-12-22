@@ -216,7 +216,6 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
 
         Assert.InRange(viewModel.Stats.FramesShown, 40, 51);
         Assert.True(viewModel.Stats.FramesDropped <= 3, $"shown {viewModel.Stats.FramesShown} dropped {viewModel.Stats.FramesDropped} worst {viewModel.Stats.WorstDecodeMilliseconds:0} avg {viewModel.Stats.AverageDecodeMilliseconds:0.0}");
-        Assert.Contains("frames", viewModel.StatsText, StringComparison.Ordinal);
     }
 
     [Fact]

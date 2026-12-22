@@ -19,6 +19,7 @@ public partial class VideoEditorView : UserControl
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;
         TrackHeaderArea.PointerWheelChanged += OnTrackHeaderWheel;
+        Timeline.ContextMenu!.Opening += (_, e) => e.Cancel = DataContext is not VideoDocumentViewModel { HasSelection: true };
         foreach (var button in TransitionButtons.Children.OfType<Button>())
         {
             // Tunnel: the button handles the press itself and would hide it from a plain handler.

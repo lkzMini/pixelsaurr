@@ -47,10 +47,7 @@
   <data name="Doc_VideoTrackN" xml:space="preserve"><value>Video {0}</value></data>
   <data name="Doc_AudioTrackN" xml:space="preserve"><value>Audio {0}</value></data>
   <data name="Doc_AddLayer" xml:space="preserve"><value>Agregar capa</value></data>
-  <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Agregar pista de video</value></data>
-  <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Agregar pista de audio</value></data>
   <data name="Doc_Layers" xml:space="preserve"><value>Capas</value></data>
-  <data name="Doc_Tracks" xml:space="preserve"><value>Pistas</value></data>
   <data name="Doc_SizePx" xml:space="preserve"><value>{0} × {1} px</value></data>
   <data name="Doc_VideoFormat" xml:space="preserve"><value>{0} × {1} · {2} fps</value></data>
   <data name="Doc_ArtboardFormat" xml:space="preserve"><value>{0} · {1} × {2}</value></data>
@@ -467,7 +464,6 @@ Detalle: {1}</value></data>
   <data name="Cmd_AddToTimeline" xml:space="preserve"><value>Agregar a la línea de tiempo</value></data>
   <data name="Cmd_RemoveMedia" xml:space="preserve"><value>Quitar de la biblioteca</value></data>
   <data name="Cmd_RelinkMedia" xml:space="preserve"><value>Volver a vincular medios</value></data>
-  <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
   <data name="Library_Empty" xml:space="preserve"><value>Importá videos, audios o imágenes con «Importar medios» o arrastralos a la ventana.</value></data>
   <data name="Library_Importing" xml:space="preserve"><value>Importando medios…</value></data>
   <data name="Library_Imported" xml:space="preserve"><value>{0} archivo(s) importado(s).</value></data>
@@ -480,11 +476,9 @@ Detalle: {1}</value></data>
   <data name="Viewer_Play" xml:space="preserve"><value>Reproducir / pausa (Espacio)</value></data>
   <data name="Viewer_StepForward" xml:space="preserve"><value>Cuadro siguiente (→)</value></data>
   <data name="Viewer_GoEnd" xml:space="preserve"><value>Ir al final (Fin)</value></data>
-  <data name="Viewer_Resolution" xml:space="preserve"><value>Vista previa</value></data>
   <data name="Viewer_ResFull" xml:space="preserve"><value>Completa</value></data>
   <data name="Viewer_ResHalf" xml:space="preserve"><value>1/2</value></data>
   <data name="Viewer_ResQuarter" xml:space="preserve"><value>1/4</value></data>
-  <data name="Viewer_Stats" xml:space="preserve"><value>{0} cuadros · {1} perdidos · decodificación {2} ms (máx. {3}) · {4}</value></data>
   <data name="Viewer_MissingFile" xml:space="preserve"><value>No se encuentra el archivo «{0}». Abrí el proyecto de nuevo para volver a vincularlo.</value></data>
   <data name="Viewer_NoCodec" xml:space="preserve"><value>No se pudo abrir «{0}»: falta el códec en las librerías de FFmpeg incluidas.</value></data>
   <data name="Viewer_NoFFmpeg" xml:space="preserve"><value>Faltan las librerías de FFmpeg incluidas con la app. Corré tools/fetch-ffmpeg.sh (ver docs/SETUP.md).</value></data>
@@ -512,38 +506,20 @@ Detalle: {1}</value></data>
   <data name="Cmd_MoveClips" xml:space="preserve"><value>Mover clips</value></data>
   <data name="Cmd_TrimClip" xml:space="preserve"><value>Recortar clip</value></data>
   <data name="Cmd_DeleteClips" xml:space="preserve"><value>Borrar clips</value></data>
-  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
-  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
   <data name="Timeline_NothingToSplit" xml:space="preserve"><value>No hay ningún clip bajo el cabezal para dividir.</value></data>
   <data name="Timeline_NoLinkedAudio" xml:space="preserve"><value>Elegí un clip de video con audio vinculado.</value></data>
   <data name="Timeline_ZoomIn" xml:space="preserve"><value>Acercar</value></data>
   <data name="Timeline_ZoomOut" xml:space="preserve"><value>Alejar</value></data>
   <data name="Timeline_Fit" xml:space="preserve"><value>Ajustar</value></data>
-  <data name="Timeline_Split" xml:space="preserve"><value>Dividir (S)</value></data>
-  <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
-  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar hueco</value></data>
-  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar audio</value></data>
-  <data name="Track_Mute" xml:space="preserve"><value>Silenciar pista</value></data>
-  <data name="Track_Solo" xml:space="preserve"><value>Solo: escuchar solo las pistas marcadas</value></data>
-  <data name="Track_Volume" xml:space="preserve"><value>Volumen de la pista</value></data>
   <data name="Clip_Volume" xml:space="preserve"><value>Volumen</value></data>
-  <data name="Clip_NoAudio" xml:space="preserve"><value>Este clip no tiene audio vinculado. Si separaste el audio, elegí el clip de la pista de audio.</value></data>
   <data name="Clip_SelectOne" xml:space="preserve"><value>Elegí un solo clip para ajustar su audio.</value></data>
-  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Silenciar pista</value></data>
-  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Solo de pista</value></data>
-  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Volumen de pista</value></data>
   <data name="Cmd_ClipVolume" xml:space="preserve"><value>Volumen del clip</value></data>
-  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fundido de entrada</value></data>
-  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fundido de salida</value></data>
   <data name="Cmd_Record" xml:space="preserve"><value>Grabar voz en off</value></data>
-  <data name="Track_Arm" xml:space="preserve"><value>Armar para grabar</value></data>
   <data name="Record_Start" xml:space="preserve"><value>Grabar</value></data>
   <data name="Record_Stop" xml:space="preserve"><value>Detener</value></data>
-  <data name="Record_Hint" xml:space="preserve"><value>Grabar desde el cursor en la pista armada</value></data>
   <data name="Record_Device" xml:space="preserve"><value>Micrófono</value></data>
   <data name="Record_DefaultDevice" xml:space="preserve"><value>Predeterminado del sistema</value></data>
   <data name="Record_Countdown" xml:space="preserve"><value>Cuenta atrás</value></data>
-  <data name="Record_MuteOthers" xml:space="preserve"><value>Silenciar las demás pistas</value></data>
   <data name="Record_CountingDown" xml:space="preserve"><value>Grabando en {0}…</value></data>
   <data name="Record_Recording" xml:space="preserve"><value>Grabando {0}</value></data>
   <data name="Record_FileStem" xml:space="preserve"><value>{0} - voz</value></data>
@@ -554,9 +530,7 @@ Detalle: {1}</value></data>
   <data name="Record_DeviceLost" xml:space="preserve"><value>El micrófono dejó de funcionar. Se conservó lo grabado hasta ese momento.</value></data>
   <data name="Record_DiskFull" xml:space="preserve"><value>El disco está lleno. Se conservó lo que cupo.</value></data>
   <data name="Record_WriteFailed" xml:space="preserve"><value>No se pudo escribir la grabación. Comprueba que se pueda escribir en la carpeta del proyecto.</value></data>
-  <data name="Clip_NoSelection" xml:space="preserve"><value>Seleccioná un clip para editar su volumen y fundidos.</value></data>
   <data name="Doc_VoiceTrack" xml:space="preserve"><value>Voz</value></data>
-  <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Agregar pista de voz</value></data>
   <data name="Why_NoDocument" xml:space="preserve"><value>Desactivado: no hay nada abierto. Primero creá o abrí una imagen, una ilustración o un proyecto de video.</value></data>
   <data name="Why_NothingToUndo" xml:space="preserve"><value>Desactivado: todavía no hay nada para deshacer. Se activa con tu primer cambio.</value></data>
   <data name="Why_NothingToRedo" xml:space="preserve"><value>Desactivado: no hay nada para rehacer. Se activa después de deshacer algo.</value></data>
@@ -730,9 +704,6 @@ Detalle: {1}</value></data>
   <data name="Tip_Countdown" xml:space="preserve"><value>Segundos para prepararte antes de que empiece a grabar.</value></data>
   <data name="Tip_MuteOthers" xml:space="preserve"><value>Silenciá las otras filas mientras grabás, para que el micrófono no las capte.</value></data>
   <data name="Tip_Latency" xml:space="preserve"><value>Subilo si las grabaciones suenan atrasadas respecto del video.</value></data>
-  <data name="Tip_Mute" xml:space="preserve"><value>Silenciar: esta fila no se oye.</value></data>
-  <data name="Tip_Solo" xml:space="preserve"><value>Solo: se oyen únicamente las filas que lo tienen activado.</value></data>
-  <data name="Tip_Arm" xml:space="preserve"><value>Las grabaciones de voz van a esta fila. Activalo para probar el micrófono.</value></data>
   <data name="Tip_TrackVolume" xml:space="preserve"><value>Volumen de toda la fila.</value></data>
   <data name="Tip_ClipVolume" xml:space="preserve"><value>Volumen de este clip. 100 % es como se grabó.</value></data>
   <data name="Tip_FadeIn" xml:space="preserve"><value>Segundos que tarda el sonido en subir desde el silencio al empezar.</value></data>
@@ -941,4 +912,39 @@ Detalle: {1}</value></data>
   <data name="Tip_CompressStrength" xml:space="preserve"><value>Más las empareja más.</value></data>
   <data name="Tip_Loudness" xml:space="preserve"><value>Deja la fila a buen volumen sin distorsionar.</value></data>
   <data name="Tip_HowLoud" xml:space="preserve"><value>Derecha: más fuerte.</value></data>
+  <data name="Library_Files" xml:space="preserve"><value>Archivos</value></data>
+  <data name="Library_Transitions" xml:space="preserve"><value>Transiciones</value></data>
+  <data name="Library_TransitionsHelp" xml:space="preserve"><value>Suavizan el salto de un clip al siguiente: hacé clic en una o arrastrala hasta un corte.</value></data>
+  <data name="Transition_CrossDissolveHelp" xml:space="preserve"><value>Una imagen se funde con la siguiente.</value></data>
+  <data name="Transition_FadeBlackHelp" xml:space="preserve"><value>Se oscurece y después aparece la siguiente.</value></data>
+  <data name="Transition_FadeWhiteHelp" xml:space="preserve"><value>Se aclara hasta blanco y después aparece la siguiente.</value></data>
+  <data name="Tip_FilesTab" xml:space="preserve"><value>Los videos, imágenes y sonidos de este proyecto.</value></data>
+  <data name="Tip_TransitionsTab" xml:space="preserve"><value>Efectos para pasar de un clip al siguiente.</value></data>
+  <data name="Timeline_Split" xml:space="preserve"><value>Cortar (S)</value></data>
+  <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
+  <data name="Timeline_More" xml:space="preserve"><value>Más</value></data>
+  <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: borrar y cerrar el hueco, separar el sonido, agregar filas.</value></data>
+  <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
+  <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar el sonido</value></data>
+  <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
+  <data name="Cmd_SeparateAudio" xml:space="preserve"><value>Separar el sonido</value></data>
+  <data name="Track_Solo" xml:space="preserve"><value>Escuchar solo esta fila</value></data>
+  <data name="Track_Arm" xml:space="preserve"><value>Grabar mi voz en esta fila</value></data>
+  <data name="Track_Improve" xml:space="preserve"><value>Mejorar el sonido…</value></data>
+  <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: escucharla sola, grabar en ella, mejorar su sonido.</value></data>
+  <data name="Tip_Solo" xml:space="preserve"><value>Se oyen solo las filas que tengan esto activado.</value></data>
+  <data name="Tip_Arm" xml:space="preserve"><value>Tus grabaciones de voz van a esta fila. Al activarlo también se enciende el micrófono.</value></data>
+  <data name="Viewer_Resolution" xml:space="preserve"><value>Calidad al editar</value></data>
+  <data name="Doc_AddVideoTrack" xml:space="preserve"><value>Agregar fila de video</value></data>
+  <data name="Doc_AddAudioTrack" xml:space="preserve"><value>Agregar fila de sonido</value></data>
+  <data name="Clip_NoSelection" xml:space="preserve"><value>Seleccioná un clip para cambiar su volumen y cómo empieza y termina.</value></data>
+  <data name="Clip_NoAudio" xml:space="preserve"><value>Este clip no tiene sonido propio. Si separaste el sonido, elegilo en su fila de sonido.</value></data>
+  <data name="Cmd_MuteTrack" xml:space="preserve"><value>Silenciar fila</value></data>
+  <data name="Cmd_SoloTrack" xml:space="preserve"><value>Escuchar una sola fila</value></data>
+  <data name="Cmd_TrackVolume" xml:space="preserve"><value>Volumen de la fila</value></data>
+  <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Entrada gradual del sonido</value></data>
+  <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Salida gradual del sonido</value></data>
+  <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Agregar fila de voz</value></data>
+  <data name="Record_MuteOthers" xml:space="preserve"><value>Silenciar las demás filas</value></data>
+  <data name="Tip_Mute" xml:space="preserve"><value>Silenciar: esta fila no se oye.</value></data>
 </root>
