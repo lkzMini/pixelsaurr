@@ -136,6 +136,9 @@
         </MenuItem>
         <MenuItem x:Name="MenuCanvasSize" Header="{l:Tr Cmd_CanvasSize}" Command="{Binding ActiveRaster.CanvasSizeCommand}" c:Hint.Tip="{l:Tr Tip_CanvasSize}" />
         <Separator />
+        <MenuItem Header="{l:Tr Tool_Straighten}" Command="{Binding ActiveRaster.StartStraightenCommand}" c:Hint.Tip="{l:Tr Tip_Straighten}">
+          <MenuItem.Icon><c:Icon Kind="Straighten" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="{l:Tr Cmd_RotateCw}" Command="{Binding ActiveRaster.RotateClockwiseCommand}" c:Hint.Tip="{l:Tr Tip_RotateCw}">
           <MenuItem.Icon><c:Icon Kind="RotateRight" /></MenuItem.Icon>
         </MenuItem>

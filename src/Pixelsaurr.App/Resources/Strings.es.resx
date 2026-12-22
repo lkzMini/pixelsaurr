@@ -1186,4 +1186,15 @@ Recuperar: lo oculto vuelve a verse donde pintás.</value></data>
   <data name="Intro_ShadowsHighlights" xml:space="preserve"><value>Subí las sombras para ver una cara a contraluz. Bajá las luces para volver a ver el cielo.</value></data>
   <data name="Adjust_Shadows" xml:space="preserve"><value>Sombras</value></data>
   <data name="Adjust_Highlights" xml:space="preserve"><value>Luces</value></data>
+  <data name="Tool_Straighten" xml:space="preserve"><value>Enderezar</value></data>
+  <data name="ToolHelp_Straighten" xml:space="preserve"><value>Arrastrá a lo largo de algo que debería estar nivelado, como el horizonte, o derecho, como una pared. Después aplicá.</value></data>
+  <data name="Tip_Straighten" xml:space="preserve"><value>Nivela una foto torcida: marcás el horizonte y la app la gira, sin dejar esquinas vacías.</value></data>
+  <data name="Next_Turned" xml:space="preserve"><value>Así va a quedar: lo oscuro se deja afuera. Arrastrá de nuevo o usá ← → para corregir. Enter aplica y Esc cancela.</value></data>
+  <data name="Opt_Angle" xml:space="preserve"><value>Ángulo</value></data>
+  <data name="Tip_Angle" xml:space="preserve"><value>Cuánto girar la imagen, en grados. A la derecha, en el sentido del reloj.</value></data>
+  <data name="Opt_StraightenApply" xml:space="preserve"><value>Enderezar</value></data>
+  <data name="Tip_StraightenApply" xml:space="preserve"><value>Gira la imagen y deja afuera las esquinas vacías (Enter).</value></data>
+  <data name="Tip_StraightenCancel" xml:space="preserve"><value>Deja la imagen como estaba (Esc).</value></data>
+  <data name="Why_NotTurned" xml:space="preserve"><value>El ángulo es 0: arrastrá primero a lo largo del horizonte.</value></data>
+  <data name="Doc_Straighten" xml:space="preserve"><value>Enderezar</value></data>
 </root>

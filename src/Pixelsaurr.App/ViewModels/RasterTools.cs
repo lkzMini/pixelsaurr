@@ -24,6 +24,7 @@ public enum RasterToolKind
     Eyedropper,
     Text,
     Crop,
+    Straighten,
     Shape,
 }
 
@@ -529,6 +530,85 @@ public sealed class HideTool(RasterDocumentViewModel host) : RasterTool(host)
         {
             Document.NotifyPixelsChanged(_layer!, rect);
         }
+    }
+}
+
+/// <summary>Turns the image a few degrees: drag along something that should be level or upright, or type the angle.</summary>
+public sealed class StraightenTool(RasterDocumentViewModel host) : RasterTool(host)
+{
+    private (double X, double Y)? _from;
+    private (double X, double Y) _to;
+
+    public override void Pressed(CanvasPointer input)
+    {
+        if (input.ClickCount == 1)
+        {
+            _from = _to = (input.X, input.Y);
+        }
+    }
+
+    public override void Moved(CanvasPointer input, bool isPressed)
+    {
+        if (isPressed && _from is not null)
+        {
+            _to = (input.X, input.Y);
+            Host.RedrawOverlay();
+        }
+    }
+
+    public override void Released(CanvasPointer input)
+    {
+        if (_from is { } from)
+        {
+            _from = null;
+            var screen = Host.Viewport.Zoom * Math.Max(Math.Abs(input.X - from.X), Math.Abs(input.Y - from.Y));
+            if (screen >= 10)
+            {
+                Host.StraightenAngle = Math.Round(Host.StraightenAngle + Straightening.AngleOf(from.X, from.Y, input.X, input.Y), 1);
+            }
+
+            Host.RedrawOverlay();
+        }
+    }
+
+    public override bool Key(Key key, KeyModifiers modifiers)
+    {
+        switch (key)
+        {
+            case Avalonia.Input.Key.Enter when Host.IsTurned:
+                _ = Host.ApplyStraightenCommand.ExecuteAsync(null);
+                return true;
+            case Avalonia.Input.Key.Escape when _from is not null || Host.IsTurned:
+                Interrupt();
+                Host.StraightenAngle = 0;
+                return true;
+            case Avalonia.Input.Key.Left or Avalonia.Input.Key.Right:
+                Host.StraightenAngle = Math.Round(Host.StraightenAngle + (key == Avalonia.Input.Key.Left ? -0.1 : 0.1), 1);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    public override void DrawOverlay(RasterOverlay overlay)
+    {
+        overlay.StraightenFrame(Straightening.Frame(Document.Width, Document.Height, Host.StraightenAngle), Document.Width, Document.Height);
+        if (_from is { } from)
+        {
+            overlay.Level(from.X, from.Y, _to.X, _to.Y);
+        }
+    }
+
+    public override void Interrupt()
+    {
+        _from = null;
+        Host.RedrawOverlay();
+    }
+
+    public override void Deactivate()
+    {
+        _from = null;
+        Host.StraightenAngle = 0;
     }
 }
 

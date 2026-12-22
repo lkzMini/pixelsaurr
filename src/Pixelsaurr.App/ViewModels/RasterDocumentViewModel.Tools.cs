@@ -38,7 +38,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActiveTool), nameof(ShowBrushOptions), nameof(ShowHardness), nameof(ShowColorOptions), nameof(ShowCropOptions),
-        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(ShowHideOptions), nameof(Cursor))]
+        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(ShowHideOptions), nameof(ShowStraightenOptions), nameof(Cursor))]
     public partial ToolChoice? SelectedTool { get; set; }
 
     public RasterToolKind ActiveTool => SelectedTool?.Kind ?? RasterToolKind.Brush;
@@ -146,6 +146,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             new(RasterToolKind.Eyedropper, Loc["Tool_Eyedropper"] + " (I)", Key.I),
             new(RasterToolKind.Text, Loc["Tool_Text"] + " (T)", Key.T),
             new(RasterToolKind.Crop, Loc["Tool_Crop"] + " (C)", Key.C),
+            new(RasterToolKind.Straighten, Loc["Tool_Straighten"] + " (R)", Key.R),
             new(RasterToolKind.Shape, Loc["Tool_Shape"] + " (U)", Key.U),
         ];
         _tools[RasterToolKind.Move] = new MoveTool(this);
@@ -162,6 +163,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         _tools[RasterToolKind.Eyedropper] = new EyedropperTool(this);
         _tools[RasterToolKind.Text] = new TextTool(this);
         _tools[RasterToolKind.Crop] = new CropTool(this);
+        _tools[RasterToolKind.Straighten] = new StraightenTool(this);
         _tools[RasterToolKind.Shape] = new ShapeTool(this);
         CropRatios =
         [
@@ -494,6 +496,42 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             ? Task.CompletedTask
             : TransformAllAsync("Doc_Crop", (layer, _, _) => LayerPieces.Crop(layer, rect));
     }
+
+    /// <summary>Degrees, clockwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTurned))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyStraightenCommand), nameof(CancelStraightenCommand))]
+    public partial double StraightenAngle { get; set; }
+
+    public bool IsTurned => StraightenAngle != 0;
+
+    public bool ShowStraightenOptions => ActiveTool == RasterToolKind.Straighten;
+
+    partial void OnStraightenAngleChanged(double value)
+    {
+        var angle = Math.Clamp(value, -45, 45);
+        if (angle != value)
+        {
+            StraightenAngle = angle;
+            return;
+        }
+
+        Display.PreviewAngle = angle;
+    }
+
+    [RelayCommand]
+    private void StartStraighten() => SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Straighten);
+
+    [RelayCommand(CanExecute = nameof(IsTurned))]
+    private async Task ApplyStraighten()
+    {
+        var angle = StraightenAngle;
+        await TransformAllAsync("Doc_Straighten", (layer, _, token) => Straightening.Apply(layer, angle, token));
+        StraightenAngle = 0;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsTurned))]
+    private void CancelStraighten() => StraightenAngle = 0;
 
     [RelayCommand]
     private async Task Adjust(AdjustmentKind kind)

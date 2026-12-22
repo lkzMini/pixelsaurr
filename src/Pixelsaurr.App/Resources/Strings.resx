@@ -1186,4 +1186,15 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Intro_ShadowsHighlights" xml:space="preserve"><value>Raise the dark areas to see a face against the light. Lower the bright areas to see the sky again.</value></data>
   <data name="Adjust_Shadows" xml:space="preserve"><value>Dark areas</value></data>
   <data name="Adjust_Highlights" xml:space="preserve"><value>Bright areas</value></data>
+  <data name="Tool_Straighten" xml:space="preserve"><value>Straighten</value></data>
+  <data name="ToolHelp_Straighten" xml:space="preserve"><value>Drag along something that should be level, like the horizon, or upright, like a wall. Then apply.</value></data>
+  <data name="Tip_Straighten" xml:space="preserve"><value>Levels a crooked photo: you mark the horizon and the app turns it, without leaving empty corners.</value></data>
+  <data name="Next_Turned" xml:space="preserve"><value>This is how it will look: what is dark is left out. Drag again or use ← → to correct it. Enter applies and Esc cancels.</value></data>
+  <data name="Opt_Angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Tip_Angle" xml:space="preserve"><value>How much to turn the image, in degrees. To the right, clockwise.</value></data>
+  <data name="Opt_StraightenApply" xml:space="preserve"><value>Straighten</value></data>
+  <data name="Tip_StraightenApply" xml:space="preserve"><value>Turns the image and leaves out the empty corners (Enter).</value></data>
+  <data name="Tip_StraightenCancel" xml:space="preserve"><value>Leaves the image as it was (Esc).</value></data>
+  <data name="Why_NotTurned" xml:space="preserve"><value>The angle is 0: drag along the horizon first.</value></data>
+  <data name="Doc_Straighten" xml:space="preserve"><value>Straighten</value></data>
 </root>

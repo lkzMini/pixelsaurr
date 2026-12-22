@@ -93,6 +93,13 @@ public class LayerMaskTests
         var merged = Compositor.MergeDown(upper, lower);
         Assert.Null(merged.Mask);
         Assert.Equal((0, 255), (Alpha(merged, 140, 40), Alpha(merged, 160, 40)));
+        // What the upper one hides outside the canvas does not hide the lower one there.
+        upper.Outside = [new LayerPiece(new PixelBuffer(10, Height), -10, 0, LayerMask.Filled(10, Height, 0))];
+        var full = new PixelBuffer(10, Height);
+        full.Fill(10, 20, 30, 255);
+        lower.Outside = [new LayerPiece(full, -10, 0)];
+        Assert.Equal(full.Pixels, Compositor.MergeDown(upper, lower).Outside.Single().Pixels.Pixels);
+
         var baked = LayerPieces.Bake(upper, [.. LayerPieces.Plain(upper)], Width, Height);
         Assert.Null(baked.Mask);
         Assert.Equal((0, 255), (Alpha(baked, 140, 40), Alpha(baked, 160, 40)));

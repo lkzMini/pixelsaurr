@@ -146,6 +146,7 @@ Measure("mark the background", 3, () => _ = ColorSelection.Background(document.L
 Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
 Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
 
+Measure("straighten 3°", 3, () => _ = Straightening.Apply(document.Layers[0], 3));
 Measure("rotate 90°", 3, () => _ = RasterTransforms.Rotate(document.Layers[0].Pixels, RotateAngle.Clockwise90));
 Measure("resize to 50 % (Lanczos)", 2, () => _ = RasterTransforms.Resize(document.Layers[0].Pixels, document.Width / 2, document.Height / 2, ResampleMethod.Lanczos));
 Measure("export JPEG q90", 2, () => ImageExporter.Export(document.Layers[0].Pixels, null, Path.Combine(Path.GetTempPath(), "pixelsaurr-bench.jpg"), new ExportOptions(ExportFormat.Jpeg)));

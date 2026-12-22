@@ -92,9 +92,12 @@ public static class LayerPieces
     public static RasterLayer Bake(RasterLayer layer, IReadOnlyList<LayerState> content, int width, int height)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        var outside = Outside(content, width, height)
-            .Select(p => p.Mask is null ? p : p with { Pixels = Compositor.Flatten([Plain(p.Pixels, 0, 0, p.Mask)], p.Pixels.Width, p.Pixels.Height), Mask = null });
-        return layer.WithPixels(Compositor.Flatten(content, width, height), [.. outside], null);
+        ArgumentNullException.ThrowIfNull(content);
+        var canvas = new PixelRect(0, 0, width, height);
+        var shown = content.Where(s => Bounds(s).Intersect(canvas) != Bounds(s)).Select(s => s.Mask is null
+            ? s
+            : s with { Pixels = Compositor.Flatten([Plain(s.Pixels, 0, 0, s.Mask)], s.Pixels.Width, s.Pixels.Height), Mask = null });
+        return layer.WithPixels(Compositor.Flatten(content, width, height), Outside([.. shown], width, height), null);
     }
 
     /// <summary>Only what is inside <paramref name="rect"/>.</summary>

@@ -118,7 +118,7 @@ public static class ShortcutCatalog
     [
         new("V", "Tool_Move"), new("M", "Tool_RectangleSelect"), new("O", "Tool_EllipseSelect"), new("L", "Tool_Lasso"), new("W", "Tool_Wand"),
         new("B", "Tool_Brush"), new("E", "Tool_Eraser"), new("J", "Tool_Spot"), new("S", "Tool_Clone"), new("H", "Tool_Hide"), new("G", "Tool_Fill"), new("I", "Tool_Eyedropper"),
-        new("T", "Tool_Text"), new("C", "Tool_Crop"), new("U", "Tool_Shape"),
+        new("T", "Tool_Text"), new("C", "Tool_Crop"), new("R", "Tool_Straighten"), new("U", "Tool_Shape"),
         new("[  /  ]", "Key_BrushSize"), new("X", "Cmd_SwapColors"), new("D", "Cmd_ResetColors"),
         new("Shift / Alt", "Key_SelectionModes"), new("Enter  /  Esc", "Key_CropApply"), new("← ↑ → ↓", "Key_Nudge"),
         new("Space", "Key_Pan"),

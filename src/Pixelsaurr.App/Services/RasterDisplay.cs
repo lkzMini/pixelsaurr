@@ -111,6 +111,17 @@ public sealed class RasterDisplay : IDisposable
         PostRefresh();
     }
 
+    /// <summary>Degrees that the image is seen turned around its centre, while it is being straightened.</summary>
+    public double PreviewAngle
+    {
+        get;
+        set
+        {
+            field = value;
+            RequestRedraw();
+        }
+    }
+
     public bool HasPreview => _previewLayer is not null;
 
     /// <summary>Repaints the canvas without recompositing (tool overlays changed).</summary>

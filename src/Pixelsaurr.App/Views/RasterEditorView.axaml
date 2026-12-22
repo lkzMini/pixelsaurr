@@ -119,6 +119,13 @@
           <Button Classes="accent" Content="{l:Tr Opt_CropApply}" Command="{Binding ApplyCropCommand}" c:Hint.Tip="{l:Tr Tip_CropApply}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
           <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCropCommand}" c:Hint.Tip="{l:Tr Tip_CropCancel}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
         </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowStraightenOptions}">
+          <TextBlock Text="{l:Tr Opt_Angle}" />
+          <c:ValueSlider Width="200" Normal="0" Step="0.1" Unit="°" Minimum="-45" Maximum="45" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
+          <NumericUpDown Minimum="-45" Maximum="45" Increment="0.1" FormatString="0.0 '°'" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
+          <Button Classes="accent" Content="{l:Tr Opt_StraightenApply}" Command="{Binding ApplyStraightenCommand}" c:Hint.Tip="{l:Tr Tip_StraightenApply}" c:Hint.Why="{l:Tr Why_NotTurned}" />
+          <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelStraightenCommand}" c:Hint.Tip="{l:Tr Tip_StraightenCancel}" c:Hint.Why="{l:Tr Why_NotTurned}" />
+        </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowShapeOptions}">
           <ComboBox Width="120" ItemsSource="{Binding ShapeKinds}" SelectedItem="{Binding SelectedShape}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_ShapeKind}" />
           <CheckBox IsChecked="{Binding ShapeFilled}" Content="{l:Tr Opt_Filled}" c:Hint.Tip="{l:Tr Tip_Filled}" />

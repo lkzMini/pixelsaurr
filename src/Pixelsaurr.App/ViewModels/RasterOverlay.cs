@@ -92,6 +92,55 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
         });
     }
 
+    /// <summary>What stays of a turned image, with a grid to compare with.</summary>
+    public void StraightenFrame(SKRect imageRect, int imageWidth, int imageHeight)
+    {
+        var rect = _toScreen.MapRect(imageRect);
+        var around = _toScreen.MapRect(SKRect.Create(0, 0, imageWidth, imageHeight));
+        around.Inflate(around.Width, around.Height);
+        _parts.Add(canvas =>
+        {
+            using var shade = new SKPaint { Color = new SKColor(0, 0, 0, 140) };
+            canvas.Save();
+            canvas.ClipRect(rect, SKClipOperation.Difference);
+            canvas.DrawRect(around, shade);
+            canvas.Restore();
+            using var line = new SKPaint { Color = new SKColor(255, 255, 255, 90), Style = SKPaintStyle.Stroke, StrokeWidth = 1 };
+            var step = Math.Max(rect.Width, rect.Height) / 10;
+            for (var x = rect.MidX % step; x < rect.Right; x += step)
+            {
+                if (x > rect.Left)
+                {
+                    canvas.DrawLine(x, rect.Top, x, rect.Bottom, line);
+                }
+            }
+
+            for (var y = rect.MidY % step; y < rect.Bottom; y += step)
+            {
+                if (y > rect.Top)
+                {
+                    canvas.DrawLine(rect.Left, y, rect.Right, y, line);
+                }
+            }
+
+            using var border = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
+            canvas.DrawRect(rect, border);
+        });
+    }
+
+    /// <summary>The line that the user draws along the horizon.</summary>
+    public void Level(double x0, double y0, double x1, double y1)
+    {
+        var (from, to) = (_toScreen.MapPoint((float)x0, (float)y0), _toScreen.MapPoint((float)x1, (float)y1));
+        _parts.Add(canvas =>
+        {
+            using var dark = new SKPaint { Color = new SKColor(0, 0, 0, 200), Style = SKPaintStyle.Stroke, StrokeWidth = 4, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
+            using var light = new SKPaint { Color = new SKColor(0xFF, 0xC1, 0x07), Style = SKPaintStyle.Stroke, StrokeWidth = 2, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
+            canvas.DrawLine(from, to, dark);
+            canvas.DrawLine(from, to, light);
+        });
+    }
+
     /// <summary>Crop frame: darkens outside the kept area and draws rule-of-thirds guides.</summary>
     public void CropFrame(SKRect imageRect, int imageWidth, int imageHeight)
     {

@@ -29,6 +29,11 @@ public sealed partial class RasterDocumentViewModel
                 return Loc["Next_CloneReady"];
             }
 
+            if (tool.Kind == RasterToolKind.Straighten && IsTurned)
+            {
+                return Loc["Next_Turned"];
+            }
+
             if (tool.Kind == RasterToolKind.Crop)
             {
                 return Loc[HasCropFrame ? "Next_CropMarked" : "Next_CropWhole"];
@@ -53,7 +58,7 @@ public sealed partial class RasterDocumentViewModel
                 StatusMessage = string.Empty;
             }
 
-            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame) or nameof(IsRemovingBackground))
+            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame) or nameof(IsRemovingBackground) or nameof(IsTurned))
             {
                 OnPropertyChanged(nameof(NextStep));
             }

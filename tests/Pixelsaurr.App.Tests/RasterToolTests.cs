@@ -258,6 +258,31 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
+    public async Task Drawing_along_the_horizon_turns_the_image_and_applying_leaves_no_empty_corners()
+    {
+        var (width, height) = (_document.Width, _document.Height);
+        Use(RasterToolKind.Straighten);
+        Assert.False(_viewModel.ApplyStraightenCommand.CanExecute(null));
+        Drag(20, 20, 120, 30);
+        Assert.Equal(-5.7, _viewModel.StraightenAngle, 1);
+        Assert.Equal(-5.7, _viewModel.Display.PreviewAngle, 1);
+        Assert.Equal(0, _document.History.UndoCount);
+
+        await _viewModel.ApplyStraightenCommand.ExecuteAsync(null);
+        Assert.True(_document.Width < width && _document.Height < height);
+        Assert.Equal((double)width / height, (double)_document.Width / _document.Height, 1);
+        Assert.Equal((255, 255), (Seen(0, 0), Seen(_document.Width - 1, _document.Height - 1)));
+        Assert.Equal((0, 0), (_viewModel.StraightenAngle, _viewModel.Display.PreviewAngle));
+
+        _document.History.Undo();
+        Assert.Equal((width, height), (_document.Width, _document.Height));
+        _viewModel.StraightenAngle = 60;
+        Assert.Equal(45, _viewModel.StraightenAngle);
+        Use(RasterToolKind.Brush);
+        Assert.Equal(0, _viewModel.Display.PreviewAngle);
+    }
+
+    [Fact]
     public async Task The_soft_edge_changes_the_current_selection_and_undo_brings_its_value_back()
     {
         Use(RasterToolKind.RectangleSelect);
