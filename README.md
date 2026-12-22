@@ -1,4 +1,4 @@
-# Lienzo
+# Pixelsaurr
 
 A light desktop program to edit **images**, draw **illustrations** and put simple **videos** together. It is native, opens fast, works without an internet connection and explains itself: every button says what it does, and a bar at the bottom says what to do next.
 
@@ -16,7 +16,9 @@ Windows 11 and Linux Mint 22 / Ubuntu 24.04. In English and Spanish.
 - **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes. Opens SVG. Exports SVG, PDF and PNG.
 - **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, and voice improvement. Exports MP4, WebM, MP3 or WAV.
 
-Work is saved in `.lienzo` files, and a copy is kept every few moments in case the computer shuts down.
+Work is saved in `.pixelsaurr` files, and a copy is kept every few moments in case the computer shuts down.
+
+Pixelsaurr used to be called **Lienzo**. Projects saved as `.lienzo` open as always, and the first start brings over the settings, recent files and recordings.
 
 ## Install
 
@@ -24,16 +26,16 @@ Nothing else has to be installed: the packages bring everything, `ffmpeg` includ
 
 ### Windows
 
-1. Extract `Lienzo-<version>-win-x64.zip` wherever you like.
-2. Open `lienzo.exe` in the `Lienzo` folder. Keep the files of the folder together.
+1. Extract `Pixelsaurr-<version>-win-x64.zip` wherever you like.
+2. Open `pixelsaurr.exe` in the `Pixelsaurr` folder. Keep the files of the folder together.
 
-The program is not signed, so the first time Windows may say that it protected your PC: choose **More info** and then **Run anyway**. To remove Lienzo, delete the folder.
+The program is not signed, so the first time Windows may say that it protected your PC: choose **More info** and then **Run anyway**. To remove Pixelsaurr, delete the folder.
 
 ### Linux
 
 ```bash
-tar -xf Lienzo-<version>-linux-x64.tar.gz
-cd Lienzo-<version>-linux-x64
+tar -xf Pixelsaurr-<version>-linux-x64.tar.gz
+cd Pixelsaurr-<version>-linux-x64
 ./install.sh
 ```
 
@@ -41,10 +43,10 @@ It is installed for your user, without administrator rights, and appears in the 
 
 ### If something does not work
 
-`lienzo --check` uses every part of the program without opening a window and says what fails. On Windows, in PowerShell:
+`pixelsaurr --check` uses every part of the program without opening a window and says what fails. On Windows, in PowerShell:
 
 ```powershell
-.\lienzo.exe --check | Out-Host
+.\pixelsaurr.exe --check | Out-Host
 ```
 
 ## First steps
@@ -74,7 +76,7 @@ The start screen has three buttons: image, illustration and video. You can also 
 
 Made a mistake? **Ctrl+Z** undoes it, as many times as needed. **F1** shows every shortcut. The language is in *Edit → Settings*.
 
-**Save or export?** *Save* keeps a Lienzo project, to go on editing it later. *Export* makes the finished file, to share or print. Videos and sounds are not copied into a project, so keep the original files.
+**Save or export?** *Save* keeps a Pixelsaurr project, to go on editing it later. *Export* makes the finished file, to share or print. Videos and sounds are not copied into a project, so keep the original files.
 
 ## Build it yourself
 
@@ -86,7 +88,7 @@ Windows (the package also needs Visual Studio or its Build Tools, for the Visual
 .\tools\fetch-ffmpeg.ps1    # once: downloads the FFmpeg that goes with the app
 .\build.ps1 run             # opens the app
 .\build.ps1 test            # needs an ffmpeg with libx264 in the PATH
-.\build.ps1 package         # dist\Lienzo-<version>-win-x64.zip
+.\build.ps1 package         # dist\Pixelsaurr-<version>-win-x64.zip
 ```
 
 Linux:
@@ -95,11 +97,11 @@ Linux:
 tools/fetch-ffmpeg.sh
 ./build.sh run
 ./build.sh test
-./build.sh package          # dist/Lienzo-<version>-linux-x64.tar.gz
+./build.sh package          # dist/Pixelsaurr-<version>-linux-x64.tar.gz
 ```
 
 It is written in C# with [Avalonia](https://avaloniaui.net), SkiaSharp, Magick.NET, FFmpeg and OpenAL Soft. [docs/DECISIONS.md](docs/DECISIONS.md) explains why things are the way they are, and [docs/PROGRESS.md](docs/PROGRESS.md) what is done and what is pending.
 
 ## Licenses
 
-The programs and libraries inside Lienzo keep their own licenses, listed in [packaging/licenses/THIRD-PARTY.md](packaging/licenses/THIRD-PARTY.md) and included in every package. FFmpeg is an LGPL build, shipped as separate files that can be replaced. Lienzo itself does not have a license yet.
+The programs and libraries inside Pixelsaurr keep their own licenses, listed in [packaging/licenses/THIRD-PARTY.md](packaging/licenses/THIRD-PARTY.md) and included in every package. FFmpeg is an LGPL build, shipped as separate files that can be replaced. Pixelsaurr itself does not have a license yet.

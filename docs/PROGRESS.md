@@ -1,10 +1,12 @@
-# Progress — Lienzo
+# Progress — Pixelsaurr
 
 > This file must always be up to date. A new Claude Code session starts by reading `CLAUDE.md` and then this file.
 
+> Until 2026-12-22 the app was called Lienzo (D-050). Below, `.lienzo` and the folders of old builds are named as they were then.
+
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last two sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 715 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 715 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -14,15 +16,15 @@
 
 ### Adjustments before phase 2 (requested by Mini)
 - UI tests on an isolated display: `tools/run-isolated.sh` (Xvfb + xdotool, or headless gamescope with GPU). HOME, XDG_* and D-Bus are temporary. The procedure is in `docs/TESTING.md` and in D-014. `tools/measure.sh` now also measures on an isolated display with GPU.
-- GPU verified: the app renders with `Mesa Intel(R) UHD Graphics 620 (KBL GT2)`, OpenGL 4.6 (not llvmpipe). It shows in Settings → Rendering, with `lienzo --render-info` and in the log.
+- GPU verified: the app renders with `Mesa Intel(R) UHD Graphics 620 (KBL GT2)`, OpenGL 4.6 (not llvmpipe). It shows in Settings → Rendering, with `pixelsaurr --render-info` and in the log.
 - Memory goal: measured as **PSS**, at idle, on the start screen and with no documents (CLAUDE.md and below).
 
 ### Phase 1 (see git log `phase 1`)
 Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings and autosave.
 
 ### Phase 2a — Raster canvas, layers, I/O and image operations
-- `Lienzo.Core/Raster`: `PixelRect`, `TileGrid`, `PixelCopy`, `PixelEditRecorder`/`PixelEditCommand` (tile-based undo), `ReplaceLayersCommand` and `Viewport` (zoom and pan).
-- `Lienzo.Imaging`:
+- `Pixelsaurr.Core/Raster`: `PixelRect`, `TileGrid`, `PixelCopy`, `PixelEditRecorder`/`PixelEditCommand` (tile-based undo), `ReplaceLayersCommand` and `Viewport` (zoom and pan).
+- `Pixelsaurr.Imaging`:
   - `Compositor` (6 blend modes with Skia and premultiplied alpha).
   - `CompositeTileCache` (background tile composition).
   - `ImageImporter` (Skia for the common formats, Magick for the rest, PSD by layers and rasterized SVG; clear errors) and `MetadataReader`.
@@ -52,13 +54,13 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - Tests: 241 in total, all passing.
 
 ### Phase 4a — Video: model, import, library and viewer
-- Core (`Lienzo.Core/Timeline`): `MediaTime` (integer ticks, 705,600,000 per second) and rational `FrameRate` (D-021). `VideoDocument` model with video and audio tracks and immutable `Clip`s (source, in point, duration and position). `TimelineEditor` with the pure operations (add, split, move, trim, delete with and without ripple, detach audio, snap points) and `TimelineEditCommand` (exact undo).
+- Core (`Pixelsaurr.Core/Timeline`): `MediaTime` (integer ticks, 705,600,000 per second) and rational `FrameRate` (D-021). `VideoDocument` model with video and audio tracks and immutable `Clip`s (source, in point, duration and position). `TimelineEditor` with the pure operations (add, split, move, trim, delete with and without ripple, detach audio, snap points) and `TimelineEditCommand` (exact undo).
 - `.lienzo` version 3: the whole timeline in ticks, media by path with their properties. v1 and v2 open (the old clips in seconds are discarded).
-- Media: LGPL FFmpeg 8.1 bundled with the app (D-002, `tools/fetch-ffmpeg.sh`); decoder with precise seek (previous keyframe + decode forward) tested with long GOP and VFR; `PreviewPlayer` on its own thread (last seek wins, late frames dropped and counted, 160 MB cache), with an abstract clock; `MediaAnalyzer` with thumbnails and data in `~/.cache/lienzo/library`. VAAPI implemented but not usable on Mint 22 (D-020).
+- Media: LGPL FFmpeg 8.1 bundled with the app (D-002, `tools/fetch-ffmpeg.sh`); decoder with precise seek (previous keyframe + decode forward) tested with long GOP and VFR; `PreviewPlayer` on its own thread (last seek wins, late frames dropped and counted, 160 MB cache), with an abstract clock; `MediaAnalyzer` with thumbnails and data in `~/.cache/pixelsaurr/library`. VAAPI implemented but not usable on Mint 22 (D-020).
 - App: video editor with library, viewer (play/pause, frame by frame, J/K/L, Home/End, full/1/2/1/4 resolution, statistics), import of everything FFmpeg decodes (and images as still clips), relink dialog.
 
 ### Phase 4b — Timeline editing
-- Clip selection (click, Shift/Ctrl), drag with snapping (8 px) between tracks of the same type, edge trimming with snapping, split with S, Del and Shift+Del (ripple), "Detach audio", zoom (Ctrl+wheel, buttons, fit) and thumbnails on video clips (`FilmstripBuilder`, one PNG strip per video in `~/.cache/lienzo/filmstrips`, generated in the background).
+- Clip selection (click, Shift/Ctrl), drag with snapping (8 px) between tracks of the same type, edge trimming with snapping, split with S, Del and Shift+Del (ripple), "Detach audio", zoom (Ctrl+wheel, buttons, fit) and thumbnails on video clips (`FilmstripBuilder`, one PNG strip per video in `~/.cache/pixelsaurr/filmstrips`, generated in the background).
 - Edits are computed without touching the document (`PlanMove`, `PlanTrim`): the drag shows the preview and releasing it is a single undo step.
 - Tests: 393 in total, all passing.
 
@@ -67,13 +69,13 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - Tests: 11 new (`AudioDecodingTests`) with a 48 kHz f32 WAV pattern that identifies each sample, a 44.1 kHz WAV for resampling and the AAC of the video clip. Total: 404 passing.
 
 ### Phase 5c — Waveforms
-- `Lienzo.Media/Audio`: `Waveform` (min/max peaks per bucket, 50 per second, 32–4096 buckets) and `WaveformBuilder` (D-024): decodes in the background, saves the binary cache in `~/.cache/lienzo/waveforms` keyed by path, size, date and buckets, reuses the cache if valid and returns null if the file is missing or has no audio.
+- `Pixelsaurr.Media/Audio`: `Waveform` (min/max peaks per bucket, 50 per second, 32–4096 buckets) and `WaveformBuilder` (D-024): decodes in the background, saves the binary cache in `~/.cache/pixelsaurr/waveforms` keyed by path, size, date and buckets, reuses the cache if valid and returns null if the file is missing or has no audio.
 - App: `TimelineCanvas` draws the waveform on the clips of audio tracks (including a video's linked audio) below the name; `VideoDocumentViewModel.WaveformOf` builds it in the background the first time and invalidates it when the media path changes (relink).
 - Tests: 6 new (`WaveformTests` with synthetic PCM for exact peaks, cache and cancellation; `WaveformIntegrationTests` with the pattern WAV, the 44.1 kHz WAV and the video's AAC; a ViewModel test for background building, cache and invalidation on path change). Total: 428 passing.
 
 ### Phase 5d — OpenAL output engine and audio master clock
-- `Lienzo.Media/Audio`: `IAudioOutput` and `OpenAlAudioOutput` (Silk.NET.OpenAL, D-025) with a 48 kHz context, one source and fixed buffers; sends `AL_FORMAT_STEREO_FLOAT32` if `AL_EXT_float32` is there and otherwise converts to `STEREO16`; clips to [-1, 1] just before queueing. `AudioMixer.MixInto` writes into a reusable buffer and `AudioTimeline` exposes `Empty` and `HasAudio`.
-- `Lienzo.Media/Playback`: `AudioPlaybackClock` implements `IPlaybackClock` with a dedicated thread ("Lienzo audio") and the constants `BufferFrames = 1024`, `BufferCount = 4` and `PollIntervalMilliseconds = 5`. It derives the position from `AL_SAMPLE_OFFSET` with exact ticks (14,700 per sample at 1×, 29,400 per frame at 2×); it sounds at 1× and 2× (integer decimation), and at other speeds uses `SystemPlaybackClock` with silent audio. Gaps are queued as silence; with no audio clips it does not open the device; if OpenAL fails it falls back to the system clock and logs it once. It counts and logs underruns, restarting from the last sample played; pause, seek, speed change and timeline change empty the queue without counting an underrun. The UI reads a snapshot without touching OpenAL.
+- `Pixelsaurr.Media/Audio`: `IAudioOutput` and `OpenAlAudioOutput` (Silk.NET.OpenAL, D-025) with a 48 kHz context, one source and fixed buffers; sends `AL_FORMAT_STEREO_FLOAT32` if `AL_EXT_float32` is there and otherwise converts to `STEREO16`; clips to [-1, 1] just before queueing. `AudioMixer.MixInto` writes into a reusable buffer and `AudioTimeline` exposes `Empty` and `HasAudio`.
+- `Pixelsaurr.Media/Playback`: `AudioPlaybackClock` implements `IPlaybackClock` with a dedicated thread ("Pixelsaurr audio") and the constants `BufferFrames = 1024`, `BufferCount = 4` and `PollIntervalMilliseconds = 5`. It derives the position from `AL_SAMPLE_OFFSET` with exact ticks (14,700 per sample at 1×, 29,400 per frame at 2×); it sounds at 1× and 2× (integer decimation), and at other speeds uses `SystemPlaybackClock` with silent audio. Gaps are queued as silence; with no audio clips it does not open the device; if OpenAL fails it falls back to the system clock and logs it once. It counts and logs underruns, restarting from the last sample played; pause, seek, speed change and timeline change empty the queue without counting an underrun. The UI reads a snapshot without touching OpenAL.
 - App: `MediaServices.CreateAudioClock` and `CreatePlayer(clock)`; `AppServices` passes `Settings.AudioOutputDevice`; `VideoDocumentViewModel` connects the timeline on opening, in `OnTimelineChanged` and when a media path changes, and releases the clock in `Close`.
 - Tests: 12 new (`AudioPlaybackClockTests` with a fake output for the 1×/2× clock, buffer queue, clipping, gaps, underrun, pause/seek, speeds, no audio, open failure and timeline changes; `MixInto` in `AudioMixerTests`; `OpenAlAudioOutput` smoke test with silent buffers in `OpenALTests`). Total: 440 passing.
 
@@ -83,7 +85,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - Tests: 8 new (`AudioCompressedTests`) with real AAC and MP3 generated by the system `ffmpeg` and `f32le` reference: `ReadAt` 1024/2048 vs sequential and reference, `AudioMixer` 1024 vs reference and arbitrary seeks vs the reference from that position. Total: 448 passing.
 
 ### Phase 5b — Timeline mixing
-- `Lienzo.Media/Audio`: `AudioFormat` (48 kHz stereo float, D-022), `AudioTimeline` (immutable copy of the audio tracks: audible according to mute/solo, track volume and clips with path, source in point, volume and fades) and `AudioMixer` (D-023): `Mix(startSample, frameCount)` pure per sample, videos' linked audio through its clip on an audio track, mute/solo, volume per track and per clip, linear fades, sum without clipping, decoders per clip with LRU cache and closing; missing files or decoding errors give silence.
+- `Pixelsaurr.Media/Audio`: `AudioFormat` (48 kHz stereo float, D-022), `AudioTimeline` (immutable copy of the audio tracks: audible according to mute/solo, track volume and clips with path, source in point, volume and fades) and `AudioMixer` (D-023): `Mix(startSample, frameCount)` pure per sample, videos' linked audio through its clip on an audio track, mute/solo, volume per track and per clip, linear fades, sum without clipping, decoders per clip with LRU cache and closing; missing files or decoding errors give silence.
 - Tests: 18 new (`AudioMixerTests` with synthetic PCM and `AudioMixerIntegrationTests` with the real test WAV). Total: 422 passing.
 
 ### Phase 5e — Audio controls in the UI
@@ -94,7 +96,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - Tests: 6 new (5 ViewModel and 1 audio clock). Total: 454 passing.
 
 ### Phase 3a — Vector scene, shapes, selection and arrangement
-- Core (`Lienzo.Core/Vector`):
+- Core (`Pixelsaurr.Core/Vector`):
   - `Matrix2D`, `Point2` and `Rect2`.
   - Immutable geometries: rounded-corner rectangle, ellipse, line, polygon/star, Bézier path, text and image.
   - Paints (solid, linear and radial gradient), stroke (color, width, dashes, cap, join) and opacity.
@@ -137,7 +139,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - **Failures:** one tile, picture or thread that fails no longer stops the rest.
 
 ### Phase 6 — Video export (D-041 to D-043)
-- `Lienzo.Media/Export`: `VideoExporter`, `EncoderProcess`, `VideoEncoders`, `UnfinishedExports`, `ExportSettings`. `FrameComposer` is shared with the viewer.
+- `Pixelsaurr.Media/Export`: `VideoExporter`, `EncoderProcess`, `VideoEncoders`, `UnfinishedExports`, `ExportSettings`. `FrameComposer` is shared with the viewer.
 - App: Export button, File → Export and Ctrl+Shift+E; `ExportVideoWindow` with four presets and advanced options; progress bar with cancel; "Open it" and "Show the folder"; questions when closing.
 - Tests compare exported MP4 and WebM with the preview frame by frame, and the sound sample by sample; also cancel, fallback, full failures, closing and saving during an export.
 
@@ -148,7 +150,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - **End to end** (`EndToEndTests`): one job in each editor with the buttons' commands: create, edit, save, close, open and export. Layers, objects and clips come back identical, and the files match what was on the screen (and, in video, what was heard).
 
 ### Phase 7 — Polish and packaging (D-044 and D-045)
-- `ffmpeg` executable, OpenAL for Linux and the Visual C++ runtime inside the packages; licenses with their notices; icon; `lienzo --check`; `package` command in both build scripts; installer for the current user on Linux.
+- `ffmpeg` executable, OpenAL for Linux and the Visual C++ runtime inside the packages; licenses with their notices; icon; `pixelsaurr --check`; `package` command in both build scripts; installer for the current user on Linux.
 - Large illustrations: the still part is kept painted (`SceneCache`).
 - Checked on Windows: the zip, extracted to a folder with spaces and accents and run with an empty environment and without `ffmpeg` in the PATH, passes `--check`, exports included; no native file needs anything outside the package and Windows.
 
@@ -156,34 +158,41 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - The window and the panels open as they were left (`WindowPlacement`, `WindowMemory`, `PanelMemory`).
 - One slider for the whole app (`ValueSlider`, `ValueText`): exact normal value, double click, arrow keys, typed number, one undo step per adjustment.
 - Layers keep what is outside the canvas, also in the `.lienzo` (`LayerPiece`, `LayerPieces`).
-- `tests/Lienzo.Ui.Tests`: the real window, laid out and clicked in memory.
+- `tests/Pixelsaurr.Ui.Tests`: the real window, laid out and clicked in memory.
+
+### New name: Pixelsaurr (2026-12-22, D-050)
+- Everything is renamed but the repository and its folder, which Mini renames by hand; nothing depends on their name.
+- New projects are `.pixelsaurr`. The `.lienzo` ones open and are saved in their own file (`LienzoProjectTests`, with files written by Lienzo 0.1.0).
+- The first start copies settings, recent files, autosaves and recordings from the folders of Lienzo and never touches those (`LienzoData`, `LienzoDataTests`, on both kinds of folders).
+- New icon, and two spare ones, in `packaging/icons`.
 
 ## Exact next step
 
-Mini tries the Windows package by hand and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
+Mini renames the folder and the repository, tries the Windows package by hand (`docs/TESTING.md`, "New name") and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
 ## Re-check on Linux (after D-028 and D-029)
 
 - `./build.sh build` without warnings and `./build.sh test` with 454 passing.
 - That the app loads the system `libopenal` when there is one, and the one in `openal/` when there is not (D-044). `libopenal.so` must only be in that folder.
-- **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/lienzo --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
-- **Large illustrations (D-045):** `dotnet run -c Release --project tools/Lienzo.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
+- **New name (D-050):** the first start with an existing `~/.config/lienzo`, `~/.local/state/lienzo` and `~/.local/share/lienzo`; `install.sh` next to an installed Lienzo; the new icon in the menu. The copy was only tested on Windows, with folders laid out like the Linux ones.
+- **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/pixelsaurr --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
+- **Large illustrations (D-045):** `dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
 - Images and illustrations: clipboard with other programs on X11, dropping files on the canvas from Nemo.
-- **Window (D-047):** on X11 the position a window reports may not count its frame: open and close several times and check that it does not creep. `tests/Lienzo.Ui.Tests` has only run on Windows.
+- **Window (D-047):** on X11 the position a window reports may not count its frame: open and close several times and check that it does not creep. `tests/Pixelsaurr.Ui.Tests` has only run on Windows.
 - Tests touched by D-028: `AppPathsTests`, `SettingsStoreTests`, `LocalizationTests`, `FFmpegLibrariesTests`, `OpenALTests`, `VideoDocumentViewModelTests` and `AudioCompressedTests` (it now allows less than 1024 samples of tail padding).
 - Playback looks the same: `PreviewPlayer` now uses `TimerResolution`, which does nothing outside Windows.
 - The timecode and shortcuts panel font looks the same (`monospace` is still first).
 - `git status` clean after the pull (`.gitattributes` was added).
-- Visual design: run `dotnet run -c Release --project tools/Lienzo.Shots -- shots/after` (needs ffmpeg in PATH) and look at the fonts, the monospaced timecode and the colour swatches; try the splitters on X11.
+- Visual design: run `dotnet run -c Release --project tools/Pixelsaurr.Shots -- shots/after` (needs ffmpeg in PATH) and look at the fonts, the monospaced timecode and the colour swatches; try the splitters on X11.
 - Phase 5: capture and device list with PipeWire; that `alcSetThreadContext` is found in the system `libopenal` (with two video projects open both sound); unplugging headphones and the microphone; a disk-full take (`errno` 28 is what is recognised); `OpenALTests` still use the real default output with silent buffers.
-- D-029: the publish has the `es/` satellite folder (no longer `en/`), the app starts in English without settings and switches to Spanish from Settings. The existing `~/.config/lienzo/settings.json` probably says `"es"`.
+- D-029: the publish has the `es/` satellite folder (no longer `en/`), the app starts in English without settings and switches to Spanish from Settings. The existing `~/.config/pixelsaurr/settings.json` probably says `"es"`.
 
-- Phase 6: run the tests (they try VAAPI by themselves when there is a card), export on the V330 and read in the log which encoder was used; time it with `dotnet run -c Release --project tools/Lienzo.Bench -- --export video.mp4 14`. "Open it" and "Show the folder" on Cinnamon.
+- Phase 6: run the tests (they try VAAPI by themselves when there is a card), export on the V330 and read in the log which encoder was used; time it with `dotnet run -c Release --project tools/Pixelsaurr.Bench -- --export video.mp4 14`. "Open it" and "Show the folder" on Cinnamon.
 - Audit: the changes in decoding, saving, recovery and thread priority (Linux ignores the priority without permissions).
 
 ## Pending
 
-- **License of Lienzo:** there is none in the repository. Mini has to choose one before publishing it.
+- **License of Pixelsaurr:** there is none in the repository. Mini has to choose one before publishing it.
 - **Goals on the reference hardware** (startup, memory, smoothness) with the phase 7 package: not measured, the laptop is needed.
 - Trim the FFmpeg libraries (~180 MB unpacked) with an own build. The packages weigh about 140 MB.
 - Compositing several raster layers on the GPU, to save the copy of the image (D-017).
@@ -235,15 +244,15 @@ Measured with `tools/measure.sh` (published Release, 5 s at idle, median of 3 ru
 | 2 | same, **with a 24 MP photo open** | ~0.75 s | 408 MB | 342 MB | 250 MB | GL only (no Magick) |
 | 2 (adjustment, D-017) | self-contained publish with R2R, isolated display with GPU | ~0.95 s | 183 MB | **120 MB** | 42 MB | GL only |
 | 2 (adjustment, D-017) | same, **with a 24 MP photo open** (tiles shared with the layer) | ~1.0 s | 317 MB | 252 MB | 162 MB | GL only (no Magick) |
-| 2 (adjustment, D-017) | same, **24 MP and 3 layers** (`.lienzo` from `Lienzo.Bench --three-layers`) | ~1.0 s | 611 MB | 545 MB | 451 MB | GL only |
+| 2 (adjustment, D-017) | same, **24 MP and 3 layers** (`.lienzo` from `Pixelsaurr.Bench --three-layers`) | ~1.0 s | 611 MB | 545 MB | 451 MB | GL only |
 
 Phase 2 timings with 24 MP, on the reference hardware (median): 64 px brush, **3.1 ms per pointer move** including painting and recompositing the tiles (p95 3.4 ms, maximum 11 ms); soft 300 px brush, 3.8 ms per move; adjustments on the whole 24 MP layer: brightness/contrast 142 ms, hue/saturation 202 ms, levels 126 ms, Gaussian blur (radius 8) 114 ms and sharpen 100 ms. The live preview cancels the previous computation when the slider moves, so the UI does not wait for those times.
 
-Timings with 24 MP in phase 2a (`dotnet run -c Release --project tools/Lienzo.Bench`, median): opening a JPEG in 257 ms; compositing all the tiles in 22 ms; recompositing the area of a 64 px dab in 2.3 ms; rotating 90° in 164 ms; resizing to 50% with Lanczos in 2.5 s; exporting JPEG at q90 in 1.2 s.
+Timings with 24 MP in phase 2a (`dotnet run -c Release --project tools/Pixelsaurr.Bench`, median): opening a JPEG in 257 ms; compositing all the tiles in 22 ms; recompositing the area of a 64 px dab in 2.3 ms; rotating 90° in 164 ms; resizing to 50% with Lanczos in 2.5 s; exporting JPEG at q90 in 1.2 s.
 
-Phase 3, same conditions: **120 MB of PSS at idle** (RSS 187 MB, window in ~0.74 s). With the 2000-object scene open (`Lienzo.Bench --vector file.lienzo`), **166 MB of PSS** (RSS 236 MB); before virtualizing the object list it was 535 MB.
+Phase 3, same conditions: **120 MB of PSS at idle** (RSS 187 MB, window in ~0.74 s). With the 2000-object scene open (`Pixelsaurr.Bench --vector file.lienzo`), **166 MB of PSS** (RSS 236 MB); before virtualizing the object list it was 535 MB.
 
-2000-object scene (`dotnet run -c Release --project tools/Lienzo.Bench -- --vector`; 1366 × 768; medians):
+2000-object scene (`dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector`; 1366 × 768; medians):
 
 | Operation | GPU (UHD 620, OpenGL) | CPU (software) |
 |-----------|----------------------|----------------|
@@ -262,7 +271,7 @@ With the whole scene in view it reached ~30-40 frames per second; zooming in (fe
 
 Note: since phase 2 `tools/measure.sh` measures on an isolated display (gamescope with the real GPU), not on Mini's session. The earlier rows were measured on the real session.
 
-Phase 4, real-time playback of a 1080p H.264 at 30 fps (GOP 60, B-frames; generated with ffmpeg, 10 s per resolution, in software; `dotnet run -c Release --project tools/Lienzo.Bench -- --playback video.mp4 10`). The CPU figure is for the whole process (decoding + converting to BGRA), without the UI drawing:
+Phase 4, real-time playback of a 1080p H.264 at 30 fps (GOP 60, B-frames; generated with ffmpeg, 10 s per resolution, in software; `dotnet run -c Release --project tools/Pixelsaurr.Bench -- --playback video.mp4 10`). The CPU figure is for the whole process (decoding + converting to BGRA), without the UI drawing:
 
 | Preview | Frames shown | Dropped | Decoding average / worst | CPU (% of one core) |
 |---------|--------------|---------|--------------------------|---------------------|
@@ -272,7 +281,7 @@ Phase 4, real-time playback of a 1080p H.264 at 30 fps (GOP 60, B-frames; genera
 
 The 6 frames dropped at full resolution are from playback start-up (the worst time, 104 ms). It is a synthetic video (`testsrc2`); with real phone videos the times may vary. Memory with phase 4 (`publish/fase4`, isolated display with GPU): **123 MB of PSS at idle** (RSS 186 MB, window in ~0.83 s); with the 1080p video open, 289 MB of PSS. The publish weighs 309 MB (140 MB are the FFmpeg libraries, D-002).
 
-Phase 6, export of 14 s of a noisy 1080p30 video (`Lienzo.Bench --export`), on the Windows PC (Ryzen 5 3600, RX 9070 XT); **not measured on the reference laptop**:
+Phase 6, export of 14 s of a noisy 1080p30 video (`Pixelsaurr.Bench --export`), on the Windows PC (Ryzen 5 3600, RX 9070 XT); **not measured on the reference laptop**:
 
 | Export | Speed (times real time) | Size |
 |--------|-------------------------|------|
@@ -304,6 +313,7 @@ _None._
 
 ## Unverified
 
+- **New name** (2026-12-22): the copy of the data was run on a copy of Mini's real folders, not on the real ones; the notice about what could not be copied and the icon on the real taskbar were not seen.
 - **Phase 7** (2026-12-22): the Windows package on a computer that really has nothing installed (it was imitated with an empty environment, but this PC has the Visual C++ runtime in the system); the SmartScreen notice; everything on Linux ("Re-check on Linux"). The packaged window was not opened: only `--check`.
 - **Window, sliders and layers outside** (2026-12-22): checked with the real window in memory. Not tried: two real monitors, a real change of scale, real maximizing, and the sliders with a real mouse or touchpad.
 - **Images and illustrations** (2026-12-22): checked with tests and headless captures; not with a real mouse, the system clipboard, real drops or a tablet.
@@ -360,7 +370,7 @@ _None._
 | 4b — Video: timeline editing | done (2026-12-19) | see `git log --grep "phase 4:"` | 393 tests; move, trim, split, delete, detach audio, zoom and thumbnails |
 | 5a — Audio: decoding to PCM | done (2026-12-20) | see `git log --grep "phase 5a"` | 404 tests; 48 kHz stereo float32 PCM with libswresample and sample-exact seek |
 | 5b — Audio: timeline mixing | done (2026-12-20) | see `git log --grep "phase 5b"` | 422 tests; `AudioTimeline` + `AudioMixer` with mute/solo, volume and fades |
-| 5c — Audio: waveforms and cache | done (2026-12-20) | see `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, binary cache in `~/.cache/lienzo/waveforms` and drawing on the timeline |
+| 5c — Audio: waveforms and cache | done (2026-12-20) | see `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, binary cache in `~/.cache/pixelsaurr/waveforms` and drawing on the timeline |
 | 5d — Audio: OpenAL engine and master clock | done (2026-12-20) | see `git log --grep "phase 5d"` | 448 tests; `AudioPlaybackClock` + `OpenAlAudioOutput` with 1024×4 buffers, clock from `AL_SAMPLE_OFFSET`, underruns counted; `ReadAt`/seek fix (D-026) with real AAC/MP3 |
 | 5e — Audio: controls in the UI | done (2026-12-21) | see `git log --grep "phase 5e"` | 454 tests; mute/solo/volume per track, volume and fades per clip |
 | 5 — Video, part 2 (audio and voice-over) | done, not tested by hand (2026-12-22) | see `git log --grep "video:"` | D-030 to D-040 |

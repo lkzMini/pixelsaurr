@@ -1,4 +1,4 @@
-# Manual tests — Lienzo
+# Manual tests — Pixelsaurr
 
 Each phase adds its checklist of manual tests here (mostly UI, which the automated tests do not cover). Mini goes through it and marks each item.
 
@@ -23,10 +23,10 @@ tools/run-isolated.sh gpu-check           # which render backend the app really 
 tools/run-isolated.sh start --gpu         # headless gamescope: Xwayland on the real GPU, no visible window
 ```
 
-- `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` point to a temporary folder (`$LIENZO_UI_DIR`, `/tmp/lienzo-ui` by default). The app runs with a private session D-Bus (`dbus-run-session`), so file dialogs, the portal and the keyring open on that isolated display and never on Mini's desktop.
+- `HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR` point to a temporary folder (`$PIXELSAURR_UI_DIR`, `/tmp/pixelsaurr-ui` by default). The app runs with a private session D-Bus (`dbus-run-session`), so file dialogs, the portal and the keyring open on that isolated display and never on Mini's desktop.
 - Xvfb has no GPU: Avalonia draws in software there. It is good for checking behavior and taking captures. To measure performance or check the GPU, `--gpu` is used (gamescope with the headless backend), which does not allow captures.
 - Test files are created only inside the project or temporary folders.
-- To see the backend on the real session, Mini can open Settings → "Rendering" or run `lienzo --render-info` (prints the backend of the first frame and exits).
+- To see the backend on the real session, Mini can open Settings → "Rendering" or run `pixelsaurr --render-info` (prints the backend of the first frame and exits).
 
 ---
 
@@ -36,12 +36,12 @@ Automated (Code ran it on 2026-12-19 on the reference hardware): builds in Debug
 
 - [ ] `./build.sh` builds without errors or warnings.
 - [ ] `./build.sh test` ends with `failed: 0` (includes the environment tests: FFmpeg 6.1, OpenAL, Magick.NET, Svg.Skia).
-- [ ] `./build.sh run` opens a window titled "Lienzo" (1240×680 since phase 1), centered on the screen.
-- [ ] The window uses the dark theme (dark background, gray "Lienzo" text in the center).
+- [ ] `./build.sh run` opens a window titled "Pixelsaurr" (1240×680 since phase 1), centered on the screen.
+- [ ] The window uses the dark theme (dark background, gray "Pixelsaurr" text in the center).
 - [ ] The window can be moved, resized (not below 800×500), maximized and closed with the X; on closing, the process ends (the terminal returns to the prompt).
-- [ ] Startup: with `./build.sh build Release` and then `src/Lienzo.App/bin/Release/net10.0/lienzo`, the window appears in under 2 s. (Code measured 1.55 s.)
-- [ ] Idle memory: `ps -o rss= -C lienzo` shows less than 200 MB. (Code measured about 180 MB: it is close to the limit, see PROGRESS.md.)
-- [ ] `./build.sh publish` produces `publish/linux-x64/lienzo` and that executable opens the window.
+- [ ] Startup: with `./build.sh build Release` and then `src/Pixelsaurr.App/bin/Release/net10.0/pixelsaurr`, the window appears in under 2 s. (Code measured 1.55 s.)
+- [ ] Idle memory: `ps -o rss= -C pixelsaurr` shows less than 200 MB. (Code measured about 180 MB: it is close to the limit, see PROGRESS.md.)
+- [ ] `./build.sh publish` produces `publish/linux-x64/pixelsaurr` and that executable opens the window.
 - [ ] Windows 11: see the "Windows 11" checklist at the end.
 
 ---
@@ -72,16 +72,16 @@ XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./bu
 
 **Save and open**
 - [ ] ✔︎ Ctrl+S on a new document opens "Save as"; on saving, the tab takes the file name and the "•" disappears.
-- [ ] ✔︎ The `.lienzo` is a zip with `manifest.json` and one PNG per layer (`unzip -l file.lienzo`).
+- [ ] ✔︎ The `.pixelsaurr` is a zip with `manifest.json` and one PNG per layer (`unzip -l file.pixelsaurr`).
 - [ ] Ctrl+Shift+S saves a copy under another name.
 - [ ] Close the tab, open the file with Ctrl+O: the same layers come back.
 - [ ] ✔︎ The file shows up under "Recent" (on the start screen and in File → Open recent); if you delete it from disk, it appears as "(not found)" and disabled.
 - [ ] Opening a file that is already open just switches to its tab.
-- [ ] Opening a damaged `.lienzo` (for example, a renamed `.txt`) shows "is not a valid Lienzo project" and the app keeps working.
+- [ ] Opening a damaged `.pixelsaurr` (for example, a renamed `.txt`) shows "is not a valid Pixelsaurr project" and the app keeps working.
 - [ ] ✔︎ Opening an image, an SVG or a video shows a message saying in which phase it arrives, without crashing.
 
 **Drag and drop**
-- [ ] Dragging a `.lienzo` from the file manager (Nemo) onto the window opens it.
+- [ ] Dragging a `.pixelsaurr` from the file manager (Nemo) onto the window opens it.
 - [ ] Dragging several files at once opens all of them (and warns about the ones not supported yet).
 
 **Closing with changes**
@@ -90,19 +90,19 @@ XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./bu
 - [ ] The same when closing the window with the X and when closing a tab with changes.
 
 **Autosave and recovery**
-- [ ] ✔︎ With a modified document, wait a minute, kill the app (`pkill -9 lienzo`) and open it again: "Recover documents" appears with the title, time and path.
+- [ ] ✔︎ With a modified document, wait a minute, kill the app (`pkill -9 pixelsaurr`) and open it again: "Recover documents" appears with the title, time and path.
 - [ ] ✔︎ "Recover selected" opens the document with its changes and marked as modified ("•").
 - [ ] "Discard all" deletes the autosaves (they do not come back on the next start).
 - [ ] Closing the recovery dialog with the X or Esc deletes nothing: it appears again on the next start.
-- [ ] With two Lienzo windows open at once, neither offers to recover the other's documents.
-- [ ] A normal exit leaves nothing in `~/.local/state/lienzo/autosave/`.
+- [ ] With two Pixelsaurr windows open at once, neither offers to recover the other's documents.
+- [ ] A normal exit leaves nothing in `~/.local/state/pixelsaurr/autosave/`.
 
 **Settings (Ctrl+,)**
 - [ ] ✔︎ Change the language to Español and save: the whole UI switches to Spanish immediately, menus included. Switch back to English the same way.
 - [ ] ✔︎ Change the theme to Light: it applies immediately. Also from View → Dark theme / Light theme.
 - [ ] ✔︎ Audio: the output list shows "System default" and your sound card. Also check the input (microphone) list.
 - [ ] "Detect" for ffmpeg shows "Works: /usr/bin/ffmpeg (ffmpeg version 6.1.1…)". An invalid path shows the not-found notice.
-- [ ] Settings persist across restarts (`~/.config/lienzo/settings.json`).
+- [ ] Settings persist across restarts (`~/.config/pixelsaurr/settings.json`).
 - [ ] If `settings.json` is damaged (write garbage into it), on start it warns and renames it to `settings.json.corrupt`.
 
 **Shortcuts**
@@ -121,7 +121,7 @@ XDG_CONFIG_HOME=/tmp/lz/c XDG_STATE_HOME=/tmp/lz/s XDG_CACHE_HOME=/tmp/lz/k ./bu
 Automated (Code ran it on 2026-12-19): builds with 0 warnings and 202 tests pass (including blend modes against hand-computed values, tile-based undo with 24 MP, opening and exporting every format that can be generated, and rotate, flip, canvas and resize). Code tried the items with ✔︎ on an isolated display (Xvfb, software rendering).
 
 **Open**
-- [ ] ✔︎ Open a large JPEG (File → Open, or `lienzo photo.jpg`): an "Opening…" overlay appears and then the image fitted to the window.
+- [ ] ✔︎ Open a large JPEG (File → Open, or `pixelsaurr photo.jpg`): an "Opening…" overlay appears and then the image fitted to the window.
 - [x] Try real photos of yours: phone JPG (must come out upright, not rotated), PNG with transparency, WebP, animated GIF (warns that it opened the first frame), BMP, TIFF, ICO.
 - [ ] HEIC/HEIF and AVIF from a phone. A camera RAW (DNG, CR2, NEF…), if you have one. A PSD with layers: the layers should show with their names.
 - [ ] SVG: asks for the size (keeping proportion) and opens it rasterized.
@@ -160,7 +160,7 @@ Automated (Code ran it on 2026-12-19): builds with 0 warnings and 202 tests pass
 - [ ] The status bar shows "Exported to …".
 
 **Save**
-- [ ] Save as `.lienzo` a photo with several layers, opacities and modes; close and reopen: everything stays the same.
+- [ ] Save as `.pixelsaurr` a photo with several layers, opacities and modes; close and reopen: everything stays the same.
 
 ---
 
@@ -223,7 +223,7 @@ Code already checked the items with ✔︎ on the isolated display (Xvfb). It is
 - [ ] The eye hides and the lock prevents selecting. Layers can be added and deleted.
 
 **File**
-- [ ] Save as `.lienzo`, close and open: the scene comes back editable (groups, gradients, rotations).
+- [ ] Save as `.pixelsaurr`, close and open: the scene comes back editable (groups, gradients, rotations).
 - [ ] ✔︎ Forced shutdown: recovery restores the illustration.
 
 ## Phase 3b — Pen, pencil, text, booleans, import and export
@@ -271,7 +271,7 @@ Before testing: `tools/fetch-ffmpeg.sh` and build. To check with your own videos
 - [ ] Import an image: it becomes a 5 s still clip.
 - [ ] Open a video from the start screen, with Open or by dragging it onto the window: it creates a project with the video's size and fps and the clip on the timeline.
 - [ ] A file that is not media, or is corrupt, shows a clear message and does not close the app.
-- [ ] The second time the same file is imported, the thumbnail appears instantly (cache in `~/.cache/lienzo/library`).
+- [ ] The second time the same file is imported, the thumbnail appears instantly (cache in `~/.cache/pixelsaurr/library`).
 - [ ] Double click on a media item, or "Add to timeline": it comes in with its linked audio on the audio track.
 
 **Viewer**
@@ -284,7 +284,7 @@ Before testing: `tools/fetch-ffmpeg.sh` and build. To check with your own videos
 - [ ] Audio **does not play** yet (phase 5).
 
 **Project**
-- [ ] Save and reopen the `.lienzo`: the timeline comes back the same.
+- [ ] Save and reopen the `.pixelsaurr`: the timeline comes back the same.
 - [ ] Rename or move a video and reopen the project: "Relink media" appears with the list of missing files; "Locate…" picks one, "Search a folder…" resolves several.
 - [ ] Cancelling the dialog leaves the clips on the timeline, without picture, and warns.
 
@@ -293,7 +293,7 @@ Before testing: `tools/fetch-ffmpeg.sh` and build. To check with your own videos
 
 ## Phase 4b — Timeline editing
 
-Test with `publish/fase4/lienzo a_video.mp4`. Everything can be undone with Ctrl+Z.
+Test with `publish/fase4/pixelsaurr a_video.mp4`. Everything can be undone with Ctrl+Z.
 
 **Selection and movement**
 - [ ] ✔︎ Clicking a clip selects it (yellow border); Shift or Ctrl+click adds or removes. Clicking empty space deselects and moves the playhead.
@@ -314,7 +314,7 @@ Test with `publish/fase4/lienzo a_video.mp4`. Everything can be undone with Ctrl
 
 **Zoom and thumbnails**
 - [ ] Ctrl+wheel zooms in and out at the cursor; the − and + buttons and "Fit" do too; the wheel alone scrolls.
-- [ ] ✔︎ Video clips show thumbnails that change with the content; zooming in shows more. The second time you open the project they appear instantly (cache `~/.cache/lienzo/filmstrips`).
+- [ ] ✔︎ Video clips show thumbnails that change with the content; zooming in shows more. The second time you open the project they appear instantly (cache `~/.cache/pixelsaurr/filmstrips`).
 - [ ] Ctrl+Z / Ctrl+Y undo and redo each operation (move, trim, split, delete) in a single step.
 - [ ] Saving and reopening keeps the exact cuts and positions.
 - [ ] With your own 1080p video: play with 1/2 and 1/4 preview without skips; look at "dropped" in the viewer bar.
@@ -384,9 +384,9 @@ In both themes and both languages:
 
 Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, `build Release` and `publish` without warnings. Code **did not open the app**: there is no isolated display on Windows. Mini opened it on Windows and reported that it works (2026-12-21); the items below have not been marked one by one.
 
-- [ ] `.\publish\win-x64\lienzo.exe` opens the start screen without a console window.
+- [ ] `.\publish\win-x64\pixelsaurr.exe` opens the start screen without a console window.
 - [ ] Settings: "Detect" finds `ffmpeg.exe`; output devices and microphones appear; "Rendering" says GPU.
-- [ ] Open a photo, paint with the brush, undo, save `.lienzo` and export PNG and JPG.
+- [ ] Open a photo, paint with the brush, undo, save `.pixelsaurr` and export PNG and JPG.
 - [ ] Illustration: rectangle, pen, text, and export SVG and PDF.
 - [ ] Video: import an mp4 and an mp3, see thumbnails and waveforms, play with Space. Sound plays and stays in sync.
 - [ ] Play a 60 fps video: the viewer's dropped-frame counter stays close to 0.
@@ -410,7 +410,7 @@ One-click recording, on a new video project that was never saved:
 - [ ] Record again over part of the take: only the overlapped stretch is replaced; Ctrl+Z brings it back.
 - [ ] Press the microphone button of another row and record: the take goes there.
 - [ ] Save: the WAV files are now next to the project; reopen it and everything plays.
-- [ ] Record without saving, close the app: the WAV stays in `%LOCALAPPDATA%\Lienzo\recordings`.
+- [ ] Record without saving, close the app: the WAV stays in `%LOCALAPPDATA%\Pixelsaurr\recordings`.
 
 Explaining the app:
 - [ ] The guide appears the first time, can be skipped, and Help → the guide opens it again.
@@ -486,7 +486,7 @@ Use a project with two cuts, a transition, a fade, a take with "Improve voice" a
 - [ ] Open a photo: the bar under it says where to start. Crop with the button: the frame's edges can be dragged, and Enter crops.
 - [ ] "Light and color" → Brightness: the photo changes while the slider moves; Cancel leaves it as it was.
 - [ ] Drop a second photo on the canvas: it comes in as a layer that can be moved. Drop another on the tabs: it opens apart.
-- [ ] Copy in Lienzo and paste in another program, and the other way round.
+- [ ] Copy in Pixelsaurr and paste in another program, and the other way round.
 - [ ] Lock a layer and paint: the message says why nothing happens.
 - [ ] Illustration: draw two shapes, select both and align them; copy, paste, group. Double-click a text to change it.
 - [ ] Save: the message explains the difference with exporting. Close, open again: everything is there.
@@ -501,18 +501,25 @@ Use a project with two cuts, a transition, a fade, a take with "Improve voice" a
 - [ ] Undo after two drags of the same bar: one step for each.
 - [ ] Move a photo partly out of the canvas, save, close, open and move it back: it is whole.
 
+## New name (D-050)
+
+- [ ] First start of Pixelsaurr with data of Lienzo: same language, theme, window and recent files. `%LOCALAPPDATA%\Pixelsaurr\recordings` has the recordings, and the `Lienzo` folders are still there.
+- [ ] Open a `.lienzo`, change it and save: the same file changes and no other appears. "Save as" suggests `.pixelsaurr` and leaves the old one as it was.
+- [ ] The dinosaur in the taskbar, the title bar and the file explorer.
+- [ ] After renaming the folder of the repository: `.\build.ps1 test` passes.
+
 ## Phase 7 — Packages (D-044)
 
 Windows:
 
-- [ ] Copy `dist\Lienzo-0.1.0-win-x64.zip` to a computer without .NET, ffmpeg or Visual Studio, extract it and open `lienzo.exe`.
+- [ ] Copy `dist\Pixelsaurr-0.1.0-win-x64.zip` to a computer without .NET, ffmpeg or Visual Studio, extract it and open `pixelsaurr.exe`.
 - [ ] There: play a video **with sound**, record a voice take and export an MP4.
-- [ ] `.\lienzo.exe --check | Out-Host` ends with "Everything works."
+- [ ] `.\pixelsaurr.exe --check | Out-Host` ends with "Everything works."
 
 Linux Mint:
 
-- [ ] Extract `Lienzo-0.1.0-linux-x64.tar.gz` and run `./install.sh`: the check ends with "Everything works." and Lienzo is in the menu with its icon.
-- [ ] Open a photo with right click → Open with → Lienzo.
-- [ ] Export a video with the system `ffmpeg`, and again after writing the path of the bundled one (`~/.local/opt/lienzo/ffmpeg/ffmpeg`) in Settings.
+- [ ] Extract `Pixelsaurr-0.1.0-linux-x64.tar.gz` and run `./install.sh`: the check ends with "Everything works." and Pixelsaurr is in the menu with its icon.
+- [ ] Open a photo with right click → Open with → Pixelsaurr.
+- [ ] Export a video with the system `ffmpeg`, and again after writing the path of the bundled one (`~/.local/opt/pixelsaurr/ffmpeg/ffmpeg`) in Settings.
 - [ ] `./install.sh --uninstall` removes it and leaves projects and settings.
 - [ ] `./build.sh package` makes the same package there.

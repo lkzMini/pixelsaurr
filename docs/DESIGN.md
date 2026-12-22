@@ -19,7 +19,7 @@ Panels are separated by a 4 px splitter that can be dragged; splitters never tak
 
 ## Colour
 
-Brushes live in `src/Lienzo.App/Styles/Theme.axaml`, one set per theme. Views and custom controls use these keys and no literal colours (content colours, such as clips or the checkerboard, are the exception).
+Brushes live in `src/Pixelsaurr.App/Styles/Theme.axaml`, one set per theme. Views and custom controls use these keys and no literal colours (content colours, such as clips or the checkerboard, are the exception).
 
 | Key | Dark | Light | Use |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Behaviour, commands and keyboard shortcuts.
 
 ## Explaining the app
 
-The person using Lienzo may never have edited a picture or a video.
+The person using Pixelsaurr may never have edited a picture or a video.
 
 - Every control has a tooltip in plain language: what it does and its shortcut. Set it with `c:Hint.Tip`, never `ToolTip.Tip`; `HintTests` fails if one is missing.
 - A control that can be disabled also has `c:Hint.Why`: why it is disabled and how to enable it.
@@ -90,4 +90,4 @@ The person using Lienzo may never have edited a picture or a video.
 - A choice for someone who never made it (exporting) is a set of cards that say what each one is for, with one marked; the technical settings go under "Advanced options", closed.
 - Long work that does not block (exporting) shows a bar in its panel with progress, time left and Cancel, and says there how it ended.
 - Choices that are rarely changed (recording options) go in a flyout, so a toolbar never needs more width than the window has.
-- Every screen, menu and popup is captured by `tools/Lienzo.Shots`; add the new ones there.
+- Every screen, menu and popup is captured by `tools/Pixelsaurr.Shots`; add the new ones there.

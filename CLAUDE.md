@@ -1,4 +1,6 @@
-# Lienzo — lightweight media editor (image, vector illustration, basic video)
+# Pixelsaurr — lightweight media editor (image, vector illustration, basic video)
+
+It was called Lienzo until 2026-12-22 (D-050).
 
 A single desktop application, native and fast, that covers what the user needs from Photoshop, Illustrator and a basic video editor. It does not compete with professional suites: it covers a limited set of tools well, without gaps, and starts and responds quickly.
 
@@ -32,13 +34,13 @@ A single desktop application, native and fast, that covers what the user needs f
 ## Architecture
 
 ```
-Lienzo.sln
-src/Lienzo.App        Avalonia UI: shell, views, ViewModels, canvas and timeline controls
-src/Lienzo.Core       document models, commands/undo, project format, settings (no Avalonia references)
-src/Lienzo.Imaging    raster operations, I/O with Magick.NET, filters
-src/Lienzo.Vector     vector scene, path tools, booleans, import/export
-src/Lienzo.Media      demux/decode with FFmpeg, frame cache, audio engine, timeline engine, export
-tests/Lienzo.*.Tests
+Pixelsaurr.sln
+src/Pixelsaurr.App        Avalonia UI: shell, views, ViewModels, canvas and timeline controls
+src/Pixelsaurr.Core       document models, commands/undo, project format, settings (no Avalonia references)
+src/Pixelsaurr.Imaging    raster operations, I/O with Magick.NET, filters
+src/Pixelsaurr.Vector     vector scene, path tools, booleans, import/export
+src/Pixelsaurr.Media      demux/decode with FFmpeg, frame cache, audio engine, timeline engine, export
+tests/Pixelsaurr.*.Tests
 docs/
 build.sh / build.ps1   same commands: build, test, run, publish, clean
 ```
@@ -48,8 +50,8 @@ Principles:
 - `Core`, `Imaging`, `Vector` and `Media` do not depend on the UI and can be tested on their own.
 - Undo/redo with the command pattern, the same in all three modes. Configurable limit (100 steps or 1 GB of memory by default).
 - Nothing heavy on the UI thread: decoding, filters, thumbnails, waveforms and export run in the background and can be cancelled.
-- Cache (thumbnails, proxies, waveforms) in the XDG folder (`~/.cache/lienzo`) or in `%LOCALAPPDATA%\Lienzo\cache` on Windows.
-- `.lienzo` project format: a zip with `manifest.json` (versioned) and resources. Raster layers are stored as PNG inside the zip. Video and audio media are **referenced** by path, not copied, with a "relink" dialog if the file is missing. Voice recordings are saved next to the project.
+- Cache (thumbnails, proxies, waveforms) in the XDG folder (`~/.cache/pixelsaurr`) or in `%LOCALAPPDATA%\Pixelsaurr\cache` on Windows.
+- `.pixelsaurr` project format (the older `.lienzo` files must always open, and are saved in place): a zip with `manifest.json` (versioned) and resources. Raster layers are stored as PNG inside the zip. Video and audio media are **referenced** by path, not copied, with a "relink" dialog if the file is missing. Voice recordings are saved next to the project.
 
 ## Features
 
@@ -101,7 +103,7 @@ Principles:
 ## Phases (in order; do not skip any)
 
 0. **Environment and skeleton:** check `dotnet --list-sdks`, `ffmpeg -version`, the libav* libraries, libopenal and the fonts. Write `docs/SETUP.md` with the exact commands Mini has to run for whatever is missing. Create the solution, `build.sh`/`build.ps1`, and get an empty window running.
-1. **Foundation:** Core models, undo/redo, `.lienzo` format, shell (start, tabs, settings, languages, theme, shortcuts), autosave.
+1. **Foundation:** Core models, undo/redo, `.pixelsaurr` format, shell (start, tabs, settings, languages, theme, shortcuts), autosave.
 2. **Image editor.**
 3. **Vector illustration.**
 4. **Video, part 1:** import, library, viewer and timeline editing.

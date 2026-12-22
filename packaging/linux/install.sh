@@ -45,3 +45,7 @@ refresh
 
 "$app/pixelsaurr" --check || echo "Something is missing (see above). Pixelsaurr may still work without it." >&2
 echo "Installed. Pixelsaurr is in the applications menu."
+if [[ -d "$HOME/.local/opt/lienzo" ]]; then
+    echo "Lienzo, its old name, is still installed. Your settings and recordings are copied the first time Pixelsaurr opens."
+    echo "To remove the old program: run ./install.sh --uninstall in the folder of its package."
+fi

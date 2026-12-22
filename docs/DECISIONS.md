@@ -586,3 +586,17 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **What follows the layer:** moving it or part of it, rotating, flipping, resizing the image or the layer, merging down, duplicating, undo, and adjustments without a selection. A larger canvas shows it.
 - **What drops it:** cropping, flattening, and the sides that "Canvas size" trims. Copy and the tools only see what is inside the canvas.
 - **Discarded:** layers of any size with their own position. Cleaner on paper, but every tool, tile and undo step assumes the size of the canvas.
+
+## D-050 — Lienzo is now called Pixelsaurr
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **What changes:** the name of the app, executable, solution, projects, namespaces, scripts, packages, installer and texts. The decisions above and the earlier commits keep the old name: they say what was true then. The folder and the repository are renamed by Mini, and nothing reads their name.
+- **Projects:** new ones are `.pixelsaurr`, with `"format": "pixelsaurr"`. The structure and its version number are the same. A `.lienzo` opens forever and *Save* stays in that file, still marked `"lienzo"`, so an old copy of the app can open it too. *Save as* always makes a `.pixelsaurr`; if the name has to be corrected and is taken, the dialog opens again instead of replacing the file.
+- **Data (`LienzoData`):** the first start copies settings, recent files, autosaves and recordings, and only reads the old folders. Settings go before the window; the rest in the background, with a notice that can be cancelled.
+    - Each file is written under another name, flushed and renamed; an autosave session goes whole. `copied-from-lienzo.txt` notes each step, and `done` is the last line. The next start skips what is noted, so it neither repeats a copy nor brings back something discarded in between.
+    - Settings changed after a failed attempt win over the old ones, and both lists of recent files are joined.
+    - Projects are not rewritten: a path to the old recordings is resolved to its copy when the project is opened.
+    - The cache is not copied because it makes itself again. Neither are the logs, nor the notes of exports cut short.
+- **Linux package:** installs beside an existing Lienzo and says how to remove it.
+- **Icon:** pixel art on a grid of 16 × 16, so 16 px is the drawing itself and not a reduction. Of three, the head of a rex fills the square best and keeps its face at 16 px. The others stay in `packaging/icons`; `make-icons.py <name>` puts another one in place (it needs Python with Pillow; building the app does not).
+- **Discarded:** moving the folders (an old copy of the app would find nothing, and a failure halfway would be worse) and converting `.lienzo` files when they are opened.

@@ -1,15 +1,15 @@
-# Summary — Lienzo
+# Summary — Pixelsaurr
 
-State on 2026-12-22, at the end of phase 7. Details are in `PROGRESS.md`; the reasons, in `DECISIONS.md`.
+State on 2026-12-22, at the end of phase 7 and with the new name (the app was called Lienzo, D-050). Details are in `PROGRESS.md`; the reasons, in `DECISIONS.md`.
 
 ## 1. What was done
 
-- **Core:** documents, undo with a limit by steps and memory, `.lienzo` format, settings, autosave and recovery.
+- **Core:** documents, undo with a limit by steps and memory, `.pixelsaurr` format (and the older `.lienzo`), settings, autosave and recovery, and the copy of the data Lienzo kept.
 - **Shell:** start screen, tabs, English and Spanish, dark and light themes, shortcuts and their panel, a first steps guide, drag and drop.
 - **Images:** layers with blend modes, selections, brush, eraser, fill, text, crop, shapes, eight adjustments with live preview, resize and rotate, system clipboard, pictures as layers. Opens what ImageMagick reads; exports seven formats.
 - **Illustrations:** shapes, pen, pencil, text, gradients, strokes, groups, alignment, snapping, booleans, object tree, clipboard. Opens SVG; exports SVG, PDF and PNG.
 - **Video:** import, library, several tracks, cut, trim, ripple delete, transitions, mixing, waveforms of what will be heard, voice-over recording with a meter, noise reduction, tone and level. Exports MP4, WebM, MP3 and WAV exactly as previewed.
-- **Packages:** Windows zip and Linux `tar.gz` with installer, both with `ffmpeg` and their licenses; `lienzo --check` tests them.
+- **Packages:** Windows zip and Linux `tar.gz` with installer, both with `ffmpeg` and their licenses; `pixelsaurr --check` tests them.
 
 ## 2. How to build and run it
 
@@ -31,6 +31,7 @@ State on 2026-12-22, at the end of phase 7. Details are in `PROGRESS.md`; the re
 ## 5. What remains unverified
 
 - **Everything on Linux since the Windows port:** build, tests, package and installer.
+- On Linux, bringing the data of an existing Lienzo.
 - The Windows package on a computer that really has nothing installed.
 - Real use by hand of recording, export, and the new bars of images and illustrations.
 - Opening the window with two real monitors, another scale, or maximized.
@@ -47,6 +48,6 @@ State on 2026-12-22, at the end of phase 7. Details are in `PROGRESS.md`; the re
 
 1. Try the Windows package on another computer.
 2. On Mint: build, test, package, install, and measure.
-3. Choose a license for Lienzo before publishing it.
+3. Choose a license for Pixelsaurr before publishing it.
 4. Go through the pending checklists in `TESTING.md` for phases 5, 6 and 7.
 5. A smaller FFmpeg build, and signing the Windows program.

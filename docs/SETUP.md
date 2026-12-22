@@ -1,4 +1,4 @@
-# Environment setup — Lienzo
+# Environment setup — Pixelsaurr
 
 > Claude Code fills in this file in phase 0, after checking what is installed. Code **does not use `sudo`**: commands that need administrator rights are run by Mini by hand.
 
@@ -33,7 +33,7 @@ Optional and low priority: `intel-media-va-driver-non-free` adds HEVC encoding t
 ./build.sh run              # opens the app
 ./build.sh build Release    # builds in Release
 ./build.sh publish          # self-contained publish with ReadyToRun into publish/linux-x64
-./build.sh package          # dist/Lienzo-<version>-linux-x64.tar.gz, ready for another computer
+./build.sh package          # dist/Pixelsaurr-<version>-linux-x64.tar.gz, ready for another computer
 ```
 
 To measure startup and idle memory (needs `wmctrl`, already installed):
@@ -44,7 +44,7 @@ To measure startup and idle memory (needs `wmctrl`, already installed):
 
 ### FFmpeg libraries for the preview (required since phase 4)
 
-Lienzo decodes with LGPL **FFmpeg 8.1 libraries bundled with the app** (D-002); it **does not use** the system libav* (Mint's 6.1 ones stay unused). For development they have to be downloaded once, with SHA-256 verification and without touching the system:
+Pixelsaurr decodes with LGPL **FFmpeg 8.1 libraries bundled with the app** (D-002); it **does not use** the system libav* (Mint's 6.1 ones stay unused). For development they have to be downloaded once, with SHA-256 verification and without touching the system:
 
 ```bash
 tools/fetch-ffmpeg.sh
@@ -106,7 +106,7 @@ Without PowerShell 7: `powershell -ExecutionPolicy Bypass -File tools\fetch-ffmp
 .\build.ps1 run              # opens the app
 .\build.ps1 build Release
 .\build.ps1 publish          # self-contained publish into publish\win-x64
-.\build.ps1 package          # dist\Lienzo-<version>-win-x64.zip, ready for another computer
+.\build.ps1 package          # dist\Pixelsaurr-<version>-win-x64.zip, ready for another computer
 ```
 
 The Linux package can also be made on Windows:
@@ -123,6 +123,9 @@ pwsh -File tools\fetch-ffmpeg.ps1 -Platform linux-x64
 
 | What | Folder |
 |------|--------|
-| Settings | `%APPDATA%\Lienzo\settings.json` |
-| Cache | `%LOCALAPPDATA%\Lienzo\cache` |
-| Autosave and logs | `%LOCALAPPDATA%\Lienzo\state` (`logs\lienzo.log`) |
+| Settings | `%APPDATA%\Pixelsaurr\settings.json` |
+| Cache | `%LOCALAPPDATA%\Pixelsaurr\cache` |
+| Autosave and logs | `%LOCALAPPDATA%\Pixelsaurr\state` (`logs\pixelsaurr.log`) |
+| Recordings of projects never saved | `%LOCALAPPDATA%\Pixelsaurr\recordings` |
+
+The folders called `Lienzo` in the same places are from before the app changed its name. The first start copies what they have and leaves them there; `state\copied-from-lienzo.txt` notes what was copied. Once everything is in Pixelsaurr they can be deleted by hand.
