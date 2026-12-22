@@ -22,6 +22,7 @@ public sealed class TimelineCanvas : Control
     public const double RowSpacing = 2;
     private const double ThumbnailTop = 17;
     private const double WaveformTop = 17;
+    public const double WheelRows = 40;
 
     public static readonly StyledProperty<VideoDocumentViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<TimelineCanvas, VideoDocumentViewModel?>(nameof(ViewModel));
@@ -89,7 +90,7 @@ public sealed class TimelineCanvas : Control
             return rows;
         }
 
-        var y = RulerHeight;
+        var y = RulerHeight - viewModel.Viewport.VerticalOffset;
         foreach (var track in viewModel.Tracks.Where(t => t.Kind == TrackKind.Video).Reverse().Concat(viewModel.Tracks.Where(t => t.Kind == TrackKind.Audio)))
         {
             var height = track.Kind == TrackKind.Video ? VideoTrackHeight : AudioTrackHeight;
@@ -98,6 +99,15 @@ public sealed class TimelineCanvas : Control
         }
 
         return rows;
+    }
+
+    private void UpdateVerticalExtent()
+    {
+        if (ViewModel is { } viewModel && Bounds.Height > RulerHeight)
+        {
+            var content = viewModel.Tracks.Sum(t => (t.Kind == TrackKind.Video ? VideoTrackHeight : AudioTrackHeight) + RowSpacing);
+            viewModel.Viewport.SetVerticalExtent(content, Bounds.Height - RulerHeight);
+        }
     }
 
     protected override Size MeasureOverride(Size availableSize) =>
@@ -141,6 +151,7 @@ public sealed class TimelineCanvas : Control
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
+        UpdateVerticalExtent();
         if (ViewModel is { } viewModel)
         {
             viewModel.TimelineWidth = TrackAreaWidth;
@@ -154,7 +165,11 @@ public sealed class TimelineCanvas : Control
 
     private bool _fitted;
 
-    private void OnModelChanged(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnModelChanged(object? sender, EventArgs e)
+    {
+        UpdateVerticalExtent();
+        InvalidateVisual();
+    }
 
     private System.Collections.Immutable.ImmutableArray<Clip> ClipsToShow(Track track) =>
         _plan?.Edit.Changes.FirstOrDefault(c => c.Track == track)?.After ?? track.Clips;
@@ -187,26 +202,30 @@ public sealed class TimelineCanvas : Control
         var rows = Rows();
         using (context.PushClip(area))
         {
-            for (var i = 0; i < rows.Count; i++)
+            using (context.PushClip(new Rect(HeaderWidth, RulerHeight, area.Width, Math.Max(0, bounds.Height - RulerHeight))))
             {
-                context.FillRectangle(i % 2 == 0 ? LaneA : LaneB, new Rect(HeaderWidth, rows[i].Top, area.Width, rows[i].Height));
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    context.FillRectangle(i % 2 == 0 ? LaneA : LaneB, new Rect(HeaderWidth, rows[i].Top, area.Width, rows[i].Height));
+                }
+
+                foreach (var row in rows)
+                {
+                    foreach (var clip in ClipsToShow(row.Track))
+                    {
+                        var x0 = HeaderWidth + viewport.ToX(clip.Start);
+                        var x1 = HeaderWidth + viewport.ToX(clip.End);
+                        if (x1 < area.Left || x0 > area.Right)
+                        {
+                            continue;
+                        }
+
+                        DrawClip(context, viewModel, row, clip, x0, x1);
+                    }
+                }
             }
 
             DrawRuler(context, viewModel, area);
-            foreach (var row in rows)
-            {
-                foreach (var clip in ClipsToShow(row.Track))
-                {
-                    var x0 = HeaderWidth + viewport.ToX(clip.Start);
-                    var x1 = HeaderWidth + viewport.ToX(clip.End);
-                    if (x1 < area.Left || x0 > area.Right)
-                    {
-                        continue;
-                    }
-
-                    DrawClip(context, viewModel, row, clip, x0, x1);
-                }
-            }
 
             var playheadX = HeaderWidth + viewport.ToX(viewModel.Playhead);
             context.DrawLine(new Pen(PlayheadBrush, 1.5), new Point(playheadX, 0), new Point(playheadX, bounds.Height));
@@ -222,13 +241,16 @@ public sealed class TimelineCanvas : Control
             context.DrawGeometry(PlayheadBrush, null, head);
         }
 
-        foreach (var row in rows)
+        using (context.PushClip(new Rect(0, RulerHeight, HeaderWidth, Math.Max(0, bounds.Height - RulerHeight))))
         {
-            context.FillRectangle(HeaderBrush, new Rect(0, row.Top, HeaderWidth - 2, row.Height));
-            DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, TextBrush, HeaderWidth - 16);
-            if (row.Track.Kind == TrackKind.Video)
+            foreach (var row in rows)
             {
-                DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, DimText, 30);
+                context.FillRectangle(HeaderBrush, new Rect(0, row.Top, HeaderWidth - 2, row.Height));
+                DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, TextBrush, HeaderWidth - 16);
+                if (row.Track.Kind == TrackKind.Video)
+                {
+                    DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, DimText, 30);
+                }
             }
         }
 
@@ -399,7 +421,7 @@ public sealed class TimelineCanvas : Control
         return null;
     }
 
-    private Row? RowAt(double y) => Rows().Where(r => y >= r.Top && y <= r.Top + r.Height + 2).Select(r => (Row?)r).FirstOrDefault();
+    private Row? RowAt(double y) => Rows().Where(r => y > RulerHeight && y >= r.Top && y <= r.Top + r.Height + 2).Select(r => (Row?)r).FirstOrDefault();
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -483,6 +505,7 @@ public sealed class TimelineCanvas : Control
                 var target = RowAt(point.Y) is { } row && viewModel.Project.FindClip(_pressedClip) is { } from && from.Track.Kind == row.Track.Kind ? row.Track : null;
                 _plan = viewModel.PlanMove(rawDelta, _pressedClip, target);
                 EdgeScroll(viewModel, point.X);
+                EdgeScrollRows(viewModel, point.Y);
                 InvalidateVisual();
                 break;
             case Drag.Trim:
@@ -538,7 +561,11 @@ public sealed class TimelineCanvas : Control
             return;
         }
 
-        if ((e.KeyModifiers & KeyModifiers.Control) != 0)
+        if (e.GetPosition(this).X < HeaderWidth && (e.KeyModifiers & KeyModifiers.Control) == 0)
+        {
+            viewModel.TimelineScroll -= e.Delta.Y * WheelRows;
+        }
+        else if ((e.KeyModifiers & KeyModifiers.Control) != 0)
         {
             viewModel.Viewport.ZoomAt(e.Delta.Y > 0 ? 1.25 : 0.8, e.GetPosition(this).X - HeaderWidth);
         }
@@ -549,6 +576,18 @@ public sealed class TimelineCanvas : Control
         }
 
         e.Handled = true;
+    }
+
+    private void EdgeScrollRows(VideoDocumentViewModel viewModel, double y)
+    {
+        if (y > Bounds.Height - 16)
+        {
+            viewModel.TimelineScroll += 12;
+        }
+        else if (y < RulerHeight + 16)
+        {
+            viewModel.TimelineScroll -= 12;
+        }
     }
 
     private void EdgeScroll(VideoDocumentViewModel viewModel, double x)

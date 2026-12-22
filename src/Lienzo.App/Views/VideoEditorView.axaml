@@ -162,30 +162,33 @@
     <c:TimelineCanvas Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ViewModel="{Binding}" ClipToBounds="True" />
 
     <!-- Track header controls, aligned with the rows the canvas draws -->
-    <Border Grid.Row="2" Grid.Column="0" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" ClipToBounds="True">
-      <ItemsControl ItemsSource="{Binding TrackHeaders}" VerticalAlignment="Top">
-        <ItemsControl.Margin>
-          <Thickness>0,26,0,0</Thickness>
-        </ItemsControl.Margin>
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <StackPanel Spacing="{x:Static c:TimelineCanvas.RowSpacing}" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate DataType="vm:TrackHeaderViewModel">
-            <Panel Height="{Binding Height}">
-              <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
-                <ToggleButton Classes="track" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{l:Tr Track_Mute}" />
-                <ToggleButton Grid.Column="1" Classes="track" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{l:Tr Track_Solo}" />
-                <ToggleButton Grid.Column="2" Classes="track" Content="R" IsChecked="{Binding IsArmed}" ToolTip.Tip="{l:Tr Track_Arm}" />
-                <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
-                <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
-              </Grid>
-            </Panel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+    <Border x:Name="TrackHeaderArea" Grid.Row="2" Grid.Column="0" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" Margin="0,26,0,0">
+      <Canvas ClipToBounds="True">
+        <ItemsControl ItemsSource="{Binding TrackHeaders}" Canvas.Top="{Binding TimelineHeaderTop}" Width="{x:Static c:TimelineCanvas.HeaderWidth}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="{x:Static c:TimelineCanvas.RowSpacing}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:TrackHeaderViewModel">
+              <Panel Height="{Binding Height}">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
+                  <ToggleButton Classes="track" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{l:Tr Track_Mute}" />
+                  <ToggleButton Grid.Column="1" Classes="track" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{l:Tr Track_Solo}" />
+                  <ToggleButton Grid.Column="2" Classes="track" Content="R" IsChecked="{Binding IsArmed}" ToolTip.Tip="{l:Tr Track_Arm}" />
+                  <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
+                  <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
+                </Grid>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Canvas>
     </Border>
+
+    <ScrollBar Grid.Row="2" Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Right" Margin="0,26,0,0" AllowAutoHide="False"
+               Minimum="0" Maximum="{Binding TimelineScrollMaximum}" ViewportSize="{Binding TimelineViewHeight}" SmallChange="20"
+               Value="{Binding TimelineScroll}" IsVisible="{Binding CanScrollTimeline}" />
   </Grid>
 </UserControl>

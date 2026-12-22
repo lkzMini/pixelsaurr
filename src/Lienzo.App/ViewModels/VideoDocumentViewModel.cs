@@ -56,9 +56,35 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         document.Tracks.CollectionChanged += (_, _) => SyncTrackHeaders();
         document.Media.CollectionChanged += (_, _) => SyncLibrary();
         document.TimelineChanged += (_, _) => OnTimelineChanged();
-        Viewport.Changed += (_, _) => OnPropertyChanged(nameof(Viewport));
+        Viewport.Changed += (_, _) => OnViewportChanged();
         _player.SetTimeline(PreviewTimeline.From(document));
         _ = LoadThumbnailsAsync();
+    }
+
+    /// <summary>Vertical scroll of the timeline tracks, bound to its scroll bar.</summary>
+    public double TimelineScroll
+    {
+        get => Viewport.VerticalOffset;
+        set => Viewport.ScrollVerticallyTo(value);
+    }
+
+    public double TimelineScrollMaximum => Viewport.MaxVerticalOffset;
+
+    public double TimelineViewHeight => Viewport.ViewHeight;
+
+    public bool CanScrollTimeline => Viewport.MaxVerticalOffset > 0;
+
+    /// <summary>Where the track headers start, so that they follow the rows the timeline draws.</summary>
+    public double TimelineHeaderTop => -Viewport.VerticalOffset;
+
+    private void OnViewportChanged()
+    {
+        OnPropertyChanged(nameof(Viewport));
+        OnPropertyChanged(nameof(TimelineScrollMaximum));
+        OnPropertyChanged(nameof(TimelineViewHeight));
+        OnPropertyChanged(nameof(TimelineScroll));
+        OnPropertyChanged(nameof(TimelineHeaderTop));
+        OnPropertyChanged(nameof(CanScrollTimeline));
     }
 
     /// <summary>Raised (on the UI thread) when a new frame is ready to show; read <see cref="LatestFrame"/>.</summary>

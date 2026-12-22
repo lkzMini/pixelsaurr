@@ -2,7 +2,7 @@ using Lienzo.Core.Timeline;
 
 namespace Lienzo.App.ViewModels;
 
-/// <summary>Maps timeline time to horizontal pixels: zoom and scroll of the timeline. The model never sees these doubles.</summary>
+/// <summary>Zoom and scroll of the timeline: time to horizontal pixels, and how far the tracks are scrolled. The model never sees these doubles.</summary>
 public sealed class TimelineViewport
 {
     public const double MinPixelsPerSecond = 2;
@@ -14,6 +14,40 @@ public sealed class TimelineViewport
 
     /// <summary>Time at the left edge of the track area.</summary>
     public MediaTime Origin { get; private set; }
+
+    /// <summary>Pixels of track rows scrolled out above the view.</summary>
+    public double VerticalOffset { get; private set; }
+
+    public double ContentHeight { get; private set; }
+
+    public double ViewHeight { get; private set; }
+
+    public double MaxVerticalOffset => Math.Max(0, ContentHeight - ViewHeight);
+
+    public void SetVerticalExtent(double contentHeight, double viewHeight)
+    {
+        if (contentHeight == ContentHeight && viewHeight == ViewHeight)
+        {
+            return;
+        }
+
+        ContentHeight = contentHeight;
+        ViewHeight = viewHeight;
+        VerticalOffset = Math.Clamp(VerticalOffset, 0, MaxVerticalOffset);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ScrollVerticallyTo(double offset)
+    {
+        offset = Math.Clamp(offset, 0, MaxVerticalOffset);
+        if (offset == VerticalOffset)
+        {
+            return;
+        }
+
+        VerticalOffset = offset;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     public double ToX(MediaTime time) => (time - Origin).TotalSeconds * PixelsPerSecond;
 

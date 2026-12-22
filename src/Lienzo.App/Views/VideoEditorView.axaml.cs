@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Lienzo.App.Controls;
 using Lienzo.App.ViewModels;
 
 namespace Lienzo.App.Views;
@@ -14,6 +15,7 @@ public partial class VideoEditorView : UserControl
         InitializeComponent();
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;
+        TrackHeaderArea.PointerWheelChanged += OnTrackHeaderWheel;
     }
 
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
@@ -26,6 +28,15 @@ public partial class VideoEditorView : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
+    }
+
+    private void OnTrackHeaderWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (DataContext is VideoDocumentViewModel viewModel)
+        {
+            viewModel.TimelineScroll -= e.Delta.Y * TimelineCanvas.WheelRows;
+            e.Handled = true;
+        }
     }
 
     private void OnLibraryDoubleTapped(object? sender, TappedEventArgs e)
