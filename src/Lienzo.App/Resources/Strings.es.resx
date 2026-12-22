@@ -439,7 +439,6 @@ Detalle: {1}</value></data>
   <data name="Text_Font" xml:space="preserve"><value>Fuente</value></data>
   <data name="Text_Size" xml:space="preserve"><value>Tamaño</value></data>
   <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Abrir SVG como imagen…</value></data>
-  <data name="Cmd_Place" xml:space="preserve"><value>Colocar archivo…</value></data>
   <data name="Menu_Boolean" xml:space="preserve"><value>Operaciones booleanas</value></data>
   <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Unión</value></data>
   <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Restar el frente</value></data>
@@ -544,7 +543,7 @@ Detalle: {1}</value></data>
   <data name="Why_NoLayer" xml:space="preserve"><value>Desactivado: no hay ninguna capa elegida. Hacé clic en una capa de la lista.</value></data>
   <data name="Why_TopLayer" xml:space="preserve"><value>Desactivado: la capa elegida ya está arriba de todo.</value></data>
   <data name="Why_BottomLayer" xml:space="preserve"><value>Desactivado: no hay ninguna capa debajo de la elegida. Elegí una capa que esté más arriba en la lista.</value></data>
-  <data name="Why_NoCropFrame" xml:space="preserve"><value>Desactivado: primero arrastrá sobre la imagen para marcar la zona que querés conservar.</value></data>
+  <data name="Why_NoCropFrame" xml:space="preserve"><value>Desactivado: el marco todavía ocupa toda la imagen. Primero arrastrá uno de sus bordes o esquinas hacia adentro.</value></data>
   <data name="Why_NoMedia" xml:space="preserve"><value>Desactivado: primero hacé clic en un archivo de la biblioteca.</value></data>
   <data name="Why_NoClip" xml:space="preserve"><value>Desactivado: primero hacé clic en un clip de la línea de tiempo.</value></data>
   <data name="Why_Recording" xml:space="preserve"><value>Desactivado mientras se graba. Primero apretá Detener.</value></data>
@@ -556,7 +555,6 @@ Detalle: {1}</value></data>
   <data name="Tip_Open" xml:space="preserve"><value>Abrí un proyecto, imagen, dibujo, video o audio de tu computadora.</value></data>
   <data name="Tip_OpenRecent" xml:space="preserve"><value>Archivos con los que trabajaste hace poco.</value></data>
   <data name="Tip_OpenSvgAsImage" xml:space="preserve"><value>Abrí un dibujo SVG como una imagen de píxeles, del tamaño que elijas.</value></data>
-  <data name="Tip_Place" xml:space="preserve"><value>Sumá un archivo de imagen a la ilustración, como un objeto que podés mover y cambiar de tamaño.</value></data>
   <data name="Tip_Import" xml:space="preserve"><value>Traé videos, audios o imágenes a la biblioteca de este proyecto (Ctrl+I).</value></data>
   <data name="Tip_Save" xml:space="preserve"><value>Guardá tu trabajo como proyecto de Lienzo, para seguir editándolo después.</value></data>
   <data name="Tip_SaveAs" xml:space="preserve"><value>Guardá una copia del proyecto con otro nombre o en otra carpeta.</value></data>
@@ -767,7 +765,7 @@ Detalle: {1}</value></data>
   <data name="ToolHelp_Fill" xml:space="preserve"><value>Hacé clic para rellenar una zona de color parecido.</value></data>
   <data name="ToolHelp_Eyedropper" xml:space="preserve"><value>Hacé clic en la imagen para tomar ese color.</value></data>
   <data name="ToolHelp_Text" xml:space="preserve"><value>Hacé clic donde va el texto y escribilo.</value></data>
-  <data name="ToolHelp_Crop" xml:space="preserve"><value>Arrastrá sobre lo que querés conservar y apretá Enter.</value></data>
+  <data name="ToolHelp_Crop" xml:space="preserve"><value>Sacá los bordes que no querés.</value></data>
   <data name="ToolHelp_Shape" xml:space="preserve"><value>Arrastrá para dibujar un rectángulo, óvalo o línea.</value></data>
   <data name="VecToolHelp_Select" xml:space="preserve"><value>Clic en un objeto para elegirlo; arrastralo para moverlo, o sus manijas para agrandarlo y girarlo.</value></data>
   <data name="VecToolHelp_DirectSelect" xml:space="preserve"><value>Editá los puntos y curvas de un trazado.</value></data>
@@ -778,11 +776,10 @@ Detalle: {1}</value></data>
   <data name="VecToolHelp_Ellipse" xml:space="preserve"><value>Arrastrá para dibujar un óvalo (Shift: círculo).</value></data>
   <data name="VecToolHelp_Line" xml:space="preserve"><value>Arrastrá para dibujar una línea recta.</value></data>
   <data name="VecToolHelp_Polygon" xml:space="preserve"><value>Arrastrá para dibujar un polígono o estrella.</value></data>
-  <data name="Next_Crop" xml:space="preserve"><value>Apretá Enter para conservar la zona marcada, o Esc para cancelar.</value></data>
   <data name="Next_PixelSelection" xml:space="preserve"><value>Solo cambia la zona seleccionada; con Ctrl+D se quita la selección.</value></data>
   <data name="Next_Undo" xml:space="preserve"><value>¿Te equivocaste? Ctrl+Z lo deshace.</value></data>
   <data name="Next_Object" xml:space="preserve"><value>Arrastralo para moverlo, o usá las manijas para agrandarlo y girarlo. Sus colores se cambian a la derecha. Supr lo borra.</value></data>
-  <data name="Next_EmptyPage" xml:space="preserve"><value>La hoja está vacía. Elegí una forma a la izquierda (M rectángulo, L elipse) y arrastrá sobre la hoja.</value></data>
+  <data name="Next_EmptyPage" xml:space="preserve"><value>La página está vacía. Elegí una forma a la izquierda (M rectángulo, L elipse) y arrastrá sobre la página, o apretá “Agregar imagen”.</value></data>
   <data name="Next_Import" xml:space="preserve"><value>Empezá acá: «Importar medios» trae videos, imágenes o audio. O apretá Grabar para empezar con tu voz.</value></data>
   <data name="Next_AddClip" xml:space="preserve"><value>Ahora: elegí un archivo de la biblioteca y apretá «Agregar a la línea de tiempo».</value></data>
   <data name="Next_Countdown" xml:space="preserve"><value>Preparate: la grabación empieza cuando termina la cuenta atrás.</value></data>
@@ -1074,4 +1071,40 @@ Detalle: {1}</value></data>
   <data name="Export_EditedName" xml:space="preserve"><value>{0} editada</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” está incompleto: falta el final del archivo, quizá porque se cortó una copia o una descarga. La parte que falta quedó vacía.</value></data>
   <data name="Status_ObjectLocked" xml:space="preserve"><value>El objeto está bloqueado. Hacé clic en su candado, en la lista de la derecha, para desbloquearlo.</value></data>
+  <data name="Action_AddPicture" xml:space="preserve"><value>Agregar imagen</value></data>
+  <data name="Action_Adjust" xml:space="preserve"><value>Luz y color</value></data>
+  <data name="Action_Crop" xml:space="preserve"><value>Recortar</value></data>
+  <data name="Action_Resize" xml:space="preserve"><value>Cambiar tamaño</value></data>
+  <data name="Tip_AddPicture" xml:space="preserve"><value>Sumá una foto o un dibujo de tu computadora a lo que tenés abierto (Ctrl+I). También podés soltar el archivo sobre el lienzo.</value></data>
+  <data name="Tip_UndoButton" xml:space="preserve"><value>Deshacé el último cambio (Ctrl+Z).</value></data>
+  <data name="Tip_RedoButton" xml:space="preserve"><value>Recuperá lo que deshiciste (Ctrl+Y).</value></data>
+  <data name="Tip_Cut" xml:space="preserve"><value>Sacá lo que está seleccionado y dejalo listo para pegar (Ctrl+X).</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Copiá lo que está seleccionado, o toda la capa de una imagen (Ctrl+C). También se puede pegar en otros programas.</value></data>
+  <data name="Tip_Paste" xml:space="preserve"><value>Pegá lo que copiaste, acá o en otro programa (Ctrl+V).</value></data>
+  <data name="Tip_StartCrop" xml:space="preserve"><value>Sacá los bordes que no querés (C).</value></data>
+  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Agrandá o achicá solamente esta capa.</value></data>
+  <data name="Tip_DeleteObjects" xml:space="preserve"><value>Borrá lo que está seleccionado (Supr).</value></data>
+  <data name="Tip_ExportImage" xml:space="preserve"><value>Hacé la imagen terminada (PNG, JPG…) para compartir o imprimir (Ctrl+Mayús+E).</value></data>
+  <data name="Tip_ExportIllustration" xml:space="preserve"><value>Hacé el archivo terminado (PNG, PDF, SVG) para compartir o imprimir (Ctrl+Mayús+E).</value></data>
+  <data name="Export_Continue" xml:space="preserve"><value>Elegir dónde guardar…</value></data>
+  <data name="Tip_ExportContinue" xml:space="preserve"><value>Después elegís la carpeta y el nombre del archivo.</value></data>
+  <data name="ExportHelp_Png" xml:space="preserve"><value>Se abre en cualquier lado y no pierde calidad. Si dudás, dejá este.</value></data>
+  <data name="ExportHelp_Jpeg" xml:space="preserve"><value>Archivos chicos, lo habitual para mandar fotos. No tiene transparencia.</value></data>
+  <data name="ExportHelp_WebP" xml:space="preserve"><value>Más chico que JPG, pensado para páginas web.</value></data>
+  <data name="ExportHelp_Avif" xml:space="preserve"><value>Los archivos más chicos; los programas viejos no lo abren.</value></data>
+  <data name="ExportHelp_Tiff" xml:space="preserve"><value>Muy grande y sin pérdida. Lo piden las imprentas.</value></data>
+  <data name="ExportHelp_Bmp" xml:space="preserve"><value>Un formato viejo de Windows, muy pesado. Solo si te lo piden.</value></data>
+  <data name="ExportHelp_Ico" xml:space="preserve"><value>El ícono de un programa o de una página web.</value></data>
+  <data name="ExportHelp_Svg" xml:space="preserve"><value>Se ve nítido a cualquier tamaño y se puede editar en otros programas de dibujo. Para logos y páginas web.</value></data>
+  <data name="ExportHelp_Pdf" xml:space="preserve"><value>Para imprimir o mandar como documento. Nítido a cualquier tamaño.</value></data>
+  <data name="VecExport_Scale1" xml:space="preserve"><value>Normal</value></data>
+  <data name="VecExport_Scale2" xml:space="preserve"><value>Doble, más nítida</value></data>
+  <data name="Next_EmptyImage" xml:space="preserve"><value>La imagen está vacía. Apretá “Agregar imagen” para poner una foto, o arrastrá con el pincel para pintar.</value></data>
+  <data name="Next_PhotoOpen" xml:space="preserve"><value>Con los botones de arriba podés recortar, girar o cambiar la luz y el color. Cuando esté lista, “Exportar” hace la imagen para compartir.</value></data>
+  <data name="Next_CropWhole" xml:space="preserve"><value>Arrastrá los bordes o las esquinas del marco hacia adentro, para dejar afuera lo que no querés.</value></data>
+  <data name="Next_CropMarked" xml:space="preserve"><value>Queda solo lo que está dentro del marco. Apretá Enter (o “Recortar”) para recortar, o Esc para empezar de nuevo.</value></data>
+  <data name="Next_Objects" xml:space="preserve"><value>Hay varios objetos seleccionados: arrastrá para moverlos juntos, o alinealos con los botones de arriba. Ctrl+G los une en un grupo.</value></data>
+  <data name="Next_Group" xml:space="preserve"><value>Esto es un grupo: se mueve y cambia como uno solo. Ctrl+Mayús+G lo separa.</value></data>
+  <data name="Next_TextObject" xml:space="preserve"><value>Hacé doble clic para cambiar las palabras. Arrastrá para moverlo, o usá los puntos del borde para cambiar el tamaño y girarlo. La letra se elige a la derecha.</value></data>
+  <data name="Status_ProjectSaved" xml:space="preserve"><value>Guardado como “{0}”, para seguir editando en Lienzo. Para compartirlo, apretá “Exportar”.</value></data>
 </root>

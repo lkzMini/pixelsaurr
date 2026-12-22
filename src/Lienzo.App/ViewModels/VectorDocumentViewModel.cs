@@ -681,6 +681,14 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     ICommand ICanvasDocument.DuplicateCommand => DuplicateCommand;
 
+    ICommand ICanvasDocument.AddPictureCommand => AddPictureCommand;
+
+    ICommand ICanvasDocument.CutCommand => CutCommand;
+
+    ICommand ICanvasDocument.CopyCommand => CopyCommand;
+
+    ICommand ICanvasDocument.PasteCommand => PasteCommand;
+
     // ---- Canvas input ----------------------------------------------------------------------------------------
 
     private static readonly Dictionary<StandardCursorType, Cursor> Cursors = [];

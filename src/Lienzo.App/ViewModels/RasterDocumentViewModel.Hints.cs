@@ -2,6 +2,8 @@ namespace Lienzo.App.ViewModels;
 
 public sealed partial class RasterDocumentViewModel
 {
+    private bool _toolChosen;
+
     /// <summary>One line under the canvas saying what can be done now.</summary>
     public string NextStep
     {
@@ -12,20 +14,39 @@ public sealed partial class RasterDocumentViewModel
                 return string.Empty;
             }
 
-            if (tool.Kind == RasterToolKind.Crop && HasCropFrame)
+            if (!_toolChosen && _document.History.UndoCount == 0)
             {
-                return Loc["Next_Crop"];
+                return Loc[_document.SourceFile is null && _document.FilePath is null ? "Next_EmptyImage" : "Next_PhotoOpen"];
+            }
+
+            if (tool.Kind == RasterToolKind.Crop)
+            {
+                return Loc[HasCropFrame ? "Next_CropMarked" : "Next_CropWhole"];
             }
 
             return HasSelection ? tool.Help + " " + Loc["Next_PixelSelection"] : tool.Help + " " + Loc["Next_Undo"];
         }
     }
 
-    private void InitializeHints() => PropertyChanged += (_, e) =>
+    private void InitializeHints()
     {
-        if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame))
+        _document.History.Changed += (_, _) =>
         {
+            StatusMessage = string.Empty;
             OnPropertyChanged(nameof(NextStep));
-        }
-    };
+        };
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SelectedTool))
+            {
+                _toolChosen = true;
+                StatusMessage = string.Empty;
+            }
+
+            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame))
+            {
+                OnPropertyChanged(nameof(NextStep));
+            }
+        };
+    }
 }

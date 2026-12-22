@@ -1,8 +1,10 @@
 using System.Collections.Specialized;
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using Lienzo.App.Controls;
 using Lienzo.App.Services;
 using Lienzo.App.ViewModels;
@@ -129,6 +131,10 @@ public partial class MainWindow : Window
             [ShortcutCommand.BringToFront] = Vector(v => v.BringToFrontCommand),
             [ShortcutCommand.SendToBack] = Vector(v => v.SendToBackCommand),
             [ShortcutCommand.ImportMedia] = new ForwardCommand(() => viewModel.ActiveDocument is VideoDocumentViewModel v ? v.ImportCommand : null),
+            [ShortcutCommand.AddPicture] = Canvas(c => c.AddPictureCommand),
+            [ShortcutCommand.Cut] = Canvas(c => c.CutCommand),
+            [ShortcutCommand.Copy] = Canvas(c => c.CopyCommand),
+            [ShortcutCommand.Paste] = Canvas(c => c.PasteCommand),
         };
 
         ICommand Canvas(Func<ICanvasDocument, ICommand> pick) =>
@@ -191,6 +197,7 @@ public partial class MainWindow : Window
         }
 
         var paths = items.Select(i => i.TryGetLocalPath()).OfType<string>().ToList();
-        await viewModel.OpenPathsAsync(paths);
+        var overCanvas = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<IDocumentCanvas>().Any() == true;
+        await viewModel.DropPathsAsync(paths, overCanvas);
     }
 }

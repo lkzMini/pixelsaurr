@@ -7,11 +7,14 @@ namespace Lienzo.App.Views;
 public partial class VectorEditorView : UserControl
 {
     private VectorDocumentViewModel? _viewModel;
+    private const double NarrowBelow = 1000;
+
     private bool _syncing;
 
     public VectorEditorView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < NarrowBelow);
         ObjectTree.SelectionChanged += OnTreeSelectionChanged;
     }
 

@@ -18,7 +18,13 @@ public sealed partial class VectorDocumentViewModel
             {
                 if (HasSelection)
                 {
-                    return Loc["Next_Object"];
+                    return Loc[Selection.Count switch
+                    {
+                        > 1 => "Next_Objects",
+                        _ when Selection[0] is VectorShape { Geometry: TextGeometry } => "Next_TextObject",
+                        _ when Selection[0] is VectorGroup => "Next_Group",
+                        _ => "Next_Object",
+                    }];
                 }
 
                 if (_document.Layers.OfType<VectorGroup>().All(l => l.Children.Count == 0))
@@ -33,11 +39,14 @@ public sealed partial class VectorDocumentViewModel
 
     private void InitializeHints()
     {
+        _document.History.Changed += (_, _) => StatusMessage = string.Empty;
+        SelectionChanged += (_, _) => OnPropertyChanged(nameof(NextStep));
         _document.SceneChanged += (_, _) => OnPropertyChanged(nameof(NextStep));
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection))
+            if (e.PropertyName is nameof(SelectedTool))
             {
+                StatusMessage = string.Empty;
                 OnPropertyChanged(nameof(NextStep));
             }
         };

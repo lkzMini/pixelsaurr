@@ -143,6 +143,13 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
+  <Style Selector="Button.icon.small">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="22" />
+  </Style>
+  <Style Selector="Button.icon.small.wide">
+    <Setter Property="Width" Value="52" />
+  </Style>
   <Style Selector="Button.icon /template/ ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
   </Style>
@@ -195,6 +202,11 @@
     <Setter Property="Padding" Value="10,0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- In a narrow editor the buttons keep their icon and drop their name. -->
+  <Style Selector=":is(UserControl).narrow TextBlock.optional">
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 
   <!-- Tool rail -->

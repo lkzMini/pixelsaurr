@@ -41,9 +41,6 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector=":is(UserControl).narrow TextBlock.optional">
-      <Setter Property="IsVisible" Value="False" />
-    </Style>
     <Style Selector="TextBlock.warning, TextBlock.alert">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>

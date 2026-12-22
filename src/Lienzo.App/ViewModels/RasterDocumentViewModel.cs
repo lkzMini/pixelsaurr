@@ -544,4 +544,12 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     System.Windows.Input.ICommand ICanvasDocument.ExportCommand => ExportCommand;
 
     System.Windows.Input.ICommand ICanvasDocument.DuplicateCommand => DuplicateLayerCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.AddPictureCommand => AddPictureCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.CutCommand => CutCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.CopyCommand => CopyCommand;
+
+    System.Windows.Input.ICommand ICanvasDocument.PasteCommand => PasteCommand;
 }

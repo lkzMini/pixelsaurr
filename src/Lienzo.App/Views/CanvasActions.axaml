@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lienzo.App.ViewModels"
+             xmlns:c="using:Lienzo.App.Controls"
+             xmlns:l="using:Lienzo.App.Services"
+             x:Class="Lienzo.App.Views.CanvasActions"
+             x:DataType="vm:ICanvasDocument">
+  <StackPanel Orientation="Horizontal" Spacing="2">
+    <Button Classes="command" Command="{Binding AddPictureCommand}" c:Hint.Tip="{l:Tr Tip_AddPicture}">
+      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Image" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_AddPicture}" /></StackPanel>
+    </Button>
+    <Border Classes="vsep" />
+    <Button Classes="icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UndoCommand}" c:Hint.Tip="{l:Tr Tip_UndoButton}" c:Hint.Why="{l:Tr Why_NothingToUndo}"><c:Icon Kind="Undo" /></Button>
+    <Button Classes="icon" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RedoCommand}" c:Hint.Tip="{l:Tr Tip_RedoButton}" c:Hint.Why="{l:Tr Why_NothingToRedo}"><c:Icon Kind="Redo" /></Button>
+    <Border Classes="vsep" />
+    <Button Classes="icon" Command="{Binding CutCommand}" c:Hint.Tip="{l:Tr Tip_Cut}" c:Hint.Why="{l:Tr Why_NoObject}"><c:Icon Kind="Cut" /></Button>
+    <Button Classes="icon" Command="{Binding CopyCommand}" c:Hint.Tip="{l:Tr Tip_Copy}" c:Hint.Why="{l:Tr Why_NoObject}"><c:Icon Kind="Copy" /></Button>
+    <Button Classes="icon" Command="{Binding PasteCommand}" c:Hint.Tip="{l:Tr Tip_Paste}"><c:Icon Kind="Paste" /></Button>
+  </StackPanel>
+</UserControl>

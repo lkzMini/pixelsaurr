@@ -97,6 +97,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>Pictures dropped on an open image or illustration are added to it; anything else is opened.</summary>
+    public async Task DropPathsAsync(IReadOnlyList<string> paths, bool overCanvas)
+    {
+        if (!overCanvas || ActiveDocument is not ICanvasDocument canvas)
+        {
+            await OpenPathsAsync(paths);
+            return;
+        }
+
+        var pictures = paths.Where(p => FileTypes.Classify(p) is FileCategory.RasterImage or FileCategory.VectorImage).ToList();
+        foreach (var path in pictures)
+        {
+            await canvas.AddFileAsync(path);
+        }
+
+        await OpenPathsAsync([.. paths.Except(pictures)]);
+    }
+
     public async Task OpenPathAsync(string path)
     {
         var fullPath = Path.GetFullPath(path);
@@ -190,6 +208,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         model.MarkSaved(Path.GetFullPath(path), savePoint);
         Autosave.Forget(model.Id);
         RememberRecent(path);
+        if (document is ICanvasDocument canvas)
+        {
+            canvas.StatusMessage = Localizer.Instance.Format("Status_ProjectSaved", Path.GetFileName(path));
+        }
+
         return true;
     }
 

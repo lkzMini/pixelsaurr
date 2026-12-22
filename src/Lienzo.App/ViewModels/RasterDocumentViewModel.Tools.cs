@@ -206,6 +206,9 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public void RedrawOverlay() => Display.RequestRedraw();
 
+    [RelayCommand]
+    private void StartCrop() => SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Crop);
+
     /// <summary>The selected layer if tools may paint on it; otherwise explains why not in the status bar.</summary>
     public RasterLayer? PaintableLayer()
     {

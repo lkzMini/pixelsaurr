@@ -12,6 +12,7 @@
     <TextBlock Classes="intro" Text="{l:Tr Intro_Export}" />
     <TextBlock Text="{l:Tr Export_Format}" />
     <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Format}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" Text="{Binding FormatHelp}" />
     <CheckBox IsVisible="{Binding ShowLossless}" IsChecked="{Binding Lossless}" Content="{l:Tr Export_Lossless}" c:Hint.Tip="{l:Tr Tip_Lossless}" />
     <StackPanel IsVisible="{Binding ShowQuality}" Spacing="6" Margin="0,8,0,0">
       <TextBlock Text="{l:Tr Export_Quality}" />
@@ -24,7 +25,7 @@
     <TextBlock IsVisible="{Binding ShowAlphaWarning}" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Export_AlphaWarning}" Margin="0,8,0,0" />
     <TextBlock IsVisible="{Binding ShowIconNote}" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Export_IconNote}" Margin="0,8,0,0" />
     <StackPanel Classes="footer">
-      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Classes="accent" Content="{l:Tr Export_Continue}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_ExportContinue}" />
       <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>

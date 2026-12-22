@@ -12,6 +12,7 @@
     <TextBlock Classes="intro" Text="{l:Tr Intro_VectorExport}" />
     <TextBlock Text="{l:Tr Export_Format}" />
     <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Format}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" Text="{Binding FormatHelp}" />
     <StackPanel IsVisible="{Binding IsPng}" Spacing="6" Margin="0,8,0,0">
       <TextBlock Text="{l:Tr VecExport_Scale}" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -24,7 +25,7 @@
     <CheckBox IsVisible="{Binding ShowTextAsPaths}" IsChecked="{Binding TextAsPaths}" Content="{l:Tr VecExport_TextAsPaths}" Margin="0,8,0,0" c:Hint.Tip="{l:Tr Tip_TextAsPaths}" />
     <CheckBox IsEnabled="{Binding HasSelection}" IsChecked="{Binding SelectionOnly}" Content="{l:Tr VecExport_SelectionOnly}" c:Hint.Tip="{l:Tr Tip_SelectionOnly}" c:Hint.Why="{l:Tr Why_NoSelectionToExport}" />
     <StackPanel Classes="footer">
-      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Classes="accent" Content="{l:Tr Export_Continue}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_ExportContinue}" />
       <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>

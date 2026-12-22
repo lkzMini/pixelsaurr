@@ -4,6 +4,7 @@
              xmlns:c="using:Lienzo.App.Controls"
              xmlns:l="using:Lienzo.App.Services"
              xmlns:vec="using:Lienzo.Vector"
+             xmlns:v="using:Lienzo.App.Views"
              x:Class="Lienzo.App.Views.VectorEditorView"
              x:DataType="vm:VectorDocumentViewModel"
              Background="{DynamicResource Lz.Panel}">
@@ -29,8 +30,18 @@
       <ColumnDefinition Width="288" MinWidth="248" MaxWidth="460" />
     </Grid.ColumnDefinitions>
 
-    <Border Grid.ColumnSpan="4" Classes="toolbar">
+    <Border Grid.ColumnSpan="4" Classes="toolbar" IsEnabled="{Binding !IsBusy}">
+      <DockPanel>
+      <Button DockPanel.Dock="Right" Classes="command accent" VerticalAlignment="Top" Command="{Binding ExportCommand}" c:Hint.Tip="{l:Tr Tip_ExportIllustration}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Export" Size="16" /><TextBlock Text="{l:Tr VideoExport_Button}" /></StackPanel>
+      </Button>
       <WrapPanel ItemSpacing="2" LineSpacing="4">
+        <v:CanvasActions />
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="icon" Command="{Binding DuplicateCommand}" c:Hint.Tip="{l:Tr Tip_DuplicateObjects}" c:Hint.Why="{l:Tr Why_NoObject}"><c:Icon Kind="Duplicate" /></Button>
+          <Button Classes="icon" Command="{Binding ClearSelectionCommand}" c:Hint.Tip="{l:Tr Tip_DeleteObjects}" c:Hint.Why="{l:Tr Why_NoObject}"><c:Icon Kind="Trash" /></Button>
+        </StackPanel>
+        <Border Classes="vsep" />
         <StackPanel Orientation="Horizontal" Spacing="2">
           <ToggleButton Classes="icon" IsChecked="{Binding SnapToObjects}" c:Hint.Tip="{l:Tr Tip_SnapObjects}"><c:Icon Kind="SnapObjects" /></ToggleButton>
           <ToggleButton Classes="icon" IsChecked="{Binding SnapToGrid}" c:Hint.Tip="{l:Tr Tip_SnapGrid}"><c:Icon Kind="SnapGrid" /></ToggleButton>
@@ -68,9 +79,10 @@
           <Button Classes="command" Content="{l:Tr Vec_DeleteNodes}" Command="{Binding DeleteNodesCommand}" c:Hint.Tip="{l:Tr Tip_DeleteNodes}" />
         </StackPanel>
       </WrapPanel>
+      </DockPanel>
     </Border>
 
-    <Border Grid.Row="1" Classes="panel" Padding="6" Width="46">
+    <Border Grid.Row="1" Classes="panel" Padding="6" Width="46" IsEnabled="{Binding !IsBusy}">
       <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0">
         <ListBox.ItemTemplate>
           <DataTemplate DataType="vm:VectorToolChoice">
@@ -83,18 +95,14 @@
     </Border>
 
     <DockPanel Grid.Row="1" Grid.Column="1">
-      <Border DockPanel.Dock="Bottom" Classes="hintbar">
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-          <c:Icon Kind="Info" Size="15" />
-          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" />
-        </Grid>
-      </Border>
+      <v:CanvasHint DockPanel.Dock="Bottom" />
       <c:VectorCanvas x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Display.Viewport}" InputHandler="{Binding}" />
     </DockPanel>
+    <v:BusyOverlay Grid.Row="1" Grid.Column="1" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
 
     <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
-    <Border Grid.Row="1" Grid.Column="3" Classes="panel">
+    <Border Grid.Row="1" Grid.Column="3" Classes="panel" IsEnabled="{Binding !IsBusy}">
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="*" MinHeight="160" />
@@ -229,10 +237,9 @@
 
     <Border Grid.Row="2" Grid.ColumnSpan="4" Classes="status">
       <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="18">
-        <TextBlock Classes="meta" Text="{Binding ZoomText}" />
+        <v:CanvasZoom />
         <TextBlock Grid.Column="1" Classes="meta" Text="{Binding Summary}" />
         <TextBlock Grid.Column="2" Classes="meta" Text="{Binding CursorText}" MinWidth="110" />
-        <TextBlock Grid.Column="3" Classes="meta" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="4" Classes="meta" Text="{Binding HistoryText}" />
       </Grid>
     </Border>

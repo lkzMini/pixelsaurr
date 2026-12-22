@@ -35,11 +35,11 @@ public static class KeyRouting
 
     /// <summary>
     /// Window shortcuts that a text field needs for itself: plain keys (typing, Delete) and the editing gestures
-    /// Ctrl+A, Ctrl+Z and Ctrl+Y. Window key bindings run before the focused field sees the key.
+    /// Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+Z and Ctrl+Y. Window key bindings run before the focused field sees the key.
     /// </summary>
     public static bool BelongsToTextFields(KeyGesture gesture) =>
         IsPlainKey(gesture.KeyModifiers)
-        || ((gesture.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.Control && gesture.Key is Key.A or Key.Z or Key.Y);
+        || ((gesture.KeyModifiers & ~KeyModifiers.Shift) == KeyModifiers.Control && gesture.Key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y);
 
     /// <summary>Wraps a shortcut so it does nothing (and leaves the key to the field) while the focused element accepts text.</summary>
     public static ICommand GuardForTextFields(ICommand command, Func<object?> focused) => new GuardedCommand(command, focused);

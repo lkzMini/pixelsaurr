@@ -165,7 +165,7 @@ public sealed partial class ExportImageViewModel : DialogViewModel<ExportOptions
     public IReadOnlyList<Choice<ExportFormat>> Formats { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowQuality), nameof(ShowLossless), nameof(ShowMetadata), nameof(ShowAlphaWarning), nameof(ShowIconNote))]
+    [NotifyPropertyChangedFor(nameof(ShowQuality), nameof(ShowLossless), nameof(ShowMetadata), nameof(ShowAlphaWarning), nameof(ShowIconNote), nameof(FormatHelp))]
     public partial Choice<ExportFormat> Format { get; set; }
 
     [ObservableProperty]
@@ -185,6 +185,9 @@ public sealed partial class ExportImageViewModel : DialogViewModel<ExportOptions
     public bool ShowMetadata => HasMetadata && ImageFormats.SupportsMetadata(Format.Value);
 
     public bool ShowAlphaWarning => HasTransparency && !ImageFormats.SupportsAlpha(Format.Value);
+
+    /// <summary>What the chosen format is good for.</summary>
+    public string FormatHelp => Loc["ExportHelp_" + Format.Value];
 
     public bool ShowIconNote => Format.Value == ExportFormat.Ico;
 
@@ -306,8 +309,8 @@ public sealed partial class VectorExportViewModel : DialogViewModel<VectorExport
         _artboard = artboard;
         _selectionBounds = selectionBounds;
         Formats = [.. Enum.GetValues<Vector.VectorExportFormat>().Select(f => new Choice<Vector.VectorExportFormat>(f, Loc["VecExportFormat_" + f]))];
-        Format = Formats[0];
-        Scales = [new(1, "@1x"), new(2, "@2x"), new(0, Loc["VecExport_CustomScale"])];
+        Format = Formats.First(f => f.Value == Vector.VectorExportFormat.Png);
+        Scales = [new(1, Loc["VecExport_Scale1"]), new(2, Loc["VecExport_Scale2"]), new(0, Loc["VecExport_CustomScale"])];
         Scale = Scales[0];
     }
 
@@ -318,7 +321,7 @@ public sealed partial class VectorExportViewModel : DialogViewModel<VectorExport
     public IReadOnlyList<Choice<double>> Scales { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPng), nameof(ShowTextAsPaths), nameof(PixelSizeText))]
+    [NotifyPropertyChangedFor(nameof(IsPng), nameof(ShowTextAsPaths), nameof(PixelSizeText), nameof(FormatHelp))]
     public partial Choice<Vector.VectorExportFormat> Format { get; set; }
 
     [ObservableProperty]
@@ -338,6 +341,9 @@ public sealed partial class VectorExportViewModel : DialogViewModel<VectorExport
 
     [ObservableProperty]
     public partial bool TransparentBackground { get; set; }
+
+    /// <summary>What the chosen format is good for.</summary>
+    public string FormatHelp => Loc["ExportHelp_" + Format.Value];
 
     public bool IsPng => Format.Value == Vector.VectorExportFormat.Png;
 

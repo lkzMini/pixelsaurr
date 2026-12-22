@@ -179,7 +179,14 @@ void Capture(AppTheme theme, string language, string folder)
     Tooltip<Button>("card", _ => true);
     Open(photo);
     var raster = (RasterDocumentViewModel)main.ActiveDocument!;
+    Shot("image-photo-open");
     raster.AddLayerCommand.Execute(null);
+    raster.ToggleLockedCommand.Execute(raster.SelectedLayer!);
+    raster.ClearSelectionCommand.Execute(null);
+    raster.PaintableLayer();
+    Shot("image-message");
+    raster.Undo();
+    raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Brush);
     Shot("image-editor");
     Menu("file-image", "Menu_File");
     Menu("edit-image", "Menu_Edit");
@@ -200,6 +207,10 @@ void Capture(AppTheme theme, string language, string folder)
         }
     }
 
+    main.AddDocument(RasterDocument.CreateBlank("New image", 1600, 900, "Background", (255, 255, 255, 255)));
+    Shot("image-empty");
+    main.AddDocument(VectorDocument.CreateBlank("New illustration", Artboard.Presets[0], "Layer 1"));
+    Shot("illustration-empty");
     Open(svg);
     var vector = (VectorDocumentViewModel)main.ActiveDocument!;
     Shot("illustration-empty-selection");

@@ -439,7 +439,6 @@ Detail: {1}</value></data>
   <data name="Text_Font" xml:space="preserve"><value>Font</value></data>
   <data name="Text_Size" xml:space="preserve"><value>Size</value></data>
   <data name="Cmd_OpenSvgAsImage" xml:space="preserve"><value>Open SVG as image…</value></data>
-  <data name="Cmd_Place" xml:space="preserve"><value>Place file…</value></data>
   <data name="Menu_Boolean" xml:space="preserve"><value>Boolean operations</value></data>
   <data name="Cmd_BooleanUnion" xml:space="preserve"><value>Union</value></data>
   <data name="Cmd_BooleanSubtract" xml:space="preserve"><value>Subtract front</value></data>
@@ -544,7 +543,7 @@ Detail: {1}</value></data>
   <data name="Why_NoLayer" xml:space="preserve"><value>Disabled: no layer is selected. Click a layer in the list.</value></data>
   <data name="Why_TopLayer" xml:space="preserve"><value>Disabled: the selected layer is already at the top.</value></data>
   <data name="Why_BottomLayer" xml:space="preserve"><value>Disabled: there is no layer below the selected one. Choose a layer higher in the list.</value></data>
-  <data name="Why_NoCropFrame" xml:space="preserve"><value>Disabled: drag on the image first to mark the area you want to keep.</value></data>
+  <data name="Why_NoCropFrame" xml:space="preserve"><value>Disabled: the frame still covers the whole image. Drag one of its edges or corners inwards first.</value></data>
   <data name="Why_NoMedia" xml:space="preserve"><value>Disabled: click a file in the media library first.</value></data>
   <data name="Why_NoClip" xml:space="preserve"><value>Disabled: click a clip on the timeline first.</value></data>
   <data name="Why_Recording" xml:space="preserve"><value>Disabled while recording. Press Stop first.</value></data>
@@ -556,7 +555,6 @@ Detail: {1}</value></data>
   <data name="Tip_Open" xml:space="preserve"><value>Open a project, image, drawing, video or audio file from your computer.</value></data>
   <data name="Tip_OpenRecent" xml:space="preserve"><value>Files you worked with lately.</value></data>
   <data name="Tip_OpenSvgAsImage" xml:space="preserve"><value>Open an SVG drawing as a picture made of pixels, at the size you choose.</value></data>
-  <data name="Tip_Place" xml:space="preserve"><value>Add a picture file to the illustration as an object you can move and resize.</value></data>
   <data name="Tip_Import" xml:space="preserve"><value>Bring videos, audio or pictures into the library of this project (Ctrl+I).</value></data>
   <data name="Tip_Save" xml:space="preserve"><value>Save your work as a Lienzo project, to keep editing it later.</value></data>
   <data name="Tip_SaveAs" xml:space="preserve"><value>Save a copy of the project with another name or in another folder.</value></data>
@@ -767,7 +765,7 @@ Detail: {1}</value></data>
   <data name="ToolHelp_Fill" xml:space="preserve"><value>Click to fill an area of similar color.</value></data>
   <data name="ToolHelp_Eyedropper" xml:space="preserve"><value>Click on the picture to take that color.</value></data>
   <data name="ToolHelp_Text" xml:space="preserve"><value>Click where the text should go and type it.</value></data>
-  <data name="ToolHelp_Crop" xml:space="preserve"><value>Drag over what you want to keep, then press Enter.</value></data>
+  <data name="ToolHelp_Crop" xml:space="preserve"><value>Leave out the edges you do not want.</value></data>
   <data name="ToolHelp_Shape" xml:space="preserve"><value>Drag to draw a rectangle, oval or line.</value></data>
   <data name="VecToolHelp_Select" xml:space="preserve"><value>Click an object to select it; drag to move it, or its handles to resize and rotate.</value></data>
   <data name="VecToolHelp_DirectSelect" xml:space="preserve"><value>Edit the points and curves of a path.</value></data>
@@ -778,11 +776,10 @@ Detail: {1}</value></data>
   <data name="VecToolHelp_Ellipse" xml:space="preserve"><value>Drag to draw an oval (Shift: circle).</value></data>
   <data name="VecToolHelp_Line" xml:space="preserve"><value>Drag to draw a straight line.</value></data>
   <data name="VecToolHelp_Polygon" xml:space="preserve"><value>Drag to draw a polygon or star.</value></data>
-  <data name="Next_Crop" xml:space="preserve"><value>Press Enter to keep the marked area, or Esc to cancel.</value></data>
   <data name="Next_PixelSelection" xml:space="preserve"><value>Only the selected area changes; Ctrl+D removes the selection.</value></data>
   <data name="Next_Undo" xml:space="preserve"><value>Made a mistake? Ctrl+Z undoes it.</value></data>
   <data name="Next_Object" xml:space="preserve"><value>Drag to move it, or use the handles to resize and rotate. Change its colors on the right. Delete removes it.</value></data>
-  <data name="Next_EmptyPage" xml:space="preserve"><value>The page is empty. Pick a shape on the left (M rectangle, L ellipse) and drag on the page.</value></data>
+  <data name="Next_EmptyPage" xml:space="preserve"><value>The page is empty. Pick a shape on the left (M rectangle, L ellipse) and drag on the page, or press “Add picture”.</value></data>
   <data name="Next_Import" xml:space="preserve"><value>Start here: “Import media” brings in videos, pictures or audio. Or press Record to start with your voice.</value></data>
   <data name="Next_AddClip" xml:space="preserve"><value>Next: select a file in the library and press “Add to timeline”.</value></data>
   <data name="Next_Countdown" xml:space="preserve"><value>Get ready: recording starts when the countdown ends.</value></data>
@@ -1074,4 +1071,40 @@ Detail: {1}</value></data>
   <data name="Export_EditedName" xml:space="preserve"><value>{0} edited</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” is incomplete: the end of the file is missing, perhaps because a copy or download was cut short. The missing part is empty.</value></data>
   <data name="Status_ObjectLocked" xml:space="preserve"><value>The object is locked. Click its padlock in the list on the right to unlock it.</value></data>
+  <data name="Action_AddPicture" xml:space="preserve"><value>Add picture</value></data>
+  <data name="Action_Adjust" xml:space="preserve"><value>Light and color</value></data>
+  <data name="Action_Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="Action_Resize" xml:space="preserve"><value>Resize</value></data>
+  <data name="Tip_AddPicture" xml:space="preserve"><value>Add a photo or drawing from your computer to what you have open (Ctrl+I). You can also drop the file on the canvas.</value></data>
+  <data name="Tip_UndoButton" xml:space="preserve"><value>Undo the last change (Ctrl+Z).</value></data>
+  <data name="Tip_RedoButton" xml:space="preserve"><value>Bring back what you undid (Ctrl+Y).</value></data>
+  <data name="Tip_Cut" xml:space="preserve"><value>Take away what is selected and keep it ready to paste (Ctrl+X).</value></data>
+  <data name="Tip_Copy" xml:space="preserve"><value>Copy what is selected, or the whole layer of an image (Ctrl+C). It can also be pasted in other programs.</value></data>
+  <data name="Tip_Paste" xml:space="preserve"><value>Paste what you copied, here or in another program (Ctrl+V).</value></data>
+  <data name="Tip_StartCrop" xml:space="preserve"><value>Leave out the edges you do not want (C).</value></data>
+  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Make only this layer bigger or smaller.</value></data>
+  <data name="Tip_DeleteObjects" xml:space="preserve"><value>Delete what is selected (Delete).</value></data>
+  <data name="Tip_ExportImage" xml:space="preserve"><value>Make a finished picture (PNG, JPG…) to share or print (Ctrl+Shift+E).</value></data>
+  <data name="Tip_ExportIllustration" xml:space="preserve"><value>Make a finished file (PNG, PDF, SVG) to share or print (Ctrl+Shift+E).</value></data>
+  <data name="Export_Continue" xml:space="preserve"><value>Choose where to save…</value></data>
+  <data name="Tip_ExportContinue" xml:space="preserve"><value>Next, choose the folder and the name of the file.</value></data>
+  <data name="ExportHelp_Png" xml:space="preserve"><value>Opens anywhere and loses no quality. If in doubt, leave this one.</value></data>
+  <data name="ExportHelp_Jpeg" xml:space="preserve"><value>Small files, the usual choice to send photos. It has no transparency.</value></data>
+  <data name="ExportHelp_WebP" xml:space="preserve"><value>Smaller than JPG, made for web pages.</value></data>
+  <data name="ExportHelp_Avif" xml:space="preserve"><value>The smallest files; older programs cannot open it.</value></data>
+  <data name="ExportHelp_Tiff" xml:space="preserve"><value>Very large and without loss. Print shops ask for it.</value></data>
+  <data name="ExportHelp_Bmp" xml:space="preserve"><value>An old Windows format, very large. Only if you are asked for it.</value></data>
+  <data name="ExportHelp_Ico" xml:space="preserve"><value>The icon of a program or a web page.</value></data>
+  <data name="ExportHelp_Svg" xml:space="preserve"><value>Stays sharp at any size and can be edited in other drawing programs. For logos and web pages.</value></data>
+  <data name="ExportHelp_Pdf" xml:space="preserve"><value>To print or send as a document. Sharp at any size.</value></data>
+  <data name="VecExport_Scale1" xml:space="preserve"><value>Normal</value></data>
+  <data name="VecExport_Scale2" xml:space="preserve"><value>Double, sharper</value></data>
+  <data name="Next_EmptyImage" xml:space="preserve"><value>The image is empty. Press “Add picture” to put a photo in it, or drag with the brush to paint.</value></data>
+  <data name="Next_PhotoOpen" xml:space="preserve"><value>Use the buttons above to crop, rotate or change the light and color. When it is ready, “Export” makes the picture to share.</value></data>
+  <data name="Next_CropWhole" xml:space="preserve"><value>Drag the edges or corners of the frame inwards, to leave out what you do not want.</value></data>
+  <data name="Next_CropMarked" xml:space="preserve"><value>Only what is inside the frame stays. Press Enter (or “Crop”) to crop, or Esc to start over.</value></data>
+  <data name="Next_Objects" xml:space="preserve"><value>Several objects are selected: drag to move them together, or line them up with the buttons above. Ctrl+G makes them a group.</value></data>
+  <data name="Next_Group" xml:space="preserve"><value>This is a group: it moves and changes as one. Ctrl+Shift+G separates it.</value></data>
+  <data name="Next_TextObject" xml:space="preserve"><value>Double-click to change the words. Drag to move it, or use the handles to resize and rotate. The font is on the right.</value></data>
+  <data name="Status_ProjectSaved" xml:space="preserve"><value>Saved as “{0}”, to keep editing in Lienzo. To share it, press “Export”.</value></data>
 </root>
