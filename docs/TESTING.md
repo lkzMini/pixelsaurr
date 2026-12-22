@@ -402,3 +402,30 @@ Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, 
 - [ ] With no `settings.json`, the app starts in English.
 - [ ] Settings → Language → Español switches everything to Spanish, and it is still Spanish after restarting.
 - [ ] A `settings.json` that already says `"language": "es"` still starts in Spanish.
+
+## After the phase 5 feedback (D-031, D-035)
+
+One-click recording, on a new video project that was never saved:
+- [ ] Press Record: the countdown runs and it records, without any dialog; a voice track appears once.
+- [ ] Record again over part of the take: only the overlapped stretch is replaced; Ctrl+Z brings it back.
+- [ ] Arm another track with its microphone button and record: the take goes there.
+- [ ] Save: the WAV files are now next to the project; reopen it and everything plays.
+- [ ] Record without saving, close the app: the WAV stays in `%LOCALAPPDATA%\Lienzo\recordings`.
+
+Explaining the app:
+- [ ] The guide appears the first time, can be skipped, and Help → the guide opens it again.
+- [ ] Every button has a tooltip; a disabled one says why.
+- [ ] The line above the timeline, canvas or artboard says what to do next.
+
+Design:
+- [ ] Menus, lists, tooltips, Settings and every dialog look alike, in both themes and languages.
+- [ ] Make the window narrow and record: nothing in the bar is cut off.
+
+Transitions (two clips touching):
+- [ ] Click the "+" on the cut: a dissolve appears; play across it and listen to the sound.
+- [ ] Drag "Through black" onto a cut and "Through white" onto the start of the first clip.
+- [ ] Drag a block's end, type a duration in the panel, change the type, Delete it, Ctrl+Z each time.
+- [ ] Ask for a very long duration: it is limited and the panel says why.
+- [ ] Put two whole files one after the other and dissolve: the panel explains the still picture.
+- [ ] Drag "Dissolve" to a place with no cut: the hint line explains why it cannot go there.
+- [ ] Save, reopen: the transitions are still there.

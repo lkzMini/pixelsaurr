@@ -876,7 +876,7 @@ Detail: {1}</value></data>
   <data name="Transition_Limited" xml:space="preserve"><value>It cannot be longer than {0} s here: the clips are not long enough for more.</value></data>
   <data name="Transition_Still" xml:space="preserve"><value>There is no more video beyond the cut in one of the files, so its picture stays still while the two mix. Trim that clip a little to avoid it.</value></data>
   <data name="Transition_NeedsCut" xml:space="preserve"><value>A dissolve mixes two clips that touch. Put one right after another, or use Through black / Through white here.</value></data>
-  <data name="Transition_NoPlace" xml:space="preserve"><value>Transitions go on the start, the end or the joint of video clips. Add a video to the timeline first.</value></data>
+  <data name="Transition_NoPlace" xml:space="preserve"><value>Transitions go on the start, the end or the joint of video clips. Drop it on one of those places; if there is no video yet, add one first.</value></data>
   <data name="Transition_NoRoom" xml:space="preserve"><value>That clip is too short for another transition.</value></data>
   <data name="Tip_Dissolve" xml:space="preserve"><value>One clip melts into the next. Click to add it at the cut nearest the red line, or drag it onto a cut.</value></data>
   <data name="Tip_FadeBlack" xml:space="preserve"><value>The picture fades to black and back. Click to add it nearest the red line, or drag it onto a cut, a start or an end.</value></data>

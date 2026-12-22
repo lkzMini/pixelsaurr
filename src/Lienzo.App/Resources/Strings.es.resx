@@ -876,7 +876,7 @@ Detalle: {1}</value></data>
   <data name="Transition_Limited" xml:space="preserve"><value>Acá no puede durar más de {0} s: los clips no alcanzan para más.</value></data>
   <data name="Transition_Still" xml:space="preserve"><value>Uno de los archivos no tiene más video pasando el corte, así que su imagen queda quieta mientras se mezclan. Para evitarlo, recortá un poco ese clip.</value></data>
   <data name="Transition_NeedsCut" xml:space="preserve"><value>La disolución mezcla dos clips pegados. Poné uno justo después de otro, o usá A negro / A blanco acá.</value></data>
-  <data name="Transition_NoPlace" xml:space="preserve"><value>Las transiciones van al principio, al final o en la unión de clips de video. Primero agregá un video a la línea de tiempo.</value></data>
+  <data name="Transition_NoPlace" xml:space="preserve"><value>Las transiciones van al principio, al final o en la unión de clips de video. Soltala en uno de esos lugares; si todavía no hay video, agregá uno primero.</value></data>
   <data name="Transition_NoRoom" xml:space="preserve"><value>Ese clip es demasiado corto para otra transición.</value></data>
   <data name="Tip_Dissolve" xml:space="preserve"><value>Un clip se funde con el siguiente. Hacé clic para agregarla en el corte más cercano a la línea roja, o arrastrala sobre un corte.</value></data>
   <data name="Tip_FadeBlack" xml:space="preserve"><value>La imagen se oscurece hasta negro y vuelve. Hacé clic para agregarla cerca de la línea roja, o arrastrala a un corte, un principio o un final.</value></data>

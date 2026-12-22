@@ -445,3 +445,13 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Decision:** the rules are in `docs/DESIGN.md`. Fluent stays (compact density, palette set to the same colours); theme brushes are in `Styles/Theme.axaml`, shared styles in `Styles/Controls.axaml`, and icons are path data drawn by `Controls/Icon.cs`. No new package.
 - **Layout changes:** clip properties moved from under the media library to their own panel right of the viewer; panels have splitters; the start page is centred.
 - **Discarded:** an icon package or icon font (another dependency and licence for about sixty glyphs); a third-party theme.
+
+## D-035 — Video transitions
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Three kinds:** cross dissolve, through black and through white. A cut's transition is stored on the clip that starts there, centred on the cut; a free start or end takes a fade. `TransitionIn` and `TransitionOut` are optional fields of the clip in the project file, so the format version does not change and older builds simply drop them.
+- **Length:** 0.5 s by default, limited only by the length of the clips (each end may take what the other leaves, or half). The requested value is what is stored; what plays is clamped, so trimming a clip and undoing it gives the transition back.
+- **Dissolve without spare footage:** where a file has nothing beyond the cut, its last or first picture is held while the two mix, and the panel says so. Two whole files put one after the other have no spare footage at all, so limiting to it (what DaVinci Resolve does) would forbid the most common dissolve. Trimming the clips automatically was discarded: it would move everything after the cut and desynchronise the voice.
+- **Sound:** only the sound linked to the clips follows: a dissolve overlaps the two with linear fades as far as the files have sound beyond the cut, otherwise one fades out and the next in. Detached audio is left alone.
+- **Preview:** the two frames are blended on the render thread on the CPU (`FrameBlend`); a dissolve uses a second decoder when both sides are the same file.
+- **Adding:** a "+" on each cut adds a dissolve; three buttons add at the edge nearest the playhead or are dragged onto one.
