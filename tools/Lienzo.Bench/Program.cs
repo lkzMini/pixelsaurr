@@ -10,10 +10,17 @@ using SkiaSharp;
 //        (writes the 24 MP, 3-layer project used for the "24 MP and 3 layers" memory row)
 //        dotnet run -c Release --project tools/Lienzo.Bench -- --vector [scene.lienzo]
 //        dotnet run -c Release --project tools/Lienzo.Bench -- --playback video.mp4 [seconds]
+//        dotnet run -c Release --project tools/Lienzo.Bench -- --export video.mp4 [seconds]
 //        (2000-object illustration: record, zoom/pan frames, click/marquee selection and drag; optionally saves it)
 if (args is ["--playback", var video, ..])
 {
     PlaybackBench.Run(video, args.Length > 2 ? int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture) : 10);
+    return;
+}
+
+if (args is ["--export", var source, ..])
+{
+    await ExportBench.RunAsync(source, args.Length > 2 ? int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture) : 20);
     return;
 }
 

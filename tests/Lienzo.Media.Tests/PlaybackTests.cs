@@ -324,16 +324,6 @@ public sealed class PreviewPlayerTests(SampleMedia sample) : IClassFixture<Sampl
         var half = WaitFor(f => f.Frame is { Width: 160 });
         Assert.Equal(120, half.Frame!.Height);
     }
-
-    private sealed class FakeStills(Func<string, VideoFrame> frameOf) : IStillImageLoader
-    {
-        public FakeStills(VideoFrame frame)
-            : this(_ => frame)
-        {
-        }
-
-        public StillImage Load(string path, int maxWidth, int maxHeight) => new(frameOf(path), 4000, 3000);
-    }
 }
 
 public sealed class MediaAnalyzerTests(SampleMedia sample) : IClassFixture<SampleMedia>, IDisposable

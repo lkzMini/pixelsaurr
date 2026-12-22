@@ -46,6 +46,8 @@ public sealed class PreviewTimeline
 
     public IReadOnlyList<PreviewTransition> Transitions { get; init; } = [];
 
+    public IEnumerable<PreviewClip> Clips => _videoTracksBottomToTop.SelectMany(t => t);
+
     public static PreviewTimeline From(VideoDocument document)
     {
         var settings = document.Settings;

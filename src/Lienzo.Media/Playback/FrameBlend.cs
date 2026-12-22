@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using Lienzo.Core.Timeline;
+using SkiaSharp;
 
 namespace Lienzo.Media.Playback;
 
@@ -37,16 +39,56 @@ public static class FrameBlend
         return new VideoFrame(width, height, width * 4, pixels, time);
     }
 
-    /// <summary>A new opaque buffer with the frame scaled to fit and centred (nearest pixel: it is a preview).</summary>
-    private static byte[] OnCanvas(VideoFrame frame, int width, int height)
+    /// <summary>The frame scaled smoothly to fill the box, keeping its shape.</summary>
+    public static VideoFrame Fit(VideoFrame frame, int width, int height)
     {
+        ArgumentNullException.ThrowIfNull(frame);
+        if (Fills(frame, width, height))
+        {
+            return frame;
+        }
+
+        var scale = Math.Min((double)width / frame.Width, (double)height / frame.Height);
+        var info = new SKImageInfo(
+            Math.Clamp((int)Math.Round(frame.Width * scale), 1, width), Math.Clamp((int)Math.Round(frame.Height * scale), 1, height),
+            SKColorType.Bgra8888, SKAlphaType.Opaque);
+        var pixels = new byte[info.BytesSize];
+        var from = GCHandle.Alloc(frame.Pixels, GCHandleType.Pinned);
+        var to = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            using var source = new SKPixmap(new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Opaque), from.AddrOfPinnedObject(), frame.Stride);
+            using var target = new SKPixmap(info, to.AddrOfPinnedObject(), info.RowBytes);
+            source.ScalePixels(target, scale > 1 ? new SKSamplingOptions(SKCubicResampler.Mitchell) : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        }
+        finally
+        {
+            from.Free();
+            to.Free();
+        }
+
+        return new VideoFrame(info.Width, info.Height, info.RowBytes, pixels, frame.Timestamp);
+    }
+
+    /// <summary>The frame touches two sides of the box, give or take the pixel lost to keeping sizes even.</summary>
+    private static bool Fills(VideoFrame frame, int width, int height) =>
+        frame.Width <= width && frame.Height <= height && (width - frame.Width < 2 || height - frame.Height < 2);
+
+    /// <summary>A new opaque buffer with the frame centred, scaled to fit when it does not already (nearest pixel: it is a preview).</summary>
+    internal static byte[] OnCanvas(VideoFrame frame, int width, int height)
+    {
+        if (frame.Width == width && frame.Height == height && frame.Stride == width * 4)
+        {
+            return frame.Pixels.AsSpan(0, width * height * 4).ToArray();
+        }
+
         var canvas = new byte[width * height * 4];
         for (var i = 3; i < canvas.Length; i += 4)
         {
             canvas[i] = 255;
         }
 
-        var scale = Math.Min((double)width / frame.Width, (double)height / frame.Height);
+        var scale = Fills(frame, width, height) ? 1 : Math.Min((double)width / frame.Width, (double)height / frame.Height);
         var drawnWidth = Math.Clamp((int)Math.Round(frame.Width * scale), 1, width);
         var drawnHeight = Math.Clamp((int)Math.Round(frame.Height * scale), 1, height);
         var left = (width - drawnWidth) / 2;

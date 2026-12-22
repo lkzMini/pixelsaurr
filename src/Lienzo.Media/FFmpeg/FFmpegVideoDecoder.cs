@@ -12,6 +12,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
 {
     private const AVPixelFormat OutputFormat = AVPixelFormat.AV_PIX_FMT_BGRA;
     private const int SwsBilinear = 2;
+    private const int SwsBicubic = 4;
 
     /// <summary>A request this far past <c>cur</c> seeks instead of decoding every frame in between.</summary>
     private static readonly MediaTime ForwardLimit = new(3 * MediaTime.TicksPerSecond);
@@ -28,6 +29,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
     private readonly int _outputHeight;
     private readonly int _quarterTurns;
     private readonly bool _hardware;
+    private readonly int _scaling;
     private AVCodecContext* _codec;
     private AVBufferRef* _hardwareDevice;
     private AVPacket* _packet;
@@ -61,6 +63,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
         Stream = input.VideoInfo(streamIndex);
         (_outputWidth, _outputHeight) = OutputSize(Stream.Width, Stream.Height, options);
         _quarterTurns = FormatInput.QuarterTurns(stream);
+        _scaling = options.Enlarge ? SwsBicubic : SwsBilinear;
         _packet = ffmpeg.av_packet_alloc();
         _scratch = ffmpeg.av_frame_alloc();
         _cur = ffmpeg.av_frame_alloc();
@@ -499,7 +502,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             _scaler,
             source->width, source->height, (AVPixelFormat)source->format,
             width, height, OutputFormat,
-            SwsBilinear, null, null, null);
+            _scaling, null, null, null);
         if (_scaler is null)
         {
             throw new MediaException(MediaError.DecodeFailed, $"no scaler for pixel format {(AVPixelFormat)source->format}");
@@ -559,7 +562,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             return (Math.Max(2, width), Math.Max(2, height));
         }
 
-        var scale = 1.0;
+        var scale = options is { Enlarge: true, MaxWidth: > 0 } or { Enlarge: true, MaxHeight: > 0 } ? double.PositiveInfinity : 1.0;
         if (options.MaxWidth > 0)
         {
             scale = Math.Min(scale, options.MaxWidth / (double)width);
@@ -570,7 +573,7 @@ internal sealed unsafe class FFmpegVideoDecoder : IVideoDecoder
             scale = Math.Min(scale, options.MaxHeight / (double)height);
         }
 
-        return scale >= 1 ? (Even(width), Even(height)) : (Even(width * scale), Even(height * scale));
+        return scale >= 1 && !options.Enlarge ? (Even(width), Even(height)) : (Even(width * scale), Even(height * scale));
 
         static int Even(double value) => Math.Max(2, (int)Math.Round(value / 2) * 2);
     }

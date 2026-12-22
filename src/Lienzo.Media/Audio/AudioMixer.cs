@@ -18,6 +18,7 @@ public sealed class AudioMixer : IDisposable
     private readonly Func<string, IAudioDecoder> _openDecoder;
     private readonly int _maxOpenDecoders;
     private readonly Dictionary<Guid, DecoderSlot> _decoders = [];
+    private readonly HashSet<string> _unreadable = [];
     private long _clock;
 
     public AudioMixer(AudioTimeline timeline, Func<string, IAudioDecoder> openDecoder, int maxOpenDecoders = 16)
@@ -29,6 +30,9 @@ public sealed class AudioMixer : IDisposable
         _openDecoder = openDecoder;
         _maxOpenDecoders = maxOpenDecoders;
     }
+
+    /// <summary>Files that could not be opened or read to the end of their clip, which were heard as silence.</summary>
+    public IReadOnlyCollection<string> UnreadableFiles => _unreadable;
 
     /// <summary>Takes the levels of a timeline with the same layout, keeping the open decoders.</summary>
     public void UpdateLevels(AudioTimeline timeline)
@@ -204,6 +208,7 @@ public sealed class AudioMixer : IDisposable
             }
             catch (MediaException)
             {
+                _unreadable.Add(clip.Path);
                 DropDecoder(clip.Id);
                 return;
             }
@@ -247,6 +252,7 @@ public sealed class AudioMixer : IDisposable
         }
         catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
         {
+            _unreadable.Add(clip.Path);
             decoder = null;
         }
 
