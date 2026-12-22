@@ -1,5 +1,6 @@
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
+using Lienzo.Media.Audio.Enhancement;
 
 namespace Lienzo.Media.Audio;
 
@@ -12,7 +13,11 @@ public sealed record AudioClip(
     MediaTime Duration,
     double Volume,
     MediaTime FadeIn,
-    MediaTime FadeOut);
+    MediaTime FadeOut)
+{
+    /// <summary>The effects of the clip's track, or null to hear the file as it is.</summary>
+    public AudioProcessing? Processing { get; init; }
+}
 
 /// <summary>An audio track with its effective mute/solo state and volume.</summary>
 public sealed record AudioTrack(bool IsAudible, double Volume, IReadOnlyList<AudioClip> Clips);
@@ -46,7 +51,10 @@ public sealed class AudioTimeline
             (clip.Id, clip.Path, clip.Start, clip.SourceIn, clip.Duration);
     }
 
-    public static AudioTimeline From(VideoDocument document, Guid? onlyTrack = null)
+    /// <param name="profileOf">What was measured in a file; without it the effects that need it are not applied yet.</param>
+    /// <param name="originalTrack">A track to hear without its effects, to compare.</param>
+    public static AudioTimeline From(
+        VideoDocument document, Guid? onlyTrack = null, Func<string, AudioProfile?>? profileOf = null, Guid? originalTrack = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
@@ -78,7 +86,12 @@ public sealed class AudioTimeline
                     clip.Duration + fade.Lead + fade.Tail,
                     clip.Volume,
                     MediaTime.Max(clip.FadeIn, fade.In),
-                    MediaTime.Max(clip.FadeOut, fade.Out)));
+                    MediaTime.Max(clip.FadeOut, fade.Out))
+                {
+                    Processing = track.Enhancement.IsActive && track.Id != originalTrack && profileOf?.Invoke(media.Path) is { } profile
+                        ? new AudioProcessing(track.Enhancement, profile)
+                        : null,
+                });
             }
 
             var audible = !track.IsMuted && (!anySolo || track.IsSolo) && (onlyTrack is null || track.Id == onlyTrack);

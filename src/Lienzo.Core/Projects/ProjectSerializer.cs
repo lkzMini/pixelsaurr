@@ -75,7 +75,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
-                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut))).ToList())).ToList();
+                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut))).ToList(),
+                t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement)).ToList();
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -333,6 +334,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsMuted = trackEntry.Muted,
                 IsSolo = trackEntry.Solo,
                 Volume = trackEntry.Volume,
+                Enhancement = trackEntry.Enhancement?.Clamped() ?? AudioEnhancement.Off,
             };
             track.Clips =
             [

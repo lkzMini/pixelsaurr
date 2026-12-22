@@ -135,6 +135,7 @@ public sealed class ProjectSerializerTests : IDisposable
         document.Tracks[1].Clips = [audioClip];
         document.Tracks[1].IsMuted = true;
         document.Tracks[1].Volume = 0.5;
+        document.Tracks[1].Enhancement = AudioEnhancement.Voice with { Bass = 3, NoiseAmount = 0.8 };
 
         var loaded = await RoundTrip(document);
 
@@ -149,6 +150,8 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(audioClip, Assert.Single(loaded.Tracks[1].Clips));
         Assert.True(loaded.Tracks[1].IsMuted);
         Assert.Equal(0.5, loaded.Tracks[1].Volume);
+        Assert.Equal(document.Tracks[1].Enhancement, loaded.Tracks[1].Enhancement);
+        Assert.Equal(AudioEnhancement.Off, loaded.Tracks[0].Enhancement);
     }
 
     [Fact]

@@ -1,5 +1,7 @@
 using Lienzo.Core.Timeline;
 
+using Lienzo.Media.Audio.Enhancement;
+
 namespace Lienzo.Media.Audio;
 
 /// <summary>
@@ -119,6 +121,8 @@ public sealed class AudioMixer : IDisposable
             return;
         }
 
+        decoder.Processing = clip.Processing;
+
         var clipFrames = clipEnd - clipStart;
         var fadeIn = Math.Clamp(SampleAt(clip.FadeIn), 0, clipFrames);
         var fadeOut = Math.Clamp(SampleAt(clip.FadeOut), 0, clipFrames);
@@ -177,7 +181,7 @@ public sealed class AudioMixer : IDisposable
         }
     }
 
-    private IAudioDecoder? DecoderFor(AudioClip clip)
+    private ProcessedAudioDecoder? DecoderFor(AudioClip clip)
     {
         if (_decoders.TryGetValue(clip.Id, out var existing))
         {
@@ -185,10 +189,10 @@ public sealed class AudioMixer : IDisposable
             return existing.Decoder;
         }
 
-        IAudioDecoder? decoder;
+        ProcessedAudioDecoder? decoder;
         try
         {
-            decoder = _openDecoder(clip.Path);
+            decoder = new ProcessedAudioDecoder(_openDecoder(clip.Path));
         }
         catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
         {
@@ -218,9 +222,9 @@ public sealed class AudioMixer : IDisposable
         }
     }
 
-    private sealed class DecoderSlot(IAudioDecoder? decoder, long lastUsed)
+    private sealed class DecoderSlot(ProcessedAudioDecoder? decoder, long lastUsed)
     {
-        public IAudioDecoder? Decoder { get; } = decoder;
+        public ProcessedAudioDecoder? Decoder { get; } = decoder;
 
         public long LastUsed { get; set; } = lastUsed;
     }

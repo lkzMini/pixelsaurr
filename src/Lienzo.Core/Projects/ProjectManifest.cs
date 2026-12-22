@@ -58,7 +58,8 @@ internal sealed record MediaPropertiesEntry(long DurationTicks, string Container
 
 internal sealed record VideoPropertiesEntry(string Codec, int Width, int Height, FrameRateEntry FrameRate);
 
-internal sealed record TrackEntry(Guid Id, TrackKind Kind, string Name, bool Muted, bool Solo, double Volume, List<ClipEntry> Clips);
+internal sealed record TrackEntry(
+    Guid Id, TrackKind Kind, string Name, bool Muted, bool Solo, double Volume, List<ClipEntry> Clips, AudioEnhancement? Enhancement = null);
 
 /// <summary>Times are ticks (<see cref="Timeline.MediaTime"/>). Format 1-2 clips used other field names and have no ticks, so they read as empty and are dropped.</summary>
 internal sealed record ClipEntry(

@@ -128,6 +128,10 @@ public sealed partial class Track : ObservableObject
     [ObservableProperty]
     public partial double Volume { get; set; } = 1;
 
+    /// <summary>Audio tracks: the sound improvements, heard while playing without touching the files.</summary>
+    [ObservableProperty]
+    public partial AudioEnhancement Enhancement { get; set; } = AudioEnhancement.Off;
+
     /// <summary>Clips sorted by start time; never overlapping.</summary>
     [ObservableProperty]
     public partial ImmutableArray<Clip> Clips { get; set; } = [];
