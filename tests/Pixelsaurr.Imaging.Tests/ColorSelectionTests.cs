@@ -44,6 +44,40 @@ public class ColorSelectionTests
         Assert.Equal(0, background.At(22, 30));
     }
 
+    /// <summary>A wall that gets darker, with grain, and someone in dark clothes who reaches the bottom edge.</summary>
+    [Fact]
+    public void The_background_is_told_apart_from_who_stands_in_front()
+    {
+        var pixels = new PixelBuffer(200, 150);
+        var random = new Random(3);
+        for (var y = 0; y < 150; y++)
+        {
+            for (var x = 0; x < 200; x++)
+            {
+                var isPerson = Math.Pow((x - 100) / 40.0, 2) + Math.Pow((y - 110) / 70.0, 2) < 1;
+                var wall = 215 - (x / 5) + random.Next(-6, 7);
+                var i = ((y * 200) + x) * 4;
+                pixels.Pixels[i] = (byte)(isPerson ? 60 : wall);
+                pixels.Pixels[i + 1] = (byte)(isPerson ? 40 : wall);
+                pixels.Pixels[i + 2] = (byte)(isPerson ? 90 : wall - 10);
+                pixels.Pixels[i + 3] = 255;
+            }
+        }
+
+        var background = ColorSelection.Background(pixels, 32)!;
+        Assert.Equal((255, 255, 255), (background.At(0, 0), background.At(199, 0), background.At(5, 149)));
+        Assert.Equal((0, 0, 0), (background.At(100, 60), background.At(100, 149), background.At(130, 110)));
+        Assert.InRange(background.Mask.Count(m => m == 255), 20_000, 23_500);
+    }
+
+    [Fact]
+    public void Without_a_common_colour_at_the_edges_there_is_no_guess()
+    {
+        var pixels = new PixelBuffer(120, 90);
+        new Random(5).NextBytes(pixels.Pixels);
+        Assert.Null(ColorSelection.Background(pixels, 2));
+    }
+
     [Fact]
     public void What_the_wand_chose_combines_with_shapes_and_inverts()
     {

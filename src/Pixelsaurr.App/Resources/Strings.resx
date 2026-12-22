@@ -1124,4 +1124,22 @@ Also with Shift held down.</value></data>
 Also with Alt held down.</value></data>
   <data name="SelectMode_Intersect" xml:space="preserve"><value>Keep only the part that was already selected and that you mark again.
 Also with Shift + Alt held down.</value></data>
+  <data name="Goal_RemoveBackground" xml:space="preserve"><value>Remove the background</value></data>
+  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Leaves the person or thing alone, without what is behind.
+It marks the background by itself and you correct it before removing it. It works best with a plain background: a wall, the sky, a table.</value></data>
+  <data name="Opt_RemoveBackground" xml:space="preserve"><value>Remove what is marked</value></data>
+  <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Takes out everything inside the dashed line. Ctrl+Z brings it back.</value></data>
+  <data name="Opt_Trim" xml:space="preserve"><value>Trim the edge</value></data>
+  <data name="Tip_Trim" xml:space="preserve"><value>Takes a few more pixels from the edge of what stays. Raise it if a line of the old background shows around it.</value></data>
+  <data name="Opt_RemoveSelected" xml:space="preserve"><value>Remove this</value></data>
+  <data name="Tip_RemoveSelected" xml:space="preserve"><value>Takes the selected area out of this layer.</value></data>
+  <data name="Opt_KeepSelected" xml:space="preserve"><value>Keep only this</value></data>
+  <data name="Tip_KeepSelected" xml:space="preserve"><value>Takes out everything except the selected area. Useful after going around something with the lasso.</value></data>
+  <data name="Why_NothingSelected" xml:space="preserve"><value>Nothing is selected yet. Mark an area of the picture first.</value></data>
+  <data name="Doc_MarkBackground" xml:space="preserve"><value>Mark the background</value></data>
+  <data name="Doc_RemoveBackground" xml:space="preserve"><value>Remove the background</value></data>
+  <data name="Doc_KeepSelected" xml:space="preserve"><value>Keep only the selection</value></data>
+  <data name="Next_BackgroundMarked" xml:space="preserve"><value>The dashed line marks the background. Click what is missing to add it; with Alt, click what should stay. Then press “Remove what is marked”.</value></data>
+  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>The background could not be told apart. Click on it, in several places if needed. If it takes in too much, lower the tolerance.</value></data>
+  <data name="Status_PartRemoved" xml:space="preserve"><value>Done: the checkerboard means transparent. To keep it that way, export as PNG. Ctrl+Z brings it back.</value></data>
 </root>

@@ -126,6 +126,7 @@ foreach (var (kind, values) in new (AdjustmentKind, double[])[]
 Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
 Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
 var chosen = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false)!;
+Measure("mark the background", 3, () => _ = ColorSelection.Background(document.Layers[0].Pixels, 48));
 Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
 Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
 

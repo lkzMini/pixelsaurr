@@ -53,6 +53,9 @@
             </Button.Flyout>
             <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Adjust" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Adjust}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
           </Button>
+          <Button Classes="command" Command="{Binding StartRemoveBackgroundCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackground}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="CutOut" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Goal_RemoveBackground}" /></StackPanel>
+          </Button>
           <Button Classes="command" Command="{Binding StartCropCommand}" c:Hint.Tip="{l:Tr Tip_StartCrop}">
             <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Crop" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Crop}" /></StackPanel>
           </Button>
@@ -93,6 +96,13 @@
           <TextBlock Text="{l:Tr Opt_Tolerance}" />
           <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" c:Hint.Tip="{l:Tr Tip_Tolerance}" />
           <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_Contiguous}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowSelectionOptions}">
+          <TextBlock Text="{l:Tr Opt_Trim}" IsVisible="{Binding IsRemovingBackground}" />
+          <NumericUpDown Minimum="0" Maximum="10" Increment="1" FormatString="0 'px'" Value="{Binding BackgroundTrim}" IsVisible="{Binding IsRemovingBackground}" c:Hint.Tip="{l:Tr Tip_Trim}" />
+          <Button Classes="accent" IsVisible="{Binding IsRemovingBackground}" Content="{l:Tr Opt_RemoveBackground}" Command="{Binding RemoveSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackgroundNow}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
+          <Button IsVisible="{Binding !IsRemovingBackground}" Content="{l:Tr Opt_RemoveSelected}" Command="{Binding RemoveSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RemoveSelected}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
+          <Button IsVisible="{Binding !IsRemovingBackground}" Content="{l:Tr Opt_KeepSelected}" Command="{Binding KeepSelectedCommand}" c:Hint.Tip="{l:Tr Tip_KeepSelected}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowCropOptions}">
           <TextBlock Text="{l:Tr Opt_Ratio}" />

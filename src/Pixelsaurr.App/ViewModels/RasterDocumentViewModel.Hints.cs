@@ -19,6 +19,11 @@ public sealed partial class RasterDocumentViewModel
                 return Loc[_document.SourceFile is null && _document.FilePath is null ? "Next_EmptyImage" : "Next_PhotoOpen"];
             }
 
+            if (IsRemovingBackground)
+            {
+                return Loc[HasSelection ? "Next_BackgroundMarked" : "Next_BackgroundEmpty"];
+            }
+
             if (tool.Kind == RasterToolKind.Crop)
             {
                 return Loc[HasCropFrame ? "Next_CropMarked" : "Next_CropWhole"];
@@ -43,7 +48,7 @@ public sealed partial class RasterDocumentViewModel
                 StatusMessage = string.Empty;
             }
 
-            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame))
+            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame) or nameof(IsRemovingBackground))
             {
                 OnPropertyChanged(nameof(NextStep));
             }

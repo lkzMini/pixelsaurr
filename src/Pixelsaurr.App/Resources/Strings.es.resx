@@ -1124,4 +1124,22 @@ También con Shift apretado.</value></data>
 También con Alt apretado.</value></data>
   <data name="SelectMode_Intersect" xml:space="preserve"><value>Dejar solo la parte que ya estaba seleccionada y que volvés a marcar.
 También con Shift + Alt apretados.</value></data>
+  <data name="Goal_RemoveBackground" xml:space="preserve"><value>Quitar el fondo</value></data>
+  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Deja solo a la persona o cosa, sin lo que hay detrás.
+Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos parejos: una pared, el cielo, una mesa.</value></data>
+  <data name="Opt_RemoveBackground" xml:space="preserve"><value>Quitar lo marcado</value></data>
+  <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Saca todo lo que está dentro de la línea punteada. Ctrl+Z lo recupera.</value></data>
+  <data name="Opt_Trim" xml:space="preserve"><value>Recortar el borde</value></data>
+  <data name="Tip_Trim" xml:space="preserve"><value>Come unos píxeles más del borde de lo que queda. Subilo si alrededor se ve una línea del fondo viejo.</value></data>
+  <data name="Opt_RemoveSelected" xml:space="preserve"><value>Quitar esto</value></data>
+  <data name="Tip_RemoveSelected" xml:space="preserve"><value>Saca de esta capa la zona seleccionada.</value></data>
+  <data name="Opt_KeepSelected" xml:space="preserve"><value>Dejar solo esto</value></data>
+  <data name="Tip_KeepSelected" xml:space="preserve"><value>Saca todo menos la zona seleccionada. Sirve después de rodear algo con el lazo.</value></data>
+  <data name="Why_NothingSelected" xml:space="preserve"><value>Todavía no hay nada seleccionado. Marcá primero una zona de la imagen.</value></data>
+  <data name="Doc_MarkBackground" xml:space="preserve"><value>Marcar el fondo</value></data>
+  <data name="Doc_RemoveBackground" xml:space="preserve"><value>Quitar el fondo</value></data>
+  <data name="Doc_KeepSelected" xml:space="preserve"><value>Dejar solo la selección</value></data>
+  <data name="Next_BackgroundMarked" xml:space="preserve"><value>La línea punteada marca el fondo. Hacé clic en lo que falte para sumarlo; con Alt, en lo que tiene que quedar. Después apretá «Quitar lo marcado».</value></data>
+  <data name="Next_BackgroundEmpty" xml:space="preserve"><value>No se pudo distinguir el fondo. Hacé clic sobre él, en varios lugares si hace falta. Si abarca de más, bajá la tolerancia.</value></data>
+  <data name="Status_PartRemoved" xml:space="preserve"><value>Listo: el cuadriculado quiere decir transparente. Para conservarlo así, exportá como PNG. Ctrl+Z lo recupera.</value></data>
 </root>

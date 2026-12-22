@@ -114,6 +114,38 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
+    public async Task Removing_the_background_marks_it_and_leaves_the_rest()
+    {
+        Use(RasterToolKind.Shape);
+        _viewModel.Foreground = Colors.Red;
+        Drag(60, 30, 140, 100);
+
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        Assert.True(_viewModel.IsRemovingBackground);
+        Assert.StartsWith("The dashed line marks the background.", _viewModel.NextStep, StringComparison.Ordinal);
+        Assert.Equal((255, 0), (_document.Selection!.At(5, 5), _document.Selection.At(100, 60)));
+
+        await _viewModel.RemoveSelectedCommand.ExecuteAsync(null);
+        Assert.Equal((0, 255), (At(5, 5).A, At(100, 60).A));
+        Assert.Null(_document.Selection);
+        Assert.False(_viewModel.IsRemovingBackground);
+        Assert.StartsWith("Done", _viewModel.StatusMessage, StringComparison.Ordinal);
+
+        _document.History.Undo();
+        Assert.Equal(255, At(5, 5).A);
+        Assert.NotNull(_document.Selection);
+    }
+
+    [Fact]
+    public async Task Keeping_only_the_selection_takes_out_everything_else()
+    {
+        Use(RasterToolKind.EllipseSelect);
+        Drag(50, 0, 150, 100);
+        await _viewModel.KeepSelectedCommand.ExecuteAsync(null);
+        Assert.Equal((0, 255), (At(20, 50).A, At(100, 50).A));
+    }
+
+    [Fact]
     public async Task The_soft_edge_changes_the_current_selection_and_undo_brings_its_value_back()
     {
         Use(RasterToolKind.RectangleSelect);

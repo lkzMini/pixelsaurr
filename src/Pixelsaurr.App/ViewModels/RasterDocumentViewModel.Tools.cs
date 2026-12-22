@@ -181,6 +181,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     partial void OnSelectedToolChanged(ToolChoice? value)
     {
+        IsRemovingBackground &= value?.Kind == RasterToolKind.Wand;
         Tool.Activate();
         RedrawOverlay();
     }
@@ -200,6 +201,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             SyncSoftness();
             DeselectCommand.NotifyCanExecuteChanged();
             ClearSelectionCommand.NotifyCanExecuteChanged();
+            RemoveSelectedCommand.NotifyCanExecuteChanged();
+            KeepSelectedCommand.NotifyCanExecuteChanged();
             RedrawOverlay();
         }
         else if (e.PropertyName is nameof(RasterDocument.Width) or nameof(RasterDocument.Height) && ActiveTool == RasterToolKind.Crop)
