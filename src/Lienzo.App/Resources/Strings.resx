@@ -912,14 +912,6 @@ Detail: {1}</value></data>
   <data name="Tip_CompressStrength" xml:space="preserve"><value>More makes them more even.</value></data>
   <data name="Tip_Loudness" xml:space="preserve"><value>Gets the row to a good volume without distorting.</value></data>
   <data name="Tip_HowLoud" xml:space="preserve"><value>Right: louder.</value></data>
-  <data name="Library_Files" xml:space="preserve"><value>Files</value></data>
-  <data name="Library_Transitions" xml:space="preserve"><value>Transitions</value></data>
-  <data name="Library_TransitionsHelp" xml:space="preserve"><value>Soften the jump from one clip to the next: click one, or drag it onto a cut.</value></data>
-  <data name="Transition_CrossDissolveHelp" xml:space="preserve"><value>One picture melts into the next.</value></data>
-  <data name="Transition_FadeBlackHelp" xml:space="preserve"><value>Goes dark, then the next one appears.</value></data>
-  <data name="Transition_FadeWhiteHelp" xml:space="preserve"><value>Flashes to white, then the next one appears.</value></data>
-  <data name="Tip_FilesTab" xml:space="preserve"><value>The videos, pictures and sounds of this project.</value></data>
-  <data name="Tip_TransitionsTab" xml:space="preserve"><value>Effects to go from one clip to the next.</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cut (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Timeline_More" xml:space="preserve"><value>More</value></data>
@@ -949,4 +941,5 @@ Detail: {1}</value></data>
   <data name="Tip_Solo" xml:space="preserve"><value>Listen to this row only: only the rows with this on are heard.</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>More for this row: improve its sound.</value></data>
   <data name="Tip_TimelineMore" xml:space="preserve"><value>Other things you can do: separate the sound, add rows.</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Media library</value></data>
 </root>

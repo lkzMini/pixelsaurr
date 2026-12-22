@@ -448,5 +448,5 @@ Improve voice:
 Timeline area:
 - [ ] "Delete and close the gap" on the toolbar; "More": separate the sound, add rows. Right click a clip for the clip actions.
 - [ ] Each sound row shows silence, listen alone and record buttons, clearly marked while on, also in a narrow window; "⋯" improves its sound.
-- [ ] "Transitions" tab: click one, and drag one onto a cut.
+- [ ] The three transition buttons on the toolbar: click one, and drag one onto a cut.
 - [ ] Make the window narrow: nothing is cut off. Repeat in Spanish and in the light theme.

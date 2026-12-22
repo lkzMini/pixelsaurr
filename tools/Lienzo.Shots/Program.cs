@@ -324,11 +324,6 @@ void Capture(AppTheme theme, string language, string folder)
 
     Drag(OnTimeline(4, 11), OnTimeline(4, 11));
     Report("click +");
-    var libraryTabs = window.GetVisualDescendants().OfType<Lienzo.App.Views.VideoEditorView>().First(v => v.IsEffectivelyVisible)
-        .GetVisualDescendants().OfType<TabControl>().First();
-    libraryTabs.SelectedIndex = 1;
-    Settle(10);
-    Shot("video-transitions-tab");
     var chips = window.GetVisualDescendants().OfType<Button>().Where(b => b.Tag is TransitionKind).ToList();
     var black = chips.First(b => b.Tag is TransitionKind.FadeBlack);
     Drag(black.TranslatePoint(new Point(black.Bounds.Width / 2, black.Bounds.Height / 2), window)!.Value, OnTimeline(8, 20));

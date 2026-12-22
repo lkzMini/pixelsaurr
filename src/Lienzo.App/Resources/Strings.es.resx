@@ -912,14 +912,6 @@ Detalle: {1}</value></data>
   <data name="Tip_CompressStrength" xml:space="preserve"><value>Más las empareja más.</value></data>
   <data name="Tip_Loudness" xml:space="preserve"><value>Deja la fila a buen volumen sin distorsionar.</value></data>
   <data name="Tip_HowLoud" xml:space="preserve"><value>Derecha: más fuerte.</value></data>
-  <data name="Library_Files" xml:space="preserve"><value>Archivos</value></data>
-  <data name="Library_Transitions" xml:space="preserve"><value>Transiciones</value></data>
-  <data name="Library_TransitionsHelp" xml:space="preserve"><value>Suavizan el salto de un clip al siguiente: hacé clic en una o arrastrala hasta un corte.</value></data>
-  <data name="Transition_CrossDissolveHelp" xml:space="preserve"><value>Una imagen se funde con la siguiente.</value></data>
-  <data name="Transition_FadeBlackHelp" xml:space="preserve"><value>Se oscurece y después aparece la siguiente.</value></data>
-  <data name="Transition_FadeWhiteHelp" xml:space="preserve"><value>Se aclara hasta blanco y después aparece la siguiente.</value></data>
-  <data name="Tip_FilesTab" xml:space="preserve"><value>Los videos, imágenes y sonidos de este proyecto.</value></data>
-  <data name="Tip_TransitionsTab" xml:space="preserve"><value>Efectos para pasar de un clip al siguiente.</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cortar (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
   <data name="Timeline_More" xml:space="preserve"><value>Más</value></data>
@@ -949,4 +941,5 @@ Detalle: {1}</value></data>
   <data name="Tip_Solo" xml:space="preserve"><value>Escuchar solo esta fila: se oyen solo las filas que tengan esto activado.</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: mejorar su sonido.</value></data>
   <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: separar el sonido, agregar filas.</value></data>
+  <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
 </root>

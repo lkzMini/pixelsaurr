@@ -41,11 +41,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="TabItem">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Padding" Value="8,0" />
+    <Style Selector=":is(UserControl).narrow TextBlock.optional">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Slider.compact">
       <Setter Property="Minimum" Value="0" />
@@ -80,95 +77,52 @@
 
       <!-- Media library -->
       <DockPanel Margin="12,8">
-        <TabControl Padding="0,8,0,0">
-          <TabItem Header="{l:Tr Library_Files}" c:Hint.Tip="{l:Tr Tip_FilesTab}">
-            <DockPanel>
-            <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="6" Margin="0,0,0,8">
-              <Button Classes="command accent" Command="{Binding ImportCommand}" c:Hint.Tip="{l:Tr Tip_Import}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <c:Icon Kind="Import" Size="16" />
-                  <TextBlock Text="{l:Tr Cmd_ImportMedia}" />
-                </StackPanel>
-              </Button>
-              <Button Classes="icon" Command="{Binding AddToTimelineCommand}"
-                      IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" c:Hint.Why="{l:Tr Why_NoMedia}">
-                <c:Icon Kind="AddToTimeline" />
-              </Button>
-            </WrapPanel>
-            <TextBlock DockPanel.Dock="Bottom" Classes="meta" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding StatusMessage}" />
-          <Panel>
-            <StackPanel VerticalAlignment="Center" Margin="12" Spacing="8" IsVisible="{Binding !HasMedia}">
-              <c:Icon Kind="Import" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Library_Empty}" />
+        <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,8" Text="{l:Tr Library_Title}" />
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="6" Margin="0,0,0,8">
+          <Button Classes="command accent" Command="{Binding ImportCommand}" c:Hint.Tip="{l:Tr Tip_Import}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="Import" Size="16" />
+              <TextBlock Text="{l:Tr Cmd_ImportMedia}" />
             </StackPanel>
-            <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedMedia}" IsVisible="{Binding HasMedia}">
-              <ListBox.ItemTemplate>
-                <DataTemplate DataType="vm:MediaItemViewModel">
-                  <Grid ColumnDefinitions="76,*" Margin="0,3" Background="Transparent" Tag="{Binding}" c:Hint.Tip="{l:Tr Tip_MediaRow}">
-                    <Border Width="72" Height="48" CornerRadius="3" Background="{DynamicResource Lz.Raised}" ClipToBounds="True">
-                      <Panel>
-                        <c:Icon Kind="{Binding IconName}" Size="22" Opacity="0.6" />
-                        <Image Source="{Binding ThumbnailPath, Converter={x:Static l:Converters.PathToBitmap}}" Stretch="UniformToFill"
-                               IsVisible="{Binding HasThumbnail}" />
-                      </Panel>
-                    </Border>
-                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="meta" Text="{Binding Duration}" />
-                      <TextBlock Classes="meta" Text="{Binding Details}" TextWrapping="Wrap" />
-                    </StackPanel>
-                  </Grid>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-              <ListBox.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" />
-                  <MenuItem Header="{l:Tr Cmd_RemoveMedia}" Command="{Binding RemoveMediaCommand}" c:Hint.Tip="{l:Tr Tip_RemoveMedia}" />
-                </ContextMenu>
-              </ListBox.ContextMenu>
-            </ListBox>
-          </Panel>
-            </DockPanel>
-          </TabItem>
-          <TabItem Header="{l:Tr Library_Transitions}" c:Hint.Tip="{l:Tr Tip_TransitionsTab}">
-            <!-- Click to add at the nearest cut, or drag onto one -->
-            <ScrollViewer>
-              <StackPanel x:Name="TransitionButtons" Spacing="6">
-                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{l:Tr Library_TransitionsHelp}" />
-              <Button Classes="command transition" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="NaN" Padding="8,6"
-                      Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.CrossDissolve}" Tag="{x:Static t:TransitionKind.CrossDissolve}" c:Hint.Tip="{l:Tr Tip_Dissolve}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                  <c:Icon Kind="Dissolve" Size="22" VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="1">
-                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{l:Tr Transition_CrossDissolve}" />
-                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Transition_CrossDissolveHelp}" />
-                  </StackPanel>
-                </Grid>
-              </Button>
-              <Button Classes="command transition" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="NaN" Padding="8,6"
-                      Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeBlack}" Tag="{x:Static t:TransitionKind.FadeBlack}" c:Hint.Tip="{l:Tr Tip_FadeBlack}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                  <c:Icon Kind="FadeBlack" Size="22" VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="1">
-                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{l:Tr Transition_FadeBlack}" />
-                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Transition_FadeBlackHelp}" />
-                  </StackPanel>
-                </Grid>
-              </Button>
-              <Button Classes="command transition" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="NaN" Padding="8,6"
-                      Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeWhite}" Tag="{x:Static t:TransitionKind.FadeWhite}" c:Hint.Tip="{l:Tr Tip_FadeWhite}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                  <c:Icon Kind="FadeWhite" Size="22" VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="1">
-                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{l:Tr Transition_FadeWhite}" />
-                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Transition_FadeWhiteHelp}" />
-                  </StackPanel>
-                </Grid>
-              </Button>
-              </StackPanel>
-            </ScrollViewer>
-          </TabItem>
-        </TabControl>
+          </Button>
+          <Button Classes="icon" Command="{Binding AddToTimelineCommand}"
+                  IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" c:Hint.Why="{l:Tr Why_NoMedia}">
+            <c:Icon Kind="AddToTimeline" />
+          </Button>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="meta" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding StatusMessage}" />
+      <Panel>
+        <StackPanel VerticalAlignment="Center" Margin="12" Spacing="8" IsVisible="{Binding !HasMedia}">
+          <c:Icon Kind="Import" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Library_Empty}" />
+        </StackPanel>
+        <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedMedia}" IsVisible="{Binding HasMedia}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:MediaItemViewModel">
+              <Grid ColumnDefinitions="76,*" Margin="0,3" Background="Transparent" Tag="{Binding}" c:Hint.Tip="{l:Tr Tip_MediaRow}">
+                <Border Width="72" Height="48" CornerRadius="3" Background="{DynamicResource Lz.Raised}" ClipToBounds="True">
+                  <Panel>
+                    <c:Icon Kind="{Binding IconName}" Size="22" Opacity="0.6" />
+                    <Image Source="{Binding ThumbnailPath, Converter={x:Static l:Converters.PathToBitmap}}" Stretch="UniformToFill"
+                           IsVisible="{Binding HasThumbnail}" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="meta" Text="{Binding Duration}" />
+                  <TextBlock Classes="meta" Text="{Binding Details}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" />
+              <MenuItem Header="{l:Tr Cmd_RemoveMedia}" Command="{Binding RemoveMediaCommand}" c:Hint.Tip="{l:Tr Tip_RemoveMedia}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+        </ListBox>
+      </Panel>
       </DockPanel>
 
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
@@ -327,19 +281,27 @@
             <ToggleButton Classes="command" IsChecked="{Binding IsMicrophoneOn}" c:Hint.Tip="{l:Tr Tip_Microphone}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="Microphone" Size="16" />
-                <TextBlock Text="{l:Tr Record_Microphone}" />
+                <TextBlock Classes="optional" Text="{l:Tr Record_Microphone}" />
               </StackPanel>
             </ToggleButton>
             <Button Classes="command" Command="{Binding ShowEnhancementCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Enhance_Voice}" /></StackPanel>
             </Button>
             <Border Classes="vsep" />
             <!-- Editing -->
             <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_Delete}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Timeline_Delete}" /></StackPanel></Button>
             <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_RippleDelete}"><c:Icon Kind="RippleDelete" /></Button>
+            <Border Classes="vsep" />
+            <!-- Transitions: click to add at the nearest cut, or drag onto one -->
+            <StackPanel x:Name="TransitionButtons" Orientation="Horizontal" Spacing="2">
+              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.CrossDissolve}" Tag="{x:Static t:TransitionKind.CrossDissolve}" c:Hint.Tip="{l:Tr Tip_Dissolve}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Dissolve" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_CrossDissolve}" /></StackPanel></Button>
+              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeBlack}" Tag="{x:Static t:TransitionKind.FadeBlack}" c:Hint.Tip="{l:Tr Tip_FadeBlack}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeBlack" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_FadeBlack}" /></StackPanel></Button>
+              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeWhite}" Tag="{x:Static t:TransitionKind.FadeWhite}" c:Hint.Tip="{l:Tr Tip_FadeWhite}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeWhite" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_FadeWhite}" /></StackPanel></Button>
+            </StackPanel>
+            <Border Classes="vsep" />
             <Button Classes="command" c:Hint.Tip="{l:Tr Tip_TimelineMore}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="More" Size="16" /><TextBlock Text="{l:Tr Timeline_More}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="More" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Timeline_More}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
               <Button.Flyout>
                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
                   <MenuItem Header="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}">

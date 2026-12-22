@@ -52,7 +52,7 @@ Own line icons on a 24 × 24 grid, stroke 1.7, drawn by `Controls/Icon.cs` in th
 
 Controls sit in groups by function, divided by a 1 px separator: in the video toolbar, voice · editing, with zoom at the right; in the illustration bar, snapping · arrange · align · contextual.
 
-**Simplifying must not add clicks to frequent actions.** A frequent action (delete and close the gap, silence, listen alone or record on a row) keeps its own visible button; if the buttons do not fit, the panel gets wider, also at the smallest window. Only occasional actions go under "More", a right-click menu or a row's "⋯" menu.
+**Simplifying must not add clicks to frequent actions.** A frequent action (delete and close the gap, silence, listen alone or record on a row) keeps its own visible button; if the buttons do not fit, the panel gets wider, also at the smallest window. Only occasional actions go under "More", a right-click menu or a row's "⋯" menu. In a narrow window a toolbar button may drop its name (`TextBlock.optional`), never itself.
 
 Names are the ones a person who never edited would use ("delete and close the gap", "separate the sound"), and an effect is shown with one sentence saying what it does.
 

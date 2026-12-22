@@ -16,6 +16,7 @@ public partial class VideoEditorView : UserControl
     public VideoEditorView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < NarrowBelow);
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;
         TrackHeaderArea.PointerWheelChanged += OnTrackHeaderWheel;
@@ -28,6 +29,9 @@ public partial class VideoEditorView : UserControl
             button.AddHandler(PointerReleasedEvent, OnTransitionReleased, RoutingStrategies.Tunnel);
         }
     }
+
+    /// <summary>Below this width the toolbar with every name would take two lines and hide the rows.</summary>
+    private const double NarrowBelow = 1150;
 
     private Point _transitionPress;
     private bool _draggingTransition;
