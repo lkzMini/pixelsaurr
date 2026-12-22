@@ -329,8 +329,8 @@ public sealed class VectorPathToolTests : IDisposable
             await File.WriteAllBytesAsync(png, data.ToArray());
         }
 
-        await _viewModel.PlaceFileAsync(svg);
-        await _viewModel.PlaceFileAsync(png);
+        await _viewModel.AddFileAsync(svg);
+        await _viewModel.AddFileAsync(png);
 
         var group = Assert.IsType<VectorGroup>(Layer.Children[0]);
         Assert.Equal("logo", group.Name);

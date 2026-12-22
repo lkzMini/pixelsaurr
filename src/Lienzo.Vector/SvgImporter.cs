@@ -278,7 +278,7 @@ public static partial class SvgImporter
                 "polyline" or "polygon" => Poly(own, style, tag == "polygon"),
                 "path" => PathElement(own, style),
                 "text" => Text(element, own, style),
-                "image" => Image(own),
+                "image" => Image(element, own),
                 _ => Unknown(tag),
             };
             if (node is null)
@@ -487,11 +487,11 @@ public static partial class SvgImporter
             return Shape("Text", text, style, Matrix2D.Translation(x, y));
         }
 
-        private VectorShape? Image(Dictionary<string, string> own)
+        private VectorShape? Image(XElement element, Dictionary<string, string> own)
         {
             var w = Length(own.GetValueOrDefault("width"));
             var h = Length(own.GetValueOrDefault("height"));
-            var href = own.GetValueOrDefault("href") ?? own.GetValueOrDefault("xlink:href");
+            var href = Href(element);
             var bytes = href is null ? null : ImageBytes(href);
             if (bytes is null)
             {

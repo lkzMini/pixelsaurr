@@ -37,16 +37,19 @@ public sealed partial class VectorDocumentViewModel
     }
 
     /// <summary>Fits a freehand stroke (document coordinates) with smooth curves and adds it.</summary>
-    public void AddPencilStroke(IReadOnlyList<Point2> points)
+    public bool AddPencilStroke(IReadOnlyList<Point2> points)
     {
         var zoom = Display.Viewport.Zoom;
         var closed = PencilTool.Closes(points, zoom);
         var tolerance = (0.5 + (Math.Clamp(PencilSmoothing, 0, 100) / 100 * 8)) / zoom;
         var nodes = CurveFitting.Fit(points, tolerance, closed);
-        if (nodes.Count >= 2)
+        if (nodes.Count < 2)
         {
-            AddPath(new PathGeometry([new PathFigure(nodes, closed)]), VectorToolKind.Pencil, closed);
+            return false;
         }
+
+        AddPath(new PathGeometry([new PathFigure(nodes, closed)]), VectorToolKind.Pencil, closed);
+        return true;
     }
 
     // ---- Text ------------------------------------------------------------------------------------------------
@@ -193,12 +196,14 @@ public sealed partial class VectorDocumentViewModel
     private List<VectorShape> PathShapes() =>
         SelectedShapes().Where(s => !s.IsEffectivelyLocked && s.Geometry is not ImageGeometry).ToList();
 
-    private bool CanCombine() => PathShapes().Count >= 2;
+    private List<VectorShape> AreaShapes() => PathShapes().Where(BooleanOps.HasArea).ToList();
+
+    private bool CanCombine() => AreaShapes().Count >= 2;
 
     [RelayCommand(CanExecute = nameof(CanCombine))]
     private void Combine(BooleanKind kind)
     {
-        var shapes = SceneOperations.InDrawOrder(_document, PathShapes()).OfType<VectorShape>().ToList();
+        var shapes = SceneOperations.InDrawOrder(_document, AreaShapes()).OfType<VectorShape>().ToList();
         if (BooleanOps.Build(_document, shapes, kind, $"{Loc["VecObj_Pen"]} {++_created}") is not { } result)
         {
             StatusMessage = Loc["Status_BooleanEmpty"];
@@ -221,9 +226,9 @@ public sealed partial class VectorDocumentViewModel
         StatusMessage = string.Empty;
     }
 
-    private bool CanConvertToPath() => PathShapes().Any(s => s.Geometry is not PathGeometry || !s.Transform.IsIdentity);
+    private bool CanConvertToPath() => PathShapes().Any(BooleanOps.CanConvertToPath);
 
-    /// <summary>Turns shapes and text into editable paths and bakes their transform into the nodes.</summary>
+    /// <summary>Turns shapes and text into editable paths that look the same.</summary>
     [RelayCommand(CanExecute = nameof(CanConvertToPath))]
     private void ConvertToPath()
     {
@@ -231,11 +236,7 @@ public sealed partial class VectorDocumentViewModel
         var edit = new SceneEdit(_document, shapes);
         foreach (var shape in shapes)
         {
-            if (BooleanOps.ToPathGeometry(shape.Geometry) is { } path)
-            {
-                shape.Geometry = PathEditing.Transform(path, shape.Transform);
-                shape.Transform = Matrix2D.Identity;
-            }
+            BooleanOps.ConvertToPath(shape);
         }
 
         edit.Commit("Vec_ConvertToPath");
@@ -245,20 +246,20 @@ public sealed partial class VectorDocumentViewModel
     // ---- Placing files ---------------------------------------------------------------------------------------
 
     [RelayCommand]
-    private async Task Place()
+    private async Task AddPicture()
     {
-        foreach (var path in await Dialogs.PickFilesToOpenAsync())
+        foreach (var path in await Dialogs.PickPicturesAsync())
         {
-            await PlaceFileAsync(path);
+            await AddFileAsync(path);
         }
     }
 
     /// <summary>Adds an SVG (as editable objects in a group) or a raster image to the active layer, centered on the view.</summary>
-    public async Task PlaceFileAsync(string path)
+    public async Task AddFileAsync(string path)
     {
+        FinishGesture();
         try
         {
-            VectorNode node;
             if (FileTypes.Classify(path) == FileCategory.VectorImage)
             {
                 var import = await Task.Run(() => SvgImporter.Load(path, VectorDocumentViewModel.ImportedNames()));
@@ -273,32 +274,45 @@ public sealed partial class VectorDocumentViewModel
                     group.Children.Add(child);
                 }
 
-                node = group;
-                StatusMessage = import.Warnings.Count > 0 ? Loc.Format("Status_SvgSkipped", string.Join(", ", import.Warnings)) : string.Empty;
+                AddCentered(group);
+                if (import.Warnings.Count > 0)
+                {
+                    StatusMessage = Loc.Format("Status_SvgSkipped", string.Join(", ", import.Warnings));
+                }
             }
             else
             {
                 var (bytes, width, height) = await Task.Run(() => EncodeImage(path));
-                var id = Guid.NewGuid().ToString("N");
-                _document.Images[id] = bytes;
-                var fit = Math.Min(1, Math.Min(_document.Artboard.Width * 0.8 / width, _document.Artboard.Height * 0.8 / height));
-                node = new VectorShape(Path.GetFileNameWithoutExtension(path), new ImageGeometry(id, width * fit, height * fit), new ShapeStyle(null, null));
+                AddImage(bytes, width, height, Path.GetFileNameWithoutExtension(path));
             }
-
-            if (SceneQuery.WorldBounds(node) is { } bounds)
-            {
-                var (w, h) = Display.ViewSize;
-                var center = w > 0 ? Display.Viewport.ToImage(w / 2, h / 2) : (X: _document.Artboard.Width / 2, Y: _document.Artboard.Height / 2);
-                node.Transform *= Matrix2D.Translation(center.X - bounds.CenterX, center.Y - bounds.CenterY);
-            }
-
-            AddShape(node);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ImageException)
         {
             Log.Error($"Placing {path}", ex);
             await Dialogs.ShowMessageAsync(Loc["Error_OpenTitle"], ErrorMessages.ForFile(ex, path));
         }
+    }
+
+    /// <summary>Adds a picture as an object, made smaller when it does not fit on the page.</summary>
+    private void AddImage(byte[] encoded, int width, int height, string name)
+    {
+        var id = Guid.NewGuid().ToString("N");
+        _document.Images[id] = encoded;
+        var fit = Math.Min(1, Math.Min(_document.Artboard.Width * 0.8 / width, _document.Artboard.Height * 0.8 / height));
+        AddCentered(new VectorShape(name, new ImageGeometry(id, width * fit, height * fit), new ShapeStyle(null, null)));
+    }
+
+    private void AddCentered(VectorNode node)
+    {
+        if (SceneQuery.WorldBounds(node) is { } bounds)
+        {
+            var (w, h) = Display.ViewSize;
+            var center = w > 0 ? Display.Viewport.ToImage(w / 2, h / 2) : (X: _document.Artboard.Width / 2, Y: _document.Artboard.Height / 2);
+            node.Transform *= Matrix2D.Translation(center.X - bounds.CenterX, center.Y - bounds.CenterY);
+        }
+
+        AddShape(node);
+        SelectedTool = Tools[0];
     }
 
     /// <summary>The file's own bytes when Skia can decode them (keeps JPEG compression), otherwise a PNG of the flattened image.</summary>
@@ -344,27 +358,44 @@ public sealed partial class VectorDocumentViewModel
         await ExportToAsync(path, request.Format, options);
     }
 
-    /// <summary>Writes the file through a temporary one, so a failed export never leaves half a file behind.</summary>
+    /// <summary>
+    /// Writes the file in the background, from a copy of the drawing, and through a temporary file, so a failed export
+    /// never leaves half a file behind.
+    /// </summary>
     public async Task<bool> ExportToAsync(string path, VectorExportFormat format, VectorExportOptions options)
     {
+        FinishGesture();
+        var (copy, nodes) = _document.Snapshot(options.Selection ?? []);
+        var request = options with { Selection = options.Selection is null ? null : nodes };
         var temporary = path + ".part";
-        try
+        var written = await RunBusyAsync(Loc.Format("Busy_Exporting", Path.GetFileName(path)), token =>
         {
-            await using (var stream = File.Create(temporary))
+            try
             {
-                VectorExport.Export(_document, format, options, stream);
-            }
+                using (var stream = File.Create(temporary))
+                {
+                    VectorExport.Export(copy, format, request, stream);
+                }
 
-            File.Move(temporary, path, overwrite: true);
-            StatusMessage = Loc.Format("Status_Exported", path);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                token.ThrowIfCancellationRequested();
+                File.Move(temporary, path, overwrite: true);
+                return path;
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new ImageException(ImageError.WriteFailed, e.Message, e);
+            }
+            finally
+            {
+                File.Delete(temporary);
+            }
+        }, path);
+        if (written is null)
         {
-            Log.Error($"Exporting {path}", ex);
-            File.Delete(temporary);
-            await Dialogs.ShowMessageAsync(Loc["Error_ExportTitle"], ErrorMessages.ForFile(ex, path));
             return false;
         }
+
+        StatusMessage = Loc.Format("Status_Exported", path);
+        return true;
     }
 }

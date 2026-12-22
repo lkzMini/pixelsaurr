@@ -115,6 +115,51 @@ public static class BooleanOps
         var target = ordered[0].Parent ?? document.Root;
         var local = PathEditing.Transform(world, target.WorldTransform.Invert());
         var source = kind == BooleanKind.Subtract ? ordered[0] : ordered[^1];
-        return new VectorShape(name, local, source.Style) { Opacity = source.Opacity };
+        var scale = source.WorldTransform.UniformScale / target.WorldTransform.UniformScale;
+        return new VectorShape(name, local, source.Style with { Stroke = source.Style.Stroke?.Scaled(scale) }) { Opacity = source.Opacity };
+    }
+
+    /// <summary>
+    /// Turns the shape into a path and, when that does not change how it looks, bakes its transform into the nodes:
+    /// a stroke stretched more in one direction, or a gradient that is rotated, can only be drawn with the transform.
+    /// </summary>
+    public static bool ConvertToPath(VectorShape shape)
+    {
+        if (ToPathGeometry(shape.Geometry) is not { } path)
+        {
+            return false;
+        }
+
+        shape.Geometry = path;
+        if (CanBakeTransform(shape))
+        {
+            shape.Geometry = PathEditing.Transform(path, shape.Transform);
+            shape.Style = shape.Style with { Stroke = shape.Style.Stroke?.Scaled(shape.Transform.UniformScale) };
+            shape.Transform = Matrix2D.Identity;
+        }
+
+        return true;
+    }
+
+    /// <summary>Whether <see cref="ConvertToPath"/> would change anything.</summary>
+    public static bool CanConvertToPath(VectorShape shape) =>
+        shape.Geometry is not (ImageGeometry or PathGeometry) || (shape.Geometry is PathGeometry && !shape.Transform.IsIdentity && CanBakeTransform(shape));
+
+    /// <summary>Whether the shape covers an area that can be joined to or cut from others.</summary>
+    public static bool HasArea(VectorShape shape) => shape.Geometry switch
+    {
+        ImageGeometry => false,
+        PathGeometry path => path.Figures.Any(f => f.IsClosed) || (path.CanFill && shape.Style.Fill is not null),
+        var geometry => geometry.CanFill,
+    };
+
+    private static bool CanBakeTransform(VectorShape shape)
+    {
+        var m = shape.Transform;
+        var tolerance = 1e-6 * Math.Max(1, m.UniformScale);
+        var evenly = Math.Abs((m.A * m.A) + (m.B * m.B) - (m.C * m.C) - (m.D * m.D)) < tolerance && Math.Abs((m.A * m.C) + (m.B * m.D)) < tolerance;
+        var upright = Math.Abs(m.B) < tolerance && Math.Abs(m.C) < tolerance && m.A > 0 && m.D > 0;
+        var hasGradient = shape.Style.Fill is GradientPaint || shape.Style.Stroke?.Paint is GradientPaint;
+        return (evenly || shape.Style.Stroke is null) && (upright || !hasGradient);
     }
 }

@@ -19,7 +19,15 @@ public sealed class PenTool(VectorDocumentViewModel host) : VectorTool(host)
     private bool _closing;
     private Point2? _hover;
 
-    public bool IsDrawing => _nodes.Count > 0;
+    public override bool IsWorking => _nodes.Count > 0;
+
+    /// <summary>Takes back the last node.</summary>
+    public override void StepBack()
+    {
+        _nodes.RemoveAt(_nodes.Count - 1);
+        _dragging = _closing = false;
+        Host.RedrawOverlay();
+    }
 
     public IReadOnlyList<PathNode> Nodes => _nodes;
 
@@ -90,9 +98,8 @@ public sealed class PenTool(VectorDocumentViewModel host) : VectorTool(host)
             case Avalonia.Input.Key.Enter or Avalonia.Input.Key.Escape:
                 Finish(closed: false);
                 return true;
-            case Avalonia.Input.Key.Back:
-                _nodes.RemoveAt(_nodes.Count - 1);
-                Host.RedrawOverlay();
+            case Avalonia.Input.Key.Back or Avalonia.Input.Key.Delete:
+                StepBack();
                 return true;
             default:
                 return false;
@@ -100,6 +107,8 @@ public sealed class PenTool(VectorDocumentViewModel host) : VectorTool(host)
     }
 
     public override void Deactivate() => Finish(closed: false);
+
+    public override void Finish() => Finish(closed: false);
 
     /// <summary>Adds the path (two nodes or more) to the active layer and starts a new one.</summary>
     public void Finish(bool closed)
@@ -158,6 +167,8 @@ public sealed class DirectSelectTool(VectorDocumentViewModel host) : VectorTool(
     private Point2 _start;
 
     public IReadOnlyCollection<NodeRef> SelectedNodes => _selected;
+
+    public override bool IsWorking => _edit is not null;
 
     /// <summary>The shape whose nodes are shown: the only selected shape.</summary>
     public VectorShape? Target => Host.Selection is [VectorShape { Geometry: not ImageGeometry } shape] && !shape.IsEffectivelyLocked ? shape : null;
@@ -324,6 +335,23 @@ public sealed class DirectSelectTool(VectorDocumentViewModel host) : VectorTool(
             Host.RefreshProperties();
         }
 
+        Forget();
+    }
+
+    public override void Finish()
+    {
+        if (_edit is { } edit)
+        {
+            Host.Display.SetLive(null);
+            edit.Commit(_pull ? "Vec_ConvertNode" : "Vec_EditNodes");
+            Host.RefreshProperties();
+        }
+
+        Forget();
+    }
+
+    private void Forget()
+    {
         _grab = null;
         _edit = null;
         _startGeometry = null;
@@ -417,11 +445,7 @@ public sealed class DirectSelectTool(VectorDocumentViewModel host) : VectorTool(
             Host.Display.SetLive(null);
         }
 
-        _edit = null;
-        _grab = null;
-        _startGeometry = null;
-        _pull = false;
-        Host.RedrawOverlay();
+        Forget();
     }
 
     /// <summary>The selection changed: node addresses of another shape mean nothing.</summary>
@@ -449,6 +473,8 @@ public sealed class PencilTool(VectorDocumentViewModel host) : VectorTool(host)
     private const double CloseReach = 8;
     private readonly List<Point2> _points = [];
 
+    public override bool IsWorking => _points.Count > 0;
+
     public override void Pressed(CanvasPointer input)
     {
         if (!input.IsRightButton)
@@ -472,11 +498,18 @@ public sealed class PencilTool(VectorDocumentViewModel host) : VectorTool(host)
         if (_points.Count > 0)
         {
             _points.Add(At(input));
-            Host.AddPencilStroke(_points);
+            Finish();
+        }
+    }
+
+    public override void Finish()
+    {
+        if (_points.Count > 0 && !Host.AddPencilStroke(_points))
+        {
+            Host.Say("Status_DragToDraw");
         }
 
-        _points.Clear();
-        Host.RedrawOverlay();
+        Deactivate();
     }
 
     /// <summary>Whether a stroke ending at <paramref name="end"/> closes on its start (screen distance).</summary>

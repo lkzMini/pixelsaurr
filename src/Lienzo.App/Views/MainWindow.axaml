@@ -69,7 +69,7 @@
         </MenuItem>
         <MenuItem x:Name="RecentMenu" Header="{l:Tr Cmd_OpenRecent}" c:Hint.Tip="{l:Tr Tip_OpenRecent}" />
         <MenuItem Header="{l:Tr Cmd_OpenSvgAsImage}" Command="{Binding OpenSvgAsImageCommand}" c:Hint.Tip="{l:Tr Tip_OpenSvgAsImage}" />
-        <MenuItem Header="{l:Tr Cmd_Place}" Command="{Binding ActiveVector.PlaceCommand}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Place}" />
+        <MenuItem Header="{l:Tr Cmd_Place}" Command="{Binding ActiveVector.AddPictureCommand}" IsVisible="{Binding ActiveVector, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Place}" />
         <MenuItem Header="{l:Tr Cmd_ImportMedia}" InputGesture="Ctrl+I" Command="{Binding ActiveVideo.ImportCommand}" IsVisible="{Binding ActiveVideo, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_Import}">
           <MenuItem.Icon><c:Icon Kind="Import" /></MenuItem.Icon>
         </MenuItem>

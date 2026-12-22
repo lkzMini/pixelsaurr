@@ -158,7 +158,7 @@ public sealed partial class VectorDocumentViewModel
                 SelectedJoin = StrokeJoins.First(j => j.Value == stroke.Join);
             }
 
-            ObjectOpacity = Math.Round((first?.Opacity ?? 1) * 100);
+            ObjectOpacity = Math.Round((SceneOperations.Topmost(Selection).FirstOrDefault()?.Opacity ?? 1) * 100);
             switch (first?.Geometry)
             {
                 case RectangleGeometry r:
@@ -177,6 +177,11 @@ public sealed partial class VectorDocumentViewModel
                 PosY = Math.Round(bounds.Y, 2);
                 SizeWidth = Math.Round(bounds.Width, 2);
                 SizeHeight = Math.Round(bounds.Height, 2);
+            }
+
+            if (TurnedFrame() is { } turned)
+            {
+                (SizeWidth, SizeHeight) = (Math.Round(turned.Width, 2), Math.Round(turned.Height, 2));
             }
 
             RotationAngle = ShowRotation ? Math.Round(SceneOperations.Topmost(Selection)[0].WorldTransform.RotationDegrees, 2) : 0;
@@ -202,13 +207,44 @@ public sealed partial class VectorDocumentViewModel
 
     public static RgbaColor ToRgba(Color c) => new(c.R, c.G, c.B, c.A);
 
-    private VectorPaint? BuildFill() => SelectedFillKind?.Value switch
+    /// <summary>The frame of a single rotated or slanted object: its size is measured along its own sides.</summary>
+    private (SelectionFrame Frame, double Width, double Height)? TurnedFrame()
     {
-        FillKind.Solid => new SolidPaint(ToRgba(FillColor)),
-        FillKind.Linear => LinearGradientPaint.Between(ToRgba(FillColor), ToRgba(FillColor2), GradientAngle),
-        FillKind.Radial => RadialGradientPaint.Between(ToRgba(FillColor), ToRgba(FillColor2)),
-        _ => null,
+        if (!ShowRotation || Frame() is not { } frame)
+        {
+            return null;
+        }
+
+        var m = frame.ToWorld;
+        return Math.Abs(m.B) < 1e-9 && Math.Abs(m.C) < 1e-9
+            ? null
+            : (frame, frame.Local.Width * Math.Sqrt((m.A * m.A) + (m.B * m.B)), frame.Local.Height * Math.Sqrt((m.C * m.C) + (m.D * m.D)));
+    }
+
+    /// <summary>Each shape keeps its own colors when only the kind of fill changes.</summary>
+    private VectorPaint? WithKind(VectorPaint? fill, FillKind kind) => (kind, fill) switch
+    {
+        (FillKind.None, _) => null,
+        (FillKind.Solid, SolidPaint) or (FillKind.Linear, LinearGradientPaint) or (FillKind.Radial, RadialGradientPaint) => fill,
+        (FillKind.Solid, _) => new SolidPaint(fill?.MainColor ?? ToRgba(FillColor)),
+        (FillKind.Linear, GradientPaint gradient) => LinearGradientPaint.Between(default, default, GradientAngle) with { Stops = gradient.Stops },
+        (FillKind.Radial, GradientPaint gradient) => RadialGradientPaint.Between(default, default) with { Stops = gradient.Stops },
+        (FillKind.Linear, _) => LinearGradientPaint.Between(fill?.MainColor ?? ToRgba(FillColor), ToRgba(FillColor2), GradientAngle),
+        _ => RadialGradientPaint.Between(fill?.MainColor ?? ToRgba(FillColor), ToRgba(FillColor2)),
     };
+
+    /// <summary>Changes the only color, or one end of a gradient; the colors in between stay.</summary>
+    private static ShapeStyle WithColor(ShapeStyle style, RgbaColor color, Index stop)
+    {
+        if (style.Fill is not GradientPaint { Stops.Count: > 0 } gradient)
+        {
+            return style with { Fill = new SolidPaint(color) };
+        }
+
+        var stops = gradient.Stops.ToArray();
+        stops[stop] = stops[stop] with { Color = color };
+        return style with { Fill = gradient with { Stops = stops } };
+    }
 
     private List<double> ParseDash() =>
         DashText.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries)
@@ -264,13 +300,15 @@ public sealed partial class VectorDocumentViewModel
         edit.Commit(description);
     }
 
-    partial void OnSelectedFillKindChanged(Choice<FillKind>? value) => ChangeStyle(s => s with { Fill = BuildFill() });
+    partial void OnSelectedFillKindChanged(Choice<FillKind>? value) => ChangeStyle(s => s with { Fill = WithKind(s.Fill, value?.Value ?? FillKind.None) });
 
-    partial void OnFillColorChanged(Color value) => ChangeStyle(s => s with { Fill = BuildFill() });
+    partial void OnFillColorChanged(Color value) => ChangeStyle(s => WithColor(s, ToRgba(value), 0));
 
-    partial void OnFillColor2Changed(Color value) => ChangeStyle(s => s with { Fill = BuildFill() });
+    partial void OnFillColor2Changed(Color value) =>
+        ChangeStyle(s => s.Fill is GradientPaint ? WithColor(s, ToRgba(value), ^1) : s);
 
-    partial void OnGradientAngleChanged(double value) => ChangeStyle(s => s with { Fill = BuildFill() });
+    partial void OnGradientAngleChanged(double value) =>
+        ChangeStyle(s => s.Fill is LinearGradientPaint linear ? s with { Fill = linear.WithAngle(value) } : s);
 
     partial void OnHasStrokeChanged(bool value) => ChangeStyle(s => s with { Stroke = value ? BuildStroke(s.Stroke) : null });
 
@@ -322,10 +360,15 @@ public sealed partial class VectorDocumentViewModel
     partial void OnPosYChanged(double value) => TransformSelection(b => Matrix2D.Translation(0, value - b.Y));
 
     partial void OnSizeWidthChanged(double value) =>
-        TransformSelection(b => b.Width <= 1e-9 || value <= 0 ? Matrix2D.Identity : Matrix2D.Scale(value / b.Width, 1, new Point2(b.X, b.Y)));
+        TransformSelection(b => TurnedFrame() is { } t ? ScaleTurned(t.Frame, value / t.Width, 1) : b.Width <= 1e-9 || value <= 0 ? Matrix2D.Identity : Matrix2D.Scale(value / b.Width, 1, new Point2(b.X, b.Y)));
 
     partial void OnSizeHeightChanged(double value) =>
-        TransformSelection(b => b.Height <= 1e-9 || value <= 0 ? Matrix2D.Identity : Matrix2D.Scale(1, value / b.Height, new Point2(b.X, b.Y)));
+        TransformSelection(b => TurnedFrame() is { } t ? ScaleTurned(t.Frame, 1, value / t.Height) : b.Height <= 1e-9 || value <= 0 ? Matrix2D.Identity : Matrix2D.Scale(1, value / b.Height, new Point2(b.X, b.Y)));
+
+    private static Matrix2D ScaleTurned(SelectionFrame frame, double sx, double sy) =>
+        sx > 0 && sy > 0 && double.IsFinite(sx) && double.IsFinite(sy)
+            ? frame.ToWorld.Invert() * Matrix2D.Scale(sx, sy, new Point2(frame.Local.X, frame.Local.Y)) * frame.ToWorld
+            : Matrix2D.Identity;
 
     partial void OnRotationAngleChanged(double value)
     {

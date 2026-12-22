@@ -75,4 +75,22 @@ public sealed class VectorDocument : Document
     }
 
     public IEnumerable<VectorNode> AllNodes() => Root.Descendants();
+
+    /// <summary>A copy that later edits do not touch, to read from another thread, and the counterparts in it of <paramref name="nodes"/>.</summary>
+    public (VectorDocument Copy, IReadOnlyList<VectorNode> Nodes) Snapshot(IEnumerable<VectorNode> nodes)
+    {
+        var copy = new VectorDocument(Title, Artboard);
+        foreach (var layer in Layers)
+        {
+            copy.Layers.Add(layer.CloneNode());
+        }
+
+        foreach (var (id, bytes) in Images)
+        {
+            copy.Images[id] = bytes;
+        }
+
+        var counterparts = AllNodes().Zip(copy.AllNodes()).ToDictionary(pair => pair.First, pair => pair.Second);
+        return (copy, nodes.Select(n => counterparts[n]).ToList());
+    }
 }

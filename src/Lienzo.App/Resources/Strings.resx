@@ -1073,4 +1073,5 @@ Detail: {1}</value></data>
   <data name="Cmd_ResizeLayer" xml:space="preserve"><value>Layer size…</value></data>
   <data name="Export_EditedName" xml:space="preserve"><value>{0} edited</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” is incomplete: the end of the file is missing, perhaps because a copy or download was cut short. The missing part is empty.</value></data>
+  <data name="Status_ObjectLocked" xml:space="preserve"><value>The object is locked. Click its padlock in the list on the right to unlock it.</value></data>
 </root>

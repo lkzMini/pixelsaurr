@@ -47,10 +47,19 @@ public abstract class VectorTool(VectorDocumentViewModel host)
     {
     }
 
+    /// <summary>Something is half done (a drag, an open path); undoing takes that back before anything else.</summary>
+    public virtual bool IsWorking => false;
+
+    /// <summary>Undo in the middle of an interaction.</summary>
+    public virtual void StepBack() => Deactivate();
+
     /// <summary>The user switched tools or pressed Escape: drop any unfinished interaction.</summary>
     public virtual void Deactivate()
     {
     }
+
+    /// <summary>The document is about to be saved or changed by a command: keep what the interaction did so far.</summary>
+    public virtual void Finish() => Deactivate();
 
     protected static Point2 At(CanvasPointer input) => new(input.X, input.Y);
 }
@@ -85,6 +94,8 @@ public sealed class SelectTool(VectorDocumentViewModel host) : VectorTool(host)
     private Rect2 _startBounds;
     private List<Rect2> _targets = [];
     private IReadOnlyList<SnapGuide> _guides = [];
+
+    public override bool IsWorking => _mode != Mode.None;
 
     public override StandardCursorType CursorAt(Point2 point) => (_mode == Mode.None ? HitHandle(point) : (_mode, _handle)) switch
     {
@@ -264,7 +275,9 @@ public sealed class SelectTool(VectorDocumentViewModel host) : VectorTool(host)
         return Matrix2D.Rotation(angle, center);
     }
 
-    public override void Released(CanvasPointer input)
+    public override void Released(CanvasPointer input) => Finish();
+
+    public override void Finish()
     {
         var mode = _mode;
         _mode = Mode.None;
@@ -382,6 +395,8 @@ public sealed class VectorShapeTool(VectorDocumentViewModel host, VectorToolKind
     private VectorShape? _preview;
     private IReadOnlyList<SnapGuide> _guides = [];
 
+    public override bool IsWorking => _start is not null;
+
     public override void Pressed(CanvasPointer input)
     {
         if (input.IsRightButton)
@@ -417,12 +432,23 @@ public sealed class VectorShapeTool(VectorDocumentViewModel host, VectorToolKind
             {
                 Host.AddShape(shape);
             }
+            else
+            {
+                Host.Say("Status_DragToDraw");
+            }
         }
 
-        _start = null;
-        _preview = null;
-        _guides = [];
-        Host.RedrawOverlay();
+        Deactivate();
+    }
+
+    public override void Finish()
+    {
+        if (_preview is { } shape)
+        {
+            Host.AddShape(shape);
+        }
+
+        Deactivate();
     }
 
     public override bool Key(Key key, KeyModifiers modifiers)

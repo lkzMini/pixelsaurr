@@ -1073,4 +1073,5 @@ Detalle: {1}</value></data>
   <data name="Cmd_ResizeLayer" xml:space="preserve"><value>Tamaño de la capa…</value></data>
   <data name="Export_EditedName" xml:space="preserve"><value>{0} editada</value></data>
   <data name="Warning_Truncated" xml:space="preserve"><value>“{0}” está incompleto: falta el final del archivo, quizá porque se cortó una copia o una descarga. La parte que falta quedó vacía.</value></data>
+  <data name="Status_ObjectLocked" xml:space="preserve"><value>El objeto está bloqueado. Hacé clic en su candado, en la lista de la derecha, para desbloquearlo.</value></data>
 </root>

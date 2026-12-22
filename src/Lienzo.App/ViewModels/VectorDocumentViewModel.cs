@@ -53,6 +53,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         ];
         SelectedTool = Tools[0];
         ActiveLayer = document.Layers.OfType<VectorGroup>().LastOrDefault();
+        _created = HighestNumber(document);
         SyncTree();
         RefreshProperties();
         InitializeHints();
@@ -194,7 +195,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
         foreach (var command in new IRelayCommand[] { DeselectCommand, ClearSelectionCommand, DuplicateCommand, GroupCommand, UngroupCommand,
             BringForwardCommand, SendBackwardCommand, BringToFrontCommand, SendToBackCommand, AlignCommand, DistributeCommand,
-            CombineCommand, ConvertToPathCommand })
+            CombineCommand, ConvertToPathCommand, CutCommand, CopyCommand })
         {
             command.NotifyCanExecuteChanged();
         }
@@ -298,6 +299,37 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         SceneOperations.Add(_document, layer, node, "Vec_Add");
         SetSelection([node]);
         StatusMessage = string.Empty;
+    }
+
+    /// <summary>Where the numbering of new objects goes on in a drawing that already has some.</summary>
+    private static int HighestNumber(VectorDocument document) => document.AllNodes()
+        .Select(n => n.Name[(n.Name.LastIndexOf(' ') + 1)..])
+        .Select(end => end.Length <= 5 && int.TryParse(end, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 0)
+        .DefaultIfEmpty(0).Max();
+
+    /// <summary>Tells the user something about what they just did.</summary>
+    public void Say(string key) => StatusMessage = Loc[key];
+
+    public override void FinishGesture() => Tool.Finish();
+
+    /// <summary>In the middle of an interaction, takes that back; the history is left alone.</summary>
+    public override void Undo()
+    {
+        if (Tool.IsWorking)
+        {
+            Tool.StepBack();
+            return;
+        }
+
+        base.Undo();
+    }
+
+    public override void Redo()
+    {
+        if (!Tool.IsWorking)
+        {
+            base.Redo();
+        }
     }
 
     public VectorGroup? TargetLayer()
@@ -451,9 +483,12 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     private bool CanActOnSelection() => _selection.Count > 0;
 
     [RelayCommand]
-    private void SelectAll() =>
+    private void SelectAll()
+    {
+        FinishGesture();
         SetSelection(_document.Layers.OfType<VectorGroup>().Where(l => l.IsVisible && !l.IsLocked)
             .SelectMany(l => l.Children).Where(c => c.IsVisible && !c.IsLocked));
+    }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
     private void Deselect() => SetSelection([]);
@@ -461,8 +496,20 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
     private void ClearSelection()
     {
+        if (Tool.IsWorking)
+        {
+            Tool.StepBack();
+            return;
+        }
+
         if (ActiveTool == VectorToolKind.DirectSelect && DirectTool.DeleteSelectedNodes())
         {
+            return;
+        }
+
+        if (_selection.All(n => n.IsEffectivelyLocked))
+        {
+            Say("Status_ObjectLocked");
             return;
         }
 
@@ -471,11 +518,16 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
-    private void Duplicate() => SetSelection(SceneOperations.Duplicate(_document, _selection, 10, 10, "Vec_Duplicate"));
+    private void Duplicate()
+    {
+        FinishGesture();
+        SetSelection(SceneOperations.Duplicate(_document, _selection, 10, 10, "Vec_Duplicate"));
+    }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
     private void Group()
     {
+        FinishGesture();
         if (SceneOperations.Group(_document, _selection, Loc["VecObj_Group"], "Vec_Group") is { } group)
         {
             SetSelection([group]);
@@ -485,7 +537,11 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     private bool CanUngroup() => _selection.OfType<VectorGroup>().Any();
 
     [RelayCommand(CanExecute = nameof(CanUngroup))]
-    private void Ungroup() => SetSelection(SceneOperations.Ungroup(_document, _selection, "Vec_Ungroup"));
+    private void Ungroup()
+    {
+        FinishGesture();
+        SetSelection(SceneOperations.Ungroup(_document, _selection, "Vec_Ungroup"));
+    }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelection))]
     private void BringForward() => SceneOperations.ChangeZOrder(_document, _selection, ZOrderMove.Forward, "Vec_Arrange");
@@ -546,6 +602,13 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
     {
         if (ActiveLayer is not { } layer)
         {
+            return;
+        }
+
+        FinishGesture();
+        if (layer.IsLocked)
+        {
+            Say("Status_LayerLocked");
             return;
         }
 

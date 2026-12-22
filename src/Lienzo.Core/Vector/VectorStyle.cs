@@ -41,6 +41,19 @@ public sealed record LinearGradientPaint(Point2 Start, Point2 End, IReadOnlyList
         return new LinearGradientPaint(new Point2(0.5 - (cos / 2), 0.5 - (sin / 2)), new Point2(0.5 + (cos / 2), 0.5 + (sin / 2)), [new(0, from), new(1, to)]);
     }
 
+    /// <summary>The same colors in another direction, around the middle of the gradient.</summary>
+    public LinearGradientPaint WithAngle(double angleDegrees)
+    {
+        var middle = new Point2((Start.X + End.X) / 2, (Start.Y + End.Y) / 2);
+        var half = Point2.Distance(Start, End) / 2;
+        var (sin, cos) = Math.SinCos(angleDegrees * Math.PI / 180);
+        return this with
+        {
+            Start = new Point2(middle.X - (cos * half), middle.Y - (sin * half)),
+            End = new Point2(middle.X + (cos * half), middle.Y + (sin * half)),
+        };
+    }
+
     public double AngleDegrees => Math.Atan2(End.Y - Start.Y, End.X - Start.X) * 180 / Math.PI;
 
     public bool Equals(LinearGradientPaint? other) => base.Equals(other) && Start == other.Start && End == other.End;
@@ -75,6 +88,9 @@ public enum StrokeJoin
 public sealed record StrokeStyle(VectorPaint Paint, double Width, IReadOnlyList<double> Dash, StrokeCap Cap = StrokeCap.Butt, StrokeJoin Join = StrokeJoin.Miter, double MiterLimit = 4)
 {
     public static StrokeStyle Solid(RgbaColor color, double width) => new(new SolidPaint(color), width, []);
+
+    /// <summary>The stroke that looks the same once the geometry itself is made <paramref name="factor"/> times bigger.</summary>
+    public StrokeStyle Scaled(double factor) => this with { Width = Width * factor, Dash = [.. Dash.Select(d => d * factor)] };
 
     public bool Equals(StrokeStyle? other) =>
         other is not null && Paint == other.Paint && Width == other.Width && Dash.SequenceEqual(other.Dash)
