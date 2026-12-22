@@ -52,7 +52,7 @@ public sealed class MediaAnalyzer(IMediaBackend backend, IStillImageLoader still
 
         Directory.CreateDirectory(_directory);
         var thumbnail = MakeThumbnail(analysis, path, thumbFile, cancellationToken);
-        File.WriteAllText(dataFile, JsonSerializer.Serialize(analysis with { ThumbnailPath = null }, Json));
+        CacheFile.TryWrite(dataFile, stream => JsonSerializer.Serialize(stream, analysis with { ThumbnailPath = null }, Json));
         return analysis with { ThumbnailPath = thumbnail };
     }
 
@@ -127,7 +127,10 @@ public sealed class MediaAnalyzer(IMediaBackend backend, IStillImageLoader still
                 bitmap.InstallPixels(new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Opaque), pixels.AddrOfPinnedObject(), frame.Stride);
                 using var image = SKImage.FromBitmap(bitmap);
                 using var data = image.Encode(SKEncodedImageFormat.Png, 90);
-                File.WriteAllBytes(thumbFile, data.ToArray());
+                if (!CacheFile.TryWrite(thumbFile, data.SaveTo))
+                {
+                    return null;
+                }
             }
             finally
             {

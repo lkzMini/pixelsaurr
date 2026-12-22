@@ -67,6 +67,16 @@ public static class TimelineEditor
         var videoId = Guid.NewGuid();
         var audioId = Guid.NewGuid();
         var withAudio = media.Kind == MediaKind.Video && media.HasAudio;
+        if (at is null && withAudio)
+        {
+            // Appending a linked pair: if no audio track is free where the video lands, both start after the audio.
+            var videoEnd = document.Tracks.First(t => t.Kind == TrackKind.Video).End;
+            var audioTrack = FirstTrackFree(document, TrackKind.Audio, videoEnd, length);
+            if (audioTrack.Clips.Any(c => c.Start < videoEnd + length && videoEnd < c.End))
+            {
+                at = MediaTime.Max(videoEnd, audioTrack.End);
+            }
+        }
 
         if (media.Kind != MediaKind.Audio)
         {

@@ -69,6 +69,27 @@ public class OpenALTests
         output.StopAndClear();
     }
 
+    [Fact]
+    public void Closing_one_output_does_not_disturb_another()
+    {
+        RequireSilentOutputOnWindows();
+        using var first = OpenAlAudioOutput.Open(null, AudioPlaybackClock.BufferFrames, AudioPlaybackClock.BufferCount);
+        using (var second = OpenAlAudioOutput.Open(null, AudioPlaybackClock.BufferFrames, AudioPlaybackClock.BufferCount))
+        {
+            second.Queue(new float[AudioPlaybackClock.BufferFrames * AudioFormat.Channels]);
+        }
+
+        for (var i = 0; i < AudioPlaybackClock.BufferCount; i++)
+        {
+            first.Queue(new float[AudioPlaybackClock.BufferFrames * AudioFormat.Channels]);
+        }
+
+        first.Play();
+
+        Assert.True(first.IsConnected);
+        Assert.True(first.IsPlaying);
+    }
+
     /// <summary>
     /// Fails before any device is opened if alsoft.ini (or ALSOFT_DRIVERS) did not select the silent backend.
     /// Linux uses the system's default output, as it always has.

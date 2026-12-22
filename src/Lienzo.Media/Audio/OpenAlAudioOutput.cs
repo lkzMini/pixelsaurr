@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Silk.NET.OpenAL;
 
 namespace Lienzo.Media.Audio;
@@ -6,6 +7,12 @@ namespace Lienzo.Media.Audio;
 public sealed unsafe class OpenAlAudioOutput : IAudioOutput
 {
     private const int StereoFloat32 = 0x10011;
+    private const int Connected = 0x313;
+
+    private static readonly Lazy<SetThreadContextFunction?> SetThreadContext =
+        new(() => OpenAlLibrary.Export<SetThreadContextFunction>("alcSetThreadContext"));
+    private static readonly Lazy<GetIntegerFunction?> GetInteger =
+        new(() => OpenAlLibrary.Export<GetIntegerFunction>("alcGetIntegerv"));
 
     private readonly ALContext _alc;
     private readonly AL _al;
@@ -61,7 +68,7 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
                 throw new InvalidOperationException("OpenAL could not create an audio context.");
             }
 
-            if (!alc.MakeContextCurrent(context))
+            if (!MakeCurrent(alc, context))
             {
                 throw new InvalidOperationException("OpenAL could not activate the audio context.");
             }
@@ -85,8 +92,8 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
         {
             if (context != null)
             {
-                alc?.MakeContextCurrent(null);
-                alc?.DestroyContext(context);
+                Deactivate(alc!);
+                alc!.DestroyContext(context);
             }
 
             if (device != null)
@@ -98,10 +105,25 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
         }
     }
 
+    public bool IsConnected
+    {
+        get
+        {
+            var value = 1;
+            if (_alc.IsExtensionPresent(_device, "ALC_EXT_disconnect"))
+            {
+                GetInteger.Value?.Invoke((nint)_device, Connected, 1, (nint)(&value));
+            }
+
+            return value != 0;
+        }
+    }
+
     public bool IsPlaying
     {
         get
         {
+            Activate();
             _al.GetSourceProperty(_source, GetSourceInteger.SourceState, out int state);
             return (SourceState)state == SourceState.Playing;
         }
@@ -111,6 +133,7 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
     {
         get
         {
+            Activate();
             _al.GetSourceProperty(_source, GetSourceInteger.SampleOffset, out int offset);
             return offset;
         }
@@ -120,6 +143,7 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
     {
         get
         {
+            Activate();
             _al.GetSourceProperty(_source, GetSourceInteger.BuffersProcessed, out int processed);
             return processed;
         }
@@ -146,6 +170,8 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
         {
             throw new InvalidOperationException("No free OpenAL buffers.");
         }
+
+        Activate();
 
         var bufferId = _freeIds[--_freeCount];
         if (_float32)
@@ -202,12 +228,14 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
     public void Play()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        Activate();
         _al.SourcePlay(_source);
     }
 
     public void StopAndClear()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        Activate();
         _al.SourceStop(_source);
         var queued = Math.Min(QueuedBuffers, _bufferIds.Length);
         if (queued > 0)
@@ -237,10 +265,37 @@ public sealed unsafe class OpenAlAudioOutput : IAudioOutput
             _al.DeleteBuffers(_bufferIds.Length, p);
         }
 
-        _alc.MakeContextCurrent(null);
+        Deactivate(_alc);
         _alc.DestroyContext(_context);
         _alc.CloseDevice(_device);
     }
+
+    /// <summary>
+    /// Every output has its own context. It is selected for the calling thread before each use, so that the outputs of
+    /// several open projects do not touch each other's sources.
+    /// </summary>
+    private void Activate() => MakeCurrent(_alc, _context);
+
+    private static bool MakeCurrent(ALContext alc, Context* context) =>
+        SetThreadContext.Value is { } set ? set((nint)context) != 0 : alc.MakeContextCurrent(context);
+
+    private static void Deactivate(ALContext alc)
+    {
+        if (SetThreadContext.Value is { } set)
+        {
+            set(0);
+        }
+        else
+        {
+            alc.MakeContextCurrent(null);
+        }
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate byte SetThreadContextFunction(nint context);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void GetIntegerFunction(nint device, int parameter, int size, nint values);
 
     private void ResetFree()
     {

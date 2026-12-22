@@ -335,6 +335,39 @@ Automated (Code, 2026-12-21): 454/454 tests passing. To test by hand: `./build.s
 
 ---
 
+## Phase 5 — Voice-over recording, timeline scrolling and review
+
+Needs a microphone. Use headphones, so that the speakers do not bleed into the take.
+
+Arming and saving
+- [ ] In a new video project, press "R" on the audio track: the level meter appears and moves when you speak. Press it again: the meter goes away (and the system stops showing the microphone as in use).
+- [ ] Press "● Record" with no track armed: a message asks to arm one.
+- [ ] Arm and record in a project that was never saved: the save dialog appears; cancelling it records nothing.
+
+Recording
+- [ ] Import a video, save the project, place the playhead in the middle, arm and record with a 3 s countdown: the countdown shows, the video plays, "■ Stop" ends it and a clip appears from the starting point with its waveform. The WAV is next to the project.
+- [ ] Space and K stop the recording; seeking, J and L do nothing while recording.
+- [ ] Listen to the take against the video. Clap on a visible event: if the sound is late, raise "Latency (ms)" and record again. Note the value that lines up.
+- [ ] Record again over the first take: the first one is untouched and the new one goes to another track.
+- [ ] Ctrl+Z removes the take (clip, library entry, new track) in one step; Ctrl+Y brings it back.
+- [ ] "Mute other tracks": while recording only the armed track is heard; afterwards everything is heard again.
+- [ ] Record past the end of the timeline: the time keeps counting and the whole take is kept.
+- [ ] Countdown "0 s" starts at once; pressing the button during a countdown cancels it and creates no file.
+- [ ] Choose another microphone in the list, with a track armed: the meter follows the new one and the choice is remembered.
+
+Failures
+- [ ] Unplug the microphone while recording: a message appears and the take up to that moment is on the timeline.
+- [ ] With no microphone (or microphone access disabled in Windows settings), arming shows a message and nothing else happens.
+- [ ] Close the tab while recording: it asks to save, and after saving and reopening the take is there.
+- [ ] Unplug or switch off the headphones during playback: the playhead keeps moving; pause and play again brings the sound back on the new device.
+
+Timeline and several projects
+- [ ] Add audio tracks until they do not fit: a scroll bar appears; the wheel over the track headers scrolls; headers and rows stay aligned; the ruler stays put; the wheel over the tracks still scrolls in time.
+- [ ] Drag a clip to the bottom edge: the tracks scroll.
+- [ ] With two video projects open, play one, then the other, close one and play the remaining one: both have sound.
+- [ ] Add a long audio file to an empty project, then add a video: the video and its audio go after the audio, without overlapping.
+- [ ] The recording bar in Spanish, and in the light theme.
+
 ## Windows 11 (port, D-028)
 
 Automated (Code ran it on 2026-12-21): `.\build.ps1 test` passes all 454 tests, `build Release` and `publish` without warnings. Code **did not open the app**: there is no isolated display on Windows. Mini opened it on Windows and reported that it works (2026-12-21); the items below have not been marked one by one.

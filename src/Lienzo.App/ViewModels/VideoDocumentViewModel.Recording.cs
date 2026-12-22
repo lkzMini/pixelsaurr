@@ -400,6 +400,10 @@ public sealed partial class VideoDocumentViewModel
 
         recorder.Failed += (_, error) => PostToUi(() => OnRecorderFailed(recorder, error));
         _recorder = recorder;
+        if (recorder.Error != RecordingError.None)
+        {
+            OnRecorderFailed(recorder, recorder.Error);
+        }
     }
 
     private void OnRecorderFailed(VoiceRecorder recorder, RecordingError error)

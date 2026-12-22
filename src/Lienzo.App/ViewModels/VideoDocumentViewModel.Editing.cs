@@ -48,7 +48,7 @@ public sealed partial class VideoDocumentViewModel
         try
         {
             var builder = _services.Media.CreateFilmstripBuilder();
-            var strip = await builder.BuildAsync(media.Path, media.Properties!.Duration);
+            var strip = await builder.BuildAsync(media.Path, media.Properties!.Duration, _whileOpen);
             if (strip is null || _closed)
             {
                 return;
@@ -57,7 +57,10 @@ public sealed partial class VideoDocumentViewModel
             _filmstrips[media.Id] = strip;
             TimelineChanged?.Invoke(this, EventArgs.Empty);
         }
-        catch (Exception ex) when (ex is MediaException or IOException or OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
         {
             Log.Error($"Filmstrip of {media.Path}", ex);
         }
@@ -86,7 +89,7 @@ public sealed partial class VideoDocumentViewModel
         try
         {
             var builder = _services.Media.CreateWaveformBuilder();
-            var waveform = await builder.BuildAsync(path, duration);
+            var waveform = await builder.BuildAsync(path, duration, _whileOpen);
             if (waveform is null || _closed || !string.Equals(media.Path, path, StringComparison.Ordinal))
             {
                 return;
@@ -95,7 +98,10 @@ public sealed partial class VideoDocumentViewModel
             _waveforms[media.Id] = waveform;
             TimelineChanged?.Invoke(this, EventArgs.Empty);
         }
-        catch (Exception ex) when (ex is MediaException or IOException or OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
         {
             Log.Error($"Waveform of {path}", ex);
         }

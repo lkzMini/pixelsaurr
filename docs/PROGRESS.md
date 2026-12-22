@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 5 — Video, part 2 (audio and voice-over): in progress (5a to 5g done).** Phase 4 is confirmed by Mini (2026-12-20). 5f (recording engine, D-030) and 5g (recording UI, D-031) are done, tested with fake devices only and not tried by hand. Next: vertical scrolling of the timeline, then 5h. 5e is waiting for Mini to test it by hand.
+**Phase 5 — Video, part 2 (audio and voice-over): done (5a to 5h), waiting for Mini to test it by hand** ("Phase 5e" and "Phase 5" checklists in `docs/TESTING.md`). Phase 4 is confirmed by Mini (2026-12-20). Recording (D-030, D-031), vertical scrolling of the timeline and the review fixes (D-032) pass 482 tests on Windows with fake devices; none of it was tried by hand, and nothing was rebuilt on Linux. Next: a visual design pass over the whole app (requested by Mini), then phase 6.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -131,9 +131,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 
 ## Exact next step
 
-Before going on: on Linux, `git pull`, `./build.sh build` and `./build.sh test` (see "Re-check on Linux"), and on Windows the "Windows 11" and "Default language" checklists in `docs/TESTING.md`.
-
-**Phase 5f/5g — Voice-over recording:** microphone capture with OpenAL (choose device, arm a track, record from the playhead while playing, WAV next to the project, latency compensation) and its UI (optional countdown, level meter, mute the other tracks); after that, closing phase 5. Before that, Mini should try 5e with the checklist in `docs/TESTING.md`.
+Visual design pass, in its own commits: headless screenshots of every screen, rules in `docs/DESIGN.md`, apply them (no behaviour or shortcut changes), screenshots again and fix what looks wrong. Then Mini tests phase 5 by hand; phase 6 (export) does not start before that.
 
 ## Re-check on Linux (after D-028 and D-029)
 
@@ -144,6 +142,7 @@ Before going on: on Linux, `git pull`, `./build.sh build` and `./build.sh test` 
 - Playback looks the same: `PreviewPlayer` now uses `TimerResolution`, which does nothing outside Windows.
 - The timecode and shortcuts panel font looks the same (`monospace` is still first).
 - `git status` clean after the pull (`.gitattributes` was added).
+- Phase 5: capture and device list with PipeWire; that `alcSetThreadContext` is found in the system `libopenal` (with two video projects open both sound); unplugging headphones and the microphone; a disk-full take (`errno` 28 is what is recognised); `OpenALTests` still use the real default output with silent buffers.
 - D-029: the publish has the `es/` satellite folder (no longer `en/`), the app starts in English without settings and switches to Spanish from Settings. The existing `~/.config/lienzo/settings.json` probably says `"es"`.
 
 ## Pending for phase 7
@@ -263,7 +262,7 @@ _None._
 - New illustration and new video project dialogs, "Discard all" in recovery, two instances open at once and the damaged-settings notice in the UI. All of that has ViewModel or Core tests, but was not tried visually.
 - Fedora: nothing tried. Windows 11: see "Windows: unverified".
 - Reading real RAW (DNG/CR2/NEF) and HEIC/AVIF files (phase 2).
-- Microphone capture with OpenAL (devices are only listed; recording is phase 5).
+- **Phase 5f/5g/5h:** **not checked by hand or with a real device:** OpenAL capture (`OpenAlAudioInput` has never opened a microphone), `ALC_EXT_disconnect` for capture and playback, latency and alignment of takes, the recording bar, the "R" button, the level meter, the timeline scroll bar and header alignment.
 
 - **Phase 3a, checked by Code on Xvfb:**
   - Creating an illustration.
@@ -283,7 +282,7 @@ _None._
 - **Phase 5b:** mixing tested with synthetic PCM, with the real test WAV and with real AAC/MP3 (D-026); **not checked** with real music/video audio in several formats or real listening on the laptop.
 - **Phase 5c:** peaks and cache tested with synthetic PCM, pattern WAV, 44.1 kHz WAV and AAC; **not checked visually** the waveform drawing in `TimelineCanvas` (it has a ViewModel test and compiles, it was not captured on Xvfb) or the invalidation through the relink dialog (it was tested by changing the media path, which is what the dialog does).
 - **Phase 5d:** engine and clock tested with a fake output and `OpenAlAudioOutput` passed a smoke test with OpenAL Soft (48 kHz context, silent buffers, `Play`, `SampleOffset` and queue); **not checked**: real listening, latency, audio/video sync and underruns with real audio on the laptop, device choice in Settings, or Windows/Fedora.
-- **Phase 5e:** checked by Code on Xvfb (with `ALSOFT_DRIVERS=null`, no sound): aligned headers, clip panel, typing a fade, dragging both sliders, muting during playback and Ctrl+Z. **Not checked:** real listening to each control (about 85 ms latency expected), solo with several tracks on screen, the light theme, the English UI and the controls with more tracks than fit in the 260 px of the timeline (there is no vertical scrolling).
+- **Phase 5e:** checked by Code on Xvfb (with `ALSOFT_DRIVERS=null`, no sound): aligned headers, clip panel, typing a fade, dragging both sliders, muting during playback and Ctrl+Z. **Not checked:** real listening to each control (about 85 ms latency expected), solo with several tracks on screen, the light theme, the English UI and the controls with more tracks than fit in the 260 px of the timeline (vertical scrolling was added in phase 5h).
 - **Phase 4a, checked by Code on Xvfb:** opening an mp4 from the command line (project, library with thumbnail and data, video clip with its audio), click on the timeline moving the playhead and playback with Space (61 frames, 0 dropped in software). **Not checked visually** (they have ViewModel or engine tests): the relink dialog, importing images and audio, J/K/L, changing the preview resolution, drag and drop, and everything on Windows and Fedora. The viewer's statistics text is slightly cut off in narrow windows.
 
 ## Phase history

@@ -7,7 +7,7 @@ namespace Lienzo.Media.Playback;
 /// Master clock for preview playback (docs/DECISIONS.md D-025). With audio clips and speed 1× or 2× it streams
 /// <see cref="AudioMixer"/> blocks to an <see cref="IAudioOutput"/> on its own thread and derives the timeline position
 /// from the sample offset reported by the device. Without audio clips, at other speeds, or if the output cannot be
-/// opened, it falls back to <see cref="SystemPlaybackClock"/> (audio silent).
+/// opened or is unplugged, it falls back to <see cref="SystemPlaybackClock"/> (audio silent) until the next start.
 /// </summary>
 public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
 {
@@ -111,6 +111,7 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
             }
 
             _running = true;
+            _outputFailed = false;
             _speed = speed;
             _snapshot = from;
             if (ShouldUseAudioLocked(speed))
@@ -428,6 +429,12 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
             _threadSpeed = speed;
             _needsPlay = true;
             _hasStarted = false;
+        }
+
+        if (!_output.IsConnected)
+        {
+            FailAudio(generation, startPosition, speed, new InvalidOperationException("the output device was disconnected"));
+            return;
         }
 
         var processed = _output.ProcessedBuffers;

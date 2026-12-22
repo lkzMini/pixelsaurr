@@ -18,7 +18,7 @@ namespace Lienzo.App.ViewModels;
 /// Video editor: media library, viewer and timeline of one project. The viewer is driven by a <see cref="PreviewPlayer"/> that
 /// decodes on its own thread; this view model only forwards seeks and shows the latest frame.
 /// </summary>
-public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInputHandler
+public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInputHandler, IDisposable
 {
     private static readonly int[] Divisors = [1, 2, 4];
 
@@ -29,12 +29,15 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private PreviewFrame? _latestFrame;
     private int _framePosted;
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly CancellationToken _whileOpen;
     private bool _closed;
 
     public VideoDocumentViewModel(VideoDocument document, string embeddedMediaDirectory, IDialogService dialogs, AppServices services)
         : base(document, embeddedMediaDirectory, dialogs)
     {
         _document = document;
+        _whileOpen = _lifetime.Token;
         _services = services;
         Rate = document.Settings.FrameRate;
         _audioClock = services.Media.CreateAudioClock();
@@ -144,10 +147,19 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     public void ResetPlaybackStats() => _player.ResetStats();
 
+    public void Dispose() => Close();
+
     public override void Close()
     {
+        if (_closed)
+        {
+            return;
+        }
+
         CloseRecording();
         _closed = true;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
         foreach (var media in _document.Media)
         {
             media.PropertyChanged -= OnMediaPropertyChanged;
@@ -386,9 +398,13 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
             try
             {
-                var analysis = await analyzer.AnalyzeAsync(item.Media.Path);
+                var analysis = await analyzer.AnalyzeAsync(item.Media.Path, _whileOpen);
                 item.ThumbnailPath = analysis.ThumbnailPath;
                 item.Media.Properties ??= analysis.Properties;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
             }
             catch (Exception ex) when (ex is MediaException or ImageException or IOException)
             {

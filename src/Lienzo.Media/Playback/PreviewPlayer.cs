@@ -218,6 +218,7 @@ public sealed class PreviewPlayer : IDisposable
         _wake.Set();
         _thread.Join();
         CloseDecoders();
+        _renderCancellation.Dispose();
         _wake.Dispose();
     }
 
@@ -362,6 +363,10 @@ public sealed class PreviewPlayer : IDisposable
             catch (MediaException ex)
             {
                 result = new PreviewFrame(time, null, timeline.Width, timeline.Height, ex.Error, clip.Path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                result = new PreviewFrame(time, null, timeline.Width, timeline.Height, MediaError.DecodeFailed, clip.Path);
             }
         }
 

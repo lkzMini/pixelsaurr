@@ -115,7 +115,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
     public async Task Importing_audio_and_stills_places_them_on_the_right_tracks_and_bad_files_are_reported_together()
     {
         var viewModel = await OpenClip();
-        var bad = Path.Combine(_root, "roto.mp4");
+        var bad = Path.Combine(_root, "broken.mp4");
         await File.WriteAllTextAsync(bad, "not a video", TestContext.Current.CancellationToken);
 
         await viewModel.ImportAsync([_tone, _photo, bad], addToTimeline: true);
@@ -125,7 +125,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
         Assert.Equal(MediaKind.Image, viewModel.Project.FindMedia(viewModel.Project.Tracks[0].Clips[1].MediaId)!.Kind);
         Assert.Equal(2, viewModel.Project.Tracks[1].Clips.Length);
         var message = Assert.Single(_dialogs.Messages);
-        Assert.Contains("roto.mp4", message.Message, StringComparison.Ordinal);
+        Assert.Contains("broken.mp4", message.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("tone.wav", message.Message, StringComparison.Ordinal);
     }
 

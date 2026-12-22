@@ -290,6 +290,28 @@ public sealed class AudioPlaybackClockTests(SampleMedia sample) : IClassFixture<
     }
 
     [Fact]
+    public void An_unplugged_output_falls_back_and_the_next_start_reopens_it()
+    {
+        var clock = CreateClock(Timeline(new ClipSpec(0, 0, 72000)));
+        clock.Start(MediaTime.Zero, 1);
+        clock.PumpOnce();
+
+        Output.IsConnected = false;
+        clock.PumpOnce();
+
+        Assert.True(Output.Disposed);
+        Assert.True(clock.IsRunning);
+        Thread.Sleep(60);
+        Assert.True(clock.Position > MediaTime.Zero);
+        clock.Pause();
+
+        clock.Start(MediaTime.Zero, 1);
+        clock.PumpOnce();
+        Assert.Equal(2, _openCalls);
+        Assert.True(_outputs[1].IsPlaying);
+    }
+
+    [Fact]
     public void Timeline_changes_switch_between_system_and_audio_and_reopen_the_output()
     {
         var clock = CreateClock(AudioTimeline.Empty);
@@ -361,6 +383,8 @@ public sealed class AudioPlaybackClockTests(SampleMedia sample) : IClassFixture<
         private readonly List<float[]> _buffers = [];
         private int _processed;
         private int _offset;
+
+        public bool IsConnected { get; set; } = true;
 
         public bool IsPlaying { get; private set; }
 

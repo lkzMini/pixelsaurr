@@ -6,6 +6,9 @@ namespace Lienzo.Media.Audio;
 /// </summary>
 public interface IAudioOutput : IDisposable
 {
+    /// <summary>False once the device has been unplugged or has stopped working.</summary>
+    bool IsConnected { get; }
+
     /// <summary>True while the source is playing.</summary>
     bool IsPlaying { get; }
 

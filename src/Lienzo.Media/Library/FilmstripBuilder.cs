@@ -83,8 +83,7 @@ public sealed class FilmstripBuilder(IMediaBackend backend, string cacheDirector
                 Directory.CreateDirectory(_directory);
                 using var image = SKImage.FromBitmap(strip);
                 using var data = image.Encode(SKEncodedImageFormat.Png, 80);
-                File.WriteAllBytes(file, data.ToArray());
-                return new Filmstrip(file, count, interval, tileWidth, strip.Height);
+                return CacheFile.TryWrite(file, data.SaveTo) ? new Filmstrip(file, count, interval, tileWidth, strip.Height) : null;
             }
             finally
             {

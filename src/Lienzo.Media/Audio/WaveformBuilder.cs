@@ -103,7 +103,7 @@ public sealed class WaveformBuilder(IMediaBackend backend, string cacheDirectory
             }
 
             Directory.CreateDirectory(_directory);
-            Write(file, duration, min, max);
+            CacheFile.TryWrite(file, stream => Write(stream, duration, min, max));
             return new Waveform(file, duration, bucketCount, min, max);
         }
         catch (MediaException)
@@ -112,9 +112,8 @@ public sealed class WaveformBuilder(IMediaBackend backend, string cacheDirectory
         }
     }
 
-    private static void Write(string file, MediaTime duration, float[] min, float[] max)
+    private static void Write(Stream stream, MediaTime duration, float[] min, float[] max)
     {
-        using var stream = File.Create(file);
         using var writer = new BinaryWriter(stream);
         writer.Write(Encoding.ASCII.GetBytes(Magic));
         writer.Write(duration.Ticks);

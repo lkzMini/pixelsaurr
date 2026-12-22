@@ -145,6 +145,11 @@ public sealed class VoiceRecorder : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_state == State.Failed)
+            {
+                throw new RecordingException(_error, "the microphone stopped working");
+            }
+
             if (_state != State.Listening)
             {
                 throw new InvalidOperationException("The recorder has already been used.");

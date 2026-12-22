@@ -418,3 +418,15 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **While recording:** the transport only stops (Space, K, play and pause); seeking, stepping and J/L are ignored. The recording goes on past the end of the timeline. Closing the tab or the app ends the take first, then asks to save.
 - **Mute other tracks:** only the armed track stays audible. With nothing left to hear, the preview follows the system clock.
 - **Not added:** a keyboard shortcut for recording (no existing shortcut changes).
+
+## D-032 — Fixes from the phase 5 review
+
+- **Date:** 2026-12-21 (phase 5h)
+- **One OpenAL context per output** was made current process-wide, so two open video projects touched each other's sources. Each operation now selects its context for the calling thread (`alcSetThreadContext`, falling back to `alcMakeContextCurrent`).
+- **Unplugged output:** the playhead froze (endless underrun restarts). The clock now checks `ALC_CONNECTED` and falls back to the system clock; every start retries the device (before, one failure silenced the tab for good).
+- **Cache files** (waveforms, filmstrips, thumbnails, analysis) are written to a temporary file and renamed; a failed write no longer loses the result or leaves a truncated entry.
+- **Closing a video tab** cancels its thumbnail, filmstrip and waveform work.
+- **Preview thread:** an I/O error reading a still or a frame now shows as a viewer problem instead of ending the process.
+- **Appending a linked video** could overlap audio already on the track (a voice-over recorded first, for instance); both clips now start after it.
+- **Recorder:** disposing it from its own failure handler crashed the process, and a microphone failing right after opening made the record button throw.
+

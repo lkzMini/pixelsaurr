@@ -78,6 +78,20 @@ public class TimelineEditorTests
     private static void Apply(VideoDocument document, TimelineEdit edit) => new TimelineEditCommand(document, edit, "test").Execute();
 
     [Fact]
+    public void Appending_a_video_never_overlaps_audio_already_on_the_track()
+    {
+        var (document, video, audio, _) = NewDocument();
+        Apply(document, TimelineEditor.AddMedia(document, audio));
+
+        Apply(document, TimelineEditor.AddMedia(document, video));
+
+        var clips = document.Tracks[1].Clips;
+        Assert.Equal(2, clips.Length);
+        Assert.Equal(clips[0].End, clips[1].Start);
+        Assert.Equal(clips[1].Start, Assert.Single(document.Tracks[0].Clips).Start);
+    }
+
+    [Fact]
     public void A_recording_never_overlaps_existing_clips()
     {
         var (document, _, audio, _) = NewDocument();
