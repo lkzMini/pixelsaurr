@@ -526,10 +526,7 @@ Detalle: {1}</value></data>
   <data name="Track_Mute" xml:space="preserve"><value>Silenciar pista</value></data>
   <data name="Track_Solo" xml:space="preserve"><value>Solo: escuchar solo las pistas marcadas</value></data>
   <data name="Track_Volume" xml:space="preserve"><value>Volumen de la pista</value></data>
-  <data name="Clip_Properties" xml:space="preserve"><value>Propiedades del clip</value></data>
   <data name="Clip_Volume" xml:space="preserve"><value>Volumen</value></data>
-  <data name="Clip_FadeIn" xml:space="preserve"><value>Entrada (s)</value></data>
-  <data name="Clip_FadeOut" xml:space="preserve"><value>Salida (s)</value></data>
   <data name="Clip_NoAudio" xml:space="preserve"><value>Este clip no tiene audio vinculado. Si separaste el audio, elegí el clip de la pista de audio.</value></data>
   <data name="Clip_SelectOne" xml:space="preserve"><value>Elegí un solo clip para ajustar su audio.</value></data>
   <data name="Cmd_MuteTrack" xml:space="preserve"><value>Silenciar pista</value></data>
@@ -899,4 +896,49 @@ Detalle: {1}</value></data>
   <data name="Tip_InputVolume" xml:space="preserve"><value>Hace que la grabación suene más fuerte o más suave. Movelo hasta que tu voz llegue a la parte verde; se puede mover mientras grabás.</value></data>
   <data name="Record_Latency" xml:space="preserve"><value>Si la voz suena atrasada, adelantala (milésimas de segundo)</value></data>
   <data name="Record_LatencyHint" xml:space="preserve"><value>Subí el número hasta que coincida con la imagen.</value></data>
+  <data name="Enhance_Title" xml:space="preserve"><value>Sonido de la fila «{0}»</value></data>
+  <data name="Enhance_Voice" xml:space="preserve"><value>Mejorar voz</value></data>
+  <data name="Enhance_Remove" xml:space="preserve"><value>Quitar todo</value></data>
+  <data name="Enhance_Original" xml:space="preserve"><value>Escuchar sin cambios</value></data>
+  <data name="Enhance_Noise" xml:space="preserve"><value>Quitar ruido de fondo</value></data>
+  <data name="Enhance_NoiseHelp" xml:space="preserve"><value>Baja el soplido, los ventiladores y zumbidos que se mantienen mientras hablás.</value></data>
+  <data name="Enhance_Strength" xml:space="preserve"><value>Cuánto</value></data>
+  <data name="Enhance_Tone" xml:space="preserve"><value>Tono</value></data>
+  <data name="Enhance_ToneHelp" xml:space="preserve"><value>Hace la voz más grave o más nítida.</value></data>
+  <data name="Enhance_Preset" xml:space="preserve"><value>Ya armados</value></data>
+  <data name="Enhance_Bass" xml:space="preserve"><value>Graves</value></data>
+  <data name="Enhance_Mid" xml:space="preserve"><value>Medios</value></data>
+  <data name="Enhance_Treble" xml:space="preserve"><value>Agudos</value></data>
+  <data name="Enhance_Compress" xml:space="preserve"><value>Emparejar fuerte y suave</value></data>
+  <data name="Enhance_CompressHelp" xml:space="preserve"><value>Sube las palabras suaves y frena los gritos.</value></data>
+  <data name="Enhance_Loudness" xml:space="preserve"><value>Dejar un buen volumen</value></data>
+  <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Lleva toda la fila a un volumen cómodo, sin importar cómo se grabó.</value></data>
+  <data name="Enhance_HowLoud" xml:space="preserve"><value>Qué tan fuerte</value></data>
+  <data name="Enhance_Note" xml:space="preserve"><value>Tus archivos no se modifican: podés apagar todo esto cuando quieras.</value></data>
+  <data name="Enhance_Analyzing" xml:space="preserve"><value>Primero estoy escuchando tu audio…</value></data>
+  <data name="Enhance_NoQuietMoment" xml:space="preserve"><value>No hay ningún momento en silencio para aprender el ruido. La próxima, quedate callado un segundo al empezar a grabar.</value></data>
+  <data name="Enhance_NothingYet" xml:space="preserve"><value>Todavía no hay sonido para mejorar. Grabá tu voz o agregá un sonido primero.</value></data>
+  <data name="Tone_Natural" xml:space="preserve"><value>Como se grabó</value></data>
+  <data name="Tone_Clear" xml:space="preserve"><value>Voz más clara</value></data>
+  <data name="Tone_Warm" xml:space="preserve"><value>Voz más cálida</value></data>
+  <data name="Tone_Bright" xml:space="preserve"><value>Muy nítida</value></data>
+  <data name="Cmd_ImproveSound" xml:space="preserve"><value>Mejorar sonido</value></data>
+  <data name="Clip_Properties" xml:space="preserve"><value>Propiedades</value></data>
+  <data name="Clip_FadeIn" xml:space="preserve"><value>El sonido aparece de a poco (segundos)</value></data>
+  <data name="Clip_FadeOut" xml:space="preserve"><value>El sonido se apaga de a poco (segundos)</value></data>
+  <data name="Tip_OpenEnhance" xml:space="preserve"><value>Hacé que tu voz grabada suene mejor: con menos ruido, más clara y con buen volumen.</value></data>
+  <data name="Tip_ImproveVoice" xml:space="preserve"><value>Activa todo con valores razonables. Ctrl+Z lo deshace.</value></data>
+  <data name="Tip_HearOriginal" xml:space="preserve"><value>Apretalo y reproducí para comparar con el sonido tal como se grabó. Apretalo otra vez para oír el mejorado.</value></data>
+  <data name="Tip_RemoveImprovements" xml:space="preserve"><value>Apaga todos los efectos de esta fila.</value></data>
+  <data name="Tip_Noise" xml:space="preserve"><value>Quita el ruido de fondo constante.</value></data>
+  <data name="Tip_NoiseStrength" xml:space="preserve"><value>Más quita más ruido, pero demasiado puede dejar la voz rara.</value></data>
+  <data name="Tip_Tone" xml:space="preserve"><value>Cambia qué tan grave o nítido suena.</value></data>
+  <data name="Tip_TonePreset" xml:space="preserve"><value>Elegí un tono ya armado y ajustalo abajo si querés.</value></data>
+  <data name="Tip_Bass" xml:space="preserve"><value>Derecha: más cuerpo y graves. Izquierda: menos retumbe.</value></data>
+  <data name="Tip_Mid" xml:space="preserve"><value>Derecha: la voz se destaca más. Izquierda: más suave.</value></data>
+  <data name="Tip_Treble" xml:space="preserve"><value>Derecha: palabras más nítidas. Izquierda: menos silbido en las eses.</value></data>
+  <data name="Tip_Compress" xml:space="preserve"><value>Hace que las partes suaves y fuertes se parezcan más.</value></data>
+  <data name="Tip_CompressStrength" xml:space="preserve"><value>Más las empareja más.</value></data>
+  <data name="Tip_Loudness" xml:space="preserve"><value>Deja la fila a buen volumen sin distorsionar.</value></data>
+  <data name="Tip_HowLoud" xml:space="preserve"><value>Derecha: más fuerte.</value></data>
 </root>

@@ -526,10 +526,7 @@ Detail: {1}</value></data>
   <data name="Track_Mute" xml:space="preserve"><value>Mute track</value></data>
   <data name="Track_Solo" xml:space="preserve"><value>Solo: hear only the marked tracks</value></data>
   <data name="Track_Volume" xml:space="preserve"><value>Track volume</value></data>
-  <data name="Clip_Properties" xml:space="preserve"><value>Clip properties</value></data>
   <data name="Clip_Volume" xml:space="preserve"><value>Volume</value></data>
-  <data name="Clip_FadeIn" xml:space="preserve"><value>Fade in (s)</value></data>
-  <data name="Clip_FadeOut" xml:space="preserve"><value>Fade out (s)</value></data>
   <data name="Clip_NoAudio" xml:space="preserve"><value>This clip has no linked audio. If you separated the audio, select the clip on the audio track.</value></data>
   <data name="Clip_SelectOne" xml:space="preserve"><value>Select a single clip to adjust its audio.</value></data>
   <data name="Cmd_MuteTrack" xml:space="preserve"><value>Mute track</value></data>
@@ -899,4 +896,49 @@ Detail: {1}</value></data>
   <data name="Tip_InputVolume" xml:space="preserve"><value>Makes your recording louder or softer. Move it until your voice reaches the green part; you can move it while recording.</value></data>
   <data name="Record_Latency" xml:space="preserve"><value>If your voice sounds late, move it earlier (thousandths of a second)</value></data>
   <data name="Record_LatencyHint" xml:space="preserve"><value>Raise the number until it matches the picture.</value></data>
+  <data name="Enhance_Title" xml:space="preserve"><value>Sound of the “{0}” row</value></data>
+  <data name="Enhance_Voice" xml:space="preserve"><value>Improve voice</value></data>
+  <data name="Enhance_Remove" xml:space="preserve"><value>Remove all</value></data>
+  <data name="Enhance_Original" xml:space="preserve"><value>Hear it without changes</value></data>
+  <data name="Enhance_Noise" xml:space="preserve"><value>Remove background noise</value></data>
+  <data name="Enhance_NoiseHelp" xml:space="preserve"><value>Turns down hiss, fans and hum that stay the same while you speak.</value></data>
+  <data name="Enhance_Strength" xml:space="preserve"><value>How much</value></data>
+  <data name="Enhance_Tone" xml:space="preserve"><value>Tone</value></data>
+  <data name="Enhance_ToneHelp" xml:space="preserve"><value>Makes the voice deeper or crisper.</value></data>
+  <data name="Enhance_Preset" xml:space="preserve"><value>Ready-made</value></data>
+  <data name="Enhance_Bass" xml:space="preserve"><value>Low sounds (bass)</value></data>
+  <data name="Enhance_Mid" xml:space="preserve"><value>Middle sounds</value></data>
+  <data name="Enhance_Treble" xml:space="preserve"><value>High sounds (treble)</value></data>
+  <data name="Enhance_Compress" xml:space="preserve"><value>Even out loud and soft</value></data>
+  <data name="Enhance_CompressHelp" xml:space="preserve"><value>Lifts the soft words and holds back the shouts.</value></data>
+  <data name="Enhance_Loudness" xml:space="preserve"><value>Set a good volume</value></data>
+  <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Brings the whole row to a comfortable volume, however it was recorded.</value></data>
+  <data name="Enhance_HowLoud" xml:space="preserve"><value>How loud</value></data>
+  <data name="Enhance_Note" xml:space="preserve"><value>Your files are not changed: you can turn all this off at any time.</value></data>
+  <data name="Enhance_Analyzing" xml:space="preserve"><value>Listening to your sound first…</value></data>
+  <data name="Enhance_NoQuietMoment" xml:space="preserve"><value>There is no quiet moment to learn the noise from. Next time, stay silent for a second when you start recording.</value></data>
+  <data name="Enhance_NothingYet" xml:space="preserve"><value>There is no sound to improve yet. Record your voice or add a sound first.</value></data>
+  <data name="Tone_Natural" xml:space="preserve"><value>As recorded</value></data>
+  <data name="Tone_Clear" xml:space="preserve"><value>Clearer voice</value></data>
+  <data name="Tone_Warm" xml:space="preserve"><value>Warmer voice</value></data>
+  <data name="Tone_Bright" xml:space="preserve"><value>Extra crisp</value></data>
+  <data name="Cmd_ImproveSound" xml:space="preserve"><value>Improve sound</value></data>
+  <data name="Clip_Properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="Clip_FadeIn" xml:space="preserve"><value>Sound fades in (seconds)</value></data>
+  <data name="Clip_FadeOut" xml:space="preserve"><value>Sound fades out (seconds)</value></data>
+  <data name="Tip_OpenEnhance" xml:space="preserve"><value>Make your recorded voice sound better: less noise, clearer, at a good volume.</value></data>
+  <data name="Tip_ImproveVoice" xml:space="preserve"><value>Turns everything on with sensible values. Ctrl+Z undoes it.</value></data>
+  <data name="Tip_HearOriginal" xml:space="preserve"><value>Press and play to compare with the sound as it was recorded. Press again to hear the improved one.</value></data>
+  <data name="Tip_RemoveImprovements" xml:space="preserve"><value>Turns every effect of this row off.</value></data>
+  <data name="Tip_Noise" xml:space="preserve"><value>Removes the constant background noise.</value></data>
+  <data name="Tip_NoiseStrength" xml:space="preserve"><value>More removes more noise, but too much can make the voice sound odd.</value></data>
+  <data name="Tip_Tone" xml:space="preserve"><value>Changes how deep or crisp the sound is.</value></data>
+  <data name="Tip_TonePreset" xml:space="preserve"><value>Choose a ready-made tone and adjust it below if you like.</value></data>
+  <data name="Tip_Bass" xml:space="preserve"><value>Right: fuller, deeper. Left: less boomy.</value></data>
+  <data name="Tip_Mid" xml:space="preserve"><value>Right: the voice stands out more. Left: softer.</value></data>
+  <data name="Tip_Treble" xml:space="preserve"><value>Right: crisper words. Left: less hissing s.</value></data>
+  <data name="Tip_Compress" xml:space="preserve"><value>Makes soft and loud parts more alike.</value></data>
+  <data name="Tip_CompressStrength" xml:space="preserve"><value>More makes them more even.</value></data>
+  <data name="Tip_Loudness" xml:space="preserve"><value>Gets the row to a good volume without distorting.</value></data>
+  <data name="Tip_HowLoud" xml:space="preserve"><value>Right: louder.</value></data>
 </root>

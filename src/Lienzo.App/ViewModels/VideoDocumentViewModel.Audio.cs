@@ -160,6 +160,7 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(ClipFadeInSeconds));
         OnPropertyChanged(nameof(ClipFadeOutSeconds));
         RaiseTransitionProperties();
+        RaiseEnhancementProperties();
     }
 
     private void SyncTrackHeaders()

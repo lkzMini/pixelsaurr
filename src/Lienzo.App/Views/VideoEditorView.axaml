@@ -55,7 +55,7 @@
         <ColumnDefinition Width="4" />
         <ColumnDefinition Width="*" MinWidth="320" />
         <ColumnDefinition Width="4" />
-        <ColumnDefinition Width="220" MinWidth="180" MaxWidth="420" />
+        <ColumnDefinition Width="256" MinWidth="200" MaxWidth="420" />
       </Grid.ColumnDefinitions>
 
       <!-- Media library -->
@@ -172,8 +172,9 @@
             <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
             <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
           </StackPanel>
-          <ScrollViewer IsVisible="{Binding ShowsClipProperties}">
+          <ScrollViewer IsVisible="{Binding ShowsSoundPanels}">
             <StackPanel Spacing="8">
+              <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
               <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
               <StackPanel Spacing="8" IsVisible="{Binding HasClipAudio}">
                 <TextBlock FontWeight="SemiBold" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />
@@ -186,6 +187,53 @@
                 <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_FadeIn}" />
                 <TextBlock Classes="label" Text="{l:Tr Clip_FadeOut}" />
                 <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_FadeOut}" />
+              </StackPanel>
+              </StackPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding ShowsEnhancement}">
+                <Border Height="1" Margin="0,8" Background="{DynamicResource Lz.Border}" IsVisible="{Binding ShowsClipProperties}" />
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding EnhanceTitle}" />
+                <Button Classes="command accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ImproveVoiceCommand}" c:Hint.Tip="{l:Tr Tip_ImproveVoice}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
+                </Button>
+                <StackPanel Spacing="4" IsVisible="{Binding IsImproved}">
+                  <ToggleButton Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Original}" IsChecked="{Binding HearOriginal}" c:Hint.Tip="{l:Tr Tip_HearOriginal}" />
+                  <Button Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Remove}" Command="{Binding RemoveImprovementsCommand}" c:Hint.Tip="{l:Tr Tip_RemoveImprovements}" />
+                </StackPanel>
+                <TextBlock Classes="meta" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding EnhanceStatus}" IsVisible="{Binding EnhanceStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Noise}" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseHelp}" />
+                <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
+                  <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
+                </StackPanel>
+
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Tone}" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_ToneHelp}" />
+                <StackPanel Spacing="4" IsVisible="{Binding Equalizes}">
+                  <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_Bass}" />
+                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_Mid}" />
+                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_Treble}" />
+                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
+                </StackPanel>
+
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Compress}" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressHelp}" />
+                <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
+                  <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
+                </StackPanel>
+
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Loudness}" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessHelp}" />
+                <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
+                  <TextBlock Classes="label" Text="{l:Tr Enhance_HowLoud}" />
+                  <Slider Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
+                </StackPanel>
+                <TextBlock Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Enhance_Note}" />
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
@@ -243,6 +291,9 @@
                 <TextBlock Text="{l:Tr Record_Microphone}" />
               </StackPanel>
             </ToggleButton>
+            <Button Classes="command" Command="{Binding ShowEnhancementCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
+            </Button>
           </StackPanel>
         </WrapPanel>
       </Border>

@@ -597,6 +597,12 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(LatencyMilliseconds));
         OnPropertyChanged(nameof(InputVolumePercent));
         OnPropertyChanged(nameof(InputVolumeText));
+
+        // The language may have changed.
+        _tonePresets = null;
+        OnPropertyChanged(nameof(TonePresets));
+        OnPropertyChanged(nameof(LevelText));
+        RaiseEnhancementProperties();
     }
 
     private async Task OpenMicrophoneAsync()
@@ -696,9 +702,15 @@ public sealed partial class VideoDocumentViewModel
         _ = Dialogs.ShowMessageAsync(Loc["Record_Title"], Loc[key]);
     }
 
-    private void UpdateAudioTimeline() =>
+    private void UpdateAudioTimeline()
+    {
+        MeasureImprovedFiles();
         _audioClock.SetTimeline(AudioTimeline.From(
-            _document, RecordingState == RecordingState.Recording && MuteOtherTracks ? ArmedTrack?.Id : null));
+            _document,
+            RecordingState == RecordingState.Recording && MuteOtherTracks ? ArmedTrack?.Id : null,
+            path => _profiles.GetValueOrDefault(path),
+            HearOriginal ? EnhanceTrack?.Id : null));
+    }
 
     private void CloseRecording()
     {

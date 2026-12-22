@@ -23,7 +23,7 @@ public sealed partial class VideoDocumentViewModel
 
     public bool ShowsTransitionProperties => Applied is not null;
 
-    public bool ShowsNoProperties => !ShowsClipProperties && !ShowsTransitionProperties;
+    public bool ShowsNoProperties => !ShowsClipProperties && !ShowsTransitionProperties && !ShowsEnhancement;
 
     private AppliedTransition? Applied => _selectedTransition is { } spot ? AppliedAt(spot) : null;
 
@@ -126,6 +126,7 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(SelectedTransition));
         OnPropertyChanged(nameof(ShowsTransitionProperties));
         OnPropertyChanged(nameof(ShowsNoProperties));
+        OnPropertyChanged(nameof(ShowsSoundPanels));
         OnPropertyChanged(nameof(SelectedTransitionKind));
         OnPropertyChanged(nameof(TransitionSeconds));
         OnPropertyChanged(nameof(TransitionPlace));

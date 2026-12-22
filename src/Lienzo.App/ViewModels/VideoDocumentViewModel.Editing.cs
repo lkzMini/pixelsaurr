@@ -165,6 +165,8 @@ public sealed partial class VideoDocumentViewModel
     {
         PruneTransition();
         TimelineNotice = string.Empty;
+        _askedTrack = null;
+        HearOriginal = false;
         OnPropertyChanged(nameof(HasSelection));
         OnClipPropertiesChanged();
         TimelineChanged?.Invoke(this, EventArgs.Empty);
