@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 5 — Video, part 2 (audio and voice-over): done, waiting for Mini to test it by hand** (`docs/TESTING.md`). Phase 4 is confirmed by Mini (2026-12-20). After the first round of feedback (D-031, D-035), Mini tried recording, reported that it works, and asked for three things, all done (2026-12-22): seeing the take with a level meter and microphone volume (D-036), voice improvement (D-037) and a simpler timeline area (D-038); later, stronger timeline zoom, a horizontal scroll bar and clearer effect names (D-039); then a waveform that shows what will be heard (D-040). 530 tests pass on Windows with fake devices; nothing of it was tried by hand or rebuilt on Linux. Next: Mini tests by hand, then phase 6.
+**Phase 6 — Video export: done, waiting for Mini to test it by hand** (`docs/TESTING.md`). Before it, a full audit of the project was made and what it found was fixed (below). 598 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phase 5 also waits for Mini's checklist.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -129,15 +129,21 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
   - Imported objects get localized names ("Rectangle 1"), and the text dialog shows pt in illustration.
 - Tests: 323 in total, all passing.
 
+### Audit before phase 6 (2026-12-22)
+- **Recording meter:** the test that failed once showed a real fault: a pause of the audio driver was read as silence (`MicrophoneMeter`).
+- **Losing work:** the "unsaved" mark could be wrong after undoing past a save; two saves at once could leave the older one; recovery deleted its copy before there was a new one; separating the sound of several clips and moving clips could overlap others; media paths saved on Windows did not open on Linux.
+- **Media:** upright phone videos, HD colours, non-square pixels, sound that starts late or has holes, damaged packets and format changes in the middle of a file (`DifficultFilesTests`).
+- **Long projects:** background work goes through limited queues (`WorkLane`), waveforms are read at the needed detail, and the playhead and the live take are drawn apart from the timeline (`TimelineOverlay`). The audio and recording threads have priority.
+- **Failures:** one tile, picture or thread that fails no longer stops the rest.
+
+### Phase 6 — Video export (D-041 to D-043)
+- `Lienzo.Media/Export`: `VideoExporter`, `EncoderProcess`, `VideoEncoders`, `UnfinishedExports`, `ExportSettings`. `FrameComposer` is shared with the viewer.
+- App: Export button, File → Export and Ctrl+Shift+E; `ExportVideoWindow` with four presets and advanced options; progress bar with cancel; "Open it" and "Show the folder"; questions when closing.
+- Tests compare exported MP4 and WebM with the preview frame by frame, and the sound sample by sample; also cancel, fallback, full failures, closing and saving during an export.
+
 ## Exact next step
 
-Mini tests by hand "After trying recording (D-036 to D-038)" and "Timeline zoom, scroll bar and effect names (D-039)", "Waveform that shows what will be heard (D-040)" in `docs/TESTING.md`; phase 6 (export) does not start before that.
-
-## Plan notes for phase 6
-
-- **The export must include the transitions** (D-035), for picture and sound, exactly as the preview plays them: take them from `Transitions.On` (timeline) and `AudioTimeline.From` (sound, already extended and faded). In `filter_complex`: `xfade` (`fade`, `fadeblack`, `fadewhite`) on cuts and `fade` on free edges, holding the edge frame (`tpad`) where a file has no footage beyond the cut.
-
-- **The export must sound like the preview, including the voice improvements** (D-037): render the sound with `AudioMixer` itself from `AudioTimeline.From(document, profileOf: …)`, after every needed file has been analysed, never with "hear it without changes" on; clip to [-1, 1] as playback does; write a WAV and give it to `ffmpeg` as the audio input. Do not rebuild the effects with `ffmpeg` filters.
+Mini tests phases 5 and 6 by hand (`docs/TESTING.md`, from "After trying recording" on). Then rebuild and test on Linux ("Re-check on Linux"), above all VAAPI, and start phase 7.
 
 ## Re-check on Linux (after D-028 and D-029)
 
@@ -152,7 +158,12 @@ Mini tests by hand "After trying recording (D-036 to D-038)" and "Timeline zoom,
 - Phase 5: capture and device list with PipeWire; that `alcSetThreadContext` is found in the system `libopenal` (with two video projects open both sound); unplugging headphones and the microphone; a disk-full take (`errno` 28 is what is recognised); `OpenALTests` still use the real default output with silent buffers.
 - D-029: the publish has the `es/` satellite folder (no longer `en/`), the app starts in English without settings and switches to Spanish from Settings. The existing `~/.config/lienzo/settings.json` probably says `"es"`.
 
+- Phase 6: run the tests (they try VAAPI by themselves when there is a card), export on the V330 and read in the log which encoder was used; time it with `dotnet run -c Release --project tools/Lienzo.Bench -- --export video.mp4 14`. "Open it" and "Show the folder" on Cinnamon.
+- Audit: the changes in decoding, saving, recovery and thread priority (Linux ignores the priority without permissions).
+
 ## Pending for phase 7
+
+- **Ship an `ffmpeg` executable with the app** (LGPL build, or a clear download step): today a computer without `ffmpeg` cannot export.
 
 - **Dragging and panning with large vector scenes** (requested by Mini after trying it by hand): cache the static part and redraw only the selection.
 - Trim the FFmpeg libraries (~140 MB) with an own build.
@@ -238,6 +249,17 @@ Phase 4, real-time playback of a 1080p H.264 at 30 fps (GOP 60, B-frames; genera
 
 The 6 frames dropped at full resolution are from playback start-up (the worst time, 104 ms). It is a synthetic video (`testsrc2`); with real phone videos the times may vary. Memory with phase 4 (`publish/fase4`, isolated display with GPU): **123 MB of PSS at idle** (RSS 186 MB, window in ~0.83 s); with the 1080p video open, 289 MB of PSS. The publish weighs 309 MB (140 MB are the FFmpeg libraries, D-002).
 
+Phase 6, export of 14 s of a noisy 1080p30 video (`Lienzo.Bench --export`), on the Windows PC (Ryzen 5 3600, RX 9070 XT); **not measured on the reference laptop**:
+
+| Export | Speed (times real time) | Size |
+|--------|-------------------------|------|
+| MP4 1080p, graphics card (AMF) | 3.0 | 93 MB/min |
+| MP4 1080p, processor (libx264) | 3.1 | 73 MB/min |
+| MP4 720p, processor | 5.7 | 22 MB/min |
+| WebM 1080p, processor | 2.9 | 76 MB/min |
+
+Peak memory about 465 MB. The noise makes the files larger than those of a normal video. On this PC the card is not faster, because decoding and composing take most of the time.
+
 ## Windows: unverified
 
 - The app tried by hand item by item: Mini reports that it works, but GPU, dialogs, drag and drop, audible audio and sync, microphones and `--render-info` (it is an executable without a console: try it with `| Out-String`) have not been confirmed one by one.
@@ -259,7 +281,9 @@ _None._
 
 ## Unverified
 
-- **Waveform of the processed sound** (2026-12-22, D-040): checked with tests and headless captures; dragging with a real mouse during real playback, and its speed with long recordings on the laptop, were not tried. A recording level meter test failed once ("Silent" instead of "Good") and passed in the following runs.
+- **Export** (2026-12-22): checked by tests and headless captures. Not tried by hand: the system save dialog, "Open it", "Show the folder", the files on phones, TVs and social networks, long projects, and speed and temperature on the laptop. VAAPI has never run; AMF was used by the tests on this PC.
+- **Audit fixes** (2026-12-22): covered by tests on Windows; long projects were not tried on the laptop.
+- **Waveform of the processed sound** (2026-12-22, D-040): checked with tests and headless captures; dragging with a real mouse during real playback, and its speed with long recordings on the laptop, were not tried.
 - **Zoom and scroll bar** (2026-12-22, D-039): the buttons and the bar were driven with simulated input in the headless tool; Ctrl + wheel, a touchpad and following during real playback were not tried by hand.
 - **Recording view, voice improvement and timeline layout** (2026-12-22, D-036 to D-038): tested with fake devices, synthetic sound and headless screenshots. Not tried with a real microphone or real voice: meter thresholds, microphone volume, how much the noise reduction helps and whether it leaves artefacts, how each effect sounds, gapless playback while moving sliders, analysis time on long files and the CPU cost on the reference hardware. Right click on a clip, the row menus and the transition drag from the new tab were not driven with a real mouse. Not built on Linux.
 
@@ -313,6 +337,6 @@ _None._
 | 5c — Audio: waveforms and cache | done (2026-12-20) | see `git log --grep "phase 5c"` | 428 tests; `WaveformBuilder`, binary cache in `~/.cache/lienzo/waveforms` and drawing on the timeline |
 | 5d — Audio: OpenAL engine and master clock | done (2026-12-20) | see `git log --grep "phase 5d"` | 448 tests; `AudioPlaybackClock` + `OpenAlAudioOutput` with 1024×4 buffers, clock from `AL_SAMPLE_OFFSET`, underruns counted; `ReadAt`/seek fix (D-026) with real AAC/MP3 |
 | 5e — Audio: controls in the UI | done (2026-12-21) | see `git log --grep "phase 5e"` | 454 tests; mute/solo/volume per track, volume and fades per clip |
-| 5 — Video, part 2 (audio and voice-over) | in progress | — | |
-| 6 — Video export | pending | — | |
+| 5 — Video, part 2 (audio and voice-over) | done, not tested by hand (2026-12-22) | see `git log --grep "video:"` | D-030 to D-040 |
+| 6 — Video export | done, not tested by hand (2026-12-22) | see `git log --grep "export"` | 598 tests; identical to the preview by construction (D-041) |
 | 7 — Polish and packaging | pending | — | |

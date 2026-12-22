@@ -25,7 +25,7 @@ Format of each entry: what was decided, why, which alternatives were discarded, 
     - Linux: `libavcodec.so.62`, `libavformat.so.62`, `libavutil.so.60`, `libswscale.so.9`, `libswresample.so.6`. Windows: the equivalent DLLs of the `win64` build.
     - They are obtained with `tools/fetch-ffmpeg.sh` (Linux) or `tools/fetch-ffmpeg.ps1` (Windows), which download the pinned file, **verify the SHA-256** and copy the libraries to `third_party/ffmpeg/<platform>` (ignored by git: no binaries are versioned). The `.csproj` of `Lienzo.Media` copies them to `ffmpeg/` next to the executable.
     - SHA-256 Linux `179ac9ed630bb93420b17fd21a4c790cf32e10e6a171ea40decff096d103f727` (verified by downloading); Windows `ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e` (taken from the GitHub digest; the Windows script **was not run**).
-  - **Export:** the system `ffmpeg` executable, or the one chosen in Settings, run as a process with a `filter_complex` generated from the timeline and progress through `-progress pipe:1`.
+  - **Export:** the system `ffmpeg` executable, or the one chosen in Settings, run as a process with a `filter_complex` generated from the timeline and progress through `-progress pipe:1`. _(The `filter_complex` was replaced by D-041.)_
 - **Why:**
   - FFmpeg.AutoGen ties the code to a major version; with a bundled version, Mint, Fedora and Windows run **the same code and the same libraries**.
   - The preview needs frame-by-frame access with low latency; the CLI is the most robust option for codecs and hardware acceleration when exporting, and it keeps its failures separate from the app's.
@@ -502,3 +502,28 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Red:** past full scale, or recorded at full scale; the message under the toolbar says which and what to do. The effects end in a limiter, so effects alone rarely turn anything red.
 - **Compare:** "Hear it without changes" draws the original, with the improved sound as a yellow outline. A silenced row is a flat line over a faint ghost.
 - **Noise reduction at 0** now skips the transforms (same output, faster drawing).
+
+## D-041 — Export: the app makes the pictures and the sound, ffmpeg only compresses
+
+- **Date:** 2026-12-22 (phase 6). Replaces the `filter_complex` part of D-002 and of the stack in `CLAUDE.md`. The rest of D-002 stands: the `ffmpeg` executable, as a separate process, with progress read from `-progress pipe:1`.
+- **Decision:** `VideoExporter` takes an immutable copy of the timeline and makes every frame with `FrameComposer` (the class the viewer uses) and every sample with `AudioMixer`. The sound is written first to a temporary file; the pictures then go to `ffmpeg` through its standard input, already converted to YUV 4:2:0 BT.709.
+- **Why:** the export has to look and sound like the preview. With `filter_complex` there would be two implementations of transitions, held frames, fades, mute, solo and "Improve voice", and the last one has no `ffmpeg` equivalent at all (D-037). It also avoids command lines with hundreds of inputs and differences between ffmpeg 6.1 (Mint) and 8.
+- **Cost:** decoding and composing use the processor; the graphics card only compresses. Measured in `docs/PROGRESS.md`.
+- **Exact copy:** always the original files at the export size, never the reduced preview; effects always on, even while "Hear it without changes" is pressed; it waits until the files of improved rows are measured.
+- **Discarded:** `filter_complex` (above); encoding with the bundled LGPL libraries (no libx264, and a failure of an encoder would take the app with it); one intermediate file per clip (disk space and double compression).
+
+## D-042 — Encoders, quality and fallback
+
+- **Date:** 2026-12-22 (phase 6)
+- **H.264, in order:** AMF on Windows or VAAPI on Linux (each `/dev/dri/renderD*`), then libx264, libopenh264 and `h264_mf`. Each candidate compresses a few test pictures first, because being listed in `ffmpeg -encoders` does not mean that the computer can run it. If one fails halfway, the picture starts again with the next, without asking.
+- **WebM:** VP9 in software in its realtime mode. Its default mode ran at 0.2 times real time on the development PC, against 2.9 now, so it would be unusable on the reference laptop. Hardware VP9 was left out: few cards have it.
+- **Quality:** constant quality in three steps (best, good, small file) instead of a bit rate, so simple and busy videos look alike; a fixed bit rate is an advanced option.
+- **Discarded:** NVENC and QSV (no hardware here to try them on; VAAPI already covers Intel on Linux), H.265 and AV1 (they do not play everywhere, which is what the presets promise).
+
+## D-043 — Exporting for someone who never did it
+
+- **Date:** 2026-12-22 (phase 6)
+- **Dialog:** four cards that say what each one is for (Full HD to share, HD to send, WebM for a web page, only the sound) with one marked. Size, pictures per second, quality, bit rates and the graphics card are under "Advanced options", closed by default. The suggested card does not enlarge a small project.
+- **While it runs:** a bar above the timeline with percentage, time left and Cancel. The project can go on being edited; the file is what the timeline was when the export started. Recording waits: a busy computer could spoil a take. Closing the tab or the app asks first.
+- **No half-made files:** the file is written hidden next to the destination (`.name.xxxxxxxx.part`) and renamed at the end, so an older file with that name survives a cancel or a failure. A note in the state folder (`exports/`) lets the next start delete what a crash left.
+- **Saving meanwhile:** the first save moves the takes next to the project; the old copies are deleted only when the export has finished with them.

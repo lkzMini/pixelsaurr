@@ -83,5 +83,7 @@ The person using Lienzo may never have edited a picture or a video.
 - Menus, drop-down lists, flyouts and tooltips share one surface (`Lz.Raised` with a border); a menu entry that has a toolbar button carries the same icon.
 - A dialog starts with one `TextBlock.intro` line saying what it does and ends with a `StackPanel.footer`: main action first, in accent.
 - Settings are cards by topic, label on the left and control on the right.
+- A choice for someone who never made it (exporting) is a set of cards that say what each one is for, with one marked; the technical settings go under "Advanced options", closed.
+- Long work that does not block (exporting) shows a bar in its panel with progress, time left and Cancel, and says there how it ended.
 - Choices that are rarely changed (recording options) go in a flyout, so a toolbar never needs more width than the window has.
 - Every screen, menu and popup is captured by `tools/Lienzo.Shots`; add the new ones there.

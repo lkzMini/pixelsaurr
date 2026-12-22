@@ -467,3 +467,16 @@ Timeline area:
 - [ ] Raise clip and row volume until red shows: the message explains what to do. Undo removes it.
 - [ ] "Hear it without changes": original drawing plus yellow outline.
 - [ ] A long recording (10 min or more) on the laptop: controls stay responsive while the drawing catches up.
+
+## Phase 6 — Exporting a video (D-041 to D-043)
+
+Use a project with two cuts, a transition, a fade, a take with "Improve voice" and a muted row.
+- [ ] Press Export (blue button under the viewer), leave the marked card and choose where to save. Go on editing meanwhile.
+- [ ] When it ends, press "Open it": it looks and sounds like the preview (transition, fade, voice, muted row).
+- [ ] Export again as the light MP4, as WebM and as only the sound; open each one. Send the light one to a phone.
+- [ ] Open "Advanced options": change size and quality; the line under the cards says what will come out.
+- [ ] Cancel halfway: no file appears in the folder. Repeat over an existing file: the old one is still there and plays.
+- [ ] Close the tab, and then the app, while exporting: it asks first; "Keep exporting" goes on.
+- [ ] The message at the end says whether the graphics card or the processor made it. Turn the graphics card off in the advanced options and compare.
+- [ ] A long project (10 min or more) on the laptop: progress moves, the time left makes sense and the app still responds.
+- [ ] Linux: the same, and the message says "graphics card" (VAAPI) on the V330.
