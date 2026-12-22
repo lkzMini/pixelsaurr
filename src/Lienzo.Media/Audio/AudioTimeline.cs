@@ -46,7 +46,7 @@ public sealed class AudioTimeline
             (clip.Id, clip.Path, clip.Start, clip.SourceIn, clip.Duration);
     }
 
-    public static AudioTimeline From(VideoDocument document)
+    public static AudioTimeline From(VideoDocument document, Guid? onlyTrack = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
@@ -79,7 +79,7 @@ public sealed class AudioTimeline
                     clip.FadeOut));
             }
 
-            var audible = !track.IsMuted && (!anySolo || track.IsSolo);
+            var audible = !track.IsMuted && (!anySolo || track.IsSolo) && (onlyTrack is null || track.Id == onlyTrack);
             tracks.Add(new AudioTrack(audible, Math.Max(0, track.Volume), clips));
         }
 

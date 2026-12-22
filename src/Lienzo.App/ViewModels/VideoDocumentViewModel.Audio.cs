@@ -169,6 +169,11 @@ public sealed partial class VideoDocumentViewModel
         }
 
         TrackHeaders.Clear();
+        if (ArmedTrack is { } armed && !Tracks.Contains(armed))
+        {
+            SetArmed(armed, false);
+        }
+
         foreach (var track in Tracks.Where(t => t.Kind == TrackKind.Video).Reverse().Concat(Tracks.Where(t => t.Kind == TrackKind.Audio)))
         {
             TrackHeaders.Add(new TrackHeaderViewModel(this, track));

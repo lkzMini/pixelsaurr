@@ -78,6 +78,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs, _services);
         document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
         document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
+        if (viewModel is VideoDocumentViewModel video)
+        {
+            video.SaveProject = () => SaveDocumentAsync(video, saveAs: false);
+        }
+
         Tabs.Add(viewModel);
         SelectedTab = viewModel;
         return viewModel;
@@ -171,6 +176,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Asks about every unsaved document. Returns false if the user cancelled.</summary>
     public async Task<bool> ConfirmCloseAllAsync()
     {
+        foreach (var document in Documents)
+        {
+            document.FinishPendingWork();
+        }
+
         foreach (var document in Documents.Where(d => d.Document.IsDirty).ToList())
         {
             if (!await ConfirmCloseAsync(document))
@@ -283,6 +293,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        document.FinishPendingWork();
         if (document.Document.IsDirty && !await ConfirmCloseAsync(document))
         {
             return;

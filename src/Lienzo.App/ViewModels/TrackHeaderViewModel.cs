@@ -35,6 +35,12 @@ public sealed class TrackHeaderViewModel : ObservableObject, IDisposable
         set => _owner.SetTrackSolo(Track, value);
     }
 
+    public bool IsArmed
+    {
+        get => _owner.ArmedTrack == Track;
+        set => _owner.SetArmed(Track, value);
+    }
+
     public double VolumePercent
     {
         get => Math.Round(Track.Volume * 100);
@@ -42,6 +48,8 @@ public sealed class TrackHeaderViewModel : ObservableObject, IDisposable
     }
 
     public string VolumeText => $"{VolumePercent:0} %";
+
+    public void RefreshArmed() => OnPropertyChanged(nameof(IsArmed));
 
     public void Dispose() => Track.PropertyChanged -= OnTrackChanged;
 

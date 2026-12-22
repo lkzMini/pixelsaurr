@@ -539,4 +539,28 @@ Detalle: {1}</value></data>
   <data name="Cmd_ClipVolume" xml:space="preserve"><value>Volumen del clip</value></data>
   <data name="Cmd_ClipFadeIn" xml:space="preserve"><value>Fundido de entrada</value></data>
   <data name="Cmd_ClipFadeOut" xml:space="preserve"><value>Fundido de salida</value></data>
+  <data name="Cmd_Record" xml:space="preserve"><value>Grabar voz en off</value></data>
+  <data name="Track_Arm" xml:space="preserve"><value>Armar para grabar</value></data>
+  <data name="Record_Start" xml:space="preserve"><value>● Grabar</value></data>
+  <data name="Record_Stop" xml:space="preserve"><value>■ Detener</value></data>
+  <data name="Record_Hint" xml:space="preserve"><value>Grabar desde el cursor en la pista armada</value></data>
+  <data name="Record_Device" xml:space="preserve"><value>Micrófono</value></data>
+  <data name="Record_DefaultDevice" xml:space="preserve"><value>Predeterminado del sistema</value></data>
+  <data name="Record_Countdown" xml:space="preserve"><value>Cuenta atrás</value></data>
+  <data name="Record_MuteOthers" xml:space="preserve"><value>Silenciar las demás pistas</value></data>
+  <data name="Record_Latency" xml:space="preserve"><value>Latencia (ms)</value></data>
+  <data name="Record_LatencyHint" xml:space="preserve"><value>Auméntala si las grabaciones suenan tarde</value></data>
+  <data name="Record_Level" xml:space="preserve"><value>Nivel de entrada</value></data>
+  <data name="Record_CountingDown" xml:space="preserve"><value>Grabando en {0}…</value></data>
+  <data name="Record_Recording" xml:space="preserve"><value>Grabando {0}</value></data>
+  <data name="Record_FileStem" xml:space="preserve"><value>{0} - voz</value></data>
+  <data name="Record_Saved" xml:space="preserve"><value>“{0}” guardado en {1}</value></data>
+  <data name="Record_Nothing" xml:space="preserve"><value>No se grabó nada</value></data>
+  <data name="Record_ArmFirst" xml:space="preserve"><value>Primero arma una pista de audio (R)</value></data>
+  <data name="Record_SaveFirst" xml:space="preserve"><value>Guarda primero el proyecto: las grabaciones se guardan a su lado</value></data>
+  <data name="Record_Title" xml:space="preserve"><value>Grabación</value></data>
+  <data name="Record_NoMicrophone" xml:space="preserve"><value>No se pudo abrir el micrófono. Comprueba que haya uno conectado y que Lienzo tenga permiso para usarlo.</value></data>
+  <data name="Record_DeviceLost" xml:space="preserve"><value>El micrófono dejó de funcionar. Se conservó lo grabado hasta ese momento.</value></data>
+  <data name="Record_DiskFull" xml:space="preserve"><value>El disco está lleno. Se conservó lo que cupo.</value></data>
+  <data name="Record_WriteFailed" xml:space="preserve"><value>No se pudo escribir la grabación. Comprueba que se pueda escribir en la carpeta del proyecto.</value></data>
 </root>

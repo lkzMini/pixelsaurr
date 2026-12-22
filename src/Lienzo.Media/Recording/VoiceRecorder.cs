@@ -44,11 +44,11 @@ public sealed class VoiceRecorder : IDisposable
     private readonly Func<string, Stream> _createFile;
     private readonly Action<string>? _log;
     private readonly Lock _gate = new();
-    private readonly ManualResetEventSlim _stopRequested = new();
     private readonly Thread? _thread;
     private readonly short[] _chunk = new short[ChunkFrames];
     private readonly short[] _preRoll = new short[PreRollFrames];
 
+    private volatile bool _stopRequested;
     private State _state = State.Listening;
     private RecordingError _error;
     private long _captured;
@@ -226,7 +226,6 @@ public sealed class VoiceRecorder : IDisposable
         }
 
         _input.Dispose();
-        _stopRequested.Dispose();
     }
 
     internal void Pump()
@@ -272,20 +271,16 @@ public sealed class VoiceRecorder : IDisposable
 
     private void Run()
     {
-        while (!_stopRequested.Wait(PollIntervalMilliseconds))
+        while (!_stopRequested)
         {
             Pump();
+            Thread.Sleep(PollIntervalMilliseconds);
         }
     }
 
     private void StopThread()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _stopRequested.Set();
+        _stopRequested = true;
         if (_thread is not null && _thread != Thread.CurrentThread)
         {
             _thread.Join();

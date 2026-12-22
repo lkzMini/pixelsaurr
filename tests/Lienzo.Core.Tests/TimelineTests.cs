@@ -78,6 +78,28 @@ public class TimelineEditorTests
     private static void Apply(VideoDocument document, TimelineEdit edit) => new TimelineEditCommand(document, edit, "test").Execute();
 
     [Fact]
+    public void A_recording_never_overlaps_existing_clips()
+    {
+        var (document, _, audio, _) = NewDocument();
+        var first = document.Tracks[1];
+
+        var (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 10, Frame * 30, "A2");
+        Assert.Null(created);
+        Apply(document, edit);
+
+        (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 39, Frame * 5, "A2");
+        Assert.NotNull(created);
+        document.Tracks.Add(created);
+        Apply(document, edit);
+        Assert.Equal(Frame * 39, Assert.Single(created.Clips).Start);
+        Assert.Single(first.Clips);
+
+        (edit, created) = TimelineEditor.PlaceRecording(document, audio.Id, first, Frame * 40, Frame * 5, "A3");
+        Assert.Null(created);
+        Assert.Same(first, Assert.Single(edit.Changes).Track);
+    }
+
+    [Fact]
     public void Adding_a_video_with_sound_creates_linked_video_and_audio_clips()
     {
         var (document, video, _, _) = NewDocument();

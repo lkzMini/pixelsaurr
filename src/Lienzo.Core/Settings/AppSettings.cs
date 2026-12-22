@@ -30,6 +30,14 @@ public sealed class AppSettings
     /// <summary>OpenAL capture device name; null = system default.</summary>
     public string? AudioInputDevice { get; set; }
 
+    /// <summary>Seconds counted down before a voice-over recording starts: 0, 3 or 5.</summary>
+    public int RecordCountdownSeconds { get; set; } = 3;
+
+    public bool RecordMutesOtherTracks { get; set; }
+
+    /// <summary>Positive values move recordings earlier, to make up for the delay of the microphone and the speakers.</summary>
+    public int RecordLatencyMilliseconds { get; set; }
+
     /// <summary>Try VAAPI to decode the video preview (falls back to software). Off by default: see docs/DECISIONS.md D-021.</summary>
     public bool PreviewHardwareDecoding { get; set; }
 
@@ -69,6 +77,8 @@ public sealed class AppSettings
         }
 
         PreviewResolutionDivisor = PreviewResolutionDivisor is 1 or 2 or 4 ? PreviewResolutionDivisor : 2;
+        RecordCountdownSeconds = RecordCountdownSeconds is 0 or 3 or 5 ? RecordCountdownSeconds : 3;
+        RecordLatencyMilliseconds = Math.Clamp(RecordLatencyMilliseconds, -500, 500);
         UndoMaxSteps = Math.Clamp(UndoMaxSteps, 1, 10_000);
         UndoMaxMemoryMegabytes = Math.Clamp(UndoMaxMemoryMegabytes, 16, 16_384);
         AutosaveIntervalSeconds = AutosaveIntervalSeconds <= 0 ? 0 : Math.Clamp(AutosaveIntervalSeconds, 15, 3600);

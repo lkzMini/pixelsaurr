@@ -9,7 +9,7 @@ namespace Lienzo.App.Services;
 /// <summary>Long-lived services shared by the shell. Created once at startup; nothing here loads Magick, FFmpeg or OpenAL.</summary>
 public sealed class AppServices : IDisposable
 {
-    public AppServices(AppPaths paths, IRasterCodec rasterCodec)
+    public AppServices(AppPaths paths, IRasterCodec rasterCodec, AudioDevicePlatform? audio = null)
     {
         Paths = paths;
         SettingsStore = new SettingsStore(paths.SettingsFile);
@@ -18,7 +18,7 @@ public sealed class AppServices : IDisposable
         CorruptSettingsBackup = loaded.CorruptFileBackup;
         Serializer = new ProjectSerializer(rasterCodec, AppVersion);
         Autosave = new AutosaveStore(paths.AutosaveDirectory);
-        Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice);
+        Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice, audio);
     }
 
     public static string AppVersion { get; } =

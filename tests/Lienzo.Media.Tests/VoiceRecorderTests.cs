@@ -177,6 +177,23 @@ public sealed class VoiceRecorderTests : IDisposable
     }
 
     [Fact]
+    public void The_failure_handler_may_dispose_the_recorder_from_the_recording_thread()
+    {
+        using var released = new ManualResetEventSlim();
+        var recorder = new VoiceRecorder(_input);
+        recorder.Failed += (_, _) =>
+        {
+            recorder.Dispose();
+            released.Set();
+        };
+
+        _input.Connected = false;
+
+        Assert.True(released.Wait(5000, TestContext.Current.CancellationToken));
+        Assert.True(_input.Disposed);
+    }
+
+    [Fact]
     public void Without_a_microphone_opening_fails_and_nothing_is_created()
     {
         var error = Assert.Throws<RecordingException>(() =>

@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Phase 5 — Video, part 2 (audio and voice-over): in progress (5a to 5f done).** Phase 4 is confirmed by Mini (2026-12-20). 5f (recording engine, D-030) is done and tested with fake devices only. Next: 5g (recording UI). 5e is waiting for Mini to test it by hand.
+**Phase 5 — Video, part 2 (audio and voice-over): in progress (5a to 5g done).** Phase 4 is confirmed by Mini (2026-12-20). 5f (recording engine, D-030) and 5g (recording UI, D-031) are done, tested with fake devices only and not tried by hand. Next: vertical scrolling of the timeline, then 5h. 5e is waiting for Mini to test it by hand.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 

@@ -32,7 +32,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     private AppServices CreateServices()
     {
         var env = new Dictionary<string, string> { ["HOME"] = _root };
-        return new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec());
+        return new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec(), new FakeAudio().Platform);
     }
 
     private string PathIn(string name) => Path.Combine(_root, name);

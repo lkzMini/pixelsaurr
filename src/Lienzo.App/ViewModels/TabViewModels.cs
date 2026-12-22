@@ -128,6 +128,11 @@ public abstract partial class DocumentViewModel : TabViewModel
 
     protected void Execute(IUndoableCommand command) => Document.History.Execute(command);
 
+    /// <summary>Completes anything in progress that would change the document, before asking to save or closing it.</summary>
+    public virtual void FinishPendingWork()
+    {
+    }
+
     /// <summary>Releases what the tab owns (display caches); called when the tab closes.</summary>
     public virtual void Close()
     {

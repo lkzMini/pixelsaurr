@@ -406,3 +406,15 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Length:** the file is padded with silence to a whole project frame, so the clip and the file have the same length.
 - **Tests:** they use a fake `IAudioInput`. No test opens a real capture device: the null backend of `tests/alsoft.ini` does not cover capture, which still goes to WASAPI.
 - **Not covered:** a crash leaves the `.wav.part` next to the project; it is not imported automatically (renaming it to `.wav` is enough).
+
+## D-031 — Voice-over recording in the editor
+
+- **Date:** 2026-12-21 (phase 5g)
+- **Arming:** one audio track at a time, with the "R" button of its header. Arming opens the microphone (so the level meter works before recording) and disarming releases it. It is not saved in the project and is not an undo step.
+- **Saving first:** the WAV goes next to the project, so recording on a project that was never saved asks to save it; cancelling that does not record. Recording into the extraction folder of embedded media was discarded: that folder is deleted when the tab closes.
+- **Referenced, not embedded:** the take is an ordinary external media reference.
+- **Placement:** existing clips are never trimmed or replaced. If the armed track is occupied where the take falls, it goes to another free audio track, or a new one.
+- **Undo:** one step removes the clip, the library entry and the track if it was created. The WAV file stays on disk.
+- **While recording:** the transport only stops (Space, K, play and pause); seeking, stepping and J/L are ignored. The recording goes on past the end of the timeline. Closing the tab or the app ends the take first, then asks to save.
+- **Mute other tracks:** only the armed track stays audible. With nothing left to hear, the preview follows the system clock.
+- **Not added:** a keyboard shortcut for recording (no existing shortcut changes).

@@ -9,10 +9,11 @@ using Lienzo.Media.FFmpeg;
 
 namespace Lienzo.App.Tests;
 
-public sealed class VideoDocumentViewModelTests : IDisposable
+public sealed partial class VideoDocumentViewModelTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "lienzo-video-tests-" + Guid.NewGuid().ToString("N"));
     private readonly FakeDialogs _dialogs = new();
+    private readonly FakeAudio _audio = new();
     private readonly AppServices _services;
     private readonly MainWindowViewModel _main;
     private readonly string _clip;
@@ -24,7 +25,7 @@ public sealed class VideoDocumentViewModelTests : IDisposable
         Localizer.Instance.SetLanguage("en");
         Directory.CreateDirectory(_root);
         var env = new Dictionary<string, string> { ["HOME"] = _root };
-        _services = new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec());
+        _services = new AppServices(new AppPaths(k => env.GetValueOrDefault(k), isWindows: false), new SkiaRasterCodec(), _audio.Platform);
         _main = new MainWindowViewModel(_services, _dialogs);
         _clip = Path.Combine(_root, "clip.mp4");
         _tone = Path.Combine(_root, "tone.wav");

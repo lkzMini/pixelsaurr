@@ -6,14 +6,16 @@ using Lienzo.Media.Audio;
 using Lienzo.Media.FFmpeg;
 using Lienzo.Media.Library;
 using Lienzo.Media.Playback;
+using Lienzo.Media.Recording;
 using SkiaSharp;
 
 namespace Lienzo.App.Services;
 
 /// <summary>Video and audio services of the app. Creating them loads nothing: FFmpeg is loaded on first use.</summary>
-public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? audioOutputDevice = null)
+public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? audioOutputDevice = null, AudioDevicePlatform? devices = null)
 {
     private readonly Func<string?> _audioOutputDevice = audioOutputDevice ?? (() => null);
+    private readonly AudioDevicePlatform _devices = devices ?? AudioDevicePlatform.Default;
 
     public IMediaBackend Backend { get; } = new FFmpegMediaBackend();
 
@@ -25,7 +27,12 @@ public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? au
 
     public WaveformBuilder CreateWaveformBuilder() => new(Backend, cacheDirectory());
 
-    public AudioPlaybackClock CreateAudioClock() => new(Backend, _audioOutputDevice, Log.Info);
+    public AudioPlaybackClock CreateAudioClock() => new(Backend, () => _devices.OpenOutput(_audioOutputDevice()), Log.Info);
+
+    public IReadOnlyList<string> ListInputDevices() => _devices.ListInputs();
+
+    /// <exception cref="RecordingException">There is no usable microphone.</exception>
+    public VoiceRecorder OpenRecorder(string? device) => VoiceRecorder.Open(() => _devices.OpenInput(device), Log.Info);
 
     public PreviewPlayer CreatePlayer(IPlaybackClock? clock = null) => new(Backend, Stills, clock);
 }

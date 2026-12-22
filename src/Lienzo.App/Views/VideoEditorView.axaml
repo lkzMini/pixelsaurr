@@ -119,7 +119,8 @@
     </DockPanel>
 
     <!-- Timeline toolbar -->
-    <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,8,10,2">
+    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,8,10,2">
+    <WrapPanel>
       <WrapPanel.Styles>
         <Style Selector="Button"><Setter Property="Margin" Value="0,0,6,6" /></Style>
       </WrapPanel.Styles>
@@ -135,6 +136,28 @@
       <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{l:Tr Timeline_ZoomIn}" />
       <Button Content="{l:Tr Timeline_Fit}" Command="{Binding FitTimelineCommand}" />
     </WrapPanel>
+    <!-- Voice-over recording -->
+    <WrapPanel>
+      <WrapPanel.Styles>
+        <Style Selector="WrapPanel > :is(Control)"><Setter Property="Margin" Value="0,0,8,6" /></Style>
+      </WrapPanel.Styles>
+      <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordingCommand}" ToolTip.Tip="{l:Tr Record_Hint}" />
+      <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
+                MaxWidth="220" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" ToolTip.Tip="{l:Tr Record_Device}" />
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock VerticalAlignment="Center" Classes="muted" Text="{l:Tr Record_Countdown}" />
+        <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" />
+      </StackPanel>
+      <CheckBox Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" />
+      <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{l:Tr Record_LatencyHint}">
+        <TextBlock VerticalAlignment="Center" Classes="muted" Text="{l:Tr Record_Latency}" />
+        <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="120" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" />
+      </StackPanel>
+      <ProgressBar Minimum="0" Maximum="1" Value="{Binding InputLevel}" Width="90" MinWidth="90" Height="8" VerticalAlignment="Center"
+                   IsVisible="{Binding IsArmed}" ToolTip.Tip="{l:Tr Record_Level}" />
+      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
+    </WrapPanel>
+    </StackPanel>
 
     <c:TimelineCanvas Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ViewModel="{Binding}" ClipToBounds="True" />
 
@@ -152,11 +175,12 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="vm:TrackHeaderViewModel">
             <Panel Height="{Binding Height}">
-              <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
+              <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
                 <ToggleButton Classes="track" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{l:Tr Track_Mute}" />
                 <ToggleButton Grid.Column="1" Classes="track" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{l:Tr Track_Solo}" />
-                <Slider Grid.Column="2" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
-                <TextBlock Grid.Column="3" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
+                <ToggleButton Grid.Column="2" Classes="track" Content="R" IsChecked="{Binding IsArmed}" ToolTip.Tip="{l:Tr Track_Arm}" />
+                <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
+                <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
               </Grid>
             </Panel>
           </DataTemplate>

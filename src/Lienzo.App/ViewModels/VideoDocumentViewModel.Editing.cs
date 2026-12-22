@@ -105,7 +105,7 @@ public sealed partial class VideoDocumentViewModel
     {
         if (sender is MediaReference media && e.PropertyName == nameof(MediaReference.Path))
         {
-            _audioClock.SetTimeline(AudioTimeline.From(_document));
+            UpdateAudioTimeline();
             if (_waveforms.Remove(media.Id))
             {
                 TimelineChanged?.Invoke(this, EventArgs.Empty);

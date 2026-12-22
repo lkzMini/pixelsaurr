@@ -54,7 +54,7 @@ public sealed class AudioPlaybackClock : IPlaybackClock, IDisposable
     {
     }
 
-    internal AudioPlaybackClock(IMediaBackend backend, Func<IAudioOutput> outputFactory, Action<string>? log = null, bool startThread = true)
+    public AudioPlaybackClock(IMediaBackend backend, Func<IAudioOutput> outputFactory, Action<string>? log = null, bool startThread = true)
     {
         ArgumentNullException.ThrowIfNull(backend);
         ArgumentNullException.ThrowIfNull(outputFactory);

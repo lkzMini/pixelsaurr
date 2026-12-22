@@ -90,6 +90,22 @@ public static class TimelineEditor
         return new TimelineEdit(changes) { ResultingClipIds = created };
     }
 
+    /// <summary>
+    /// Places a recording without touching existing clips: on <paramref name="preferred"/> if it is free there, else on
+    /// another free audio track, else on a new one, returned so the caller can add it to the document.
+    /// </summary>
+    public static (TimelineEdit Edit, Track? NewTrack) PlaceRecording(
+        VideoDocument document, Guid mediaId, Track preferred, MediaTime start, MediaTime duration, string newTrackName)
+    {
+        bool IsFree(Track track) => !track.Clips.Any(c => c.Start < start + duration && start < c.End);
+
+        var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
+        var target = audioTracks.Contains(preferred) && IsFree(preferred) ? preferred : audioTracks.FirstOrDefault(IsFree);
+        var created = target is null ? new Track(TrackKind.Audio, newTrackName) : null;
+        var clip = new Clip(Guid.NewGuid(), mediaId, start, MediaTime.Zero, duration);
+        return (new TimelineEdit([Insert(target ?? created!, clip)]) { ResultingClipIds = [clip.Id] }, created);
+    }
+
     /// <summary>Splits every clip that straddles <paramref name="at"/> (or only <paramref name="onlyClips"/> and their linked partners).</summary>
     public static TimelineEdit Split(VideoDocument document, MediaTime at, IReadOnlyCollection<Guid>? onlyClips = null)
     {

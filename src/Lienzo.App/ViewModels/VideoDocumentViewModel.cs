@@ -52,6 +52,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         }
 
         SyncTrackHeaders();
+        InitializeRecording();
         document.Tracks.CollectionChanged += (_, _) => SyncTrackHeaders();
         document.Media.CollectionChanged += (_, _) => SyncLibrary();
         document.TimelineChanged += (_, _) => OnTimelineChanged();
@@ -119,6 +120,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     public override void Close()
     {
+        CloseRecording();
         _closed = true;
         foreach (var media in _document.Media)
         {
@@ -152,6 +154,8 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
             OnPropertyChanged(nameof(SpeedText));
         }
 
+        TickRecording();
+
         var stats = _player.Stats;
         StatsText = stats.FramesShown == 0
             ? string.Empty
@@ -161,6 +165,11 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     /// <summary>Moves the playhead (snapped to a frame) and shows that frame.</summary>
     public void SeekTo(MediaTime time)
     {
+        if (IsRecordingBusy)
+        {
+            return;
+        }
+
         var end = MediaTime.Max(_document.Duration - Rate.FrameDuration, MediaTime.Zero);
         time = MediaTime.Clamp(Rate.SnapToFrame(time), MediaTime.Zero, end);
         Playhead = time;
@@ -170,7 +179,11 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     [RelayCommand]
     private void TogglePlay()
     {
-        if (IsPlaying)
+        if (IsRecordingBusy)
+        {
+            StopRecording();
+        }
+        else if (IsPlaying)
         {
             Pause();
         }
@@ -182,6 +195,17 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     [RelayCommand]
     private void Pause()
+    {
+        if (IsRecordingBusy)
+        {
+            StopRecording();
+            return;
+        }
+
+        PausePlayback();
+    }
+
+    private void PausePlayback()
     {
         _player.Pause();
         IsPlaying = false;
@@ -210,6 +234,11 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     private void Step(int frames)
     {
+        if (IsRecordingBusy)
+        {
+            return;
+        }
+
         if (IsPlaying)
         {
             Pause();
@@ -220,7 +249,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     private void StartPlaying(int speed)
     {
-        if (_document.Duration == MediaTime.Zero)
+        if (IsRecordingBusy || _document.Duration == MediaTime.Zero)
         {
             return;
         }
@@ -282,7 +311,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     private void OnTimelineChanged()
     {
-        _audioClock.SetTimeline(AudioTimeline.From(_document));
+        UpdateAudioTimeline();
         _player.SetTimeline(PreviewTimeline.From(_document));
         var end = MediaTime.Max(_document.Duration - Rate.FrameDuration, MediaTime.Zero);
         if (Playhead > end)
