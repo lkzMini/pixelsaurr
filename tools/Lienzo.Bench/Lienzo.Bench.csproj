@@ -7,5 +7,7 @@
     <ProjectReference Include="..\..\src\Lienzo.Imaging\Lienzo.Imaging.csproj" />
     <ProjectReference Include="..\..\src\Lienzo.Vector\Lienzo.Vector.csproj" />
     <ProjectReference Include="..\..\src\Lienzo.Media\Lienzo.Media.csproj" />
+    <!-- Brings ANGLE, the graphics library Avalonia draws with on Windows. -->
+    <ProjectReference Include="..\..\src\Lienzo.App\Lienzo.App.csproj" />
   </ItemGroup>
 </Project>

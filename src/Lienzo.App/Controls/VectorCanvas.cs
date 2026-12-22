@@ -4,6 +4,7 @@ using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Lienzo.App.Services;
 using Lienzo.Core.Documents;
+using Lienzo.Vector;
 using SkiaSharp;
 
 namespace Lienzo.App.Controls;
@@ -11,6 +12,8 @@ namespace Lienzo.App.Controls;
 /// <summary>Illustration surface: pasteboard, artboard, optional grid, the scene pictures and tool overlays.</summary>
 public sealed class VectorCanvas : ZoomPanCanvas
 {
+    private readonly SceneCache _cache = new();
+
     public VectorCanvas() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
 
     public static readonly StyledProperty<VectorDisplay?> DisplayProperty =
@@ -45,6 +48,7 @@ public sealed class VectorCanvas : ZoomPanCanvas
     {
         base.OnDetachedFromVisualTree(e);
         Display = null;
+        _cache.Release();
     }
 
     private void OnDisplayChanged(object? sender, EventArgs e) => InvalidateVisual();
@@ -82,11 +86,11 @@ public sealed class VectorCanvas : ZoomPanCanvas
         var (still, live) = display.Pictures();
         var overlay = InputHandler?.CreateOverlay(viewport);
         var toScreen = SKMatrix.CreateScaleTranslation((float)viewport.Zoom, (float)viewport.Zoom, (float)viewport.OffsetX, (float)viewport.OffsetY);
-        context.Custom(new DrawOperation(new Rect(Bounds.Size), toScreen, display.Document.Artboard, still, live,
+        context.Custom(new DrawOperation(new Rect(Bounds.Size), toScreen, display.Document.Artboard, _cache, still, live,
             display.ShowGrid ? display.GridSize : 0, overlay, Workspace()));
     }
 
-    private sealed class DrawOperation(Rect bounds, SKMatrix toScreen, Artboard artboard, SKPicture still, SKPicture? live, double grid, ICanvasOverlay? overlay, SKColor workspace)
+    private sealed class DrawOperation(Rect bounds, SKMatrix toScreen, Artboard artboard, SceneCache cache, SKPicture still, SKPicture? live, double grid, ICanvasOverlay? overlay, SKColor workspace)
         : ICustomDrawOperation
     {
         public Rect Bounds => bounds;
@@ -128,15 +132,15 @@ public sealed class VectorCanvas : ZoomPanCanvas
                 DrawGrid(canvas, page, grid * toScreen.ScaleX);
             }
 
-            canvas.Save();
-            canvas.Concat(toScreen);
-            canvas.DrawPicture(still);
+            cache.Draw(canvas, lease.GrContext, still, toScreen);
             if (live is not null)
             {
+                canvas.Save();
+                canvas.Concat(toScreen);
                 canvas.DrawPicture(live);
+                canvas.Restore();
             }
 
-            canvas.Restore();
             overlay?.Draw(canvas);
             canvas.Restore();
             FrameProbe.Stop(probe, lease.GrContext, "vector");

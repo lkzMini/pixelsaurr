@@ -29,18 +29,15 @@ internal static class VectorBench
             Frames(document, still, cull, cpu, null);
         }
 
-        using (var gl = HeadlessGl.TryCreate())
+        if (OperatingSystem.IsWindows())
         {
-            if (gl is null)
-            {
-                Console.WriteLine("-- GPU: no headless OpenGL context (EGL surfaceless); GPU frames skipped");
-            }
-            else
-            {
-                Console.WriteLine($"-- GPU ({gl.Renderer}, OpenGL through Skia like the app)");
-                using var gpu = SKSurface.Create(gl.Context, false, new SKImageInfo(ScreenWidth, ScreenHeight, SKColorType.Rgba8888, SKAlphaType.Premul))!;
-                Frames(document, still, cull, gpu, gl.Context);
-            }
+            using var angle = HeadlessAngle.TryCreate();
+            GpuFrames(document, still, cull, angle?.Context, angle?.Renderer);
+        }
+        else
+        {
+            using var gl = HeadlessGl.TryCreate();
+            GpuFrames(document, still, cull, gl?.Context, gl?.Renderer);
         }
 
         Console.WriteLine("-- Selection (CPU, independent of the renderer)");
@@ -66,20 +63,56 @@ internal static class VectorBench
     }
 
 
+    private static void GpuFrames(VectorDocument document, SKPicture still, Rect2 cull, GRContext? context, string? renderer)
+    {
+        if (context is null)
+        {
+            Console.WriteLine("-- GPU: no graphics context without a window; GPU frames skipped");
+            return;
+        }
+
+        Console.WriteLine($"-- GPU ({renderer}, through Skia like the app)");
+        using var gpu = SKSurface.Create(context, false, new SKImageInfo(ScreenWidth, ScreenHeight, SKColorType.Rgba8888, SKAlphaType.Premul))!;
+        Frames(document, still, cull, gpu, context);
+        CompareWithDirect(still, gpu, context);
+    }
+
+    /// <summary>The copy has to look like painting everything again, on this graphics card too.</summary>
+    private static void CompareWithDirect(SKPicture still, SKSurface gpu, GRContext context)
+    {
+        var cache = new SceneCache();
+        for (var i = 0; i < 4; i++)
+        {
+            Frame(gpu, context, cache, still, null, 0.6, -i * 15, -i * 7);
+        }
+
+        using var copied = SKBitmap.FromImage(gpu.Snapshot());
+        Frame(gpu, context, null, still, null, 0.6, -45, -21);
+        using var direct = SKBitmap.FromImage(gpu.Snapshot());
+        var different = copied.Pixels.Zip(direct.Pixels).Count(p =>
+            Math.Abs(p.First.Red - p.Second.Red) > 8 || Math.Abs(p.First.Green - p.Second.Green) > 8 || Math.Abs(p.First.Blue - p.Second.Blue) > 8);
+        Console.WriteLine($"  copy against painting again: {different} of {ScreenWidth * ScreenHeight} pixels differ (reused: {cache.WasReused})");
+        cache.Release();
+    }
+
     private static void Frames(VectorDocument document, SKPicture still, Rect2 cull, SKSurface surface, GRContext? gpu)
     {
 
         foreach (var zoom in new[] { 0.6, 1.0, 4.0 })
         {
-            var frames = new List<double>();
-            for (var i = 0; i < 30; i++)
+            foreach (var cache in new[] { null, new SceneCache() })
             {
-                var sw = Stopwatch.StartNew();
-                Frame(surface, gpu, still, null, zoom, -i * 15, -i * 7);
-                frames.Add(sw.Elapsed.TotalMilliseconds);
-            }
+                var frames = new List<double>();
+                for (var i = 0; i < 30; i++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    Frame(surface, gpu, cache, still, null, zoom, -i * 15, -i * 7);
+                    frames.Add(sw.Elapsed.TotalMilliseconds);
+                }
 
-            Report($"pan/zoom frame at {zoom * 100:0} %", frames);
+                Report($"pan at {zoom * 100:0} %, {(cache is null ? "painting all" : "as in the app")}", frames);
+                cache?.Release();
+            }
         }
 
         var random = new Random(7);
@@ -92,6 +125,7 @@ internal static class VectorBench
             using var stillWithout = new SceneRenderer(document) { Excluded = moving }.Record(cull);
             var start = startSw.Elapsed.TotalMilliseconds;
             var moves = new List<double>();
+            var cache = new SceneCache();
             for (var i = 1; i <= 60; i++)
             {
                 var sw = Stopwatch.StartNew();
@@ -101,10 +135,11 @@ internal static class VectorBench
                 }
 
                 using var live = new SceneRenderer(document) { Only = moving }.Record(cull);
-                Frame(surface, gpu, stillWithout, live, 0.6, 0, 0);
+                Frame(surface, gpu, cache, stillWithout, live, 0.6, 0, 0);
                 moves.Add(sw.Elapsed.TotalMilliseconds);
             }
 
+            cache.Release();
             foreach (var (node, original) in originals)
             {
                 node.Transform = original;
@@ -117,14 +152,19 @@ internal static class VectorBench
     }
 
     /// <summary>One canvas frame; on the GPU it waits for the GPU to finish, so the time is the real cost.</summary>
-    private static void Frame(SKSurface surface, GRContext? gpu, SKPicture still, SKPicture? live, double zoom, double dx, double dy)
+    private static void Frame(SKSurface surface, GRContext? gpu, SceneCache? cache, SKPicture still, SKPicture? live, double zoom, double dx, double dy)
     {
         var canvas = surface.Canvas;
         canvas.Clear(new SKColor(0x3A, 0x3A, 0x3E));
+        var place = SKMatrix.CreateScaleTranslation((float)zoom, (float)zoom, (float)dx, (float)dy);
+        cache?.Draw(canvas, gpu, still, place);
         canvas.Save();
-        canvas.Translate((float)dx, (float)dy);
-        canvas.Scale((float)zoom);
-        canvas.DrawPicture(still);
+        canvas.Concat(place);
+        if (cache is null)
+        {
+            canvas.DrawPicture(still);
+        }
+
         if (live is not null)
         {
             canvas.DrawPicture(live);
