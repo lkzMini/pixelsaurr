@@ -6,6 +6,7 @@ using Pixelsaurr.App.Services;
 using Pixelsaurr.App.ViewModels;
 using Pixelsaurr.App.Views;
 using Pixelsaurr.Core;
+using Pixelsaurr.Core.Migration;
 using Pixelsaurr.Imaging;
 
 namespace Pixelsaurr.App;
@@ -25,6 +26,8 @@ public partial class App : Application
             Log.Initialize(paths.LogDirectory);
             InstallExceptionHandlers();
 
+            var lienzo = OpenLienzoData(paths);
+            lienzo?.CopySettings();
             var services = new AppServices(paths, new SkiaRasterCodec());
             Localizer.Instance.SetLanguage(services.Settings.Language);
             ThemeService.Apply(services.Settings.Theme);
@@ -69,12 +72,30 @@ public partial class App : Application
                 });
                 viewModel.Autosave.Start(services.Settings.AutosaveIntervalSeconds);
                 await viewModel.ShowStartupWarningsAsync();
+                if (lienzo is not null)
+                {
+                    await viewModel.CopyLienzoDataAsync(lienzo);
+                }
+
                 await viewModel.RecoverAsync();
                 await viewModel.OpenPathsAsync(args);
             };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static LienzoData? OpenLienzoData(AppPaths paths)
+    {
+        try
+        {
+            return new LienzoData(paths);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Preparing to copy the data of Lienzo", ex);
+            return null;
+        }
     }
 
     private static void Shutdown(MainWindowViewModel viewModel, AppServices services)

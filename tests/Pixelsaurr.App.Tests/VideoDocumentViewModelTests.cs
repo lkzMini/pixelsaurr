@@ -577,7 +577,7 @@ public sealed partial class VideoDocumentViewModelTests : IDisposable
 
         var waveform = viewModel.WaveformOf(media)!;
         Assert.True(File.Exists(waveform.Path));
-        Assert.StartsWith(Path.Combine(_root, ".cache", "lienzo", "waveforms"), waveform.Path, StringComparison.Ordinal);
+        Assert.StartsWith(Path.Combine(_root, ".cache", "pixelsaurr", "waveforms"), waveform.Path, StringComparison.Ordinal);
         Assert.True(raised > 0);
         Assert.Contains(waveform.Max, value => value > 0.05f);
         Assert.Equal(waveform.BucketCount, waveform.Min.Length);

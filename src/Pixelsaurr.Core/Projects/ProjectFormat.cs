@@ -12,8 +12,10 @@ public static class ProjectFormat
     public const string LienzoExtension = ".lienzo";
     public const string LienzoFormatName = "lienzo";
 
-    /// <summary>2: vector scene with per-object transforms, parametric geometry, gradients and placed images.</summary>
-    /// <summary>3: video timeline with exact integer ticks, rational frame rates and media properties (older video content is read, never written).</summary>
+    /// <summary>
+    /// 2: vector scene with per-object transforms, parametric geometry, gradients and placed images.
+    /// 3: video timeline with exact integer ticks, rational frame rates and media properties (older video content is read, never written).
+    /// </summary>
     public const int CurrentVersion = 3;
     public const string ManifestEntry = "manifest.json";
     public const string LayersFolder = "layers/";

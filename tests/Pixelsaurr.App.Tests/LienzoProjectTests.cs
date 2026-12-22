@@ -3,8 +3,11 @@ using System.Text.Json.Nodes;
 using Pixelsaurr.App.Services;
 using Pixelsaurr.App.ViewModels;
 using Pixelsaurr.Core;
+using Pixelsaurr.Core.Autosave;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Files;
+using Pixelsaurr.Core.Migration;
+using Pixelsaurr.Core.Projects;
 using Pixelsaurr.Core.Timeline;
 using Pixelsaurr.Core.Vector;
 using Pixelsaurr.Imaging;
@@ -125,6 +128,46 @@ public sealed class LienzoProjectTests : IDisposable
 
         Assert.Equal(["Photo.pixelsaurr", "image.pixelsaurr"], _dialogs.SuggestedNames);
         Assert.Equal("something else", await File.ReadAllTextAsync(PathIn("image.pixelsaurr"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task The_first_start_recovers_a_project_with_its_recordings()
+    {
+        var old = _services.Paths.OfLienzo();
+        var take = Path.Combine(old.RecordingsDirectory, "p", "voice.wav");
+        Directory.CreateDirectory(Path.GetDirectoryName(take)!);
+        await File.WriteAllTextAsync(take, "take", TestContext.Current.CancellationToken);
+        var film = VideoDocument.CreateBlank("Trip", VideoSettings.Default, "Video", "Audio");
+        film.Media.Add(new MediaReference(MediaKind.Audio, take));
+        var crashed = new AutosaveStore(old.AutosaveDirectory);
+        await crashed.SaveAsync(_services.Serializer, ProjectSerializer.CreateSnapshot(film), null, TestContext.Current.CancellationToken);
+        MainWindowViewModelTests.SimulateCrash(crashed);
+        _services.Settings.RecentFiles = [take, PathIn("image.lienzo")];
+
+        await _main.CopyLienzoDataAsync(new LienzoData(_services.Paths));
+        await _main.RecoverAsync();
+
+        var copy = Path.Combine(_services.Paths.RecordingsDirectory, "p", "voice.wav");
+        var recovered = Assert.IsType<VideoDocument>(_main.ActiveDocument!.Document);
+        Assert.Equal(copy, Assert.Single(recovered.Media).Path);
+        Assert.Equal([copy, PathIn("image.lienzo")], _services.Settings.RecentFiles);
+        Assert.Equal("take", await File.ReadAllTextAsync(take, TestContext.Current.CancellationToken));
+        Assert.Single(Directory.GetFiles(crashed.SessionDirectory, "*.json"));
+        Assert.False(_main.IsBusy);
+        Assert.Empty(_dialogs.Messages);
+    }
+
+    [Fact]
+    public async Task What_could_not_be_copied_is_told()
+    {
+        var take = Path.Combine(_services.Paths.OfLienzo().RecordingsDirectory, "voice.wav");
+        Directory.CreateDirectory(Path.GetDirectoryName(take)!);
+        await using (new FileStream(take, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+        {
+            await _main.CopyLienzoDataAsync(new LienzoData(_services.Paths));
+        }
+
+        Assert.Contains(take, Assert.Single(_dialogs.Messages).Message, StringComparison.Ordinal);
     }
 
     [Theory]

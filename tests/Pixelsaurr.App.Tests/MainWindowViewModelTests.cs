@@ -363,7 +363,7 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Equal("Video 2", video.Tracks[1].Name);
     }
 
-    private static void SimulateCrash(AutosaveStore store)
+    internal static void SimulateCrash(AutosaveStore store)
     {
         var lockField = typeof(AutosaveStore).GetField("_lock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         ((FileStream)lockField.GetValue(store)!).Dispose();

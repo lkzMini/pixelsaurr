@@ -1109,4 +1109,8 @@ Detail: {1}</value></data>
   <data name="Status_ProjectSaved" xml:space="preserve"><value>Saved as “{0}”, to keep editing in Pixelsaurr. To share it, press “Export”.</value></data>
   <data name="Tip_SliderHow" xml:space="preserve"><value>Double-click: back to {0}. Arrow keys: one step at a time. Click the number to type it.</value></data>
   <data name="Tip_ValueText" xml:space="preserve"><value>Click to type the exact value. Enter accepts it and Esc leaves it as it was.</value></data>
+  <data name="Busy_CopyingLienzo" xml:space="preserve"><value>Bringing your settings and recordings from Lienzo…</value></data>
+  <data name="Warning_LienzoNotCopied" xml:space="preserve"><value>Some of what Lienzo kept could not be copied. Nothing was lost: it is still in its folder, and Pixelsaurr will try again the next time it opens. If Lienzo is open, close it first.
+
+{0}</value></data>
 </root>

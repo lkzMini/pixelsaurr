@@ -5,6 +5,7 @@ using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Autosave;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Files;
+using Pixelsaurr.Core.Migration;
 using Pixelsaurr.Core.Projects;
 using Pixelsaurr.Core.Settings;
 
@@ -277,6 +278,70 @@ public sealed partial class MainWindowViewModel : ObservableObject
         return await _dialogs.AskStopExportAsync(document.Document.Title);
     }
 
+    /// <summary>
+    /// First start with the new name: brings the documents Lienzo kept, before looking for something to recover.
+    /// Cancelling or failing leaves the rest for the next start.
+    /// </summary>
+    public async Task CopyLienzoDataAsync(LienzoData lienzo)
+    {
+        using (lienzo)
+        {
+            if (!lienzo.IsPending)
+            {
+                return;
+            }
+
+            using var cancellation = new CancellationTokenSource();
+            _busy = cancellation;
+            BusyText = Localizer.Instance["Busy_CopyingLienzo"];
+            IsBusy = true;
+            try
+            {
+                await Task.Run(() => lienzo.CopyDocuments(cancellation.Token));
+            }
+            catch (OperationCanceledException)
+            {
+                Log.Info("Copying the data of Lienzo was cancelled; the next start goes on");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Copying the data of Lienzo", ex);
+            }
+            finally
+            {
+                IsBusy = false;
+                _busy = null;
+            }
+
+            _services.Settings.RecentFiles = [.. _services.Settings.RecentFiles.Select(p => LienzoData.Resolve(_services.Paths, p))];
+            _services.SaveSettings();
+            RefreshRecentFiles();
+            foreach (var failure in lienzo.Failures)
+            {
+                Log.Error($"Copying {failure.Path}", failure.Error);
+            }
+
+            if (lienzo.Failures.Count > 0)
+            {
+                await _dialogs.ShowMessageAsync(
+                    Localizer.Instance["Warning_Title"],
+                    Localizer.Instance.Format("Warning_LienzoNotCopied", string.Join(Environment.NewLine, lienzo.Failures.Take(5).Select(f => f.Path))));
+            }
+        }
+    }
+
+    /// <summary>Loads a project and points it to the copies of the recordings that Lienzo kept.</summary>
+    private async Task<Document> LoadProjectAsync(Func<Document> load)
+    {
+        var document = await Task.Run(load);
+        foreach (var media in (document as VideoDocument)?.Media ?? [])
+        {
+            media.Path = LienzoData.Resolve(_services.Paths, media.Path);
+        }
+
+        return document;
+    }
+
     /// <summary>Offers to recover documents left by a session that did not exit cleanly.</summary>
     public async Task RecoverAsync()
     {
@@ -309,8 +374,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 var embedded = _services.EmbeddedMediaDirectory(item.Info.DocumentId);
                 await using var stream = File.OpenRead(item.ProjectFile);
-                var document = await Task.Run(() => _services.Serializer.Load(stream, Path.GetDirectoryName(item.Info.OriginalPath), embedded));
-                document.FilePath = item.Info.OriginalPath;
+                var document = await LoadProjectAsync(() => _services.Serializer.Load(stream, Path.GetDirectoryName(item.Info.OriginalPath), embedded));
+                document.FilePath = item.Info.OriginalPath is { } original ? LienzoData.Resolve(_services.Paths, original) : null;
                 document.MarkDirty();
                 AddDocument(document, embedded);
             }
@@ -612,7 +677,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var embedded = _services.EmbeddedMediaDirectory(Guid.NewGuid());
         try
         {
-            var document = await Task.Run(() => _services.Serializer.Load(path, embedded));
+            var document = await LoadProjectAsync(() => _services.Serializer.Load(path, embedded));
             var opened = AddDocument(document, embedded);
             RememberRecent(path);
             if (opened is VideoDocumentViewModel video)

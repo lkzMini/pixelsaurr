@@ -5,9 +5,7 @@ namespace Pixelsaurr.Core;
 /// </summary>
 public sealed class AppPaths
 {
-    private const string AppFolderName = "lienzo";
-    private const string WindowsAppFolderName = "Lienzo";
-
+    private readonly string _folderName;
     private readonly Func<string, string?> _getEnv;
     private readonly bool _isWindows;
 
@@ -17,28 +15,37 @@ public sealed class AppPaths
     }
 
     public AppPaths(Func<string, string?> getEnvironmentVariable, bool isWindows)
+        : this(getEnvironmentVariable, isWindows, isWindows ? "Pixelsaurr" : "pixelsaurr")
     {
+    }
+
+    private AppPaths(Func<string, string?> getEnvironmentVariable, bool isWindows, string folderName)
+    {
+        _folderName = folderName;
         _getEnv = getEnvironmentVariable;
         _isWindows = isWindows;
     }
 
+    /// <summary>The same folders under the name the app had before (docs/DECISIONS.md D-050). They are only read.</summary>
+    public AppPaths OfLienzo() => new(_getEnv, _isWindows, _isWindows ? "Lienzo" : "lienzo");
+
     public string CacheDirectory => _isWindows
-        ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "cache")
-        : Path.Combine(XdgBase("XDG_CACHE_HOME", ".cache"), AppFolderName);
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), _folderName, "cache")
+        : Path.Combine(XdgBase("XDG_CACHE_HOME", ".cache"), _folderName);
 
     public string ConfigDirectory => _isWindows
-        ? Path.Combine(RequireEnv("APPDATA"), WindowsAppFolderName)
-        : Path.Combine(XdgBase("XDG_CONFIG_HOME", ".config"), AppFolderName);
+        ? Path.Combine(RequireEnv("APPDATA"), _folderName)
+        : Path.Combine(XdgBase("XDG_CONFIG_HOME", ".config"), _folderName);
 
     /// <summary>Per-machine state that survives cache cleanup: autosave and logs.</summary>
     public string StateDirectory => _isWindows
-        ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "state")
-        : Path.Combine(XdgBase("XDG_STATE_HOME", Path.Combine(".local", "state")), AppFolderName);
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), _folderName, "state")
+        : Path.Combine(XdgBase("XDG_STATE_HOME", Path.Combine(".local", "state")), _folderName);
 
     /// <summary>Voice recordings of projects that were never saved. Nothing deletes them on its own.</summary>
     public string RecordingsDirectory => _isWindows
-        ? Path.Combine(RequireEnv("LOCALAPPDATA"), WindowsAppFolderName, "recordings")
-        : Path.Combine(XdgBase("XDG_DATA_HOME", Path.Combine(".local", "share")), AppFolderName, "recordings");
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), _folderName, "recordings")
+        : Path.Combine(XdgBase("XDG_DATA_HOME", Path.Combine(".local", "share")), _folderName, "recordings");
 
     public string AutosaveDirectory => Path.Combine(StateDirectory, "autosave");
 

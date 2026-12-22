@@ -18,7 +18,7 @@ public sealed record RecoverableDocument(AutosaveInfo Info, string ProjectFile, 
 /// </summary>
 public sealed class AutosaveStore : IDisposable
 {
-    private const string LockFileName = "session.lock";
+    internal const string LockFileName = "session.lock";
     private const string InfoExtension = ".json";
 
     private readonly string _root;
@@ -111,7 +111,7 @@ public sealed class AutosaveStore : IDisposable
         TryDeleteDirectory(SessionDirectory);
     }
 
-    private static bool IsSessionAlive(string directory)
+    internal static bool IsSessionAlive(string directory)
     {
         try
         {

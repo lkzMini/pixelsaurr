@@ -13,7 +13,7 @@ To check that nothing is missing, open PowerShell in this folder and type:
    .\pixelsaurr.exe --check | Out-Host
 
 To remove it, delete the folder. Your projects stay where you saved them. Voice
-recordings of projects that were never saved are in %LOCALAPPDATA%\Lienzo\recordings.
+recordings of projects that were never saved are in %LOCALAPPDATA%\Pixelsaurr\recordings.
 
 Licenses of the software inside: folder "licenses".
 
