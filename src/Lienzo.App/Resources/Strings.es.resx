@@ -696,9 +696,6 @@ Detalle: {1}</value></data>
   <data name="Tip_Delete" xml:space="preserve"><value>Quitá los clips elegidos y dejá el hueco (Supr).</value></data>
   <data name="Tip_RippleDelete" xml:space="preserve"><value>Quitá los clips elegidos y acercá el resto para cerrar el hueco (Shift+Supr).</value></data>
   <data name="Tip_SeparateAudio" xml:space="preserve"><value>Desvinculá el sonido de un clip de video, para moverlo o borrarlo por separado.</value></data>
-  <data name="Tip_TimelineOut" xml:space="preserve"><value>Vé más tiempo en la línea de tiempo (Ctrl + rueda).</value></data>
-  <data name="Tip_TimelineIn" xml:space="preserve"><value>Acercá la línea de tiempo para cortar con precisión (Ctrl + rueda).</value></data>
-  <data name="Tip_TimelineFit" xml:space="preserve"><value>Mostrá todo el video en la línea de tiempo.</value></data>
   <data name="Tip_Record" xml:space="preserve"><value>Grabá tu voz desde la línea roja mientras el video avanza. No hay que preparar nada.</value></data>
   <data name="Tip_Device" xml:space="preserve"><value>Con qué micrófono se graba.</value></data>
   <data name="Tip_Countdown" xml:space="preserve"><value>Segundos para prepararte antes de que empiece a grabar.</value></data>
@@ -871,18 +868,14 @@ Detalle: {1}</value></data>
   <data name="Enhance_Voice" xml:space="preserve"><value>Mejorar voz</value></data>
   <data name="Enhance_Remove" xml:space="preserve"><value>Quitar todo</value></data>
   <data name="Enhance_Original" xml:space="preserve"><value>Escuchar sin cambios</value></data>
-  <data name="Enhance_Noise" xml:space="preserve"><value>Quitar ruido de fondo</value></data>
   <data name="Enhance_NoiseHelp" xml:space="preserve"><value>Baja el soplido, los ventiladores y zumbidos que se mantienen mientras hablás.</value></data>
   <data name="Enhance_Strength" xml:space="preserve"><value>Cuánto</value></data>
-  <data name="Enhance_Tone" xml:space="preserve"><value>Tono</value></data>
   <data name="Enhance_ToneHelp" xml:space="preserve"><value>Hace la voz más grave o más nítida.</value></data>
   <data name="Enhance_Preset" xml:space="preserve"><value>Ya armados</value></data>
   <data name="Enhance_Bass" xml:space="preserve"><value>Graves</value></data>
   <data name="Enhance_Mid" xml:space="preserve"><value>Medios</value></data>
   <data name="Enhance_Treble" xml:space="preserve"><value>Agudos</value></data>
-  <data name="Enhance_Compress" xml:space="preserve"><value>Emparejar fuerte y suave</value></data>
   <data name="Enhance_CompressHelp" xml:space="preserve"><value>Sube las palabras suaves y frena los gritos.</value></data>
-  <data name="Enhance_Loudness" xml:space="preserve"><value>Dejar un buen volumen</value></data>
   <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Lleva toda la fila a un volumen cómodo, sin importar cómo se grabó.</value></data>
   <data name="Enhance_HowLoud" xml:space="preserve"><value>Qué tan fuerte</value></data>
   <data name="Enhance_Note" xml:space="preserve"><value>Tus archivos no se modifican: podés apagar todo esto cuando quieras.</value></data>
@@ -942,4 +935,12 @@ Detalle: {1}</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: mejorar su sonido.</value></data>
   <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: separar el sonido, agregar filas.</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
+  <data name="Enhance_Noise" xml:space="preserve"><value>Quitar ruido de fondo (reducción de ruido)</value></data>
+  <data name="Enhance_Tone" xml:space="preserve"><value>Tono (ecualización)</value></data>
+  <data name="Enhance_Compress" xml:space="preserve"><value>Emparejar fuerte y suave (compresión)</value></data>
+  <data name="Enhance_Loudness" xml:space="preserve"><value>Buen volumen (normalizar)</value></data>
+  <data name="Tip_TimelineBar" xml:space="preserve"><value>Todo el proyecto: la barra clara es la parte que ves y la marca roja es el cabezal. Arrastrala, o hacé clic para saltar ahí.</value></data>
+  <data name="Tip_TimelineIn" xml:space="preserve"><value>Acercar al doble, alrededor de la línea roja (Ctrl + rueda acerca donde está el mouse).</value></data>
+  <data name="Tip_TimelineOut" xml:space="preserve"><value>Alejar a la mitad, alrededor de la línea roja.</value></data>
+  <data name="Tip_TimelineFit" xml:space="preserve"><value>Ver todo el proyecto.</value></data>
 </root>

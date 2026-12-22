@@ -40,6 +40,8 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         _whileOpen = _lifetime.Token;
         _services = services;
         Rate = document.Settings.FrameRate;
+        Viewport = new TimelineViewport { ClosestPixelsPerSecond = Rate.Value * TimelineViewport.PixelsPerFrameAtClosest };
+        Viewport.SetHorizontalExtent(document.Duration, Viewport.Width);
         _audioClock = services.Media.CreateAudioClock();
         _player = services.Media.CreatePlayer(_audioClock);
         _player.FrameReady += OnFrameReady;
@@ -78,6 +80,8 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     public bool CanScrollTimeline => Viewport.MaxVerticalOffset > 0;
 
+    public bool CanScrollTimelineSideways => Viewport.CanScrollHorizontally;
+
     /// <summary>Where the track headers start, so that they follow the rows the timeline draws.</summary>
     public double TimelineHeaderTop => -Viewport.VerticalOffset;
 
@@ -89,6 +93,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         OnPropertyChanged(nameof(TimelineScroll));
         OnPropertyChanged(nameof(TimelineHeaderTop));
         OnPropertyChanged(nameof(CanScrollTimeline));
+        OnPropertyChanged(nameof(CanScrollTimelineSideways));
     }
 
     /// <summary>Raised (on the UI thread) when a new frame is ready to show; read <see cref="LatestFrame"/>.</summary>
@@ -99,7 +104,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
     public FrameRate Rate { get; }
 
-    public TimelineViewport Viewport { get; } = new();
+    public TimelineViewport Viewport { get; }
 
     public ObservableCollection<MediaItemViewModel> Library { get; } = [];
 
@@ -344,6 +349,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
     {
         UpdateAudioTimeline();
         _player.SetTimeline(PreviewTimeline.From(_document));
+        Viewport.SetHorizontalExtent(_document.Duration, TimelineWidth);
         var end = MediaTime.Max(_document.Duration - Rate.FrameDuration, MediaTime.Zero);
         if (Playhead > end)
         {

@@ -483,3 +483,12 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Narrow window** (editor below 1150 px): microphone, improve voice, the three transitions and "More" show only their icons, with the same tooltips, so the bar stays on one line.
 - **Row headers:** silence, listen alone, record here and volume, always on view (the header is 256 px wide); only "improve the sound" is in the "⋯" menu. A first version hid listen alone and record in that menu; Mini asked for them back (2026-12-22).
 - **Removed:** the decoder figures under the viewer (`Lienzo.Bench --playback` still measures them).
+
+## D-039 — Timeline zoom and horizontal scroll bar
+
+- **Date:** 2026-12-22 (requested by Mini)
+- **Zoom:** + and − double and halve the scale and centre the playhead; Ctrl + wheel changes it by 1.5 per notch and keeps what is under the mouse. Limits are relative to the content: out to half the size of the whole project, in to 48 px per frame. The old fixed floor of 2 px/s kept long projects from fitting.
+- **Ruler:** from 24 px per frame it marks every frame and labels mm:ss:ff.
+- **Scroll bar:** own control under the tracks, shown when there is more than fits: the handle is the part on screen, a red mark is the playhead, pressing outside the handle jumps there. The stock scroll bar pages on a click instead of jumping.
+- **Following:** during playback and recording the view turns a page when the playhead leaves it, except while the bar is held.
+- **Effect names** carry the usual term next to the plain one, e.g. "Good volume (normalize)".

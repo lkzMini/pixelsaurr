@@ -188,7 +188,7 @@
             <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
             <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
           </StackPanel>
-          <ScrollViewer IsVisible="{Binding ShowsSoundPanels}">
+          <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
             <StackPanel Spacing="8" Margin="0,0,14,0">
               <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
               <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
@@ -217,14 +217,14 @@
                 </StackPanel>
                 <TextBlock Classes="meta" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding EnhanceStatus}" IsVisible="{Binding EnhanceStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Noise}" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}" />
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Noise}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseHelp}" />
                 <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
                   <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
                   <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
                 </StackPanel>
 
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Tone}" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}" />
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Tone}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_ToneHelp}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Equalizes}">
                   <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
@@ -236,14 +236,14 @@
                   <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
                 </StackPanel>
 
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Compress}" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}" />
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Compress}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressHelp}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
                   <TextBlock Classes="label" Text="{l:Tr Enhance_Strength}" />
                   <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
                 </StackPanel>
 
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" Content="{l:Tr Enhance_Loudness}" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}" />
+                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Loudness}" /></CheckBox>
                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessHelp}" />
                 <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
                   <TextBlock Classes="label" Text="{l:Tr Enhance_HowLoud}" />
@@ -366,6 +366,11 @@
           <c:Icon Kind="Info" Size="15" />
           <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" />
         </Grid>
+      </Border>
+
+      <Border DockPanel.Dock="Bottom" IsVisible="{Binding CanScrollTimelineSideways}">
+        <c:TimelineScrollBar x:Name="TimelineBar" Height="16" Margin="{x:Static c:TimelineCanvas.HeaderMargin}" ViewModel="{Binding}"
+                             Track="{DynamicResource Lz.Raised}" Handle="{DynamicResource Lz.TextMuted}" c:Hint.Tip="{l:Tr Tip_TimelineBar}" />
       </Border>
 
       <Grid>

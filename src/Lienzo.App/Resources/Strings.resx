@@ -696,9 +696,6 @@ Detail: {1}</value></data>
   <data name="Tip_Delete" xml:space="preserve"><value>Remove the selected clips and leave the gap (Delete).</value></data>
   <data name="Tip_RippleDelete" xml:space="preserve"><value>Remove the selected clips and pull the rest back to close the gap (Shift+Delete).</value></data>
   <data name="Tip_SeparateAudio" xml:space="preserve"><value>Unlink the sound of a video clip, to move or delete it on its own.</value></data>
-  <data name="Tip_TimelineOut" xml:space="preserve"><value>See more time on the timeline (Ctrl + wheel).</value></data>
-  <data name="Tip_TimelineIn" xml:space="preserve"><value>See the timeline closer, for precise cuts (Ctrl + wheel).</value></data>
-  <data name="Tip_TimelineFit" xml:space="preserve"><value>Show the whole video in the timeline.</value></data>
   <data name="Tip_Record" xml:space="preserve"><value>Record your voice from the red line while the video plays. No setup needed.</value></data>
   <data name="Tip_Device" xml:space="preserve"><value>Which microphone records.</value></data>
   <data name="Tip_Countdown" xml:space="preserve"><value>Seconds to get ready before recording starts.</value></data>
@@ -871,18 +868,14 @@ Detail: {1}</value></data>
   <data name="Enhance_Voice" xml:space="preserve"><value>Improve voice</value></data>
   <data name="Enhance_Remove" xml:space="preserve"><value>Remove all</value></data>
   <data name="Enhance_Original" xml:space="preserve"><value>Hear it without changes</value></data>
-  <data name="Enhance_Noise" xml:space="preserve"><value>Remove background noise</value></data>
   <data name="Enhance_NoiseHelp" xml:space="preserve"><value>Turns down hiss, fans and hum that stay the same while you speak.</value></data>
   <data name="Enhance_Strength" xml:space="preserve"><value>How much</value></data>
-  <data name="Enhance_Tone" xml:space="preserve"><value>Tone</value></data>
   <data name="Enhance_ToneHelp" xml:space="preserve"><value>Makes the voice deeper or crisper.</value></data>
   <data name="Enhance_Preset" xml:space="preserve"><value>Ready-made</value></data>
   <data name="Enhance_Bass" xml:space="preserve"><value>Low sounds (bass)</value></data>
   <data name="Enhance_Mid" xml:space="preserve"><value>Middle sounds</value></data>
   <data name="Enhance_Treble" xml:space="preserve"><value>High sounds (treble)</value></data>
-  <data name="Enhance_Compress" xml:space="preserve"><value>Even out loud and soft</value></data>
   <data name="Enhance_CompressHelp" xml:space="preserve"><value>Lifts the soft words and holds back the shouts.</value></data>
-  <data name="Enhance_Loudness" xml:space="preserve"><value>Set a good volume</value></data>
   <data name="Enhance_LoudnessHelp" xml:space="preserve"><value>Brings the whole row to a comfortable volume, however it was recorded.</value></data>
   <data name="Enhance_HowLoud" xml:space="preserve"><value>How loud</value></data>
   <data name="Enhance_Note" xml:space="preserve"><value>Your files are not changed: you can turn all this off at any time.</value></data>
@@ -942,4 +935,12 @@ Detail: {1}</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>More for this row: improve its sound.</value></data>
   <data name="Tip_TimelineMore" xml:space="preserve"><value>Other things you can do: separate the sound, add rows.</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Media library</value></data>
+  <data name="Enhance_Noise" xml:space="preserve"><value>Remove background noise (noise reduction)</value></data>
+  <data name="Enhance_Tone" xml:space="preserve"><value>Tone (equalizer)</value></data>
+  <data name="Enhance_Compress" xml:space="preserve"><value>Even out loud and soft (compression)</value></data>
+  <data name="Enhance_Loudness" xml:space="preserve"><value>Good volume (normalize)</value></data>
+  <data name="Tip_TimelineBar" xml:space="preserve"><value>The whole project: the handle is the part you see and the red mark is the playhead. Drag it, or click to jump there.</value></data>
+  <data name="Tip_TimelineIn" xml:space="preserve"><value>Zoom in twice as close, around the red line (Ctrl + wheel zooms at the mouse).</value></data>
+  <data name="Tip_TimelineOut" xml:space="preserve"><value>Zoom out to half, around the red line.</value></data>
+  <data name="Tip_TimelineFit" xml:space="preserve"><value>Show the whole project.</value></data>
 </root>

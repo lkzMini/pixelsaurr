@@ -18,6 +18,9 @@ namespace Lienzo.App.Controls;
 public sealed class TimelineCanvas : Control
 {
     public const double HeaderWidth = 256;
+
+    /// <summary>Leaves what sits under the timeline aligned with the track area.</summary>
+    public static readonly Thickness HeaderMargin = new(HeaderWidth, 0, 0, 0);
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 52;
@@ -25,6 +28,7 @@ public sealed class TimelineCanvas : Control
     private const double ThumbnailTop = 17;
     private const double WaveformTop = 17;
     public const double WheelRows = 40;
+    private const double WheelZoom = 1.5;
 
     public static readonly StyledProperty<VideoDocumentViewModel?> ViewModelProperty =
         AvaloniaProperty.Register<TimelineCanvas, VideoDocumentViewModel?>(nameof(ViewModel));
@@ -179,7 +183,7 @@ public sealed class TimelineCanvas : Control
             if (!_fitted && e.NewSize.Width > HeaderWidth + 50)
             {
                 _fitted = true;
-                viewModel.Viewport.Fit(viewModel.Project.Duration, TrackAreaWidth);
+                viewModel.Viewport.Fit();
             }
         }
     }
@@ -199,7 +203,7 @@ public sealed class TimelineCanvas : Control
     {
         if (e.PropertyName == nameof(VideoDocumentViewModel.Playhead) && ViewModel is { IsPlaying: true } playing)
         {
-            playing.Viewport.Reveal(playing.Playhead, TrackAreaWidth);
+            playing.Viewport.Follow(playing.Playhead);
         }
 
         if (e.PropertyName == nameof(VideoDocumentViewModel.LiveTake) && ViewModel is { } recording)
@@ -302,6 +306,11 @@ public sealed class TimelineCanvas : Control
     {
         context.FillRectangle(_headerBrush, new Rect(area.X, 0, area.Width, RulerHeight));
         var viewport = viewModel.Viewport;
+        if (DrawFrameMarks(context, viewModel, area))
+        {
+            return;
+        }
+
         var step = NiceStepSeconds(viewport.PixelsPerSecond);
         var first = Math.Floor(viewport.Origin.TotalSeconds / step) * step;
         var last = viewport.ToTime(area.Width).TotalSeconds;
@@ -311,6 +320,35 @@ public sealed class TimelineCanvas : Control
             context.DrawLine(_gridPen, new Point(x, RulerHeight - 8), new Point(x, RulerHeight));
             DrawText(context, FormatRuler(seconds, step), new Point(x + 3, 4), 10.5, _dimText, 80);
         }
+    }
+
+    /// <summary>Close up, the ruler shows one mark per frame and labels them with their frame number. False when too far for that.</summary>
+    private bool DrawFrameMarks(DrawingContext context, VideoDocumentViewModel viewModel, Rect area)
+    {
+        var viewport = viewModel.Viewport;
+        var rate = viewModel.Rate;
+        var frameWidth = viewport.PixelsPerSecond / rate.Value;
+        if (frameWidth < 24)
+        {
+            return false;
+        }
+
+        int[] steps = [1, 2, 5, 10];
+        var every = steps.FirstOrDefault(s => s * frameWidth >= 70, steps[^1]);
+        var last = rate.TimeToFrame(viewport.ToTime(area.Width)) + 1;
+        for (var frame = rate.TimeToFrame(viewport.Origin); frame <= last; frame++)
+        {
+            var time = rate.FrameToTime(frame);
+            var x = HeaderWidth + viewport.ToX(time);
+            var labelled = frame % every == 0;
+            context.DrawLine(_gridPen, new Point(x, RulerHeight - (labelled ? 9 : 4)), new Point(x, RulerHeight));
+            if (labelled)
+            {
+                DrawText(context, rate.Timecode(time)[3..], new Point(x + 3, 4), 10.5, _dimText, 80);
+            }
+        }
+
+        return true;
     }
 
     private static double NiceStepSeconds(double pixelsPerSecond)
@@ -559,7 +597,7 @@ public sealed class TimelineCanvas : Control
             return;
         }
 
-        viewModel.Viewport.Reveal(take.Start + take.Duration, TrackAreaWidth);
+        viewModel.Viewport.Follow(take.Start + take.Duration);
         if (Rows().Where(r => r.Track == take.Track).Select(r => (Row?)r).FirstOrDefault() is { } row)
         {
             var below = row.Top + row.Height - Bounds.Height;
@@ -893,7 +931,7 @@ public sealed class TimelineCanvas : Control
         }
         else if ((e.KeyModifiers & KeyModifiers.Control) != 0)
         {
-            viewModel.Viewport.ZoomAt(e.Delta.Y > 0 ? 1.25 : 0.8, e.GetPosition(this).X - HeaderWidth);
+            viewModel.Viewport.ZoomAt(Math.Pow(WheelZoom, e.Delta.Y), Math.Max(0, e.GetPosition(this).X - HeaderWidth));
         }
         else
         {

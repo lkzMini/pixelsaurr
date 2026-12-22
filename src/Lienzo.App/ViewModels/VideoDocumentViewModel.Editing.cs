@@ -19,7 +19,11 @@ public sealed partial class VideoDocumentViewModel
     private readonly Dictionary<Guid, Waveform?> _waveforms = [];
 
     /// <summary>Width in pixels of the timeline's track area, set by the control so "fit" and zoom buttons know it.</summary>
-    public double TimelineWidth { get; set; } = 800;
+    public double TimelineWidth
+    {
+        get => Viewport.Width;
+        set => Viewport.SetHorizontalExtent(_document.Duration, value);
+    }
 
     public IReadOnlyCollection<Guid> SelectedClips => _selectedClips;
 
@@ -283,11 +287,11 @@ public sealed partial class VideoDocumentViewModel
     }
 
     [RelayCommand]
-    private void ZoomIn() => Viewport.ZoomAt(1.5, TimelineWidth / 2);
+    private void ZoomIn() => Viewport.ZoomAround(TimelineViewport.ZoomStep, Playhead);
 
     [RelayCommand]
-    private void ZoomOut() => Viewport.ZoomAt(1 / 1.5, TimelineWidth / 2);
+    private void ZoomOut() => Viewport.ZoomAround(1 / TimelineViewport.ZoomStep, Playhead);
 
     [RelayCommand]
-    private void FitTimeline() => Viewport.Fit(_document.Duration, TimelineWidth);
+    private void FitTimeline() => Viewport.Fit();
 }

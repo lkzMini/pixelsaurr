@@ -300,6 +300,32 @@ void Capture(AppTheme theme, string language, string folder)
     video.SplitAtPlayheadCommand.Execute(null);
     Settle(20);
     Shot("video-cuts");
+
+    // Zoom with the buttons, then the scroll bar with the mouse.
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.FromSeconds(6));
+    video.ZoomInCommand.Execute(null);
+    Shot("video-zoom-1");
+    video.ZoomInCommand.Execute(null);
+    Shot("video-zoom-2");
+    var bar = window.GetVisualDescendants().OfType<TimelineScrollBar>().First(b => b.IsEffectivelyVisible);
+    Point OnBar(double fraction) => bar.TranslatePoint(new Point(bar.Bounds.Width * fraction, bar.Bounds.Height / 2), window)!.Value;
+    window.MouseDown(OnBar(0.8), MouseButton.Left);
+    window.MouseUp(OnBar(0.8), MouseButton.Left);
+    Console.WriteLine($"  click bar: from {video.Viewport.Origin.TotalSeconds:0.00}");
+    var handle = bar.TranslatePoint(bar.HandleBounds.Center, window)!.Value;
+    window.MouseDown(handle, MouseButton.Left);
+    window.MouseMove(handle - new Point(200, 0), RawInputModifiers.LeftMouseButton);
+    window.MouseUp(handle - new Point(200, 0), MouseButton.Left);
+    Console.WriteLine($"  drag bar: from {video.Viewport.Origin.TotalSeconds:0.00}");
+    Shot("video-scrolled");
+    for (var i = 0; i < 6; i++)
+    {
+        video.ZoomInCommand.Execute(null);
+    }
+
+    Shot("video-zoom-frames");
+    video.FitTimelineCommand.Execute(null);
+    Shot("video-zoom-fit");
     var timeline = window.GetVisualDescendants().OfType<TimelineCanvas>().First();
     Point OnTimeline(double seconds, double fromRowBottom)
     {

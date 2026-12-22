@@ -450,3 +450,11 @@ Timeline area:
 - [ ] Each sound row shows silence, listen alone and record buttons, clearly marked while on, also in a narrow window; "⋯" improves its sound.
 - [ ] The three transition buttons on the toolbar: click one, and drag one onto a cut.
 - [ ] Make the window narrow: nothing is cut off. Repeat in Spanish and in the light theme.
+
+## Timeline zoom, scroll bar and effect names (D-039)
+
+- [ ] + and −: each press doubles or halves, around the red line. Ctrl + wheel zooms where the mouse is.
+- [ ] Zoom in until the ruler counts frames; zoom out past the whole project; "fit" shows all of it.
+- [ ] The bar under the tracks appears only when something is off screen; drag it and click on it.
+- [ ] Zoomed in, press Space: the view follows the red line.
+- [ ] The sound panel names noise reduction, equalizer, compression and normalize, in both languages.
