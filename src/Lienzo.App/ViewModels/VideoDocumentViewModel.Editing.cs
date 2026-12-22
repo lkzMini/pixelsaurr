@@ -23,7 +23,8 @@ public sealed partial class VideoDocumentViewModel
 
     public IReadOnlyCollection<Guid> SelectedClips => _selectedClips;
 
-    public bool HasSelection => _selectedClips.Count > 0;
+    /// <summary>Something to delete: clips or a transition.</summary>
+    public bool HasSelection => _selectedClips.Count > 0 || _selectedTransition is not null;
 
     /// <summary>The thumbnails of a video, or null while they are being made or when there is nothing to show. Starts making them on first call.</summary>
     public Filmstrip? FilmstripOf(MediaReference media)
@@ -134,6 +135,8 @@ public sealed partial class VideoDocumentViewModel
             _selectedClips.Add(id);
         }
 
+        _selectedTransition = null;
+
         SelectionChanged();
     }
 
@@ -148,17 +151,20 @@ public sealed partial class VideoDocumentViewModel
 
     public void ClearSelection()
     {
-        if (_selectedClips.Count == 0)
+        if (!HasSelection)
         {
             return;
         }
 
         _selectedClips.Clear();
+        _selectedTransition = null;
         SelectionChanged();
     }
 
     private void SelectionChanged()
     {
+        PruneTransition();
+        TimelineNotice = string.Empty;
         OnPropertyChanged(nameof(HasSelection));
         OnClipPropertiesChanged();
         TimelineChanged?.Invoke(this, EventArgs.Empty);
@@ -171,6 +177,8 @@ public sealed partial class VideoDocumentViewModel
         {
             OnPropertyChanged(nameof(HasSelection));
         }
+
+        PruneTransition();
     }
 
     /// <summary>Computes (without applying) a move of the selected clips by <paramref name="rawDelta"/>, snapped to clip edges, the playhead and 0.</summary>
@@ -240,6 +248,12 @@ public sealed partial class VideoDocumentViewModel
 
     private void Delete(bool ripple)
     {
+        if (_selectedTransition is not null)
+        {
+            RemoveTransition();
+            return;
+        }
+
         if (_selectedClips.Count == 0)
         {
             return;

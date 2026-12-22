@@ -21,7 +21,7 @@ public sealed partial class VideoDocumentViewModel
 
     public bool HasClipAudio => AudioClipOfSelection is not null;
 
-    public bool ShowsClipProperties => HasSelection;
+    public bool ShowsClipProperties => _selectedClips.Count > 0;
 
     public string ClipAudioHint => SelectedAudioClips().Count switch
     {
@@ -159,6 +159,7 @@ public sealed partial class VideoDocumentViewModel
         OnPropertyChanged(nameof(ClipVolumeText));
         OnPropertyChanged(nameof(ClipFadeInSeconds));
         OnPropertyChanged(nameof(ClipFadeOutSeconds));
+        RaiseTransitionProperties();
     }
 
     private void SyncTrackHeaders()

@@ -863,4 +863,29 @@ Detail: {1}</value></data>
   <data name="Intro_NewIllustration" xml:space="preserve"><value>A drawing made of shapes and curves, sharp at any size.</value></data>
   <data name="Intro_NewVideo" xml:space="preserve"><value>A video project: your clips in order, with sound and your voice.</value></data>
   <data name="Intro_Resize" xml:space="preserve"><value>Makes the whole picture larger or smaller. Making it much larger loses sharpness.</value></data>
+  <data name="Transition_CrossDissolve" xml:space="preserve"><value>Dissolve</value></data>
+  <data name="Transition_FadeBlack" xml:space="preserve"><value>Through black</value></data>
+  <data name="Transition_FadeWhite" xml:space="preserve"><value>Through white</value></data>
+  <data name="Transition_Properties" xml:space="preserve"><value>Transition</value></data>
+  <data name="Transition_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Transition_Duration" xml:space="preserve"><value>Duration (s)</value></data>
+  <data name="Transition_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Transition_AtCut" xml:space="preserve"><value>Between two clips.</value></data>
+  <data name="Transition_AtStart" xml:space="preserve"><value>At the start of a clip.</value></data>
+  <data name="Transition_AtEnd" xml:space="preserve"><value>At the end of a clip.</value></data>
+  <data name="Transition_Limited" xml:space="preserve"><value>It cannot be longer than {0} s here: the clips are not long enough for more.</value></data>
+  <data name="Transition_Still" xml:space="preserve"><value>There is no more video beyond the cut in one of the files, so its picture stays still while the two mix. Trim that clip a little to avoid it.</value></data>
+  <data name="Transition_NeedsCut" xml:space="preserve"><value>A dissolve mixes two clips that touch. Put one right after another, or use Through black / Through white here.</value></data>
+  <data name="Transition_NoPlace" xml:space="preserve"><value>Transitions go on the start, the end or the joint of video clips. Add a video to the timeline first.</value></data>
+  <data name="Transition_NoRoom" xml:space="preserve"><value>That clip is too short for another transition.</value></data>
+  <data name="Tip_Dissolve" xml:space="preserve"><value>One clip melts into the next. Click to add it at the cut nearest the red line, or drag it onto a cut.</value></data>
+  <data name="Tip_FadeBlack" xml:space="preserve"><value>The picture fades to black and back. Click to add it nearest the red line, or drag it onto a cut, a start or an end.</value></data>
+  <data name="Tip_FadeWhite" xml:space="preserve"><value>The picture fades to white and back. Click to add it nearest the red line, or drag it onto a cut, a start or an end.</value></data>
+  <data name="Tip_TransitionType" xml:space="preserve"><value>Change how this transition looks.</value></data>
+  <data name="Tip_TransitionDuration" xml:space="preserve"><value>How long it lasts. You can also drag the ends of its block on the timeline.</value></data>
+  <data name="Tip_RemoveTransition" xml:space="preserve"><value>Take the transition away; the clips cut straight again (Delete).</value></data>
+  <data name="Next_Transition" xml:space="preserve"><value>Drag the block’s ends to make it longer or shorter; change its type on the right. Delete removes it.</value></data>
+  <data name="Next_Cut" xml:space="preserve"><value>Space plays. To soften a cut, click the + on it.</value></data>
+  <data name="Cmd_Transition" xml:space="preserve"><value>Transition</value></data>
+  <data name="Cmd_RemoveTransition" xml:space="preserve"><value>Remove transition</value></data>
 </root>

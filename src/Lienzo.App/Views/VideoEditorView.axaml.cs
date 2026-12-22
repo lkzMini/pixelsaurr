@@ -1,8 +1,11 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Lienzo.App.Controls;
 using Lienzo.App.ViewModels;
+using Lienzo.Core.Timeline;
 
 namespace Lienzo.App.Views;
 
@@ -16,6 +19,50 @@ public partial class VideoEditorView : UserControl
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;
         TrackHeaderArea.PointerWheelChanged += OnTrackHeaderWheel;
+        foreach (var button in TransitionButtons.Children.OfType<Button>())
+        {
+            // Tunnel: the button handles the press itself and would hide it from a plain handler.
+            button.AddHandler(PointerPressedEvent, OnTransitionPressed, RoutingStrategies.Tunnel);
+            button.AddHandler(PointerMovedEvent, OnTransitionMoved, RoutingStrategies.Tunnel);
+            button.AddHandler(PointerReleasedEvent, OnTransitionReleased, RoutingStrategies.Tunnel);
+        }
+    }
+
+    private Point _transitionPress;
+    private bool _draggingTransition;
+
+    private void OnTransitionPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _transitionPress = e.GetPosition(this);
+        _draggingTransition = false;
+    }
+
+    private void OnTransitionMoved(object? sender, PointerEventArgs e)
+    {
+        if (sender is not Button { Tag: TransitionKind kind } button || !e.GetCurrentPoint(button).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var moved = e.GetPosition(this) - _transitionPress;
+        if (_draggingTransition || Math.Abs(moved.X) + Math.Abs(moved.Y) > 6)
+        {
+            _draggingTransition = true;
+            button.Cursor = new Cursor(Timeline.PreviewDrop(kind, e.GetPosition(Timeline)) ? StandardCursorType.DragCopy : StandardCursorType.DragMove);
+        }
+    }
+
+    private void OnTransitionReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_draggingTransition || sender is not Button button)
+        {
+            return;
+        }
+
+        _draggingTransition = false;
+        button.Cursor = null;
+        Timeline.Drop(e.GetPosition(Timeline));
+        // Released outside the button, so it does not also click.
     }
 
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)

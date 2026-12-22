@@ -863,4 +863,29 @@ Detalle: {1}</value></data>
   <data name="Intro_NewIllustration" xml:space="preserve"><value>Un dibujo de formas y curvas, nítido en cualquier tamaño.</value></data>
   <data name="Intro_NewVideo" xml:space="preserve"><value>Un proyecto de video: tus clips en orden, con sonido y tu voz.</value></data>
   <data name="Intro_Resize" xml:space="preserve"><value>Agranda o achica toda la imagen. Agrandarla mucho le quita nitidez.</value></data>
+  <data name="Transition_CrossDissolve" xml:space="preserve"><value>Disolución</value></data>
+  <data name="Transition_FadeBlack" xml:space="preserve"><value>A negro</value></data>
+  <data name="Transition_FadeWhite" xml:space="preserve"><value>A blanco</value></data>
+  <data name="Transition_Properties" xml:space="preserve"><value>Transición</value></data>
+  <data name="Transition_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Transition_Duration" xml:space="preserve"><value>Duración (s)</value></data>
+  <data name="Transition_Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Transition_AtCut" xml:space="preserve"><value>Entre dos clips.</value></data>
+  <data name="Transition_AtStart" xml:space="preserve"><value>Al principio de un clip.</value></data>
+  <data name="Transition_AtEnd" xml:space="preserve"><value>Al final de un clip.</value></data>
+  <data name="Transition_Limited" xml:space="preserve"><value>Acá no puede durar más de {0} s: los clips no alcanzan para más.</value></data>
+  <data name="Transition_Still" xml:space="preserve"><value>Uno de los archivos no tiene más video pasando el corte, así que su imagen queda quieta mientras se mezclan. Para evitarlo, recortá un poco ese clip.</value></data>
+  <data name="Transition_NeedsCut" xml:space="preserve"><value>La disolución mezcla dos clips pegados. Poné uno justo después de otro, o usá A negro / A blanco acá.</value></data>
+  <data name="Transition_NoPlace" xml:space="preserve"><value>Las transiciones van al principio, al final o en la unión de clips de video. Primero agregá un video a la línea de tiempo.</value></data>
+  <data name="Transition_NoRoom" xml:space="preserve"><value>Ese clip es demasiado corto para otra transición.</value></data>
+  <data name="Tip_Dissolve" xml:space="preserve"><value>Un clip se funde con el siguiente. Hacé clic para agregarla en el corte más cercano a la línea roja, o arrastrala sobre un corte.</value></data>
+  <data name="Tip_FadeBlack" xml:space="preserve"><value>La imagen se oscurece hasta negro y vuelve. Hacé clic para agregarla cerca de la línea roja, o arrastrala a un corte, un principio o un final.</value></data>
+  <data name="Tip_FadeWhite" xml:space="preserve"><value>La imagen se aclara hasta blanco y vuelve. Hacé clic para agregarla cerca de la línea roja, o arrastrala a un corte, un principio o un final.</value></data>
+  <data name="Tip_TransitionType" xml:space="preserve"><value>Cambia cómo se ve esta transición.</value></data>
+  <data name="Tip_TransitionDuration" xml:space="preserve"><value>Cuánto dura. También podés arrastrar los extremos de su bloque en la línea de tiempo.</value></data>
+  <data name="Tip_RemoveTransition" xml:space="preserve"><value>Quita la transición; los clips vuelven a cortarse de golpe (Supr).</value></data>
+  <data name="Next_Transition" xml:space="preserve"><value>Arrastrá los extremos del bloque para alargarla o acortarla; cambiá el tipo a la derecha. Supr la quita.</value></data>
+  <data name="Next_Cut" xml:space="preserve"><value>Espacio reproduce. Para suavizar un corte, hacé clic en el + que tiene.</value></data>
+  <data name="Cmd_Transition" xml:space="preserve"><value>Transición</value></data>
+  <data name="Cmd_RemoveTransition" xml:space="preserve"><value>Quitar transición</value></data>
 </root>

@@ -3,6 +3,7 @@
              xmlns:vm="using:Lienzo.App.ViewModels"
              xmlns:c="using:Lienzo.App.Controls"
              xmlns:l="using:Lienzo.App.Services"
+             xmlns:t="clr-namespace:Lienzo.Core.Timeline;assembly=Lienzo.Core"
              x:Class="Lienzo.App.Views.VideoEditorView"
              x:DataType="vm:VideoDocumentViewModel"
              Background="{DynamicResource Lz.Panel}">
@@ -149,9 +150,25 @@
 
       <!-- Inspector -->
       <DockPanel Grid.Column="4" Margin="12,8">
-        <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,8" Text="{l:Tr Clip_Properties}" />
+        <Panel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <TextBlock Classes="title" Text="{l:Tr Clip_Properties}" IsVisible="{Binding !ShowsTransitionProperties}" />
+          <TextBlock Classes="title" Text="{l:Tr Transition_Properties}" IsVisible="{Binding ShowsTransitionProperties}" />
+        </Panel>
         <Panel>
-          <StackPanel Margin="0,32,0,0" Spacing="8" IsVisible="{Binding !ShowsClipProperties}">
+          <ScrollViewer IsVisible="{Binding ShowsTransitionProperties}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding TransitionPlace}" />
+              <TextBlock Classes="label" Text="{l:Tr Transition_Type}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionKinds}" SelectedItem="{Binding SelectedTransitionKind}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TransitionType}" />
+              <TextBlock Classes="label" Text="{l:Tr Transition_Duration}" />
+              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TransitionSeconds}" c:Hint.Tip="{l:Tr Tip_TransitionDuration}" />
+              <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding TransitionNote}" IsVisible="{Binding TransitionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <Button Classes="command" Command="{Binding RemoveTransitionCommand}" c:Hint.Tip="{l:Tr Tip_RemoveTransition}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Transition_Remove}" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel Margin="0,32,0,0" Spacing="8" IsVisible="{Binding ShowsNoProperties}">
             <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
             <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
           </StackPanel>
@@ -200,6 +217,13 @@
             <Button Classes="icon" Command="{Binding ZoomOutCommand}" c:Hint.Tip="{l:Tr Tip_TimelineOut}"><c:Icon Kind="ZoomOut" /></Button>
             <Button Classes="icon" Command="{Binding ZoomInCommand}" c:Hint.Tip="{l:Tr Tip_TimelineIn}"><c:Icon Kind="ZoomIn" /></Button>
             <Button Classes="icon" Command="{Binding FitTimelineCommand}" c:Hint.Tip="{l:Tr Tip_TimelineFit}"><c:Icon Kind="Fit" /></Button>
+          </StackPanel>
+          <Border Classes="vsep" />
+          <!-- Transitions: click to add at the nearest cut, or drag onto one -->
+          <StackPanel x:Name="TransitionButtons" Orientation="Horizontal" Spacing="2">
+            <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.CrossDissolve}" Tag="{x:Static t:TransitionKind.CrossDissolve}" c:Hint.Tip="{l:Tr Tip_Dissolve}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Dissolve" Size="16" /><TextBlock Text="{l:Tr Transition_CrossDissolve}" /></StackPanel></Button>
+            <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeBlack}" Tag="{x:Static t:TransitionKind.FadeBlack}" c:Hint.Tip="{l:Tr Tip_FadeBlack}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeBlack" Size="16" /><TextBlock Text="{l:Tr Transition_FadeBlack}" /></StackPanel></Button>
+            <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeWhite}" Tag="{x:Static t:TransitionKind.FadeWhite}" c:Hint.Tip="{l:Tr Tip_FadeWhite}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeWhite" Size="16" /><TextBlock Text="{l:Tr Transition_FadeWhite}" /></StackPanel></Button>
           </StackPanel>
           <Border Classes="vsep" />
           <!-- Voice-over recording -->
@@ -251,7 +275,7 @@
       </Border>
 
       <Grid>
-        <c:TimelineCanvas ViewModel="{Binding}" ClipToBounds="True" />
+        <c:TimelineCanvas x:Name="Timeline" ViewModel="{Binding}" ClipToBounds="True" />
         <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="220,26,20,0"
                    TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
 

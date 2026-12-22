@@ -1,3 +1,5 @@
+using Lienzo.Core.Documents;
+
 namespace Lienzo.App.ViewModels;
 
 public sealed partial class VideoDocumentViewModel
@@ -5,22 +7,26 @@ public sealed partial class VideoDocumentViewModel
     public bool IsTimelineEmpty => _document.Tracks.All(t => t.Clips.IsEmpty);
 
     /// <summary>One line above the timeline saying what to do next.</summary>
-    public string NextStep => Loc[RecordingState switch
+    public string NextStep => RecordingState == RecordingState.Idle && TimelineNotice.Length > 0 ? TimelineNotice : Loc[RecordingState switch
     {
         RecordingState.Countdown => "Next_Countdown",
         RecordingState.Recording => "Next_Recording",
         _ when IsTimelineEmpty && !HasMedia => "Next_Import",
         _ when IsTimelineEmpty => "Next_AddClip",
+        _ when ShowsTransitionProperties => "Next_Transition",
         _ when HasSelection => "Next_Clip",
+        _ when HasCut => "Next_Cut",
         _ => "Next_Play",
     }];
+
+    private bool HasCut => _document.Tracks.Any(t => t.Kind == TrackKind.Video && t.Clips.Zip(t.Clips.Skip(1)).Any(p => p.First.End == p.Second.Start && p.Second.TransitionIn is null));
 
     private void InitializeHints()
     {
         _document.TimelineChanged += (_, _) => RaiseHints();
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(HasSelection) or nameof(HasMedia) or nameof(RecordingState))
+            if (e.PropertyName is nameof(HasSelection) or nameof(ShowsTransitionProperties) or nameof(HasMedia) or nameof(RecordingState))
             {
                 RaiseHints();
             }

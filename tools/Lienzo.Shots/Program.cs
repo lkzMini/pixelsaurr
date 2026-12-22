@@ -1,3 +1,6 @@
+using Lienzo.Core.Timeline;
+using Lienzo.App.Controls;
+using Avalonia.Input;
 // Renders every screen of the app without a display, to review the visual design:
 //   dotnet run -c Release --project tools/Lienzo.Shots -- <output folder>
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
@@ -237,6 +240,60 @@ void Capture(AppTheme theme, string language, string folder)
     Shot("record-options");
     Dropdowns("record-options", window);
     options.Flyout.Hide();
+
+    // Transitions, driven with the mouse as a user would.
+    video.ClearSelection();
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.FromSeconds(4));
+    video.SplitAtPlayheadCommand.Execute(null);
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.FromSeconds(8));
+    video.SplitAtPlayheadCommand.Execute(null);
+    Settle(20);
+    Shot("video-cuts");
+    var timeline = window.GetVisualDescendants().OfType<TimelineCanvas>().First();
+    Point OnTimeline(double seconds, double fromRowBottom)
+    {
+        var row = timeline.Rows().First(r => r.Track.Kind == TrackKind.Video);
+        var local = new Point(TimelineCanvas.HeaderWidth + video.Viewport.ToX(Lienzo.Core.Timeline.MediaTime.FromSeconds(seconds)), row.Top + row.Height - fromRowBottom);
+        return timeline.TranslatePoint(local, window)!.Value;
+    }
+
+    void Drag(Point from, Point to)
+    {
+        window.MouseDown(from, MouseButton.Left);
+        Settle(2);
+        window.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2), RawInputModifiers.LeftMouseButton);
+        window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+        Settle(2);
+        window.MouseUp(to, MouseButton.Left);
+        Settle(10);
+    }
+
+    void Report(string step) => Console.WriteLine($"  {step}: " + string.Join(", ",
+        Transitions.On(video.Project.Tracks[0], video.Rate).Select(t => $"{t.Kind} {t.Start.TotalSeconds:0.00}-{t.End.TotalSeconds:0.00}")));
+
+    Drag(OnTimeline(4, 11), OnTimeline(4, 11));
+    Report("click +");
+    var chips = window.GetVisualDescendants().OfType<Button>().Where(b => b.Tag is TransitionKind).ToList();
+    var black = chips.First(b => b.Tag is TransitionKind.FadeBlack);
+    Drag(black.TranslatePoint(new Point(black.Bounds.Width / 2, black.Bounds.Height / 2), window)!.Value, OnTimeline(8, 20));
+    Report("drag chip");
+    var white = chips.First(b => b.Tag is TransitionKind.FadeWhite);
+    var whiteCentre = white.TranslatePoint(new Point(white.Bounds.Width / 2, white.Bounds.Height / 2), window)!.Value;
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.Zero);
+    video.ClearSelection();
+    Drag(whiteCentre, whiteCentre);
+    Report("click chip");
+    Drag(OnTimeline(4.25, 11), OnTimeline(5, 11));
+    Report("drag edge");
+    video.SeekTo(Lienzo.Core.Timeline.MediaTime.FromSeconds(4));
+    Settle(60);
+    Shot("video-transition-selected");
+    Dropdowns("transition", window);
+    Tooltip<Button>("transition", b => b.Tag is TransitionKind.CrossDissolve);
+    video.RemoveTransitionCommand.Execute(null);
+    Drag(whiteCentre, OnTimeline(13, 11));
+    Settle(10);
+    Shot("video-transition-refused");
 
     // The smallest size the window allows.
     (window.Width, window.Height) = (window.MinWidth, window.MinHeight);

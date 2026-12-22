@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Lienzo.App.Services;
 using Lienzo.App.ViewModels;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Timeline;
@@ -55,7 +56,15 @@ public sealed class TimelineCanvas : Control
         Scrub,
         Move,
         Trim,
+        TransitionEdge,
     }
+
+    private const double BlockHeight = 18;
+    private const double CutRadius = 8;
+    private static readonly IBrush TransitionFill = new SolidColorBrush(Color.FromArgb(225, 236, 236, 242));
+    private static readonly IBrush TransitionInk = new SolidColorBrush(Color.FromRgb(30, 30, 38));
+    private static readonly IBrush CutButton = new SolidColorBrush(Color.FromArgb(215, 24, 24, 30));
+    private static readonly IPen CutButtonPen = new Pen(TransitionFill, 1.5);
 
     private readonly Dictionary<string, Bitmap> _images = [];
     private Drag _drag;
@@ -64,6 +73,9 @@ public sealed class TimelineCanvas : Control
     private bool _pressedWasSelected;
     private bool _pressedAdditive;
     private TrimEdge _trimEdge;
+    private TransitionSpot _draggedTransition;
+    private TransitionKind _dropKind;
+    private TransitionSpot? _dropSpot;
     private (TimelineEdit Edit, MediaTime Applied)? _plan;
 
     static TimelineCanvas()
@@ -233,6 +245,8 @@ public sealed class TimelineCanvas : Control
 
                         DrawClip(context, viewModel, row, clip, x0, x1);
                     }
+
+                    DrawTransitions(context, viewModel, row);
                 }
             }
 
@@ -261,7 +275,7 @@ public sealed class TimelineCanvas : Control
                 if (row.Track.Kind == TrackKind.Video)
                 {
                     DrawIcon(context, "Video", new Point(8, row.Top + row.Height - 21), 14, _dimText);
-                    DrawText(context, Services.Localizer.Instance["Track_PictureKind"], new Point(27, row.Top + row.Height - 21), 11, _dimText, HeaderWidth - 34);
+                    DrawText(context, Localizer.Instance["Track_PictureKind"], new Point(27, row.Top + row.Height - 21), 11, _dimText, HeaderWidth - 34);
                 }
             }
         }
@@ -330,6 +344,164 @@ public sealed class TimelineCanvas : Control
                 DrawText(context, media?.Name ?? "?", new Point(rect.X + 5, rect.Y + 3), 11.5, TextBrush, rect.Width - 8);
             }
         }
+    }
+
+    /// <summary>Where the block of a transition is drawn: along the bottom of its video row.</summary>
+    private static Rect BlockOf(VideoDocumentViewModel viewModel, Row row, AppliedTransition transition)
+    {
+        var x0 = HeaderWidth + viewModel.Viewport.ToX(transition.Start);
+        var width = Math.Max(14, viewModel.Viewport.ToX(transition.End) - viewModel.Viewport.ToX(transition.Start));
+        return new Rect(x0, row.Top + row.Height - BlockHeight - 2, width, BlockHeight);
+    }
+
+    /// <summary>The cuts that have no transition yet and are wide enough to offer one, with the centre of the "+" button.</summary>
+    private static IEnumerable<(TransitionSpot Spot, Point Center)> CutButtons(VideoDocumentViewModel viewModel, Row row)
+    {
+        if (row.Track.Kind != TrackKind.Video)
+        {
+            yield break;
+        }
+
+        var clips = row.Track.Clips;
+        for (var i = 1; i < clips.Length; i++)
+        {
+            var (before, after) = (clips[i - 1], clips[i]);
+            if (before.End == after.Start && after.TransitionIn is null
+                && viewModel.Viewport.ToX(before.End) - viewModel.Viewport.ToX(before.Start) > CutRadius * 3
+                && viewModel.Viewport.ToX(after.End) - viewModel.Viewport.ToX(after.Start) > CutRadius * 3)
+            {
+                yield return (new TransitionSpot(after.Id, TransitionEdge.In),
+                    new Point(HeaderWidth + viewModel.Viewport.ToX(after.Start), row.Top + row.Height - CutRadius - 3));
+            }
+        }
+    }
+
+    private void DrawTransitions(DrawingContext context, VideoDocumentViewModel viewModel, Row row)
+    {
+        if (row.Track.Kind != TrackKind.Video)
+        {
+            return;
+        }
+
+        foreach (var transition in Lienzo.Core.Timeline.Transitions.On(ClipsToShow(row.Track), viewModel.Rate))
+        {
+            var rect = BlockOf(viewModel, row, transition);
+            var selected = viewModel.SelectedTransition is { } spot && spot.ClipId == transition.ClipId && spot.Edge == transition.Edge;
+            context.DrawRectangle(TransitionFill, selected ? SelectedPen : null, rect, 3, 3);
+            var icon = transition.Kind switch
+            {
+                TransitionKind.FadeBlack => "FadeBlack",
+                TransitionKind.FadeWhite => "FadeWhite",
+                _ => "Dissolve",
+            };
+            using (context.PushClip(rect))
+            {
+                DrawIcon(context, icon, new Point(rect.Center.X - 7, rect.Y + 2), 14, TransitionInk);
+            }
+        }
+
+        foreach (var (_, center) in CutButtons(viewModel, row))
+        {
+            context.DrawEllipse(CutButton, CutButtonPen, center, CutRadius, CutRadius);
+            context.DrawLine(CutButtonPen, center - new Point(4, 0), center + new Point(4, 0));
+            context.DrawLine(CutButtonPen, center - new Point(0, 4), center + new Point(0, 4));
+        }
+
+        if (_dropSpot is { } drop && row.Track.Clips.FirstOrDefault(c => c.Id == drop.ClipId) is { } target)
+        {
+            var x = HeaderWidth + viewModel.Viewport.ToX(drop.Edge == TransitionEdge.In ? target.Start : target.End);
+            context.DrawRectangle(null, SelectedPen, new Rect(x - 7, row.Top + 1, 14, row.Height - 2), 3, 3);
+        }
+    }
+
+    private (Row Row, AppliedTransition Transition, Rect Rect)? TransitionUnder(Point point)
+    {
+        if (ViewModel is not { } viewModel)
+        {
+            return null;
+        }
+
+        foreach (var row in Rows().Where(r => r.Track.Kind == TrackKind.Video))
+        {
+            foreach (var transition in Lienzo.Core.Timeline.Transitions.On(row.Track, viewModel.Rate))
+            {
+                var rect = BlockOf(viewModel, row, transition);
+                if (rect.Inflate(2).Contains(point))
+                {
+                    return (row, transition, rect);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private TransitionSpot? CutButtonUnder(Point point)
+    {
+        if (ViewModel is not { } viewModel)
+        {
+            return null;
+        }
+
+        foreach (var row in Rows())
+        {
+            foreach (var (spot, center) in CutButtons(viewModel, row))
+            {
+                if (Math.Abs(point.X - center.X) <= CutRadius + 1 && Math.Abs(point.Y - center.Y) <= CutRadius + 1)
+                {
+                    return spot;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Shows where a transition dragged from the toolbar would land; false when it cannot go there.</summary>
+    public bool PreviewDrop(TransitionKind kind, Point point)
+    {
+        _dropKind = kind;
+        _dropSpot = null;
+        if (ViewModel is { } viewModel && RowAt(point.Y) is { Track.Kind: TrackKind.Video } row && point.X > HeaderWidth)
+        {
+            var best = 40.0;
+            foreach (var clip in row.Track.Clips)
+            {
+                foreach (var (edge, time) in new[] { (TransitionEdge.In, clip.Start), (TransitionEdge.Out, clip.End) })
+                {
+                    var distance = Math.Abs(HeaderWidth + viewModel.Viewport.ToX(time) - point.X);
+                    var spot = new TransitionSpot(clip.Id, edge);
+                    if (distance < best && viewModel.CanPlaceTransition(kind, spot))
+                    {
+                        best = distance;
+                        _dropSpot = spot;
+                    }
+                }
+            }
+        }
+
+        InvalidateVisual();
+        return _dropSpot is not null;
+    }
+
+    public void Drop(Point point)
+    {
+        if (PreviewDrop(_dropKind, point) && _dropSpot is { } spot)
+        {
+            ViewModel?.PlaceTransition(_dropKind, spot);
+        }
+        else if (ViewModel is { } viewModel && Bounds.WithX(0).WithY(0).Contains(point))
+        {
+            viewModel.TimelineNotice = Localizer.Instance[_dropKind == TransitionKind.CrossDissolve ? "Transition_NeedsCut" : "Transition_NoPlace"];
+        }
+
+        CancelDrop();
+    }
+
+    public void CancelDrop()
+    {
+        _dropSpot = null;
+        InvalidateVisual();
     }
 
     private void DrawThumbnails(DrawingContext context, VideoDocumentViewModel viewModel, Clip clip, Rect rect, Filmstrip strip)
@@ -464,6 +636,27 @@ public sealed class TimelineCanvas : Control
         e.Pointer.Capture(this);
         e.Handled = true;
         _pressPoint = point;
+        if (point.Y > RulerHeight && CutButtonUnder(point) is { } cut)
+        {
+            viewModel.PlaceTransition(TransitionKind.CrossDissolve, cut);
+            return;
+        }
+
+        if (point.Y > RulerHeight && TransitionUnder(point) is { } block)
+        {
+            var spot = new TransitionSpot(block.Transition.ClipId, block.Transition.Edge);
+            viewModel.SelectTransition(spot);
+            var onStart = point.X - block.Rect.Left <= EdgeGrab && (block.Transition.IsCut || block.Transition.Edge == TransitionEdge.Out);
+            var onEnd = block.Rect.Right - point.X <= EdgeGrab && (block.Transition.IsCut || block.Transition.Edge == TransitionEdge.In);
+            if (onStart || onEnd)
+            {
+                _drag = Drag.TransitionEdge;
+                _draggedTransition = spot;
+            }
+
+            return;
+        }
+
         if (point.Y > RulerHeight && ClipAt(point) is { } hit)
         {
             _pressedClip = hit.Clip.Id;
@@ -537,6 +730,10 @@ public sealed class TimelineCanvas : Control
                 _plan = (edit, MediaTime.Zero);
                 InvalidateVisual();
                 break;
+            case Drag.TransitionEdge:
+                _plan = (viewModel.PlanTransitionDuration(_draggedTransition, viewModel.Viewport.ToTime(point.X - HeaderWidth)), MediaTime.Zero);
+                InvalidateVisual();
+                break;
             default:
                 Cursor = CursorAt(point);
                 break;
@@ -545,6 +742,17 @@ public sealed class TimelineCanvas : Control
 
     private Cursor? CursorAt(Point point)
     {
+        if (point.Y > RulerHeight && CutButtonUnder(point) is not null)
+        {
+            return new Cursor(StandardCursorType.Hand);
+        }
+
+        if (point.Y > RulerHeight && TransitionUnder(point) is { } block)
+        {
+            var edge = point.X - block.Rect.Left <= EdgeGrab || block.Rect.Right - point.X <= EdgeGrab;
+            return new Cursor(edge ? StandardCursorType.SizeWestEast : StandardCursorType.Hand);
+        }
+
         if (ViewModel is not { } viewModel || point.Y <= RulerHeight || ClipAt(point) is not { } hit)
         {
             return null;
@@ -563,7 +771,12 @@ public sealed class TimelineCanvas : Control
         {
             if (_plan is { } plan)
             {
-                viewModel.ApplyEdit(plan.Edit, _drag == Drag.Trim ? "Cmd_TrimClip" : "Cmd_MoveClips");
+                viewModel.ApplyEdit(plan.Edit, _drag switch
+                {
+                    Drag.Trim => "Cmd_TrimClip",
+                    Drag.TransitionEdge => "Cmd_Transition",
+                    _ => "Cmd_MoveClips",
+                });
             }
             else if (_drag == Drag.Move && _pressedWasSelected && !_pressedAdditive)
             {
