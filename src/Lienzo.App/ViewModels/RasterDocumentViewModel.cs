@@ -30,6 +30,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         SelectedLayer = document.Layers.LastOrDefault();
         OnLayersChanged();
         InitializeTools();
+        InitializeHints();
     }
 
     public RasterDocument Raster => _document;

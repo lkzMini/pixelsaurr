@@ -8,8 +8,8 @@
              Background="{DynamicResource Lz.Panel}">
   <UserControl.Styles>
     <Style Selector="ToggleButton.track">
-      <Setter Property="Width" Value="22" />
-      <Setter Property="Height" Value="20" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="22" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="Padding" Value="0" />
@@ -18,7 +18,12 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="ToggleButton.track.mute:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#B26A00" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
     <Style Selector="ToggleButton.track.arm:checked /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="White" />
       <Setter Property="Background" Value="{DynamicResource Lz.Danger}" />
     </Style>
     <Style Selector="Slider.compact">
@@ -56,14 +61,14 @@
       <DockPanel Margin="12,8">
         <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,8" Text="{l:Tr Library_Title}" />
         <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="6" Margin="0,0,0,8">
-          <Button Classes="command accent" Command="{Binding ImportCommand}">
+          <Button Classes="command accent" Command="{Binding ImportCommand}" c:Hint.Tip="{l:Tr Tip_Import}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="Import" Size="16" />
               <TextBlock Text="{l:Tr Cmd_ImportMedia}" />
             </StackPanel>
           </Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}"
-                  IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Button Classes="icon" Command="{Binding AddToTimelineCommand}"
+                  IsEnabled="{Binding SelectedMedia, Converter={x:Static ObjectConverters.IsNotNull}}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" c:Hint.Why="{l:Tr Why_NoMedia}">
             <c:Icon Kind="AddToTimeline" />
           </Button>
         </WrapPanel>
@@ -76,7 +81,7 @@
         <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedMedia}" IsVisible="{Binding HasMedia}">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:MediaItemViewModel">
-              <Grid ColumnDefinitions="76,*" Margin="0,3" Background="Transparent" Tag="{Binding}">
+              <Grid ColumnDefinitions="76,*" Margin="0,3" Background="Transparent" Tag="{Binding}" c:Hint.Tip="{l:Tr Tip_MediaRow}">
                 <Border Width="72" Height="48" CornerRadius="3" Background="{DynamicResource Lz.Raised}" ClipToBounds="True">
                   <Panel>
                     <c:Icon Kind="{Binding IconName}" Size="22" Opacity="0.6" />
@@ -94,31 +99,31 @@
           </ListBox.ItemTemplate>
           <ListBox.ContextMenu>
             <ContextMenu>
-              <MenuItem Header="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" />
-              <MenuItem Header="{l:Tr Cmd_RemoveMedia}" Command="{Binding RemoveMediaCommand}" />
+              <MenuItem Header="{l:Tr Cmd_AddToTimeline}" Command="{Binding AddToTimelineCommand}" c:Hint.Tip="{l:Tr Tip_AddToTimeline}" />
+              <MenuItem Header="{l:Tr Cmd_RemoveMedia}" Command="{Binding RemoveMediaCommand}" c:Hint.Tip="{l:Tr Tip_RemoveMedia}" />
             </ContextMenu>
           </ListBox.ContextMenu>
         </ListBox>
       </Panel>
       </DockPanel>
 
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
       <!-- Viewer -->
       <DockPanel Grid.Column="2" Background="{DynamicResource Lz.Workspace}">
         <Border DockPanel.Dock="Bottom" Classes="panel" Padding="8,4">
           <WrapPanel ItemSpacing="12" LineSpacing="4">
             <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button Classes="icon" ToolTip.Tip="{l:Tr Viewer_GoStart}" Command="{Binding GoToStartCommand}"><c:Icon Kind="SkipStart" /></Button>
-              <Button Classes="icon" ToolTip.Tip="{l:Tr Viewer_StepBack}" Command="{Binding StepBackCommand}"><c:Icon Kind="StepBack" /></Button>
-              <Button Classes="icon" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{l:Tr Viewer_Play}">
+              <Button Classes="icon" Command="{Binding GoToStartCommand}" c:Hint.Tip="{l:Tr Tip_GoStart}"><c:Icon Kind="SkipStart" /></Button>
+              <Button Classes="icon" Command="{Binding StepBackCommand}" c:Hint.Tip="{l:Tr Tip_StepBack}"><c:Icon Kind="StepBack" /></Button>
+              <Button Classes="icon" Command="{Binding TogglePlayCommand}" c:Hint.Tip="{l:Tr Tip_Play}">
                 <Panel>
                   <c:Icon Kind="Play" IsVisible="{Binding !IsPlaying}" />
                   <c:Icon Kind="Pause" IsVisible="{Binding IsPlaying}" />
                 </Panel>
               </Button>
-              <Button Classes="icon" ToolTip.Tip="{l:Tr Viewer_StepForward}" Command="{Binding StepForwardCommand}"><c:Icon Kind="StepForward" /></Button>
-              <Button Classes="icon" ToolTip.Tip="{l:Tr Viewer_GoEnd}" Command="{Binding GoToEndCommand}"><c:Icon Kind="SkipEnd" /></Button>
+              <Button Classes="icon" Command="{Binding StepForwardCommand}" c:Hint.Tip="{l:Tr Tip_StepForward}"><c:Icon Kind="StepForward" /></Button>
+              <Button Classes="icon" Command="{Binding GoToEndCommand}" c:Hint.Tip="{l:Tr Tip_GoEnd}"><c:Icon Kind="SkipEnd" /></Button>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Height="30">
               <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding TimecodeText}" />
@@ -126,7 +131,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6" Height="30">
               <TextBlock Classes="meta" Text="{l:Tr Viewer_Resolution}" />
-              <ComboBox VerticalAlignment="Center" ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="80" />
+              <ComboBox VerticalAlignment="Center" ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="80" c:Hint.Tip="{l:Tr Tip_Resolution}" />
               <TextBlock Classes="meta" Margin="6,0,0,0" Text="{Binding StatsText}" />
             </StackPanel>
           </WrapPanel>
@@ -140,7 +145,7 @@
         </Panel>
       </DockPanel>
 
-      <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
+      <GridSplitter Grid.Column="3" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
       <!-- Inspector -->
       <DockPanel Grid.Column="4" Margin="12,8">
@@ -159,11 +164,11 @@
                   <TextBlock Classes="label" Text="{l:Tr Clip_Volume}" />
                   <TextBlock Grid.Column="1" Classes="label" Text="{Binding ClipVolumeText}" />
                 </Grid>
-                <Slider Classes="compact" Value="{Binding ClipVolumePercent}" />
+                <Slider Classes="compact" Value="{Binding ClipVolumePercent}" c:Hint.Tip="{l:Tr Tip_ClipVolume}" />
                 <TextBlock Classes="label" Text="{l:Tr Clip_FadeIn}" />
-                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" />
+                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_FadeIn}" />
                 <TextBlock Classes="label" Text="{l:Tr Clip_FadeOut}" />
-                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" />
+                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_FadeOut}" />
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
@@ -171,35 +176,35 @@
       </DockPanel>
     </Grid>
 
-    <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+    <GridSplitter Grid.Row="1" ResizeDirection="Rows" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
     <DockPanel Grid.Row="2">
       <Border DockPanel.Dock="Top" Classes="toolbar">
         <WrapPanel ItemSpacing="2" LineSpacing="4">
           <!-- Tracks -->
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="command" Command="{Binding AddVideoTrackCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Add" Size="16" /><TextBlock Text="{l:Tr Doc_AddVideoTrack}" /></StackPanel></Button>
-            <Button Classes="command" Command="{Binding AddAudioTrackCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Add" Size="16" /><TextBlock Text="{l:Tr Doc_AddAudioTrack}" /></StackPanel></Button>
+            <Button Classes="command" Command="{Binding AddVideoTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddVideoTrack}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Add" Size="16" /><TextBlock Text="{l:Tr Doc_AddVideoTrack}" /></StackPanel></Button>
+            <Button Classes="command" Command="{Binding AddAudioTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddAudioTrack}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Add" Size="16" /><TextBlock Text="{l:Tr Doc_AddAudioTrack}" /></StackPanel></Button>
           </StackPanel>
           <Border Classes="vsep" />
           <!-- Editing -->
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_Delete}" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}"><c:Icon Kind="Trash" /></Button>
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_RippleDelete}" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}"><c:Icon Kind="RippleDelete" /></Button>
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" IsEnabled="{Binding HasSelection}"><c:Icon Kind="DetachAudio" /></Button>
+            <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
+            <Button Classes="icon" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Tip="{l:Tr Tip_Delete}" c:Hint.Why="{l:Tr Why_NoClip}"><c:Icon Kind="Trash" /></Button>
+            <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Tip="{l:Tr Tip_RippleDelete}" c:Hint.Why="{l:Tr Why_NoClip}"><c:Icon Kind="RippleDelete" /></Button>
+            <Button Classes="icon" Command="{Binding SeparateAudioCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}" c:Hint.Why="{l:Tr Why_NoClip}"><c:Icon Kind="DetachAudio" /></Button>
           </StackPanel>
           <Border Classes="vsep" />
           <!-- Zoom -->
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_ZoomOut}" Command="{Binding ZoomOutCommand}"><c:Icon Kind="ZoomOut" /></Button>
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_ZoomIn}" Command="{Binding ZoomInCommand}"><c:Icon Kind="ZoomIn" /></Button>
-            <Button Classes="icon" ToolTip.Tip="{l:Tr Timeline_Fit}" Command="{Binding FitTimelineCommand}"><c:Icon Kind="Fit" /></Button>
+            <Button Classes="icon" Command="{Binding ZoomOutCommand}" c:Hint.Tip="{l:Tr Tip_TimelineOut}"><c:Icon Kind="ZoomOut" /></Button>
+            <Button Classes="icon" Command="{Binding ZoomInCommand}" c:Hint.Tip="{l:Tr Tip_TimelineIn}"><c:Icon Kind="ZoomIn" /></Button>
+            <Button Classes="icon" Command="{Binding FitTimelineCommand}" c:Hint.Tip="{l:Tr Tip_TimelineFit}"><c:Icon Kind="Fit" /></Button>
           </StackPanel>
           <Border Classes="vsep" />
           <!-- Voice-over recording: one group, so it wraps as a whole -->
           <WrapPanel ItemSpacing="2" LineSpacing="4">
-            <Button Classes="command" Command="{Binding ToggleRecordingCommand}" ToolTip.Tip="{l:Tr Record_Hint}">
+            <Button Classes="command" Command="{Binding ToggleRecordingCommand}" c:Hint.Tip="{l:Tr Tip_Record}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Panel>
                   <c:Icon Kind="Record" Size="16" Foreground="{DynamicResource Lz.Danger}" IsVisible="{Binding !IsRecordingBusy}" />
@@ -209,25 +214,34 @@
               </StackPanel>
             </Button>
             <ProgressBar Minimum="0" Maximum="1" Value="{Binding InputLevel}" Width="64" MinWidth="64" Height="8" Margin="4,0" VerticalAlignment="Center"
-                         IsVisible="{Binding IsArmed}" ToolTip.Tip="{l:Tr Record_Level}" />
+                         IsVisible="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Level}" />
             <ComboBox Margin="4,0" VerticalAlignment="Center" ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
-                      MaxWidth="230" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" ToolTip.Tip="{l:Tr Record_Device}" />
+                      MaxWidth="230" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Device}" c:Hint.Why="{l:Tr Why_Recording}" />
             <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0">
               <TextBlock Classes="meta" Text="{l:Tr Record_Countdown}" />
-              <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" />
+              <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Countdown}" c:Hint.Why="{l:Tr Why_Recording}" />
             </StackPanel>
-            <CheckBox Margin="4,0" VerticalAlignment="Center" FontSize="12" Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" />
+            <CheckBox Margin="4,0" VerticalAlignment="Center" FontSize="12" Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" Focusable="False" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_MuteOthers}" c:Hint.Why="{l:Tr Why_Recording}" />
             <StackPanel Orientation="Horizontal" Spacing="4" Margin="4,0" ToolTip.Tip="{l:Tr Record_LatencyHint}">
               <TextBlock Classes="meta" Text="{l:Tr Record_Latency}" />
-              <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="112" VerticalAlignment="Center" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" />
+              <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="112" VerticalAlignment="Center" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Latency}" c:Hint.Why="{l:Tr Why_Recording}" />
             </StackPanel>
             <TextBlock Height="30" LineHeight="30" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
           </WrapPanel>
         </WrapPanel>
       </Border>
 
+      <Border DockPanel.Dock="Top" Classes="hintbar">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <c:Icon Kind="Info" Size="15" />
+          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" />
+        </Grid>
+      </Border>
+
       <Grid>
         <c:TimelineCanvas ViewModel="{Binding}" ClipToBounds="True" />
+        <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="220,26,20,0"
+                   TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
 
         <!-- Track header controls, aligned with the rows the canvas draws -->
         <Border x:Name="TrackHeaderArea" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" Margin="0,26,0,0">
@@ -242,10 +256,10 @@
                 <DataTemplate DataType="vm:TrackHeaderViewModel">
                   <Panel Height="{Binding Height}">
                     <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" VerticalAlignment="Bottom" Margin="6,0,8,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
-                      <ToggleButton Classes="track" Content="M" IsChecked="{Binding IsMuted}" ToolTip.Tip="{l:Tr Track_Mute}" />
-                      <ToggleButton Grid.Column="1" Classes="track" Content="S" IsChecked="{Binding IsSolo}" ToolTip.Tip="{l:Tr Track_Solo}" />
-                      <ToggleButton Grid.Column="2" Classes="track arm" Content="R" IsChecked="{Binding IsArmed}" ToolTip.Tip="{l:Tr Track_Arm}" />
-                      <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" ToolTip.Tip="{l:Tr Track_Volume}" />
+                      <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
+                      <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
+                      <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
+                      <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
                       <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
                     </Grid>
                   </Panel>

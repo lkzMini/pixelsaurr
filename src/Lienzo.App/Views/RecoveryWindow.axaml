@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Lienzo.App.Controls"
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:l="using:Lienzo.App.Services"
         x:Class="Lienzo.App.Views.RecoveryWindow"
@@ -10,14 +11,14 @@
   <DockPanel Margin="20">
     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12" Text="{l:Tr Recovery_Message}" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Classes="accent" Content="{l:Tr Recovery_Recover}" Command="{Binding RecoverCommand}" IsDefault="True" />
-      <Button Content="{l:Tr Recovery_DiscardAll}" Command="{Binding DiscardAllCommand}" />
+      <Button Classes="accent" Content="{l:Tr Recovery_Recover}" Command="{Binding RecoverCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Recover}" />
+      <Button Content="{l:Tr Recovery_DiscardAll}" Command="{Binding DiscardAllCommand}" c:Hint.Tip="{l:Tr Tip_DiscardAll}" />
     </StackPanel>
     <ScrollViewer>
       <ItemsControl ItemsSource="{Binding Items}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:RecoveryItemViewModel">
-            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4">
+            <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4" c:Hint.Tip="{l:Tr Tip_RecoveryItem}">
               <StackPanel>
                 <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                 <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Details}" />

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Lienzo.App.Controls"
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:l="using:Lienzo.App.Services"
         x:Class="Lienzo.App.Views.SettingsWindow"
@@ -14,46 +15,46 @@
   </Window.Styles>
   <DockPanel Margin="20">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Settings_Save}" Command="{Binding SaveCommand}" IsDefault="True" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Settings_Save}" Command="{Binding SaveCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_SettingsSave}" />
+      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
     <ScrollViewer>
       <StackPanel Margin="0,0,12,0">
         <TextBlock Classes="h2" Text="{l:Tr Settings_General}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Language}" />
-        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" />
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Language}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Theme}" />
-        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" />
+        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="220" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Theme}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Render}" />
         <SelectableTextBlock Classes="muted" Text="{Binding RenderBackend}" TextWrapping="Wrap" />
 
         <TextBlock Classes="h2" Margin="0,24,0,8" Text="{l:Tr Settings_Editing}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_UndoSteps}" />
-        <NumericUpDown Value="{Binding UndoMaxSteps}" Minimum="1" Maximum="10000" Increment="10" FormatString="0" Width="180" HorizontalAlignment="Left" />
+        <NumericUpDown Value="{Binding UndoMaxSteps}" Minimum="1" Maximum="10000" Increment="10" FormatString="0" Width="180" HorizontalAlignment="Left" c:Hint.Tip="{l:Tr Tip_UndoSteps}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_UndoMemory}" />
-        <NumericUpDown Value="{Binding UndoMaxMemoryMegabytes}" Minimum="16" Maximum="16384" Increment="128" FormatString="0" Width="180" HorizontalAlignment="Left" />
+        <NumericUpDown Value="{Binding UndoMaxMemoryMegabytes}" Minimum="16" Maximum="16384" Increment="128" FormatString="0" Width="180" HorizontalAlignment="Left" c:Hint.Tip="{l:Tr Tip_UndoMemory}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Autosave}" />
-        <NumericUpDown Value="{Binding AutosaveIntervalSeconds}" Minimum="0" Maximum="3600" Increment="15" FormatString="0" Width="180" HorizontalAlignment="Left" />
+        <NumericUpDown Value="{Binding AutosaveIntervalSeconds}" Minimum="0" Maximum="3600" Increment="15" FormatString="0" Width="180" HorizontalAlignment="Left" c:Hint.Tip="{l:Tr Tip_Autosave}" />
 
         <TextBlock Classes="h2" Margin="0,24,0,8" Text="{l:Tr Settings_Audio}" />
         <TextBlock Classes="muted" Text="{Binding AudioStatus}" IsVisible="{Binding AudioStatus, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
         <TextBlock Classes="label" Text="{l:Tr Settings_AudioOutput}" />
-        <ComboBox ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding AudioOutputDevice}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" />
+        <ComboBox ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding AudioOutputDevice}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_AudioOutput}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_AudioInput}" />
-        <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding AudioInputDevice}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" />
+        <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding AudioInputDevice}" HorizontalAlignment="Stretch" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_AudioInput}" />
 
         <TextBlock Classes="h2" Margin="0,24,0,8" Text="{l:Tr Settings_Tools}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Ffmpeg}" />
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-          <TextBox Text="{Binding FfmpegPath}" PlaceholderText="{l:Tr Settings_FfmpegAuto}" />
-          <Button Grid.Column="1" Content="{l:Tr Settings_Browse}" Click="BrowseFfmpeg" />
-          <Button Grid.Column="2" Content="{l:Tr Settings_Detect}" Command="{Binding DetectFfmpegCommand}" />
+          <TextBox Text="{Binding FfmpegPath}" PlaceholderText="{l:Tr Settings_FfmpegAuto}" c:Hint.Tip="{l:Tr Tip_Ffmpeg}" />
+          <Button Grid.Column="1" Content="{l:Tr Settings_Browse}" Click="BrowseFfmpeg" c:Hint.Tip="{l:Tr Tip_Browse}" />
+          <Button Grid.Column="2" Content="{l:Tr Settings_Detect}" Command="{Binding DetectFfmpegCommand}" c:Hint.Tip="{l:Tr Tip_Detect}" />
         </Grid>
         <TextBlock Classes="muted" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap" Text="{Binding FfmpegStatus}" />
         <TextBlock Classes="label" Text="{l:Tr Settings_Cache}" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-          <TextBox Text="{Binding CacheDirectory}" PlaceholderText="{Binding CacheHint}" />
-          <Button Grid.Column="1" Content="{l:Tr Settings_Browse}" Click="BrowseCache" />
+          <TextBox Text="{Binding CacheDirectory}" PlaceholderText="{Binding CacheHint}" c:Hint.Tip="{l:Tr Tip_Cache}" />
+          <Button Grid.Column="1" Content="{l:Tr Settings_Browse}" Click="BrowseCache" c:Hint.Tip="{l:Tr Tip_Browse}" />
         </Grid>
       </StackPanel>
     </ScrollViewer>

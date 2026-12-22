@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Lienzo.App.Controls"
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:l="using:Lienzo.App.Services"
         x:Class="Lienzo.App.Views.AdjustmentWindow"
@@ -14,20 +15,20 @@
           <Grid ColumnDefinitions="*,136" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
             <TextBlock Text="{Binding Label}" />
             <Slider Grid.Row="1" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding Step}"
-                    TickFrequency="{Binding Step}" IsSnapToTickEnabled="True" Value="{Binding Value}" />
+                    TickFrequency="{Binding Step}" IsSnapToTickEnabled="True" Value="{Binding Value}" c:Hint.Tip="{l:Tr Tip_Parameter}" />
             <NumericUpDown Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Minimum="{Binding Minimum}"
-                           Maximum="{Binding Maximum}" Increment="{Binding Step}" FormatString="{Binding Format}" Value="{Binding Value}" />
+                           Maximum="{Binding Maximum}" Increment="{Binding Step}" FormatString="{Binding Format}" Value="{Binding Value}" c:Hint.Tip="{l:Tr Tip_Parameter}" />
           </Grid>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
     <Grid ColumnDefinitions="*,Auto">
-      <CheckBox IsChecked="{Binding Preview}" Content="{l:Tr Adjust_Preview}" />
-      <Button Grid.Column="1" Content="{l:Tr Adjust_Reset}" Command="{Binding ResetCommand}" />
+      <CheckBox IsChecked="{Binding Preview}" Content="{l:Tr Adjust_Preview}" c:Hint.Tip="{l:Tr Tip_Preview}" />
+      <Button Grid.Column="1" Content="{l:Tr Adjust_Reset}" Command="{Binding ResetCommand}" c:Hint.Tip="{l:Tr Tip_Reset}" />
     </Grid>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" />
-      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
     </StackPanel>
   </StackPanel>
 </Window>

@@ -97,6 +97,13 @@ public static class IconData
         // Kinds of file and document.
         ["Image"] = new("M3,5 H21 V19 H3 Z M8,8 A1.8,1.8 0 1 1 7.99,8 M3,17 L9,12 L13,15.5 L16,13 L21,17"),
         ["Illustration"] = new("M4,4 H9 V9 H4 Z M15,15 H20 V20 H15 Z M9,6.5 C15,6.5 17.5,9 17.5,15"),
+        ["Info"] = new("M12,3 A9,9 0 1 1 11.99,3 Z M12,11 V17 M12,7.5 V8"),
+
+        // Track switches.
+        ["Speaker"] = new("M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 C17.5,10.5 17.5,13.5 16,15 M18.5,6.5 C21.5,9.5 21.5,14.5 18.5,17.5"),
+        ["SpeakerMuted"] = new("M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 L22,15 M22,9 L16,15"),
+        ["Headphones"] = new("M4,17 V12 C4,7.5 7.5,4 12,4 C16.5,4 20,7.5 20,12 V17 M4,14 H8 V20 H4 Z M16,14 H20 V20 H16 Z"),
+        ["Microphone"] = new("M9,6 C9,2 15,2 15,6 V11 C15,15 9,15 9,11 Z M5,11 C5,20 19,20 19,11 M12,18 V21 M8,21 H16"),
         ["Video"] = new("M3,6 H15 V18 H3 Z M15,10 L21,7 V17 L15,14"),
         ["Audio"] = new("M9,18 V5 L20,3 V16 M6,15.5 A2.8,2.8 0 1 1 5.99,15.5 M17,13.5 A2.8,2.8 0 1 1 16.99,13.5"),
         ["Folder"] = new("M3,6 H10 L12,8 H21 V19 H3 Z"),

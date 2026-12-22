@@ -12,7 +12,13 @@ using Lienzo.Vector;
 
 namespace Lienzo.App.ViewModels;
 
-public sealed record VectorToolChoice(VectorToolKind Kind, string Tooltip, Key Shortcut);
+public sealed record VectorToolChoice(VectorToolKind Kind, string Tooltip, Key Shortcut)
+{
+    /// <summary>What the tool does and how to use it.</summary>
+    public string Help => Services.Localizer.Instance["VecToolHelp_" + Kind];
+
+    public string Description => Tooltip + "\n" + Help;
+}
 
 /// <summary>Illustration editor: scene tree, selection, tools, properties and arrange commands.</summary>
 public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvasInputHandler, ICanvasDocument
@@ -49,6 +55,7 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
         ActiveLayer = document.Layers.OfType<VectorGroup>().LastOrDefault();
         SyncTree();
         RefreshProperties();
+        InitializeHints();
     }
 
     public VectorDocument VectorDocument => _document;

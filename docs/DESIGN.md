@@ -63,3 +63,13 @@ Controls sit in groups by function, divided by a 1 px separator: in the video to
 ## What this pass does not change
 
 Behaviour, commands and keyboard shortcuts.
+
+## Explaining the app
+
+The person using Lienzo may never have edited a picture or a video.
+
+- Every control has a tooltip in plain language: what it does and its shortcut. Set it with `c:Hint.Tip`, never `ToolTip.Tip`; `HintTests` fails if one is missing.
+- A control that can be disabled also has `c:Hint.Why`: why it is disabled and how to enable it.
+- Each editor has a hint bar (`Border.hintbar`) with the next step for the current tool or selection (`NextStep` of the view model).
+- Empty areas say what belongs there and how to put it there.
+- Nothing pops up to teach: no dialog interrupts the work.

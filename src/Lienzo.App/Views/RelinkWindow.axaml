@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Lienzo.App.Controls"
         xmlns:vm="using:Lienzo.App.ViewModels"
         xmlns:l="using:Lienzo.App.Services"
         x:Class="Lienzo.App.Views.RelinkWindow"
@@ -13,9 +14,9 @@
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Relink_Explain}" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Content="{l:Tr Relink_SearchFolder}" Command="{Binding SearchFolderCommand}" />
-      <Button Content="{l:Tr Relink_Apply}" Command="{Binding AcceptCommand}" IsDefault="True" />
-      <Button Content="{l:Tr Relink_Skip}" Command="{Binding CancelCommand}" IsCancel="True" />
+      <Button Content="{l:Tr Relink_SearchFolder}" Command="{Binding SearchFolderCommand}" c:Hint.Tip="{l:Tr Tip_SearchFolder}" />
+      <Button Content="{l:Tr Relink_Apply}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_RelinkApply}" />
+      <Button Content="{l:Tr Relink_Skip}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_RelinkSkip}" />
     </StackPanel>
     <ListBox ItemsSource="{Binding Items}">
       <ListBox.ItemTemplate>
@@ -27,7 +28,7 @@
               <TextBlock FontSize="12" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <Button Grid.Column="1" VerticalAlignment="Center" Content="{l:Tr Relink_Locate}"
-                    Command="{Binding $parent[ListBox].((vm:RelinkViewModel)DataContext).LocateCommand}" CommandParameter="{Binding}" />
+                    Command="{Binding $parent[ListBox].((vm:RelinkViewModel)DataContext).LocateCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Locate}" />
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

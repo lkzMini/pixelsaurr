@@ -16,25 +16,25 @@
       <StackPanel>
         <TextBlock Classes="h2" Text="{l:Tr Start_Create}" />
         <WrapPanel ItemSpacing="12" LineSpacing="12">
-          <Button Classes="big accent" Command="{Binding Main.NewImageCommand}">
+          <Button Classes="big accent" Command="{Binding Main.NewImageCommand}" c:Hint.Tip="{l:Tr Tip_NewImage}">
             <StackPanel Spacing="10">
               <c:Icon Kind="Image" Size="32" />
               <TextBlock Text="{l:Tr Cmd_NewImage}" HorizontalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="big" Command="{Binding Main.NewIllustrationCommand}">
+          <Button Classes="big" Command="{Binding Main.NewIllustrationCommand}" c:Hint.Tip="{l:Tr Tip_NewIllustration}">
             <StackPanel Spacing="10">
               <c:Icon Kind="Illustration" Size="32" />
               <TextBlock Text="{l:Tr Cmd_NewIllustration}" HorizontalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="big" Command="{Binding Main.NewVideoCommand}">
+          <Button Classes="big" Command="{Binding Main.NewVideoCommand}" c:Hint.Tip="{l:Tr Tip_NewVideo}">
             <StackPanel Spacing="10">
               <c:Icon Kind="Video" Size="32" />
               <TextBlock Text="{l:Tr Cmd_NewVideo}" HorizontalAlignment="Center" />
             </StackPanel>
           </Button>
-          <Button Classes="big" Command="{Binding Main.OpenCommand}">
+          <Button Classes="big" Command="{Binding Main.OpenCommand}" c:Hint.Tip="{l:Tr Tip_Open}">
             <StackPanel Spacing="10">
               <c:Icon Kind="Folder" Size="32" />
               <TextBlock Text="{l:Tr Cmd_Open}" HorizontalAlignment="Center" />
@@ -51,13 +51,14 @@
             <StackPanel Margin="24" Spacing="8" IsVisible="{Binding !Main.HasRecentFiles}">
               <c:Icon Kind="File" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
               <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{l:Tr Start_NoRecent}" />
+              <TextBlock Classes="meta" HorizontalAlignment="Center" Text="{l:Tr Start_NoRecentHint}" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding Main.RecentFiles}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:RecentFileViewModel">
                   <Button Classes="link" IsEnabled="{Binding Exists}"
                           Command="{Binding $parent[UserControl].((vm:StartPageViewModel)DataContext).Main.OpenRecentCommand}"
-                          CommandParameter="{Binding Path}">
+                          CommandParameter="{Binding Path}" c:Hint.Tip="{l:Tr Tip_RecentFile}" c:Hint.Why="{l:Tr Why_FileMissing}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                       <c:Icon Kind="File" Size="22" />
                       <StackPanel Grid.Column="1">

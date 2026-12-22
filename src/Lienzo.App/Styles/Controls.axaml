@@ -87,6 +87,15 @@
     <Setter Property="Background" Value="{DynamicResource Lz.Accent}" />
   </Style>
 
+  <!-- What to do next, under or above a work area. -->
+  <Style Selector="Border.hintbar">
+    <Setter Property="Background" Value="{DynamicResource Lz.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Lz.Border}" />
+    <Setter Property="BorderThickness" Value="0,1" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+  </Style>
+
   <!-- Icon buttons -->
   <Style Selector=":is(Button).icon">
     <Setter Property="Width" Value="30" />

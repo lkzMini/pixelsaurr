@@ -563,4 +563,272 @@ Detalle: {1}</value></data>
   <data name="Clip_NoSelection" xml:space="preserve"><value>Seleccioná un clip para editar su volumen y fundidos.</value></data>
   <data name="Doc_VoiceTrack" xml:space="preserve"><value>Voz</value></data>
   <data name="Cmd_AddVoiceTrack" xml:space="preserve"><value>Agregar pista de voz</value></data>
+  <data name="Why_NoDocument" xml:space="preserve"><value>Desactivado: no hay nada abierto. Primero creá o abrí una imagen, una ilustración o un proyecto de video.</value></data>
+  <data name="Why_NothingToUndo" xml:space="preserve"><value>Desactivado: todavía no hay nada para deshacer. Se activa con tu primer cambio.</value></data>
+  <data name="Why_NothingToRedo" xml:space="preserve"><value>Desactivado: no hay nada para rehacer. Se activa después de deshacer algo.</value></data>
+  <data name="Why_Export" xml:space="preserve"><value>Desactivado: la exportación funciona con imágenes e ilustraciones. Primero abrí una. La exportación de video llega en una versión posterior.</value></data>
+  <data name="Why_NoMenuSelection" xml:space="preserve"><value>Desactivado: no hay nada seleccionado. Primero seleccioná una zona de la imagen o un objeto.</value></data>
+  <data name="Why_NoObject" xml:space="preserve"><value>Desactivado: primero seleccioná uno o más objetos (hacé clic con la herramienta Selección, V).</value></data>
+  <data name="Why_NoGroup" xml:space="preserve"><value>Desactivado: primero seleccioná un grupo. Se crea seleccionando varios objetos y apretando Ctrl+G.</value></data>
+  <data name="Why_NeedTwoShapes" xml:space="preserve"><value>Desactivado: seleccioná al menos dos formas (con Shift apretado, clic en cada una).</value></data>
+  <data name="Why_NoShapeToConvert" xml:space="preserve"><value>Desactivado: seleccioná una forma o un texto que todavía no sea un trazado.</value></data>
+  <data name="Why_OneLayer" xml:space="preserve"><value>Desactivado: es la única capa y siempre tiene que haber una. Primero agregá otra capa.</value></data>
+  <data name="Why_NoLayer" xml:space="preserve"><value>Desactivado: no hay ninguna capa elegida. Hacé clic en una capa de la lista.</value></data>
+  <data name="Why_TopLayer" xml:space="preserve"><value>Desactivado: la capa elegida ya está arriba de todo.</value></data>
+  <data name="Why_BottomLayer" xml:space="preserve"><value>Desactivado: no hay ninguna capa debajo de la elegida. Elegí una capa que esté más arriba en la lista.</value></data>
+  <data name="Why_NoCropFrame" xml:space="preserve"><value>Desactivado: primero arrastrá sobre la imagen para marcar la zona que querés conservar.</value></data>
+  <data name="Why_NoMedia" xml:space="preserve"><value>Desactivado: primero hacé clic en un archivo de la biblioteca.</value></data>
+  <data name="Why_NoClip" xml:space="preserve"><value>Desactivado: primero hacé clic en un clip de la línea de tiempo.</value></data>
+  <data name="Why_Recording" xml:space="preserve"><value>Desactivado mientras se graba. Primero apretá Detener.</value></data>
+  <data name="Why_FileMissing" xml:space="preserve"><value>Desactivado: el archivo ya no está. Puede que se haya movido o borrado.</value></data>
+  <data name="Why_NoSelectionToExport" xml:space="preserve"><value>Desactivado: no había nada seleccionado. Seleccioná objetos antes de abrir esta ventana.</value></data>
+  <data name="Tip_NewImage" xml:space="preserve"><value>Empezá una imagen para pintar o retocar.</value></data>
+  <data name="Tip_NewIllustration" xml:space="preserve"><value>Empezá un dibujo hecho de formas y curvas, que se ve nítido en cualquier tamaño.</value></data>
+  <data name="Tip_NewVideo" xml:space="preserve"><value>Empezá un video: ordená clips, cortalos y grabá tu voz.</value></data>
+  <data name="Tip_Open" xml:space="preserve"><value>Abrí un proyecto, imagen, dibujo, video o audio de tu computadora.</value></data>
+  <data name="Tip_OpenRecent" xml:space="preserve"><value>Archivos con los que trabajaste hace poco.</value></data>
+  <data name="Tip_OpenSvgAsImage" xml:space="preserve"><value>Abrí un dibujo SVG como una imagen de píxeles, del tamaño que elijas.</value></data>
+  <data name="Tip_Place" xml:space="preserve"><value>Sumá un archivo de imagen a la ilustración, como un objeto que podés mover y cambiar de tamaño.</value></data>
+  <data name="Tip_Import" xml:space="preserve"><value>Traé videos, audios o imágenes a la biblioteca de este proyecto (Ctrl+I).</value></data>
+  <data name="Tip_Save" xml:space="preserve"><value>Guardá tu trabajo como proyecto de Lienzo, para seguir editándolo después.</value></data>
+  <data name="Tip_SaveAs" xml:space="preserve"><value>Guardá una copia del proyecto con otro nombre o en otra carpeta.</value></data>
+  <data name="Tip_Export" xml:space="preserve"><value>Generá un archivo terminado (PNG, JPG, SVG, PDF…) para compartir o imprimir.</value></data>
+  <data name="Tip_CloseTab" xml:space="preserve"><value>Cerrá esta pestaña. Si hay cambios sin guardar, Lienzo pregunta antes.</value></data>
+  <data name="Tip_Exit" xml:space="preserve"><value>Cerrá Lienzo.</value></data>
+  <data name="Tip_Undo" xml:space="preserve"><value>Deshacé el último cambio.</value></data>
+  <data name="Tip_Redo" xml:space="preserve"><value>Volvé a hacer el cambio que acabás de deshacer.</value></data>
+  <data name="Tip_SelectAll" xml:space="preserve"><value>Seleccioná todo.</value></data>
+  <data name="Tip_Deselect" xml:space="preserve"><value>Dejá de tener algo seleccionado.</value></data>
+  <data name="Tip_InvertSelection" xml:space="preserve"><value>Seleccioná lo que no estaba seleccionado, y viceversa.</value></data>
+  <data name="Tip_ClearSelection" xml:space="preserve"><value>Borrá o eliminá lo que está seleccionado.</value></data>
+  <data name="Tip_Settings" xml:space="preserve"><value>Idioma, tema, dispositivos de audio y otras opciones.</value></data>
+  <data name="Tip_StartPage" xml:space="preserve"><value>Volvé a la pantalla de inicio.</value></data>
+  <data name="Tip_NextTab" xml:space="preserve"><value>Mostrá la pestaña siguiente.</value></data>
+  <data name="Tip_PreviousTab" xml:space="preserve"><value>Mostrá la pestaña anterior.</value></data>
+  <data name="Tip_ZoomIn" xml:space="preserve"><value>Vé más grande. No cambia tu archivo.</value></data>
+  <data name="Tip_ZoomOut" xml:space="preserve"><value>Vé más chico. No cambia tu archivo.</value></data>
+  <data name="Tip_FitToScreen" xml:space="preserve"><value>Mostrá la imagen completa en la ventana.</value></data>
+  <data name="Tip_ActualSize" xml:space="preserve"><value>Vé al 100 %: un píxel de la imagen por píxel de la pantalla.</value></data>
+  <data name="Tip_Rulers" xml:space="preserve"><value>Mostrá u ocultá las reglas de los bordes para medir en píxeles.</value></data>
+  <data name="Tip_ThemeDark" xml:space="preserve"><value>Colores oscuros para la aplicación.</value></data>
+  <data name="Tip_ThemeLight" xml:space="preserve"><value>Colores claros para la aplicación.</value></data>
+  <data name="Tip_ResizeImage" xml:space="preserve"><value>Agrandá o achicá toda la imagen, en píxeles.</value></data>
+  <data name="Tip_CanvasSize" xml:space="preserve"><value>Sumá espacio vacío alrededor de la imagen, o recortá sus bordes, sin estirarla.</value></data>
+  <data name="Tip_RotateCw" xml:space="preserve"><value>Girá la imagen un cuarto de vuelta a la derecha.</value></data>
+  <data name="Tip_RotateCcw" xml:space="preserve"><value>Girá la imagen un cuarto de vuelta a la izquierda.</value></data>
+  <data name="Tip_Rotate180" xml:space="preserve"><value>Girá la imagen media vuelta.</value></data>
+  <data name="Tip_FlipHorizontal" xml:space="preserve"><value>Espejá la imagen de izquierda a derecha.</value></data>
+  <data name="Tip_FlipVertical" xml:space="preserve"><value>Espejá la imagen de arriba abajo.</value></data>
+  <data name="Tip_Adjustments" xml:space="preserve"><value>Cambiá luz y color, o desenfocá y enfocá, viendo el resultado al instante.</value></data>
+  <data name="Tip_BrightnessContrast" xml:space="preserve"><value>Aclará u oscurecé, con más o menos contraste.</value></data>
+  <data name="Tip_HueSaturation" xml:space="preserve"><value>Cambiá los colores y su intensidad.</value></data>
+  <data name="Tip_Exposure" xml:space="preserve"><value>Corregí una foto que salió muy oscura o muy clara.</value></data>
+  <data name="Tip_Levels" xml:space="preserve"><value>Definí qué cuenta como negro, blanco y gris medio.</value></data>
+  <data name="Tip_Grayscale" xml:space="preserve"><value>Convertí los colores en tonos de gris.</value></data>
+  <data name="Tip_Invert" xml:space="preserve"><value>Cambiá los colores por sus opuestos, como un negativo.</value></data>
+  <data name="Tip_GaussianBlur" xml:space="preserve"><value>Suavizá la imagen, como fuera de foco.</value></data>
+  <data name="Tip_Sharpen" xml:space="preserve"><value>Hacé que los bordes se vean más definidos.</value></data>
+  <data name="Tip_NewLayer" xml:space="preserve"><value>Agregá una hoja transparente arriba, para dibujar sin tocar lo de abajo.</value></data>
+  <data name="Tip_DuplicateLayer" xml:space="preserve"><value>Copiá la capa elegida (Ctrl+J).</value></data>
+  <data name="Tip_DeleteLayer" xml:space="preserve"><value>Quitá la capa elegida y lo que tiene. Se puede deshacer.</value></data>
+  <data name="Tip_MoveLayerUp" xml:space="preserve"><value>Subí la capa elegida, para que tape a la siguiente.</value></data>
+  <data name="Tip_MoveLayerDown" xml:space="preserve"><value>Bajá la capa elegida, debajo de la anterior.</value></data>
+  <data name="Tip_MergeDown" xml:space="preserve"><value>Uní la capa elegida con la de abajo en una sola (Ctrl+E).</value></data>
+  <data name="Tip_Flatten" xml:space="preserve"><value>Uní todas las capas en una.</value></data>
+  <data name="Tip_Group" xml:space="preserve"><value>Juntá los objetos seleccionados para que se muevan como uno (Ctrl+G).</value></data>
+  <data name="Tip_Ungroup" xml:space="preserve"><value>Separá los objetos del grupo seleccionado (Ctrl+Shift+G).</value></data>
+  <data name="Tip_DuplicateObjects" xml:space="preserve"><value>Copiá los objetos seleccionados (Ctrl+J).</value></data>
+  <data name="Tip_Boolean" xml:space="preserve"><value>Combiná formas superpuestas en una nueva.</value></data>
+  <data name="Tip_Union" xml:space="preserve"><value>Uní las formas en un solo contorno.</value></data>
+  <data name="Tip_Subtract" xml:space="preserve"><value>Recortá de la forma de abajo lo que tapan las de arriba.</value></data>
+  <data name="Tip_Intersect" xml:space="preserve"><value>Dejá solo la parte donde las formas se pisan.</value></data>
+  <data name="Tip_Exclude" xml:space="preserve"><value>Dejá todo menos la parte donde las formas se pisan.</value></data>
+  <data name="Tip_ConvertToPath" xml:space="preserve"><value>Convertí una forma o un texto en puntos y curvas que se editan uno por uno.</value></data>
+  <data name="Tip_Arrange" xml:space="preserve"><value>Elegí qué objetos se dibujan delante de otros.</value></data>
+  <data name="Tip_BringToFront" xml:space="preserve"><value>Poné la selección delante de todo (Ctrl+Shift+]).</value></data>
+  <data name="Tip_BringForward" xml:space="preserve"><value>Adelantá la selección un paso (Ctrl+]).</value></data>
+  <data name="Tip_SendBackward" xml:space="preserve"><value>Atrasá la selección un paso (Ctrl+[).</value></data>
+  <data name="Tip_SendToBack" xml:space="preserve"><value>Poné la selección detrás de todo (Ctrl+Shift+[).</value></data>
+  <data name="Tip_Align" xml:space="preserve"><value>Alineá objetos entre sí, o con la hoja si hay uno solo.</value></data>
+  <data name="Tip_AlignLeft" xml:space="preserve"><value>Alineá los bordes izquierdos.</value></data>
+  <data name="Tip_AlignCenterH" xml:space="preserve"><value>Centralos sobre una misma línea vertical.</value></data>
+  <data name="Tip_AlignRight" xml:space="preserve"><value>Alineá los bordes derechos.</value></data>
+  <data name="Tip_AlignTop" xml:space="preserve"><value>Alineá los bordes de arriba.</value></data>
+  <data name="Tip_AlignCenterV" xml:space="preserve"><value>Centralos sobre una misma línea horizontal.</value></data>
+  <data name="Tip_AlignBottom" xml:space="preserve"><value>Alineá los bordes de abajo.</value></data>
+  <data name="Tip_DistributeH" xml:space="preserve"><value>Dejá el mismo espacio entre ellos de izquierda a derecha.</value></data>
+  <data name="Tip_DistributeV" xml:space="preserve"><value>Dejá el mismo espacio entre ellos de arriba abajo.</value></data>
+  <data name="Tip_Shortcuts" xml:space="preserve"><value>Lista de todos los atajos de teclado (F1).</value></data>
+  <data name="Tip_BrushSize" xml:space="preserve"><value>Ancho del pincel en píxeles ([ y ] lo achican o agrandan).</value></data>
+  <data name="Tip_Hardness" xml:space="preserve"><value>100 % da un borde definido; valores menores, un borde suave.</value></data>
+  <data name="Tip_Opacity" xml:space="preserve"><value>Qué tan sólida es la pintura: menos deja ver lo de abajo.</value></data>
+  <data name="Tip_Tolerance" xml:space="preserve"><value>Cuánto debe parecerse un color al que tocás para pintarse. Más alto pinta más.</value></data>
+  <data name="Tip_Contiguous" xml:space="preserve"><value>Activado: pinta solo la zona conectada. Desactivado: pinta ese color en todos lados.</value></data>
+  <data name="Tip_CropRatio" xml:space="preserve"><value>Mantené el recorte en una proporción fija, como 16:9, o dejalo libre.</value></data>
+  <data name="Tip_CropApply" xml:space="preserve"><value>Conservá solo la zona marcada (Enter).</value></data>
+  <data name="Tip_CropCancel" xml:space="preserve"><value>Descartá la zona marcada (Esc).</value></data>
+  <data name="Tip_ShapeKind" xml:space="preserve"><value>Qué forma dibujar.</value></data>
+  <data name="Tip_Filled" xml:space="preserve"><value>Activado: forma rellena. Desactivado: solo el contorno.</value></data>
+  <data name="Tip_StrokeWidth" xml:space="preserve"><value>Grosor del contorno.</value></data>
+  <data name="Tip_Foreground" xml:space="preserve"><value>Color principal: lo usan el pincel, el balde, el texto y las formas.</value></data>
+  <data name="Tip_Background" xml:space="preserve"><value>Color secundario. Con X se intercambia con el principal.</value></data>
+  <data name="Tip_SwapColors" xml:space="preserve"><value>Intercambiá los dos colores (X).</value></data>
+  <data name="Tip_LayerName" xml:space="preserve"><value>Nombre de la capa elegida. Escribí otro y apretá Tab.</value></data>
+  <data name="Tip_LayerOpacity" xml:space="preserve"><value>Qué tan sólida es la capa: menos deja ver las de abajo.</value></data>
+  <data name="Tip_Blend" xml:space="preserve"><value>Cómo se mezclan los colores de esta capa con los de abajo.</value></data>
+  <data name="Tip_Visible" xml:space="preserve"><value>Mostralo u ocultalo. Lo oculto no se exporta.</value></data>
+  <data name="Tip_Locked" xml:space="preserve"><value>Bloquealo para que no se modifique sin querer.</value></data>
+  <data name="Tip_LayerRow" xml:space="preserve"><value>Una capa: una hoja transparente de la imagen. La primera de la lista va adelante.</value></data>
+  <data name="Tip_SnapObjects" xml:space="preserve"><value>Al arrastrar, se pega a los bordes y centros de otros objetos.</value></data>
+  <data name="Tip_SnapGrid" xml:space="preserve"><value>Al arrastrar, se pega a la cuadrícula.</value></data>
+  <data name="Tip_ShowGrid" xml:space="preserve"><value>Mostrá u ocultá la cuadrícula guía. No se exporta.</value></data>
+  <data name="Tip_GridSize" xml:space="preserve"><value>Distancia entre las líneas de la cuadrícula, en puntos.</value></data>
+  <data name="Tip_Smoothing" xml:space="preserve"><value>Cuánto suaviza el lápiz el temblor de la mano.</value></data>
+  <data name="Tip_ToggleNodes" xml:space="preserve"><value>Convertí los puntos elegidos en esquinas, o de vuelta en curvas suaves.</value></data>
+  <data name="Tip_DeleteNodes" xml:space="preserve"><value>Quitá los puntos elegidos del trazado (Supr).</value></data>
+  <data name="Tip_FillKind" xml:space="preserve"><value>Cómo se pinta el interior: nada, un color o un degradado.</value></data>
+  <data name="Tip_FillColor" xml:space="preserve"><value>Color del interior.</value></data>
+  <data name="Tip_FillColor2" xml:space="preserve"><value>Segundo color del degradado.</value></data>
+  <data name="Tip_GradientAngle" xml:space="preserve"><value>Dirección del degradado, en grados.</value></data>
+  <data name="Tip_HasStroke" xml:space="preserve"><value>Dibujá una línea alrededor del objeto.</value></data>
+  <data name="Tip_StrokeColor" xml:space="preserve"><value>Color de la línea.</value></data>
+  <data name="Tip_Dash" xml:space="preserve"><value>Línea punteada: largo del trazo y del hueco, por ejemplo 4 2. Vacío es continua.</value></data>
+  <data name="Tip_Cap" xml:space="preserve"><value>Forma de las puntas de la línea.</value></data>
+  <data name="Tip_Join" xml:space="preserve"><value>Forma de las esquinas de la línea.</value></data>
+  <data name="Tip_ObjectOpacity" xml:space="preserve"><value>Qué tan sólido es el objeto: menos deja ver lo de atrás.</value></data>
+  <data name="Tip_CornerRadius" xml:space="preserve"><value>Redondeá las esquinas del rectángulo.</value></data>
+  <data name="Tip_Points" xml:space="preserve"><value>Cantidad de lados, o de puntas si es una estrella.</value></data>
+  <data name="Tip_Star" xml:space="preserve"><value>Dibujá una estrella en vez de un polígono.</value></data>
+  <data name="Tip_InnerRatio" xml:space="preserve"><value>Qué tan hundida es la estrella: menor da puntas más finas.</value></data>
+  <data name="Tip_Font" xml:space="preserve"><value>Tipografía del texto.</value></data>
+  <data name="Tip_FontSize" xml:space="preserve"><value>Tamaño de las letras.</value></data>
+  <data name="Tip_Bold" xml:space="preserve"><value>Letras más gruesas.</value></data>
+  <data name="Tip_Italic" xml:space="preserve"><value>Letras inclinadas.</value></data>
+  <data name="Tip_TextAlign" xml:space="preserve"><value>Cómo se acomodan las líneas: izquierda, centro o derecha.</value></data>
+  <data name="Tip_PosX" xml:space="preserve"><value>Distancia desde el borde izquierdo de la hoja.</value></data>
+  <data name="Tip_PosY" xml:space="preserve"><value>Distancia desde el borde de arriba de la hoja.</value></data>
+  <data name="Tip_Width" xml:space="preserve"><value>Ancho de la selección.</value></data>
+  <data name="Tip_Height" xml:space="preserve"><value>Alto de la selección.</value></data>
+  <data name="Tip_Rotation" xml:space="preserve"><value>Girá el objeto, en grados.</value></data>
+  <data name="Tip_Rename" xml:space="preserve"><value>Nombre del objeto elegido. Escribí otro y apretá Tab.</value></data>
+  <data name="Tip_Expand" xml:space="preserve"><value>Mostrá u ocultá lo que tiene adentro.</value></data>
+  <data name="Tip_ObjectRow" xml:space="preserve"><value>Clic para seleccionarlo (Shift o Ctrl para sumar). Lo primero de la lista va adelante.</value></data>
+  <data name="Tip_AddToTimeline" xml:space="preserve"><value>Poné al final del video el archivo elegido en la biblioteca.</value></data>
+  <data name="Tip_RemoveMedia" xml:space="preserve"><value>Sacá el archivo de este proyecto. En tu computadora sigue estando.</value></data>
+  <data name="Tip_MediaRow" xml:space="preserve"><value>Un archivo de este proyecto. Elegilo y apretá «Agregar a la línea de tiempo» para usarlo.</value></data>
+  <data name="Tip_GoStart" xml:space="preserve"><value>Saltá al principio (Inicio).</value></data>
+  <data name="Tip_StepBack" xml:space="preserve"><value>Retrocedé un cuadro (←; Shift+← retrocede 10).</value></data>
+  <data name="Tip_Play" xml:space="preserve"><value>Reproducí o pausá el video (Espacio). J reproduce hacia atrás, L más rápido.</value></data>
+  <data name="Tip_StepForward" xml:space="preserve"><value>Avanzá un cuadro (→; Shift+→ avanza 10).</value></data>
+  <data name="Tip_GoEnd" xml:space="preserve"><value>Saltá al final (Fin).</value></data>
+  <data name="Tip_Resolution" xml:space="preserve"><value>Menos calidad hace más fluida la reproducción en equipos lentos. No cambia tu video.</value></data>
+  <data name="Tip_AddVideoTrack" xml:space="preserve"><value>Agregá una fila para imágenes y video. Las de arriba tapan a las de abajo.</value></data>
+  <data name="Tip_AddAudioTrack" xml:space="preserve"><value>Agregá una fila para música, sonidos o voz, que se oye junto a las demás.</value></data>
+  <data name="Tip_Split" xml:space="preserve"><value>Cortá el clip en dos en la línea roja (S).</value></data>
+  <data name="Tip_Delete" xml:space="preserve"><value>Quitá los clips elegidos y dejá el hueco (Supr).</value></data>
+  <data name="Tip_RippleDelete" xml:space="preserve"><value>Quitá los clips elegidos y acercá el resto para cerrar el hueco (Shift+Supr).</value></data>
+  <data name="Tip_SeparateAudio" xml:space="preserve"><value>Desvinculá el sonido de un clip de video, para moverlo o borrarlo por separado.</value></data>
+  <data name="Tip_TimelineOut" xml:space="preserve"><value>Vé más tiempo en la línea de tiempo (Ctrl + rueda).</value></data>
+  <data name="Tip_TimelineIn" xml:space="preserve"><value>Acercá la línea de tiempo para cortar con precisión (Ctrl + rueda).</value></data>
+  <data name="Tip_TimelineFit" xml:space="preserve"><value>Mostrá todo el video en la línea de tiempo.</value></data>
+  <data name="Tip_Record" xml:space="preserve"><value>Grabá tu voz desde la línea roja mientras el video avanza. No hay que preparar nada.</value></data>
+  <data name="Tip_Level" xml:space="preserve"><value>Qué tan fuerte te escucha el micrófono. Tiene que moverse cuando hablás.</value></data>
+  <data name="Tip_Device" xml:space="preserve"><value>Con qué micrófono se graba.</value></data>
+  <data name="Tip_Countdown" xml:space="preserve"><value>Segundos para prepararte antes de que empiece a grabar.</value></data>
+  <data name="Tip_MuteOthers" xml:space="preserve"><value>Silenciá las otras filas mientras grabás, para que el micrófono no las capte.</value></data>
+  <data name="Tip_Latency" xml:space="preserve"><value>Subilo si las grabaciones suenan atrasadas respecto del video.</value></data>
+  <data name="Tip_Mute" xml:space="preserve"><value>Silenciar: esta fila no se oye.</value></data>
+  <data name="Tip_Solo" xml:space="preserve"><value>Solo: se oyen únicamente las filas que lo tienen activado.</value></data>
+  <data name="Tip_Arm" xml:space="preserve"><value>Las grabaciones de voz van a esta fila. Activalo para probar el micrófono.</value></data>
+  <data name="Tip_TrackVolume" xml:space="preserve"><value>Volumen de toda la fila.</value></data>
+  <data name="Tip_ClipVolume" xml:space="preserve"><value>Volumen de este clip. 100 % es como se grabó.</value></data>
+  <data name="Tip_FadeIn" xml:space="preserve"><value>Segundos que tarda el sonido en subir desde el silencio al empezar.</value></data>
+  <data name="Tip_FadeOut" xml:space="preserve"><value>Segundos que tarda el sonido en apagarse al final.</value></data>
+  <data name="Tip_RecentFile" xml:space="preserve"><value>Volvé a abrir este archivo.</value></data>
+  <data name="Tip_CloseTabButton" xml:space="preserve"><value>Cerrá esta pestaña (Ctrl+W).</value></data>
+  <data name="Tip_Splitter" xml:space="preserve"><value>Arrastrá para cambiar el tamaño de los paneles.</value></data>
+  <data name="Tip_Ok" xml:space="preserve"><value>Aplicá y cerrá esta ventana (Enter).</value></data>
+  <data name="Tip_Cancel" xml:space="preserve"><value>Cerrá sin cambiar nada (Esc).</value></data>
+  <data name="Tip_Create" xml:space="preserve"><value>Crealo y empezá a trabajar (Enter).</value></data>
+  <data name="Tip_BusyCancel" xml:space="preserve"><value>Detené esta operación.</value></data>
+  <data name="Tip_Preview" xml:space="preserve"><value>Vé el cambio en la imagen antes de aceptar.</value></data>
+  <data name="Tip_Reset" xml:space="preserve"><value>Volvé los controles al valor inicial.</value></data>
+  <data name="Tip_Parameter" xml:space="preserve"><value>Arrastrá para cambiar el valor; la imagen se actualiza mientras tanto.</value></data>
+  <data name="Tip_Name" xml:space="preserve"><value>Nombre del documento nuevo. Podés cambiarlo al guardar.</value></data>
+  <data name="Tip_Preset" xml:space="preserve"><value>Tamaños habituales para empezar.</value></data>
+  <data name="Tip_SizeWidth" xml:space="preserve"><value>Ancho en píxeles (en puntos para ilustraciones).</value></data>
+  <data name="Tip_SizeHeight" xml:space="preserve"><value>Alto en píxeles (en puntos para ilustraciones).</value></data>
+  <data name="Tip_NewBackground" xml:space="preserve"><value>Con qué empieza la imagen vacía.</value></data>
+  <data name="Tip_Fps" xml:space="preserve"><value>Cuadros por segundo del video. 30 sirve para casi todo.</value></data>
+  <data name="Tip_KeepAspect" xml:space="preserve"><value>Cambiá los dos lados juntos para que la imagen no se deforme.</value></data>
+  <data name="Tip_Method" xml:space="preserve"><value>Cómo se calculan los píxeles nuevos. El predeterminado sirve casi siempre.</value></data>
+  <data name="Tip_Anchor" xml:space="preserve"><value>Dónde queda la imagen actual dentro del nuevo tamaño.</value></data>
+  <data name="Tip_CanvasFill" xml:space="preserve"><value>Con qué se rellena el espacio agregado.</value></data>
+  <data name="Tip_Format" xml:space="preserve"><value>Tipo de archivo. PNG conserva la transparencia; JPG genera fotos livianas.</value></data>
+  <data name="Tip_Lossless" xml:space="preserve"><value>Conservá cada píxel exacto, con un archivo más grande.</value></data>
+  <data name="Tip_Quality" xml:space="preserve"><value>Más alto se ve mejor y pesa más.</value></data>
+  <data name="Tip_Metadata" xml:space="preserve"><value>Conservá datos como la cámara y la fecha dentro del archivo. Puede incluir la ubicación.</value></data>
+  <data name="Tip_Scale" xml:space="preserve"><value>Tamaño del PNG respecto de la hoja: 2× duplica cada lado.</value></data>
+  <data name="Tip_Transparent" xml:space="preserve"><value>Dejá la hoja transparente en vez de blanca.</value></data>
+  <data name="Tip_TextAsPaths" xml:space="preserve"><value>Convertí el texto en formas para que se vea igual sin tus tipografías.</value></data>
+  <data name="Tip_SelectionOnly" xml:space="preserve"><value>Exportá solo los objetos seleccionados.</value></data>
+  <data name="Tip_TextInput" xml:space="preserve"><value>Escribí el texto acá. Enter agrega otra línea.</value></data>
+  <data name="Tip_TextColor" xml:space="preserve"><value>Color de las letras.</value></data>
+  <data name="Tip_Recover" xml:space="preserve"><value>Abrí los documentos marcados como estaban cuando se cerró la aplicación.</value></data>
+  <data name="Tip_DiscardAll" xml:space="preserve"><value>Borrá definitivamente estas copias de recuperación.</value></data>
+  <data name="Tip_RecoveryItem" xml:space="preserve"><value>Marcá los documentos que querés recuperar.</value></data>
+  <data name="Tip_SearchFolder" xml:space="preserve"><value>Buscá todos los archivos faltantes dentro de una carpeta que elijas.</value></data>
+  <data name="Tip_RelinkApply" xml:space="preserve"><value>Usá los archivos encontrados.</value></data>
+  <data name="Tip_RelinkSkip" xml:space="preserve"><value>Abrí el proyecto sin ellos. Podés reabrirlo después.</value></data>
+  <data name="Tip_Locate" xml:space="preserve"><value>Elegí dónde está este archivo ahora.</value></data>
+  <data name="Tip_Language" xml:space="preserve"><value>Idioma de la aplicación.</value></data>
+  <data name="Tip_Theme" xml:space="preserve"><value>Colores oscuros o claros.</value></data>
+  <data name="Tip_UndoSteps" xml:space="preserve"><value>Cuántos cambios se pueden deshacer.</value></data>
+  <data name="Tip_UndoMemory" xml:space="preserve"><value>Memoria máxima para recordar cambios, en MB.</value></data>
+  <data name="Tip_Autosave" xml:space="preserve"><value>Cada cuántos segundos se hace una copia de seguridad. 0 la desactiva.</value></data>
+  <data name="Tip_AudioOutput" xml:space="preserve"><value>Por dónde se escucha el sonido.</value></data>
+  <data name="Tip_AudioInput" xml:space="preserve"><value>Con qué micrófono se graban las voces.</value></data>
+  <data name="Tip_Ffmpeg" xml:space="preserve"><value>Programa que exporta video. Dejalo vacío para encontrarlo solo.</value></data>
+  <data name="Tip_Browse" xml:space="preserve"><value>Elegilo en tu computadora.</value></data>
+  <data name="Tip_Detect" xml:space="preserve"><value>Buscá ffmpeg automáticamente.</value></data>
+  <data name="Tip_Cache" xml:space="preserve"><value>Carpeta de miniaturas y datos temporales. Dejala vacía para usar la habitual.</value></data>
+  <data name="Tip_SettingsSave" xml:space="preserve"><value>Guardá estos ajustes (Enter).</value></data>
+  <data name="Tip_DialogSave" xml:space="preserve"><value>Guardá los cambios y después cerrá.</value></data>
+  <data name="Tip_DialogDontSave" xml:space="preserve"><value>Cerrá y perdé los cambios hechos desde la última vez que guardaste.</value></data>
+  <data name="Tip_DialogKeep" xml:space="preserve"><value>No cierres; volvé a tu trabajo.</value></data>
+  <data name="Track_PictureKind" xml:space="preserve"><value>Imagen</value></data>
+  <data name="ToolHelp_Move" xml:space="preserve"><value>Arrastrá para mover la capa o la selección.</value></data>
+  <data name="ToolHelp_RectangleSelect" xml:space="preserve"><value>Arrastrá para marcar un rectángulo; los cambios afectan solo lo de adentro.</value></data>
+  <data name="ToolHelp_EllipseSelect" xml:space="preserve"><value>Arrastrá para marcar un óvalo; los cambios afectan solo lo de adentro.</value></data>
+  <data name="ToolHelp_Lasso" xml:space="preserve"><value>Rodeá una zona a mano alzada para seleccionarla.</value></data>
+  <data name="ToolHelp_Brush" xml:space="preserve"><value>Arrastrá para pintar con el color principal.</value></data>
+  <data name="ToolHelp_Eraser" xml:space="preserve"><value>Arrastrá para borrar y dejar transparencia.</value></data>
+  <data name="ToolHelp_Fill" xml:space="preserve"><value>Hacé clic para rellenar una zona de color parecido.</value></data>
+  <data name="ToolHelp_Eyedropper" xml:space="preserve"><value>Hacé clic en la imagen para tomar ese color.</value></data>
+  <data name="ToolHelp_Text" xml:space="preserve"><value>Hacé clic donde va el texto y escribilo.</value></data>
+  <data name="ToolHelp_Crop" xml:space="preserve"><value>Arrastrá sobre lo que querés conservar y apretá Enter.</value></data>
+  <data name="ToolHelp_Shape" xml:space="preserve"><value>Arrastrá para dibujar un rectángulo, óvalo o línea.</value></data>
+  <data name="VecToolHelp_Select" xml:space="preserve"><value>Clic en un objeto para elegirlo; arrastralo para moverlo, o sus manijas para agrandarlo y girarlo.</value></data>
+  <data name="VecToolHelp_DirectSelect" xml:space="preserve"><value>Editá los puntos y curvas de un trazado.</value></data>
+  <data name="VecToolHelp_Pen" xml:space="preserve"><value>Clic para poner puntos; arrastrá para curvar. Enter termina.</value></data>
+  <data name="VecToolHelp_Pencil" xml:space="preserve"><value>Arrastrá para dibujar a mano alzada.</value></data>
+  <data name="VecToolHelp_Text" xml:space="preserve"><value>Hacé clic en la hoja y escribí.</value></data>
+  <data name="VecToolHelp_Rectangle" xml:space="preserve"><value>Arrastrá para dibujar un rectángulo (Shift: cuadrado).</value></data>
+  <data name="VecToolHelp_Ellipse" xml:space="preserve"><value>Arrastrá para dibujar un óvalo (Shift: círculo).</value></data>
+  <data name="VecToolHelp_Line" xml:space="preserve"><value>Arrastrá para dibujar una línea recta.</value></data>
+  <data name="VecToolHelp_Polygon" xml:space="preserve"><value>Arrastrá para dibujar un polígono o estrella.</value></data>
+  <data name="Next_Crop" xml:space="preserve"><value>Apretá Enter para conservar la zona marcada, o Esc para cancelar.</value></data>
+  <data name="Next_PixelSelection" xml:space="preserve"><value>Solo cambia la zona seleccionada; con Ctrl+D se quita la selección.</value></data>
+  <data name="Next_Undo" xml:space="preserve"><value>¿Te equivocaste? Ctrl+Z lo deshace.</value></data>
+  <data name="Next_Object" xml:space="preserve"><value>Arrastralo para moverlo, o usá las manijas para agrandarlo y girarlo. Sus colores se cambian a la derecha. Supr lo borra.</value></data>
+  <data name="Next_EmptyPage" xml:space="preserve"><value>La hoja está vacía. Elegí una forma a la izquierda (M rectángulo, L elipse) y arrastrá sobre la hoja.</value></data>
+  <data name="Next_Import" xml:space="preserve"><value>Empezá acá: «Importar medios» trae videos, imágenes o audio. O apretá Grabar para empezar con tu voz.</value></data>
+  <data name="Next_AddClip" xml:space="preserve"><value>Ahora: elegí un archivo de la biblioteca y apretá «Agregar a la línea de tiempo».</value></data>
+  <data name="Next_Countdown" xml:space="preserve"><value>Preparate: la grabación empieza cuando termina la cuenta atrás.</value></data>
+  <data name="Next_Recording" xml:space="preserve"><value>Hablá ahora. Apretá Detener (o Espacio) cuando termines.</value></data>
+  <data name="Next_Clip" xml:space="preserve"><value>Arrastrá el clip para moverlo, o sus extremos para recortarlo. S lo corta en la línea roja; Supr lo quita.</value></data>
+  <data name="Next_Play" xml:space="preserve"><value>Espacio reproduce. Clic en la regla de tiempo mueve la línea roja; clic en un clip lo edita. Grabar suma tu voz.</value></data>
+  <data name="Timeline_Empty" xml:space="preserve"><value>La línea de tiempo es tu video, de izquierda a derecha. Por ahora está vacía.</value></data>
+  <data name="Vec_NothingSelected" xml:space="preserve"><value>No hay nada seleccionado. Estos ajustes valen para lo próximo que dibujes.</value></data>
+  <data name="Start_NoRecentHint" xml:space="preserve"><value>Elegí una de las opciones de arriba para empezar.</value></data>
 </root>

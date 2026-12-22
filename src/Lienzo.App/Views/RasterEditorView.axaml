@@ -32,30 +32,30 @@
         <Border Classes="vsep" />
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
           <TextBlock Text="{l:Tr Opt_Size}" />
-          <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" />
+          <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" c:Hint.Tip="{l:Tr Tip_BrushSize}" />
           <TextBlock Text="{l:Tr Opt_Hardness}" />
-          <NumericUpDown Minimum="0" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushHardness}" />
+          <NumericUpDown Minimum="0" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushHardness}" c:Hint.Tip="{l:Tr Tip_Hardness}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowOpacity}">
           <TextBlock Text="{l:Tr Opt_Opacity}" />
-          <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" />
+          <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" c:Hint.Tip="{l:Tr Tip_Opacity}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowFillOptions}">
           <TextBlock Text="{l:Tr Opt_Tolerance}" />
-          <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" />
-          <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" />
+          <NumericUpDown Minimum="0" Maximum="255" Increment="4" FormatString="0" Value="{Binding FillTolerance}" c:Hint.Tip="{l:Tr Tip_Tolerance}" />
+          <CheckBox IsChecked="{Binding FillContiguous}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_Contiguous}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowCropOptions}">
           <TextBlock Text="{l:Tr Opt_Ratio}" />
-          <ComboBox Width="130" ItemsSource="{Binding CropRatios}" SelectedItem="{Binding CropRatio}" DisplayMemberBinding="{ReflectionBinding Label}" />
-          <Button Classes="accent" Content="{l:Tr Opt_CropApply}" Command="{Binding ApplyCropCommand}" />
-          <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCropCommand}" />
+          <ComboBox Width="130" ItemsSource="{Binding CropRatios}" SelectedItem="{Binding CropRatio}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_CropRatio}" />
+          <Button Classes="accent" Content="{l:Tr Opt_CropApply}" Command="{Binding ApplyCropCommand}" c:Hint.Tip="{l:Tr Tip_CropApply}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
+          <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCropCommand}" c:Hint.Tip="{l:Tr Tip_CropCancel}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowShapeOptions}">
-          <ComboBox Width="120" ItemsSource="{Binding ShapeKinds}" SelectedItem="{Binding SelectedShape}" DisplayMemberBinding="{ReflectionBinding Label}" />
-          <CheckBox IsChecked="{Binding ShapeFilled}" Content="{l:Tr Opt_Filled}" />
+          <ComboBox Width="120" ItemsSource="{Binding ShapeKinds}" SelectedItem="{Binding SelectedShape}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_ShapeKind}" />
+          <CheckBox IsChecked="{Binding ShapeFilled}" Content="{l:Tr Opt_Filled}" c:Hint.Tip="{l:Tr Tip_Filled}" />
           <TextBlock Text="{l:Tr Opt_StrokeWidth}" />
-          <NumericUpDown Minimum="1" Maximum="500" Increment="1" FormatString="0 'px'" Value="{Binding StrokeWidth}" />
+          <NumericUpDown Minimum="1" Maximum="500" Increment="1" FormatString="0 'px'" Value="{Binding StrokeWidth}" c:Hint.Tip="{l:Tr Tip_StrokeWidth}" />
         </StackPanel>
         <TextBlock Classes="muted" IsVisible="{Binding ShowSelectionHint}" Text="{l:Tr Opt_SelectionHint}" />
       </StackPanel>
@@ -64,14 +64,14 @@
     <Border Grid.Row="1" Classes="panel" Padding="6" Width="52">
       <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" HorizontalAlignment="Center">
-          <ColorPicker Classes="swatch" Color="{Binding Foreground}" ToolTip.Tip="{l:Tr Color_Foreground}" />
-          <ColorPicker Classes="swatch" Color="{Binding Background}" ToolTip.Tip="{l:Tr Color_Background}" />
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_SwapColors}" Command="{Binding SwapColorsCommand}" HorizontalAlignment="Center"><c:Icon Kind="Swap" /></Button>
+          <ColorPicker Classes="swatch" Color="{Binding Foreground}" c:Hint.Tip="{l:Tr Tip_Foreground}" />
+          <ColorPicker Classes="swatch" Color="{Binding Background}" c:Hint.Tip="{l:Tr Tip_Background}" />
+          <Button Classes="icon" Command="{Binding SwapColorsCommand}" HorizontalAlignment="Center" c:Hint.Tip="{l:Tr Tip_SwapColors}"><c:Icon Kind="Swap" /></Button>
         </StackPanel>
         <ListBox Classes="tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" Padding="0">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="vm:ToolChoice">
-              <Panel Background="Transparent" Width="34" Height="34" ToolTip.Tip="{Binding Tooltip}">
+              <Panel Background="Transparent" Width="34" Height="34" c:Hint.Tip="{Binding Description}">
                 <c:Icon Kind="{Binding Kind}" />
               </Panel>
             </DataTemplate>
@@ -80,56 +80,62 @@
       </DockPanel>
     </Border>
 
-    <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Background="{DynamicResource Lz.Workspace}">
+    <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*,Auto" ColumnDefinitions="Auto,*" Background="{DynamicResource Lz.Workspace}">
       <Border Grid.Row="0" Grid.Column="0" Width="20" Height="20" Background="{DynamicResource Lz.Panel}" IsVisible="{Binding ShowRulers}" />
       <c:Ruler Grid.Row="0" Grid.Column="1" Height="20" Orientation="Horizontal" Viewport="{Binding Viewport}" IsVisible="{Binding ShowRulers}" />
       <c:Ruler Grid.Row="1" Grid.Column="0" Width="20" Orientation="Vertical" Viewport="{Binding Viewport}" IsVisible="{Binding ShowRulers}" />
       <c:RasterCanvas Grid.Row="1" Grid.Column="1" x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Viewport}" InputHandler="{Binding}" />
-      <v:BusyOverlay Grid.RowSpan="2" Grid.ColumnSpan="2" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
+      <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="hintbar">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <c:Icon Kind="Info" Size="15" />
+          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" />
+        </Grid>
+      </Border>
+      <v:BusyOverlay Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
     </Grid>
 
-    <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" />
+    <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
     <Border Grid.Row="1" Grid.Column="3" Classes="panel" Padding="12,8">
       <DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
           <TextBlock Classes="title" Text="{l:Tr Doc_Layers}" />
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_NewLayer}" Command="{Binding AddLayerCommand}" Grid.Column="1"><c:Icon Kind="Add" /></Button>
+          <Button Classes="icon" Command="{Binding AddLayerCommand}" Grid.Column="1" c:Hint.Tip="{l:Tr Tip_NewLayer}"><c:Icon Kind="Add" /></Button>
         </Grid>
         <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedLayer}">
-          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" />
+          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_LayerName}" c:Hint.Why="{l:Tr Why_NoLayer}" />
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
             <TextBlock Classes="label" Text="{l:Tr Layer_Opacity}" />
-            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" />
+            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" c:Hint.Tip="{l:Tr Tip_LayerOpacity}" c:Hint.Why="{l:Tr Why_NoLayer}" />
             <TextBlock Grid.Column="2" Classes="label" MinWidth="36" Text="{Binding SelectedOpacity, StringFormat='{}{0:0} %'}" />
           </Grid>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
             <TextBlock Classes="label" Text="{l:Tr Layer_Blend}" />
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BlendModes}" SelectedItem="{Binding SelectedBlend}"
-                      DisplayMemberBinding="{ReflectionBinding Label}" />
+                      DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Blend}" c:Hint.Why="{l:Tr Why_NoLayer}" />
           </Grid>
         </StackPanel>
         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" ItemSpacing="2" LineSpacing="2">
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_DuplicateLayer}" Command="{Binding DuplicateLayerCommand}"><c:Icon Kind="Duplicate" /></Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MoveLayerUp}" Command="{Binding MoveLayerUpCommand}"><c:Icon Kind="Up" /></Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MoveLayerDown}" Command="{Binding MoveLayerDownCommand}"><c:Icon Kind="Down" /></Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_MergeDown}" Command="{Binding MergeDownCommand}"><c:Icon Kind="MergeDown" /></Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_Flatten}" Command="{Binding FlattenCommand}"><c:Icon Kind="Flatten" /></Button>
-          <Button Classes="icon" ToolTip.Tip="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}"><c:Icon Kind="Trash" /></Button>
+          <Button Classes="icon" Command="{Binding DuplicateLayerCommand}" c:Hint.Tip="{l:Tr Tip_DuplicateLayer}" c:Hint.Why="{l:Tr Why_NoLayer}"><c:Icon Kind="Duplicate" /></Button>
+          <Button Classes="icon" Command="{Binding MoveLayerUpCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerUp}" c:Hint.Why="{l:Tr Why_TopLayer}"><c:Icon Kind="Up" /></Button>
+          <Button Classes="icon" Command="{Binding MoveLayerDownCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerDown}" c:Hint.Why="{l:Tr Why_BottomLayer}"><c:Icon Kind="Down" /></Button>
+          <Button Classes="icon" Command="{Binding MergeDownCommand}" c:Hint.Tip="{l:Tr Tip_MergeDown}" c:Hint.Why="{l:Tr Why_BottomLayer}"><c:Icon Kind="MergeDown" /></Button>
+          <Button Classes="icon" Command="{Binding FlattenCommand}" c:Hint.Tip="{l:Tr Tip_Flatten}" c:Hint.Why="{l:Tr Why_OneLayer}"><c:Icon Kind="Flatten" /></Button>
+          <Button Classes="icon" Command="{Binding DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}"><c:Icon Kind="Trash" /></Button>
         </WrapPanel>
         <ListBox x:Name="LayerList" ItemsSource="{Binding LayersTopFirst}" SelectedItem="{Binding SelectedLayer}">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="doc:RasterLayer">
-              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
-                <ToggleButton Classes="flag" IsChecked="{Binding IsVisible, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Visible}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}">
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4" c:Hint.Tip="{l:Tr Tip_LayerRow}">
+                <ToggleButton Classes="flag" IsChecked="{Binding IsVisible, Mode=OneWay}"
+                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Visible}">
                   <Panel>
                     <c:Icon Kind="Eye" Size="16" IsVisible="{Binding IsVisible}" />
                     <c:Icon Kind="EyeOff" Size="16" Opacity="0.4" IsVisible="{Binding !IsVisible}" />
                   </Panel>
                 </ToggleButton>
-                <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding IsLocked, Mode=OneWay}" ToolTip.Tip="{l:Tr Layer_Locked}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}">
+                <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding IsLocked, Mode=OneWay}"
+                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Locked}">
                   <Panel>
                     <c:Icon Kind="Lock" Size="15" IsVisible="{Binding IsLocked}" />
                     <c:Icon Kind="Unlock" Size="15" Opacity="0.4" IsVisible="{Binding !IsLocked}" />

@@ -103,7 +103,11 @@ public sealed class DialogService(Window owner) : IDialogService
             owner,
             loc["Dialog_SaveChangesTitle"],
             loc.Format("Dialog_SaveChangesMessage", documentTitle),
-            [(loc["Dialog_Save"], SaveChangesChoice.Save, true), (loc["Dialog_DontSave"], SaveChangesChoice.DontSave, false), (loc["Common_Cancel"], SaveChangesChoice.Cancel, false)],
+            [
+                (loc["Dialog_Save"], loc["Tip_DialogSave"], SaveChangesChoice.Save, true),
+                (loc["Dialog_DontSave"], loc["Tip_DialogDontSave"], SaveChangesChoice.DontSave, false),
+                (loc["Common_Cancel"], loc["Tip_DialogKeep"], SaveChangesChoice.Cancel, false),
+            ],
             SaveChangesChoice.Cancel);
         return result;
     }

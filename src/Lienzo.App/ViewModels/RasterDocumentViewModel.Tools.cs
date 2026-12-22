@@ -14,7 +14,13 @@ using SkiaSharp;
 namespace Lienzo.App.ViewModels;
 
 /// <summary>An entry of the tool bar.</summary>
-public sealed record ToolChoice(RasterToolKind Kind, string Tooltip, Key Shortcut);
+public sealed record ToolChoice(RasterToolKind Kind, string Tooltip, Key Shortcut)
+{
+    /// <summary>What the tool does and how to use it.</summary>
+    public string Help => Services.Localizer.Instance["ToolHelp_" + Kind];
+
+    public string Description => Tooltip + "\n" + Help;
+}
 
 /// <summary>Tools, colors, selection and adjustments of the raster editor.</summary>
 public sealed partial class RasterDocumentViewModel : ICanvasInputHandler

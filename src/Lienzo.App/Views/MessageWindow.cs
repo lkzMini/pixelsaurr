@@ -32,15 +32,16 @@ public sealed class MessageWindow : Window
     private StackPanel Buttons { get; }
 
     public static Task ShowAsync(Window owner, string title, string message) =>
-        ShowAsync(owner, title, message, [(Services.Localizer.Instance["Common_Ok"], true, true)], true);
+        ShowAsync(owner, title, message, [(Services.Localizer.Instance["Common_Ok"], Services.Localizer.Instance["Tip_Ok"], true, true)], true);
 
-    public static async Task<T> ShowAsync<T>(Window owner, string title, string message, IReadOnlyList<(string Label, T Result, bool IsDefault)> buttons, T dismissResult)
+    public static async Task<T> ShowAsync<T>(Window owner, string title, string message, IReadOnlyList<(string Label, string Tip, T Result, bool IsDefault)> buttons, T dismissResult)
     {
         var window = new MessageWindow(title, message);
         var result = dismissResult;
-        foreach (var (label, value, isDefault) in buttons)
+        foreach (var (label, tip, value, isDefault) in buttons)
         {
             var button = new Button { Content = label, MinWidth = 96, HorizontalContentAlignment = HorizontalAlignment.Center, IsDefault = isDefault };
+            ToolTip.SetTip(button, tip);
             if (isDefault)
             {
                 button.Classes.Add("accent");

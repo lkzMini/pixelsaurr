@@ -162,13 +162,16 @@ public partial class MainWindow : Window
         RecentMenu.Items.Clear();
         foreach (var recent in viewModel.RecentFiles)
         {
-            RecentMenu.Items.Add(new MenuItem
+            var item = new MenuItem
             {
                 Header = recent.Path,
                 Command = viewModel.OpenRecentCommand,
                 CommandParameter = recent.Path,
                 IsEnabled = recent.Exists,
-            });
+            };
+            Hint.SetTip(item, Localizer.Instance["Tip_RecentFile"]);
+            Hint.SetWhy(item, Localizer.Instance["Why_FileMissing"]);
+            RecentMenu.Items.Add(item);
         }
 
         if (viewModel.RecentFiles.Count == 0)

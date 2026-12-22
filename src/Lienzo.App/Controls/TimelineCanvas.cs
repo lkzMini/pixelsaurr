@@ -15,7 +15,7 @@ namespace Lienzo.App.Controls;
 /// <summary>The timeline: ruler, track rows with their clips, and the playhead. Clicking or dragging on the ruler or an empty spot moves the playhead.</summary>
 public sealed class TimelineCanvas : Control
 {
-    public const double HeaderWidth = 168;
+    public const double HeaderWidth = 200;
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 52;
@@ -260,7 +260,8 @@ public sealed class TimelineCanvas : Control
                 DrawText(context, row.Track.Name, new Point(8, row.Top + 6), 12, _headerText, HeaderWidth - 16);
                 if (row.Track.Kind == TrackKind.Video)
                 {
-                    DrawText(context, "V", new Point(8, row.Top + row.Height - 20), 11, _dimText, 30);
+                    DrawIcon(context, "Video", new Point(8, row.Top + row.Height - 21), 14, _dimText);
+                    DrawText(context, Services.Localizer.Instance["Track_PictureKind"], new Point(27, row.Top + row.Height - 21), 11, _dimText, HeaderWidth - 34);
                 }
             }
         }
@@ -378,6 +379,17 @@ public sealed class TimelineCanvas : Control
                 }
 
                 context.DrawLine(WaveformPen, new Point(x + 0.5, mid - high * half), new Point(x + 0.5, mid - low * half));
+            }
+        }
+    }
+
+    private static void DrawIcon(DrawingContext context, string name, Point origin, double size, IBrush brush)
+    {
+        if (IconData.Find(name) is { } icon)
+        {
+            using (context.PushTransform(Matrix.CreateScale(size / 24, size / 24) * Matrix.CreateTranslation(origin.X, origin.Y)))
+            {
+                context.DrawGeometry(null, new Pen(brush, 1.7, null, PenLineCap.Round, PenLineJoin.Round), icon.Geometry);
             }
         }
     }

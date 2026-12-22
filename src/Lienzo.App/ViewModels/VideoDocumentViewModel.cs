@@ -56,6 +56,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
 
         SyncTrackHeaders();
         InitializeRecording();
+        InitializeHints();
         document.Tracks.CollectionChanged += (_, _) => SyncTrackHeaders();
         document.Media.CollectionChanged += (_, _) => SyncLibrary();
         document.TimelineChanged += (_, _) => OnTimelineChanged();
