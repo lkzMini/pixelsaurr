@@ -50,7 +50,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     return new LayerPieceEntry(name, piece.X, piece.Y, Mask(piece.Mask, $"{layer.Id:N}-outside{i + 1}"));
                 }).ToList();
                 return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null,
-                    Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn);
+                    Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn, layer.Effects);
             }).ToList();
             var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp);
             return _ => Manifest(r: content);
@@ -277,6 +277,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y)).Select((p, i) => p with { Mask = DecodeMask(zip, entry.Outside![i].Mask, p.Pixels) })],
                 Mask = DecodeMask(zip, entry.Mask, pixels),
                 IsMaskOn = !entry.MaskOff,
+                Effects = entry.Effects?.Scale(1),
             });
         }
 

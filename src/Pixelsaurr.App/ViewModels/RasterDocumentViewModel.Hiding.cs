@@ -84,6 +84,28 @@ public sealed partial class RasterDocumentViewModel
     private static SetPropertyCommand<bool> SwitchMask(RasterLayer layer, bool isOn) =>
         new(layer, nameof(RasterLayer.IsMaskOn), v => layer.IsMaskOn = v, layer.IsMaskOn, isOn, isOn ? "Doc_HideAgain" : "Doc_SeeHidden");
 
+    [RelayCommand(CanExecute = nameof(HasSelectedLayer))]
+    private async Task EditEffects()
+    {
+        if (!CanEdit || PaintableLayer() is not { } layer)
+        {
+            return;
+        }
+
+        var before = layer.Effects;
+        var dialog = new LayerEffectsViewModel(before, Math.Min(_document.Width, _document.Height), (layer.Mask is null || !layer.IsMaskOn) && IsOpaque(layer.Pixels));
+        dialog.Changed += (_, _) => layer.Effects = dialog.Preview ? dialog.Effects : before;
+        layer.Effects = dialog.Effects;
+        var chosen = await Dialogs.ShowDialogAsync(dialog);
+        layer.Effects = before;
+        var after = chosen is { Shadow: null, Outline: null } ? null : chosen;
+        if (chosen is not null && after != before)
+        {
+            _document.History.EndMerge();
+            Execute(new SetPropertyCommand<LayerEffects?>(layer, nameof(RasterLayer.Effects), v => layer.Effects = v, before, after, "Doc_Effects"));
+        }
+    }
+
     private void SyncHidden()
     {
         OnPropertyChanged(nameof(HasHidden));

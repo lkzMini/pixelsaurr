@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Pixelsaurr.Core.Documents;
+using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Core.Timeline;
 using Pixelsaurr.Core.Vector;
 
@@ -26,7 +27,8 @@ internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntr
 
 /// <param name="Mask">What the layer hides, as a grey picture. Older versions of the app ignore it and show everything.</param>
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image,
-    List<LayerPieceEntry>? Outside = null, string? Mask = null, bool MaskOff = false);
+    List<LayerPieceEntry>? Outside = null, string? Mask = null, bool MaskOff = false,
+    LayerEffects? Effects = null);
 
 /// <summary>What a layer has beyond the canvas. Projects from before 2026-12-22 do not have it, and older versions of the app ignore it.</summary>
 internal sealed record LayerPieceEntry(string Image, int X, int Y, string? Mask = null);

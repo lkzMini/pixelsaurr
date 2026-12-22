@@ -4,6 +4,7 @@ using Pixelsaurr.App.Controls;
 using Pixelsaurr.App.Services;
 using Pixelsaurr.App.ViewModels;
 using Pixelsaurr.Core.Documents;
+using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Imaging;
 
 namespace Pixelsaurr.App.Tests;
@@ -280,6 +281,41 @@ public sealed class RasterToolTests : IDisposable
         Assert.Equal(45, _viewModel.StraightenAngle);
         Use(RasterToolKind.Brush);
         Assert.Equal(0, _viewModel.Display.PreviewAngle);
+    }
+
+    [Fact]
+    public async Task Shadow_and_outline_are_seen_while_choosing_and_are_one_step()
+    {
+        _dialogs.DialogAnswers[typeof(TextToolViewModel)] = vm => new TextRequest("HH", ((TextToolViewModel)vm).FontFamily, 60, true, false, Colors.Red);
+        await _viewModel.AddTextAsync(10, 10);
+        var layer = _document.Layers[1];
+        _dialogs.DialogAnswers[typeof(LayerEffectsViewModel)] = vm =>
+        {
+            var dialog = (LayerEffectsViewModel)vm;
+            Assert.False(dialog.CoversAll);
+            Assert.NotNull(layer.Effects!.Shadow);
+            dialog.HasOutline = true;
+            Assert.NotNull(layer.Effects.Outline);
+            dialog.Preview = false;
+            Assert.Null(layer.Effects);
+            return null;
+        };
+        await _viewModel.EditEffectsCommand.ExecuteAsync(null);
+        Assert.Null(layer.Effects);
+        Assert.Equal(1, _document.History.UndoCount);
+
+        _dialogs.DialogAnswers[typeof(LayerEffectsViewModel)] = vm => ((LayerEffectsViewModel)vm).Effects;
+        await _viewModel.EditEffectsCommand.ExecuteAsync(null);
+        var chosen = layer.Effects;
+        Assert.NotNull(chosen!.Shadow);
+        Assert.Equal(2, _document.History.UndoCount);
+        Assert.Equal(chosen.Shadow.Color, new LayerEffectsViewModel(chosen, 100, false).Effects!.Shadow!.Color);
+
+        _dialogs.DialogAnswers[typeof(LayerEffectsViewModel)] = _ => new LayerEffects(null, null);
+        await _viewModel.EditEffectsCommand.ExecuteAsync(null);
+        Assert.Null(layer.Effects);
+        _document.History.Undo();
+        Assert.Equal(chosen, layer.Effects);
     }
 
     [Fact]

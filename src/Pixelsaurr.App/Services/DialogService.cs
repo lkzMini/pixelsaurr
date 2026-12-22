@@ -188,6 +188,7 @@ public sealed class DialogService(Window owner) : IDialogService
             CanvasSizeViewModel => new CanvasSizeWindow(),
             ExportImageViewModel => new ExportImageWindow(),
             AdjustmentViewModel => new AdjustmentWindow(),
+            LayerEffectsViewModel => new LayerEffectsWindow(),
             TextToolViewModel => new TextToolWindow(),
             VectorExportViewModel => new VectorExportWindow(),
             RelinkViewModel => new RelinkWindow(),

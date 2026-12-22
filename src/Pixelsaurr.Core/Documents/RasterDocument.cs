@@ -57,6 +57,10 @@ public sealed partial class RasterLayer : ObservableObject
     [ObservableProperty]
     public partial bool IsMaskOn { get; set; } = true;
 
+    /// <summary>Shadow and outline; null when it has neither.</summary>
+    [ObservableProperty]
+    public partial LayerEffects? Effects { get; set; }
+
     public IEnumerable<PixelBuffer> Buffers => Outside.Select(p => p.Pixels).Prepend(Pixels);
 
     /// <summary>New layer with the same properties and other pixels (for transforms that create new layers).</summary>
@@ -65,6 +69,7 @@ public sealed partial class RasterLayer : ObservableObject
         Outside = outside,
         Mask = mask,
         IsMaskOn = IsMaskOn,
+        Effects = Effects,
         IsVisible = IsVisible,
         IsLocked = IsLocked,
         Opacity = Opacity,

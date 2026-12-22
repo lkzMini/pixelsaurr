@@ -52,13 +52,13 @@ public sealed class RasterDisplay : IDisposable
     private void OnLayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(RasterLayer.IsVisible) or nameof(RasterLayer.Opacity) or nameof(RasterLayer.BlendMode)
-            or nameof(RasterLayer.Mask) or nameof(RasterLayer.IsMaskOn))
+            or nameof(RasterLayer.Mask) or nameof(RasterLayer.IsMaskOn) or nameof(RasterLayer.Effects))
         {
             PostRefresh();
         }
     }
 
-    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e) => Cache.Invalidate(e.Rect);
+    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e) => Cache.Invalidate(e.Layer.Effects is { } effects ? e.Rect.Inflate(effects.Reach()) : e.Rect);
 
     /// <summary>Coalesces bursts of structural changes (ReplaceLayers adds layers one at a time).</summary>
     private void PostRefresh()

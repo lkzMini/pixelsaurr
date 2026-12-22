@@ -194,6 +194,7 @@
           </StackPanel>
         </StackPanel>
         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" ItemSpacing="2" LineSpacing="2">
+          <Button Classes="icon" Command="{Binding EditEffectsCommand}" c:Hint.Tip="{l:Tr Tip_Effects}" c:Hint.Why="{l:Tr Why_NoLayer}"><c:Icon Kind="Effects" /></Button>
           <Button Classes="icon" Command="{Binding DuplicateLayerCommand}" c:Hint.Tip="{l:Tr Tip_DuplicateLayer}" c:Hint.Why="{l:Tr Why_NoLayer}"><c:Icon Kind="Duplicate" /></Button>
           <Button Classes="icon" Command="{Binding MoveLayerUpCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerUp}" c:Hint.Why="{l:Tr Why_TopLayer}"><c:Icon Kind="Up" /></Button>
           <Button Classes="icon" Command="{Binding MoveLayerDownCommand}" c:Hint.Tip="{l:Tr Tip_MoveLayerDown}" c:Hint.Why="{l:Tr Why_BottomLayer}"><c:Icon Kind="Down" /></Button>

@@ -63,7 +63,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedLayer))]
     [NotifyCanExecuteChangedFor(nameof(DeleteLayerCommand), nameof(DuplicateLayerCommand), nameof(MoveLayerUpCommand),
-        nameof(MoveLayerDownCommand), nameof(MergeDownCommand))]
+        nameof(MoveLayerDownCommand), nameof(MergeDownCommand), nameof(EditEffectsCommand))]
     public partial RasterLayer? SelectedLayer { get; set; }
 
     public bool HasSelectedLayer => SelectedLayer is not null;

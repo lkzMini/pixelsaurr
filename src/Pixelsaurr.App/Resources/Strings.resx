@@ -1201,4 +1201,24 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Tip_Vignette" xml:space="preserve"><value>Darkens the corners little by little, so that the eye goes to the centre.</value></data>
   <data name="Intro_Vignette" xml:space="preserve"><value>The corners get darker and the eye goes to the centre. A little is usually enough.</value></data>
   <data name="Adjust_Reach" xml:space="preserve"><value>How far in it reaches</value></data>
+  <data name="Cmd_Effects" xml:space="preserve"><value>Shadow and outline…</value></data>
+  <data name="Tip_Effects" xml:space="preserve"><value>Puts a shadow or an outline around what the layer has: a text, a drawing or someone without background.
+They can be changed or removed later, and they follow the layer when it moves.</value></data>
+  <data name="Effects_Title" xml:space="preserve"><value>Shadow and outline</value></data>
+  <data name="Intro_Effects" xml:space="preserve"><value>They go around what this layer has. Open this window again to change or remove them.</value></data>
+  <data name="Effects_CoversAll" xml:space="preserve"><value>This layer fills the whole image, so there is no room around it to see them. Remove its background first, or choose the layer of a text.</value></data>
+  <data name="Effects_Shadow" xml:space="preserve"><value>Shadow</value></data>
+  <data name="Tip_EffectsShadow" xml:space="preserve"><value>A shadow behind, as if it were lifted off the background.</value></data>
+  <data name="Tip_ShadowColor" xml:space="preserve"><value>Colour of the shadow.</value></data>
+  <data name="Effects_Outline" xml:space="preserve"><value>Outline</value></data>
+  <data name="Tip_EffectsOutline" xml:space="preserve"><value>A line all the way around. It helps to read a text over a photo.</value></data>
+  <data name="Tip_OutlineColor" xml:space="preserve"><value>Colour of the outline.</value></data>
+  <data name="Effects_Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Effects_Distance" xml:space="preserve"><value>Distance</value></data>
+  <data name="Effects_Direction" xml:space="preserve"><value>Direction</value></data>
+  <data name="Effects_Blur" xml:space="preserve"><value>Softness</value></data>
+  <data name="Effects_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="Doc_Effects" xml:space="preserve"><value>Shadow and outline</value></data>
+  <data name="Common_SeeBefore" xml:space="preserve"><value>Hold to see the before</value></data>
+  <data name="Tip_SeeBefore" xml:space="preserve"><value>While you hold it down, the image is seen as it was. Let go to see the change again.</value></data>
 </root>

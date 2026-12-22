@@ -139,6 +139,19 @@ Measure("composite a layer that hides something", 3, () =>
     document.Layers[0].Mask = null;
 });
 
+var text = new RasterLayer("text", new PixelBuffer(document.Width, document.Height)) { Effects = new LayerEffects(new ShadowEffect(RgbaColor.Black, 0.6, 20, 20, 40), new OutlineEffect(RgbaColor.White, 16)) };
+for (var row = 1000; row < 1600; row++)
+{
+    text.Pixels.Pixels.AsSpan(((row * document.Width) + 1000) * 4, 3000 * 4).Fill(255);
+}
+
+Measure("composite a text with shadow and outline", 3, () =>
+{
+    using var cache = new CompositeTileCache();
+    cache.SetLayers([LayerState.Of(document.Layers[0]), LayerState.Of(text)], document.Width, document.Height);
+    cache.WhenIdleAsync().GetAwaiter().GetResult();
+});
+
 Measure("magic wand, everywhere", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false));
 Measure("magic wand, connected", 3, () => _ = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 48, contiguous: true));
 var chosen = ColorSelection.Similar(document.Layers[0].Pixels, 3000, 2000, 32, contiguous: false)!;

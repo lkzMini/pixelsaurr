@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Pixelsaurr.App.Controls"
+        xmlns:v="using:Pixelsaurr.App.Views"
+        xmlns:vm="using:Pixelsaurr.App.ViewModels"
+        xmlns:l="using:Pixelsaurr.App.Services"
+        x:Class="Pixelsaurr.App.Views.LayerEffectsWindow"
+        x:DataType="vm:LayerEffectsViewModel"
+        Title="{l:Tr Effects_Title}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock Classes="intro" Text="{l:Tr Intro_Effects}" />
+    <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding CoversAll}" Text="{l:Tr Effects_CoversAll}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <CheckBox IsChecked="{Binding HasShadow}" Content="{l:Tr Effects_Shadow}" c:Hint.Tip="{l:Tr Tip_EffectsShadow}" />
+      <ColorPicker Grid.Column="1" Color="{Binding ShadowColor}" IsVisible="{Binding HasShadow}" c:Hint.Tip="{l:Tr Tip_ShadowColor}" />
+    </Grid>
+    <v:ParameterList DataContext="{Binding ShadowParameters}" IsVisible="{Binding $parent[Window].((vm:LayerEffectsViewModel)DataContext).HasShadow}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <CheckBox IsChecked="{Binding HasOutline}" Content="{l:Tr Effects_Outline}" c:Hint.Tip="{l:Tr Tip_EffectsOutline}" />
+      <ColorPicker Grid.Column="1" Color="{Binding OutlineColor}" IsVisible="{Binding HasOutline}" c:Hint.Tip="{l:Tr Tip_OutlineColor}" />
+    </Grid>
+    <v:ParameterList DataContext="{Binding OutlineParameters}" IsVisible="{Binding $parent[Window].((vm:LayerEffectsViewModel)DataContext).HasOutline}" />
+    <c:HoldButton IsHeld="{Binding !Preview}" Content="{l:Tr Common_SeeBefore}" c:Hint.Tip="{l:Tr Tip_SeeBefore}" />
+    <StackPanel Classes="footer">
+      <Button Classes="accent" Content="{l:Tr Common_Ok}" Command="{Binding AcceptCommand}" IsDefault="True" c:Hint.Tip="{l:Tr Tip_Ok}" />
+      <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" c:Hint.Tip="{l:Tr Tip_Cancel}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

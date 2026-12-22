@@ -20,7 +20,7 @@ public static class LayerPieces
     {
         ArgumentNullException.ThrowIfNull(layer);
         var canvas = LayerState.Of(layer) with { OffsetX = dx, OffsetY = dy };
-        return layer.Outside.Select(p => canvas with { Pixels = p.Pixels, Mask = layer.IsMaskOn ? p.Mask : null, OffsetX = p.X + dx, OffsetY = p.Y + dy }).Prepend(canvas);
+        return layer.Effects is not null ? [canvas] : layer.Outside.Select(p => canvas with { Pixels = p.Pixels, Mask = layer.IsMaskOn ? p.Mask : null, OffsetX = p.X + dx, OffsetY = p.Y + dy }).Prepend(canvas);
     }
 
     /// <summary>The same as they are, without opacity or blend mode.</summary>
@@ -94,9 +94,17 @@ public static class LayerPieces
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(content);
         var canvas = new PixelRect(0, 0, width, height);
-        var shown = content.Where(s => Bounds(s).Intersect(canvas) != Bounds(s)).Select(s => s.Mask is null
-            ? s
-            : s with { Pixels = Compositor.Flatten([Plain(s.Pixels, 0, 0, s.Mask)], s.Pixels.Width, s.Pixels.Height), Mask = null });
+        var shown = content.Where(s => Bounds(s).Intersect(canvas) != Bounds(s)).Select(s =>
+        {
+            if (s.Mask is null && s.Effects is null)
+            {
+                return s;
+            }
+
+            var area = Limit(Bounds(s), canvas);
+            var alone = s with { IsVisible = true, Opacity = 1, BlendMode = BlendMode.Normal };
+            return new LayerState(Compositor.Flatten([alone], area), s.IsVisible, s.Opacity, s.BlendMode, area.X, area.Y);
+        });
         return layer.WithPixels(Compositor.Flatten(content, width, height), Outside([.. shown], width, height), null);
     }
 
@@ -161,7 +169,9 @@ public static class LayerPieces
         }
 
         PixelBuffer ScaleCanvas(PixelBuffer pixels) => RasterTransforms.Resize(pixels, width, height, method, cancellationToken);
-        return layer.WithPixels(ScaleCanvas(layer.Pixels), outside, Turn(layer.Mask, ScaleCanvas));
+        var resized = layer.WithPixels(ScaleCanvas(layer.Pixels), outside, Turn(layer.Mask, ScaleCanvas));
+        resized.Effects = layer.Effects?.Scale(Math.Sqrt(scaleX * scaleY));
+        return resized;
     }
 
     /// <summary>Everything painted on the layer, inside and outside the canvas, cut to its size; null when it is empty.</summary>
@@ -182,7 +192,9 @@ public static class LayerPieces
         return area.IsEmpty ? painted : new LayerPiece(Join(states, area), area.X, area.Y, JoinMasks(states, area));
     }
 
-    private static PixelRect Bounds(LayerState state) => new(state.OffsetX, state.OffsetY, state.Pixels.Width, state.Pixels.Height);
+    private static PixelRect Bounds(LayerState state) => state.Effects is not null
+        ? LayerEffectsRenderer.Bounds(state)
+        : new PixelRect(state.OffsetX, state.OffsetY, state.Pixels.Width, state.Pixels.Height);
 
     /// <summary>The part of <paramref name="area"/> nearest to the canvas that fits in one buffer. Only drawings very far away get here.</summary>
     private static PixelRect Limit(PixelRect area, PixelRect canvas)

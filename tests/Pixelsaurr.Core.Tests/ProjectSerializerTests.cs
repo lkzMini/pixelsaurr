@@ -59,12 +59,14 @@ public sealed class ProjectSerializerTests : IDisposable
         var layer = document.Layers[0];
         layer.Mask = new LayerMask(4, 3, [.. Enumerable.Range(0, 12).Select(i => (byte)(i * 20))]);
         layer.IsMaskOn = false;
+        layer.Effects = new LayerEffects(new ShadowEffect(new RgbaColor(1, 2, 3, 4), 0.5, -6, 7, 8), new OutlineEffect(RgbaColor.White, 9));
         layer.Outside = [new LayerPiece(new PixelBuffer(2, 1), -2, 0, new LayerMask(2, 1, [7, 200])), new LayerPiece(new PixelBuffer(1, 1), 4, 0)];
 
         var loaded = ((RasterDocument)await RoundTrip(document)).Layers[0];
 
         Assert.Equal(layer.Mask.Coverage, loaded.Mask!.Coverage);
         Assert.False(loaded.IsMaskOn);
+        Assert.Equal(layer.Effects, loaded.Effects);
         Assert.Equal([7, 200], loaded.Outside[0].Mask!.Coverage);
         Assert.Null(loaded.Outside[1].Mask);
     }

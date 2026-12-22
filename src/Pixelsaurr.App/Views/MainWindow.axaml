@@ -190,6 +190,9 @@
           <MenuItem.Icon><c:Icon Kind="Down" /></MenuItem.Icon>
         </MenuItem>
         <Separator />
+        <MenuItem Header="{l:Tr Cmd_Effects}" Command="{Binding ActiveRaster.EditEffectsCommand}" c:Hint.Tip="{l:Tr Tip_Effects}" c:Hint.Why="{l:Tr Why_NoLayer}">
+          <MenuItem.Icon><c:Icon Kind="Effects" /></MenuItem.Icon>
+        </MenuItem>
         <MenuItem Header="{l:Tr Tool_Hide}" Command="{Binding ActiveRaster.StartHidingCommand}" c:Hint.Tip="{l:Tr Tip_StartHiding}">
           <MenuItem.Icon><c:Icon Kind="Hide" /></MenuItem.Icon>
         </MenuItem>

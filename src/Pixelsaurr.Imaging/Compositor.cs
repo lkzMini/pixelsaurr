@@ -5,11 +5,13 @@ using SkiaSharp;
 namespace Pixelsaurr.Imaging;
 
 /// <summary>Immutable view of a layer for compositing on another thread. The offset previews a move.</summary>
+/// <param name="Outside">What the layer has beyond the canvas, only when it has effects: its shadow can fall inside.</param>
 public sealed record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, BlendMode BlendMode, int OffsetX = 0, int OffsetY = 0,
-    LayerMask? Mask = null)
+    LayerMask? Mask = null, LayerEffects? Effects = null, IReadOnlyList<LayerPiece>? Outside = null)
 {
     public static LayerState Of(RasterLayer layer) => new(layer.Pixels, layer.IsVisible, layer.Opacity, layer.BlendMode,
-        Mask: layer.IsMaskOn ? layer.Mask : null);
+        Mask: layer.IsMaskOn ? layer.Mask : null, Effects: layer.Effects,
+        Outside: layer.Effects is null ? null : [.. layer.Outside.Select(p => layer.IsMaskOn ? p : p with { Mask = null })]);
 }
 
 /// <summary>
@@ -45,6 +47,18 @@ public static class Compositor
                 continue;
             }
 
+            paint.BlendMode = ToSkia(layer.BlendMode);
+            paint.Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(layer.Opacity, 0, 1) * 255));
+            if (layer.Effects is not null)
+            {
+                foreach (var (tile, x, y) in LayerEffectsRenderer.Render(layer, rect))
+                {
+                    canvas.DrawImage(tile, x - rect.X, y - rect.Y, Nearest, paint);
+                }
+
+                continue;
+            }
+
             var area = new PixelRect(rect.X - layer.OffsetX, rect.Y - layer.OffsetY, rect.Width, rect.Height)
                 .Intersect(new PixelRect(0, 0, layer.Pixels.Width, layer.Pixels.Height));
             if (area.IsEmpty)
@@ -54,8 +68,6 @@ public static class Compositor
 
             var source = SKRect.Create(area.X, area.Y, area.Width, area.Height);
             var target = SKRect.Create(area.X + layer.OffsetX - rect.X, area.Y + layer.OffsetY - rect.Y, area.Width, area.Height);
-            paint.BlendMode = ToSkia(layer.BlendMode);
-            paint.Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(layer.Opacity, 0, 1) * 255));
             using var pinned = new PinnedPixels(layer.Pixels);
             using var image = pinned.CreateImage();
             if (layer.Mask is null)
@@ -100,7 +112,7 @@ public static class Compositor
     /// <paramref name="lower"/> with <paramref name="upper"/> blended on top using the upper layer's mode and opacity.
     /// The opacity of a Normal lower layer goes into the pixels, so it does not fade the upper one too;
     /// another blend mode needs its backdrop, so it stays on the merged layer with its opacity.
-    /// What either of them hides is lost.
+    /// What either of them hides is lost, and their shadows and outlines become pixels.
     /// </summary>
     public static RasterLayer MergeDown(RasterLayer upper, RasterLayer lower)
     {
@@ -114,6 +126,7 @@ public static class Compositor
         ];
         var merged = LayerPieces.Bake(lower, layers, lower.Pixels.Width, lower.Pixels.Height);
         merged.Opacity = bakes ? 1 : lower.Opacity;
+        merged.Effects = null;
         return merged;
     }
 }
