@@ -29,6 +29,8 @@ public sealed class UndoHistory
         public IUndoableCommand Command => command;
 
         public object State { get; set; } = new();
+
+        public bool IsClosed { get; set; }
     }
 
     private object CurrentState => _undo.Last?.Value.State ?? _baseState;
@@ -88,11 +90,17 @@ public sealed class UndoHistory
         Version++;
 
         if (_undo.Last?.Value is { Command: IMergeableCommand top } last
+            && !last.IsClosed
             && !ReferenceEquals(last.State, _savedState)
             && top.TryMerge(command))
         {
             // A save may have captured the state before the merge.
             last.State = new object();
+            if (top.ChangesNothing)
+            {
+                _undo.RemoveLast();
+            }
+
             RecountBytes();
         }
         else
@@ -103,6 +111,15 @@ public sealed class UndoHistory
 
         Trim();
         OnChanged();
+    }
+
+    /// <summary>The next command is an undo step of its own, even if it could merge with the last one.</summary>
+    public void EndMerge()
+    {
+        if (_undo.Last?.Value is { } last)
+        {
+            last.IsClosed = true;
+        }
     }
 
     public void Undo()

@@ -50,15 +50,6 @@
     <Style Selector="Slider.compact">
       <Setter Property="Minimum" Value="0" />
       <Setter Property="Maximum" Value="200" />
-      <Setter Property="TickFrequency" Value="1" />
-      <Setter Property="IsSnapToTickEnabled" Value="True" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Height" Value="22" />
-      <Setter Property="Focusable" Value="False" />
-    </Style>
-    <Style Selector="Slider.compact /template/ Thumb">
-      <Setter Property="Width" Value="12" />
-      <Setter Property="Height" Value="12" />
     </Style>
   </UserControl.Styles>
 
@@ -204,9 +195,9 @@
                 <TextBlock FontWeight="SemiBold" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Classes="label" Text="{l:Tr Clip_Volume}" />
-                  <TextBlock Grid.Column="1" Classes="label" Text="{Binding ClipVolumeText}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ClipVolumeSlider}" Text="{Binding ClipVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                 </Grid>
-                <Slider Classes="compact" Value="{Binding ClipVolumePercent}" c:Hint.Tip="{l:Tr Tip_ClipVolume}" />
+                <c:ValueSlider x:Name="ClipVolumeSlider" Normal="100" Unit=" %" Classes="compact" Value="{Binding ClipVolumePercent}" c:Hint.Tip="{l:Tr Tip_ClipVolume}" />
                 <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeIn}" />
                 <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_FadeIn}" />
                 <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeOut}" />
@@ -231,9 +222,9 @@
                 <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding NoiseValueText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #NoiseSlider}" Text="{Binding NoiseValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
+                  <c:ValueSlider x:Name="NoiseSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseSee}" />
                 </StackPanel>
 
@@ -244,21 +235,21 @@
                   <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Bass}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding BassText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #BassSlider}" Text="{Binding BassText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
+                  <c:ValueSlider x:Name="BassSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_BassSee}" />
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Mid}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding MidText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #MidSlider}" Text="{Binding MidText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
+                  <c:ValueSlider x:Name="MidSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_MidSee}" />
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Treble}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding TrebleText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TrebleSlider}" Text="{Binding TrebleText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
+                  <c:ValueSlider x:Name="TrebleSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_TrebleSee}" />
                 </StackPanel>
 
@@ -268,9 +259,9 @@
                 <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding CompressionValueText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #CompressionSlider}" Text="{Binding CompressionValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
+                  <c:ValueSlider x:Name="CompressionSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressSee}" />
                 </StackPanel>
 
@@ -280,9 +271,9 @@
                 <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                     <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_HowLoud}" />
-                    <TextBlock Grid.Column="1" Classes="label" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding TargetText}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TargetSlider}" Text="{Binding TargetText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                   </Grid>
-                  <Slider Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
+                  <c:ValueSlider x:Name="TargetSlider" Normal="-16" Unit=" dB" Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
                   <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessSee}" />
                 </StackPanel>
                 <TextBlock Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Enhance_Note}" />
@@ -367,8 +358,8 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
             <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Record_InputVolume}" />
-            <Slider Classes="compact" Width="130" Maximum="300" VerticalAlignment="Center" Value="{Binding InputVolumePercent}" c:Hint.Tip="{l:Tr Tip_InputVolume}" />
-            <TextBlock MinWidth="40" VerticalAlignment="Center" Text="{Binding InputVolumeText}" />
+            <c:ValueSlider x:Name="InputVolumeSlider" Normal="100" Unit=" %" Classes="compact" Width="130" Maximum="300" VerticalAlignment="Center" Value="{Binding InputVolumePercent}" c:Hint.Tip="{l:Tr Tip_InputVolume}" />
+            <c:ValueText MinWidth="40" VerticalAlignment="Center" Slider="{Binding #InputVolumeSlider}" Text="{Binding InputVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
           </StackPanel>
           <Button Classes="command" c:Hint.Tip="{l:Tr Tip_RecordOptions}">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -469,8 +460,8 @@
                       <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
                       <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
                       <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
-                      <Slider Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
-                      <TextBlock Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" FontSize="10" Text="{Binding VolumeText}" />
+                      <c:ValueSlider x:Name="VolumeSlider" Normal="100" Unit=" %" Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
+                      <c:ValueText Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" TextElement.FontSize="10" Slider="{Binding #VolumeSlider}" Text="{Binding VolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
                       <Button Grid.Column="5" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
                         <c:Icon Kind="More" Size="15" />
                         <Button.Flyout>

@@ -16,9 +16,9 @@ public static class Hint
 
     static Hint()
     {
-        TipProperty.Changed.AddClassHandler<Control>((control, _) => Update(control));
-        WhyProperty.Changed.AddClassHandler<Control>((control, _) => Update(control));
-        InputElement.IsEffectivelyEnabledProperty.Changed.AddClassHandler<Control>((control, _) => Update(control));
+        TipProperty.Changed.AddClassHandler<Control>((control, _) => Refresh(control));
+        WhyProperty.Changed.AddClassHandler<Control>((control, _) => Refresh(control));
+        InputElement.IsEffectivelyEnabledProperty.Changed.AddClassHandler<Control>((control, _) => Refresh(control));
     }
 
     public static string? GetTip(Control control) => control?.GetValue(TipProperty);
@@ -29,13 +29,18 @@ public static class Hint
 
     public static void SetWhy(Control control, string? value) => control?.SetValue(WhyProperty, value);
 
-    private static void Update(Control control)
+    internal static void Refresh(Control control)
     {
         var tip = GetTip(control);
         var why = control.IsEffectivelyEnabled ? null : GetWhy(control);
         if (tip is null && why is null)
         {
             return;
+        }
+
+        if (tip is not null && control is ValueSlider slider)
+        {
+            tip += "\n\n" + slider.HowTo;
         }
 
         ToolTip.SetShowOnDisabled(control, true);

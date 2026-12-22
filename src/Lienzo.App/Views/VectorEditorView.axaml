@@ -71,7 +71,8 @@
         <StackPanel Orientation="Horizontal" Spacing="6" Height="30" IsVisible="{Binding ShowPencilOptions}">
           <Border Classes="vsep" />
           <TextBlock Classes="label" Text="{l:Tr Vec_Smoothing}" />
-          <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding PencilSmoothing}" VerticalAlignment="Center" c:Hint.Tip="{l:Tr Tip_Smoothing}" />
+          <c:ValueSlider x:Name="SmoothingSlider" Classes="compact" Width="110" Minimum="0" Maximum="100" Normal="50" Unit=" %" Value="{Binding PencilSmoothing}" VerticalAlignment="Center" c:Hint.Tip="{l:Tr Tip_Smoothing}" />
+          <c:ValueText TextElement.FontSize="12" MinWidth="40" Slider="{Binding #SmoothingSlider}" Text="{Binding PencilSmoothing, StringFormat='{}{0:0} %'}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" Height="30" IsVisible="{Binding ShowNodeOptions}">
           <Border Classes="vsep" />

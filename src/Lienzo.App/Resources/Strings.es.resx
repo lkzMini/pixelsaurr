@@ -1107,4 +1107,6 @@ Detalle: {1}</value></data>
   <data name="Next_Group" xml:space="preserve"><value>Esto es un grupo: se mueve y cambia como uno solo. Ctrl+Mayús+G lo separa.</value></data>
   <data name="Next_TextObject" xml:space="preserve"><value>Hacé doble clic para cambiar las palabras. Arrastrá para moverlo, o usá los puntos del borde para cambiar el tamaño y girarlo. La letra se elige a la derecha.</value></data>
   <data name="Status_ProjectSaved" xml:space="preserve"><value>Guardado como “{0}”, para seguir editando en Lienzo. Para compartirlo, apretá “Exportar”.</value></data>
+  <data name="Tip_SliderHow" xml:space="preserve"><value>Doble clic: vuelve a {0}. Flechas del teclado: de a un paso. Clic en el número: lo escribís a mano.</value></data>
+  <data name="Tip_ValueText" xml:space="preserve"><value>Hacé clic para escribir el valor exacto. Enter lo acepta y Esc lo deja como estaba.</value></data>
 </root>

@@ -567,3 +567,13 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **When it does not fit** (monitor gone, other resolution or scale): it moves to where all of it can be seen, and only shrinks if it has to. If its monitor is gone, it opens in the middle of the main one.
 - **Panels in a small window** shrink without forgetting their size. Tabs of the same kind share it.
 - **Tests with the real window:** `tests/Lienzo.Ui.Tests` lays out and clicks the real views in memory with Avalonia.Headless, already used by `Lienzo.Shots`. They have their own project because a process can only have one UI thread.
+
+## D-048 — One kind of slider for the whole app
+
+- **Date:** 2026-12-22 (requested by Mini: the volume of a row jumped from 99 to 101 and could not go back to 100)
+- **Cause:** the bar of a row is about 90 pixels long and has 200 values, so one pixel is more than two of them.
+- **`ValueSlider`** replaces every `Slider`: whole steps, a magnet of 3 pixels at the normal value, double click to go back to it, and arrow keys (one step), PgUp/PgDn (ten), Home and End. The handle does not jump when it is taken by its edge.
+- **`ValueText`** is the number next to it: a click turns it into a field. In dialogs there already was a number box.
+- **Undo:** each drag, double click, key press (also held down) or typed number is one step. The history merged two adjustments of the same slider if nothing was done in between; now `UndoHistory.EndMerge` separates them. An adjustment that ends where it started leaves no step.
+- **Normal values:** 100 % for volumes and opacity, 0 dB for the tone, and the starting value for the rest.
+- **Not changed:** the colour picker, which belongs to Avalonia, and the scroll bars. Settings has no sliders, only number boxes.

@@ -207,6 +207,8 @@ public sealed partial class AdjustmentParameterViewModel(AdjustmentParameter par
 
     public double Step => Parameter.Step;
 
+    public double Normal => Parameter.Default;
+
     public string Format => Parameter.Step < 1 ? "0.00" : "0";
 
     [ObservableProperty]

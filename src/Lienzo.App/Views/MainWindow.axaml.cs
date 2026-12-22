@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        AddHandler(ValueSlider.AdjustingEvent, (_, _) => ViewModel?.ActiveDocument?.Document.History.EndMerge());
         AddHandler(KeyDownEvent, OnKeyDownAnywhere, Avalonia.Interactivity.RoutingStrategies.Bubble);
     }
 

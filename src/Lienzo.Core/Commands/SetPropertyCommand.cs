@@ -2,7 +2,7 @@ namespace Lienzo.Core.Commands;
 
 /// <summary>
 /// Changes one property through a setter. Consecutive changes to the same target and property merge
-/// into a single undo step (slider drags, typing in a numeric box).
+/// into a single undo step (slider drags, typing in a numeric box) until <see cref="UndoHistory.EndMerge"/>.
 /// </summary>
 public sealed class SetPropertyCommand<T>(object target, string propertyName, Action<T> setter, T oldValue, T newValue, string description)
     : IMergeableCommand
@@ -29,6 +29,8 @@ public sealed class SetPropertyCommand<T>(object target, string propertyName, Ac
 
         return false;
     }
+
+    public bool ChangesNothing => EqualityComparer<T>.Default.Equals(oldValue, _newValue);
 
     private object Target => target;
 

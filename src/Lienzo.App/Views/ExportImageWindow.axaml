@@ -17,7 +17,7 @@
     <StackPanel IsVisible="{Binding ShowQuality}" Spacing="6" Margin="0,8,0,0">
       <TextBlock Text="{l:Tr Export_Quality}" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-        <Slider Minimum="1" Maximum="100" Value="{Binding Quality}" c:Hint.Tip="{l:Tr Tip_Quality}" />
+        <c:ValueSlider Minimum="1" Maximum="100" Normal="90" Value="{Binding Quality}" c:Hint.Tip="{l:Tr Tip_Quality}" />
         <NumericUpDown Grid.Column="1" Width="110" Minimum="1" Maximum="100" Value="{Binding Quality}" FormatString="0" c:Hint.Tip="{l:Tr Tip_Quality}" />
       </Grid>
     </StackPanel>

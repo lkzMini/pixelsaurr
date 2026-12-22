@@ -77,6 +77,7 @@ The person using Lienzo may never have edited a picture or a video.
 - Each editor has a hint bar (`Border.hintbar`) with the next step for the current tool or selection (`NextStep` of the view model).
 - In images and illustrations the hint bar (`CanvasHint`) also says what the last action did, or why it could not be done (`StatusMessage`), in semibold and in place of the hint until the next change. Never both: the canvas would change size under the pointer.
 - The first row of each editor has the frequent actions, with **Export** in the accent colour at the right end. Images and illustrations share `CanvasActions` (add, undo, redo, cut, copy, paste) and `CanvasZoom`. Names in `TextBlock.optional` go away when the view has the class `narrow`; buttons never do.
+- Sliders are always `ValueSlider` with its `Normal` value and `Unit`, and their number is a `ValueText` (or a number box in dialogs). The tooltip adds by itself how to use them (D-048).
 - A choice of format says in one line what it is for (`ExportHelp_*`), and a button that opens another window says what comes next ("Choose where to save…").
 - Empty areas say what belongs there and how to put it there.
 - Nothing pops up to teach: no dialog interrupts the work.

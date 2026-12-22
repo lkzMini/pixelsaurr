@@ -42,6 +42,9 @@ public abstract class UiTest : IDisposable
     protected static (MainWindow Window, MainWindowViewModel Main) CreateWindow(AppServices services)
     {
         Localizer.Instance.SetLanguage(services.Settings.Language);
+
+        // The first steps card covers a corner of the window until it is closed.
+        services.Settings.GuideSeen = true;
         var window = new MainWindow();
         var main = new MainWindowViewModel(services, new DialogService(window));
         window.DataContext = main;

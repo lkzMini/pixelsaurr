@@ -19,4 +19,7 @@ public interface IMergeableCommand : IUndoableCommand
 {
     /// <summary>Tries to fold <paramref name="following"/> (already executed) into this command.</summary>
     bool TryMerge(IUndoableCommand following);
+
+    /// <summary>After merging, everything is back as it was before: there is nothing to undo.</summary>
+    bool ChangesNothing => false;
 }

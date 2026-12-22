@@ -77,6 +77,24 @@
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource Lz.Border}" />
   </Style>
+  <!-- Sliders inside bars and panels. -->
+  <Style Selector="Slider.compact">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="22" />
+  </Style>
+  <Style Selector="Slider.compact /template/ Thumb">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <!-- The number of a slider, which can be typed. -->
+  <Style Selector="c|ValueText">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+  <Style Selector="c|ValueText:pointerover, c|ValueText:focus-visible">
+    <Setter Property="Background" Value="{DynamicResource Lz.Hover}" />
+  </Style>
   <Style Selector="GridSplitter">
     <Setter Property="Background" Value="{DynamicResource Lz.Chrome}" />
     <Setter Property="Focusable" Value="False" />
