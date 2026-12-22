@@ -16,7 +16,7 @@ public sealed record PlaybackStats(long FramesShown, long FramesDropped, double 
 /// </summary>
 public sealed class PreviewPlayer : IDisposable
 {
-    private const int MaxOpenDecoders = 3;
+    private const int MaxOpenDecoders = 4;
 
     private readonly IMediaBackend _backend;
     private readonly IStillImageLoader? _stills;
@@ -25,7 +25,7 @@ public sealed class PreviewPlayer : IDisposable
     private readonly Lock _gate = new();
     private readonly AutoResetEvent _wake = new(false);
     private readonly Thread _thread;
-    private readonly List<(string Key, IVideoDecoder Decoder)> _decoders = [];
+    private readonly List<OpenDecoder> _decoders = [];
 
     private PreviewTimeline _timeline = PreviewTimeline.Empty;
     private int _scaleDivisor = 1;
@@ -348,6 +348,7 @@ public sealed class PreviewPlayer : IDisposable
         var height = Math.Max(2, timeline.Height / _scaleDivisor);
         PreviewFrame result;
         var clip = timeline.ClipAt(time);
+        var transition = clip is null ? null : timeline.TransitionAt(time, clip);
         var started = Stopwatch.GetTimestamp();
         if (clip is null)
         {
@@ -357,7 +358,9 @@ public sealed class PreviewPlayer : IDisposable
         {
             try
             {
-                var frame = LoadFrame(clip, clip.SourceIn + (time - clip.Start), width, height, token);
+                var frame = transition is null
+                    ? LoadFrame(clip, clip.SourceIn + (time - clip.Start), width, height, null, token).Frame
+                    : Compose(timeline, transition, time, width, height, token);
                 result = new PreviewFrame(time, frame, timeline.Width, timeline.Height);
             }
             catch (MediaException ex)
@@ -386,29 +389,58 @@ public sealed class PreviewPlayer : IDisposable
         FrameReady?.Invoke(this, result);
     }
 
-    private VideoFrame LoadFrame(PreviewClip clip, MediaTime source, int width, int height, CancellationToken token)
+    private VideoFrame Compose(PreviewTimeline timeline, PreviewTransition transition, MediaTime time, int width, int height, CancellationToken token)
+    {
+        var frame = timeline.FrameRate.FrameDuration;
+        if (transition.Kind == TransitionKind.CrossDissolve && transition.Outgoing is { } from && transition.Incoming is { } to)
+        {
+            var (first, used) = LoadFrame(from, SourceTime(from, time, frame), width, height, null, token);
+            var second = LoadFrame(to, SourceTime(to, time, frame), width, height, used, token).Frame;
+            var mix = (time - transition.Start + frame).Ticks / (double)(transition.End - transition.Start + frame).Ticks;
+            return FrameBlend.Dissolve(first, second, mix, width, height, time);
+        }
+
+        // A fade: the outgoing clip reaches the colour on the last frame before the cut, the incoming one starts from it.
+        var leaving = time < transition.Cut;
+        var clip = (leaving ? transition.Outgoing : transition.Incoming)!;
+        var picture = LoadFrame(clip, SourceTime(clip, time, frame), width, height, null, token).Frame;
+        var amount = leaving
+            ? (time - transition.Start + frame).Ticks / (double)(transition.Cut - transition.Start).Ticks
+            : 1 - (time - transition.Cut).Ticks / (double)(transition.End - transition.Cut).Ticks;
+        return FrameBlend.Fade(picture, transition.Kind == TransitionKind.FadeWhite, amount, width, height, time);
+    }
+
+    /// <summary>Where to read the file: a dissolve reaches beyond the clip, and holds the first or last picture there is.</summary>
+    private static MediaTime SourceTime(PreviewClip clip, MediaTime time, MediaTime frame)
+    {
+        var source = MediaTime.Max(clip.SourceIn + (time - clip.Start), MediaTime.Zero);
+        return clip.SourceLength is { } length ? MediaTime.Min(source, MediaTime.Max(length - frame, MediaTime.Zero)) : source;
+    }
+
+    private (VideoFrame Frame, IVideoDecoder? Decoder) LoadFrame(
+        PreviewClip clip, MediaTime source, int width, int height, IVideoDecoder? avoid, CancellationToken token)
     {
         if (clip.Kind == MediaKind.Image)
         {
             var stillKey = new FrameKey(clip.Path, 0, width, height);
             if (_cache.TryGet(stillKey, out var still))
             {
-                return still;
+                return (still, null);
             }
 
             var loader = _stills ?? throw new MediaException(MediaError.UnsupportedFormat, clip.Path);
             var loaded = loader.Load(clip.Path, width, height).Frame;
             _cache.Add(stillKey, loaded);
-            return loaded;
+            return (loaded, null);
         }
 
         var key = new FrameKey(clip.Path, source.Ticks, width, height);
         if (_cache.TryGet(key, out var cached))
         {
-            return cached;
+            return (cached, null);
         }
 
-        var decoder = DecoderFor(clip.Path, width, height);
+        var decoder = DecoderFor(clip.Path, width, height, source, avoid);
         var frame = decoder.FrameAt(source, token)
             ?? throw new MediaException(MediaError.DecodeFailed, $"no frame at {source}");
         _cache.Add(key, frame);
@@ -417,39 +449,55 @@ public sealed class PreviewPlayer : IDisposable
             _anyHardware |= decoder.IsHardwareAccelerated;
         }
 
-        return frame;
+        return (frame, decoder);
     }
 
-    private IVideoDecoder DecoderFor(string path, int width, int height)
+    /// <summary>
+    /// The open decoder of the file that is closest to the wanted time. A dissolve between two parts of one file needs a
+    /// second one (<paramref name="avoid"/> is taken), or it would seek back and forth on every frame.
+    /// </summary>
+    private IVideoDecoder DecoderFor(string path, int width, int height, MediaTime source, IVideoDecoder? avoid)
     {
         var key = $"{path}|{width}x{height}";
-        var index = _decoders.FindIndex(d => d.Key == key);
-        if (index >= 0)
+        var entry = _decoders
+            .Where(d => d.Key == key && d.Decoder != avoid)
+            .MinBy(d => Math.Abs((d.Position - source).Ticks));
+        if (entry is null)
         {
-            var entry = _decoders[index];
-            _decoders.RemoveAt(index);
-            _decoders.Add(entry);
-            return entry.Decoder;
+            entry = new OpenDecoder(key, _backend.OpenVideo(path, new VideoDecodeOptions(width, height, _hardware)));
+        }
+        else
+        {
+            _decoders.Remove(entry);
         }
 
-        var decoder = _backend.OpenVideo(path, new VideoDecodeOptions(width, height, _hardware));
-        _decoders.Add((key, decoder));
+        entry.Position = source;
+        _decoders.Add(entry);
         while (_decoders.Count > MaxOpenDecoders)
         {
             _decoders[0].Decoder.Dispose();
             _decoders.RemoveAt(0);
         }
 
-        return decoder;
+        return entry.Decoder;
     }
 
     private void CloseDecoders()
     {
-        foreach (var (_, decoder) in _decoders)
+        foreach (var entry in _decoders)
         {
-            decoder.Dispose();
+            entry.Decoder.Dispose();
         }
 
         _decoders.Clear();
+    }
+
+    private sealed class OpenDecoder(string key, IVideoDecoder decoder)
+    {
+        public string Key { get; } = key;
+
+        public IVideoDecoder Decoder { get; } = decoder;
+
+        public MediaTime Position { get; set; }
     }
 }

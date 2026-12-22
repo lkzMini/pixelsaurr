@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Lienzo.Core.Documents;
+using Lienzo.Core.Timeline;
 using Lienzo.Core.Vector;
 
 namespace Lienzo.Core.Projects;
@@ -62,7 +63,11 @@ internal sealed record TrackEntry(Guid Id, TrackKind Kind, string Name, bool Mut
 /// <summary>Times are ticks (<see cref="Timeline.MediaTime"/>). Format 1-2 clips used other field names and have no ticks, so they read as empty and are dropped.</summary>
 internal sealed record ClipEntry(
     Guid Id, Guid MediaId, long StartTicks, long SourceInTicks, long DurationTicks,
-    double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId);
+    double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId,
+    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null);
+
+/// <summary>Optional in format 3: older readers ignore it.</summary>
+internal sealed record TransitionEntry(TransitionKind Kind, long DurationTicks);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

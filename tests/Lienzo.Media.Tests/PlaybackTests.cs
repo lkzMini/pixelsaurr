@@ -193,6 +193,70 @@ public sealed class PreviewPlayerTests(SampleMedia sample) : IClassFixture<Sampl
     }
 
     [Fact]
+    public void Transitions_mix_the_two_clips_and_fade_to_the_colour()
+    {
+        var black = new VideoFrame(4, 4, 16, Solid(0), MediaTime.Zero);
+        var white = new VideoFrame(4, 4, 16, Solid(255), MediaTime.Zero);
+        var loader = new FakeStills(path => path == "/a.png" ? black : white);
+        var a = new PreviewClip(Guid.NewGuid(), MediaTime.Zero, MediaTime.Zero, Rate.FrameToTime(30), "/a.png", MediaKind.Image);
+        var b = new PreviewClip(Guid.NewGuid(), Rate.FrameToTime(30), MediaTime.Zero, Rate.FrameToTime(30), "/b.png", MediaKind.Image);
+        var timeline = new PreviewTimeline(4, 4, Rate, [[a, b]], Rate.FrameToTime(60))
+        {
+            Transitions =
+            [
+                new PreviewTransition(TransitionKind.CrossDissolve, Rate.FrameToTime(25), Rate.FrameToTime(30), Rate.FrameToTime(35), a, b),
+                new PreviewTransition(TransitionKind.FadeWhite, Rate.FrameToTime(50), Rate.FrameToTime(60), Rate.FrameToTime(60), b, null),
+            ],
+        };
+        var player = Start(timeline, stills: loader);
+
+        byte At(int frame)
+        {
+            player.Seek(Rate.FrameToTime(frame));
+            return WaitFor(f => f.Time == Rate.FrameToTime(frame)).Frame!.Pixels[0];
+        }
+
+        Assert.Equal(0, At(20));
+        var early = At(26);
+        var late = At(33);
+        Assert.InRange(early, 20, 90);
+        Assert.InRange(late, 180, 240);
+        Assert.Equal(255, At(40));
+        Assert.Equal(255, At(59));
+    }
+
+    private static byte[] Solid(byte value)
+    {
+        var pixels = Enumerable.Repeat(value, 64).ToArray();
+        for (var i = 3; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 255;
+        }
+
+        return pixels;
+    }
+
+    [Fact]
+    public void A_dissolve_between_two_parts_of_one_file_reads_both()
+    {
+        var a = new PreviewClip(Guid.NewGuid(), MediaTime.Zero, MediaTime.Zero, Rate.FrameToTime(30), sample.LongGopPath, MediaKind.Video);
+        var b = new PreviewClip(Guid.NewGuid(), Rate.FrameToTime(30), Rate.FrameToTime(90), Rate.FrameToTime(30), sample.LongGopPath, MediaKind.Video);
+        var timeline = new PreviewTimeline(320, 240, Rate, [[a, b]], Rate.FrameToTime(60))
+        {
+            Transitions = [new PreviewTransition(TransitionKind.CrossDissolve, Rate.FrameToTime(20), Rate.FrameToTime(30), Rate.FrameToTime(40), a, b)],
+        };
+        var player = Start(timeline);
+
+        for (var frame = 18; frame < 44; frame++)
+        {
+            player.Seek(Rate.FrameToTime(frame));
+            var shown = WaitFor(f => f.Time == Rate.FrameToTime(frame));
+            Assert.Null(shown.Problem);
+            Assert.NotNull(shown.Frame);
+        }
+    }
+
+    [Fact]
     public void Playing_shows_every_frame_in_order_without_drops_and_stops_at_the_end()
     {
         var player = Start(OneClip(sample.LongGopPath, 45));
@@ -246,9 +310,14 @@ public sealed class PreviewPlayerTests(SampleMedia sample) : IClassFixture<Sampl
         Assert.Equal(120, half.Frame!.Height);
     }
 
-    private sealed class FakeStills(VideoFrame frame) : IStillImageLoader
+    private sealed class FakeStills(Func<string, VideoFrame> frameOf) : IStillImageLoader
     {
-        public StillImage Load(string path, int maxWidth, int maxHeight) => new(frame, 4000, 3000);
+        public FakeStills(VideoFrame frame)
+            : this(_ => frame)
+        {
+        }
+
+        public StillImage Load(string path, int maxWidth, int maxHeight) => new(frameOf(path), 4000, 3000);
     }
 }
 

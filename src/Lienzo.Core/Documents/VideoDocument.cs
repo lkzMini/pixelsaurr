@@ -86,6 +86,12 @@ public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime Sour
 
     public MediaTime FadeOut { get; init; }
 
+    /// <summary>Video clips: the transition with the clip before, or the fade in when none touches it.</summary>
+    public Transition? TransitionIn { get; init; }
+
+    /// <summary>Video clips: the fade out when no clip touches the end.</summary>
+    public Transition? TransitionOut { get; init; }
+
     /// <summary>The audio clip linked to this video clip (or vice versa); null once the audio is separated.</summary>
     public Guid? LinkedClipId { get; init; }
 

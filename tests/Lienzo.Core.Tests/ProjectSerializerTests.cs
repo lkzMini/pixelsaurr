@@ -126,6 +126,11 @@ public sealed class ProjectSerializerTests : IDisposable
             FadeIn = MediaTime.FromSeconds(0.25),
             FadeOut = MediaTime.FromSeconds(0.5),
         };
+        videoClip = videoClip with
+        {
+            TransitionIn = new Transition(TransitionKind.FadeWhite, MediaTime.FromSeconds(0.5)),
+            TransitionOut = new Transition(TransitionKind.FadeBlack, MediaTime.FromSeconds(1)),
+        };
         document.Tracks[0].Clips = [videoClip];
         document.Tracks[1].Clips = [audioClip];
         document.Tracks[1].IsMuted = true;

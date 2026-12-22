@@ -74,7 +74,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             var tracks = video.Tracks.Select(t => new TrackEntry(
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
                 t.Clips.Select(c => new ClipEntry(
-                    c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId)).ToList())).ToList();
+                    c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
+                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut))).ToList())).ToList();
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -89,6 +90,12 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 voiceTrack));
         }
     }
+
+    private static TransitionEntry? ToEntry(Transition? transition) =>
+        transition is null ? null : new TransitionEntry(transition.Kind, transition.Duration.Ticks);
+
+    private static Transition? FromEntry(TransitionEntry? entry) =>
+        entry is { DurationTicks: > 0 } && Enum.IsDefined(entry.Kind) ? new Transition(entry.Kind, new MediaTime(entry.DurationTicks)) : null;
 
     /// <summary>Writes atomically: a temporary file next to <paramref name="path"/> replaces it only when complete.</summary>
     public async Task SaveAsync(ProjectSnapshot snapshot, string path, CancellationToken cancellationToken = default)
@@ -336,6 +343,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     FadeIn = new MediaTime(c.FadeInTicks),
                     FadeOut = new MediaTime(c.FadeOutTicks),
                     LinkedClipId = c.LinkedClipId,
+                    TransitionIn = FromEntry(c.TransitionIn),
+                    TransitionOut = FromEntry(c.TransitionOut),
                 }),
             ];
 

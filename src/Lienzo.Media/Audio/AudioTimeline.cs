@@ -52,6 +52,7 @@ public sealed class AudioTimeline
         var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
         var anySolo = audioTracks.Any(t => t.IsSolo);
         var tracks = new List<AudioTrack>(audioTracks.Count);
+        var fades = TransitionFades(document);
         foreach (var track in audioTracks)
         {
             var clips = new List<AudioClip>();
@@ -68,15 +69,16 @@ public sealed class AudioTimeline
                     continue;
                 }
 
+                var fade = fades.GetValueOrDefault(clip.Id);
                 clips.Add(new AudioClip(
                     clip.Id,
                     media.Path,
-                    clip.Start,
-                    clip.SourceIn,
-                    clip.Duration,
+                    clip.Start - fade.Lead,
+                    clip.SourceIn - fade.Lead,
+                    clip.Duration + fade.Lead + fade.Tail,
                     clip.Volume,
-                    clip.FadeIn,
-                    clip.FadeOut));
+                    MediaTime.Max(clip.FadeIn, fade.In),
+                    MediaTime.Max(clip.FadeOut, fade.Out)));
             }
 
             var audible = !track.IsMuted && (!anySolo || track.IsSolo) && (onlyTrack is null || track.Id == onlyTrack);
@@ -84,5 +86,43 @@ public sealed class AudioTimeline
         }
 
         return new AudioTimeline(tracks);
+    }
+
+    private readonly record struct Fade(MediaTime Lead, MediaTime Tail, MediaTime In, MediaTime Out);
+
+    /// <summary>
+    /// What the video transitions do to the sound linked to the clips: fades along with the picture, and on a cross
+    /// dissolve the two clips also overlap (equal fades) as far as their files have sound beyond the cut.
+    /// </summary>
+    private static Dictionary<Guid, Fade> TransitionFades(VideoDocument document)
+    {
+        var fades = new Dictionary<Guid, Fade>();
+        var rate = document.Settings.FrameRate;
+        foreach (var transition in document.Tracks.SelectMany(t => Transitions.On(t, rate)))
+        {
+            var dissolve = transition.Kind == TransitionKind.CrossDissolve;
+            if (transition.Outgoing is { LinkedClipId: { } before } outgoing
+                && document.FindClip(before)?.Clip is { } sound && sound.End == outgoing.End)
+            {
+                var tail = MediaTime.Zero;
+                if (dissolve && document.FindMedia(sound.MediaId)?.SourceLength is { } length)
+                {
+                    tail = MediaTime.Clamp(length - sound.SourceOut, MediaTime.Zero, transition.End - transition.Cut);
+                }
+
+                var fade = fades.GetValueOrDefault(before);
+                fades[before] = fade with { Tail = tail, Out = transition.Cut - transition.Start + tail };
+            }
+
+            if (transition.Incoming is { LinkedClipId: { } after } incoming
+                && document.FindClip(after)?.Clip is { } next && next.Start == incoming.Start)
+            {
+                var lead = dissolve ? MediaTime.Clamp(next.SourceIn, MediaTime.Zero, transition.Cut - transition.Start) : MediaTime.Zero;
+                var fade = fades.GetValueOrDefault(after);
+                fades[after] = fade with { Lead = lead, In = transition.End - transition.Cut + lead };
+            }
+        }
+
+        return fades;
     }
 }

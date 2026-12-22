@@ -24,6 +24,11 @@ public sealed record TrackChange(Track Track, ImmutableArray<Clip> Before, Immut
 /// <summary>Undoable swap of clip lists. Every timeline edit is one of these, so undo is exact by construction.</summary>
 public sealed class TimelineEditCommand(VideoDocument document, TimelineEdit edit, string description) : IUndoableCommand
 {
+    private readonly TimelineEdit edit = edit with
+    {
+        Changes = [.. edit.Changes.Select(c => c.Track.Kind == TrackKind.Video ? c with { After = Transitions.Normalize(c.After) } : c)],
+    };
+
     public string Description => description;
 
     public long EstimatedBytes => edit.Changes.Sum(c => (long)(c.Before.Length + c.After.Length) * 160);
@@ -195,7 +200,7 @@ public static class TimelineEditor
 
                 var leftDuration = at - clip.Start;
                 var linkedRight = clip.LinkedClipId is { } l && rightIds.TryGetValue(l, out var partnerRight) ? partnerRight : (Guid?)null;
-                after.Add(clip with { Duration = leftDuration, FadeOut = MediaTime.Zero });
+                after.Add(clip with { Duration = leftDuration, FadeOut = MediaTime.Zero, TransitionOut = null });
                 var right = clip with
                 {
                     Id = rightIds[clip.Id],
@@ -203,6 +208,7 @@ public static class TimelineEditor
                     SourceIn = clip.SourceIn + leftDuration,
                     Duration = clip.Duration - leftDuration,
                     FadeIn = MediaTime.Zero,
+                    TransitionIn = null,
                     LinkedClipId = clip.LinkedClipId is null ? null : linkedRight,
                 };
                 after.Add(right);
