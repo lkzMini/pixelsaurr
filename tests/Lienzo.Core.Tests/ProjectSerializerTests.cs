@@ -1,6 +1,7 @@
 using Lienzo.Core.Vector;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json.Nodes;
 using Lienzo.Core.Documents;
 using Lienzo.Core.Projects;
 using Lienzo.Core.Timeline;
@@ -194,6 +195,43 @@ public sealed class ProjectSerializerTests : IDisposable
 
         Assert.Equal(Path.Combine(movedFolder, "clip.mp4"), loaded.Media[0].Path);
         Assert.Empty(loaded.MissingMedia);
+    }
+
+    [Theory]
+    [InlineData("media/clip.mp4")]
+    [InlineData(@"media\clip.mp4")]
+    public async Task A_project_from_the_other_system_finds_its_media_by_relative_path(string relativePath)
+    {
+        Directory.CreateDirectory(_temp.File("media"));
+        await File.WriteAllTextAsync(_temp.File("media/clip.mp4"), "video", TestContext.Current.CancellationToken);
+        var document = new VideoDocument("V", VideoSettings.Default);
+        document.Media.Add(new MediaReference(MediaKind.Video, _temp.File("media/clip.mp4")));
+        var path = _temp.File("p.lienzo");
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), path, TestContext.Current.CancellationToken);
+        Assert.Contains("\"media/clip.mp4\"", ReadManifest(path), StringComparison.Ordinal);
+
+        var foreign = JsonNode.Parse(ReadManifest(path))!;
+        foreign["video"]!["media"]![0]!["path"] = "/somewhere/else/clip.mp4";
+        foreign["video"]!["media"]![0]!["relativePath"] = relativePath;
+        using var bytes = new MemoryStream(Zip(("manifest.json", foreign.ToJsonString())));
+        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(bytes, _temp.Path, _temp.File("embedded")));
+
+        Assert.Empty(loaded.MissingMedia);
+    }
+
+    [Fact]
+    public void The_name_of_a_file_is_found_in_a_path_of_the_other_system()
+    {
+        var foreign = OperatingSystem.IsWindows() ? "/home/someone/Videos/clip.mp4" : @"C:\Users\someone\Videos\clip.mp4";
+
+        Assert.Equal("clip.mp4", new MediaReference(MediaKind.Video, foreign).Name);
+    }
+
+    private static string ReadManifest(string project)
+    {
+        using var zip = ZipFile.OpenRead(project);
+        using var reader = new StreamReader(zip.GetEntry(ProjectFormat.ManifestEntry)!.Open());
+        return reader.ReadToEnd();
     }
 
     [Fact]

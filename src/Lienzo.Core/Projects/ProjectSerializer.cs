@@ -86,7 +86,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 settingsEntry,
                 media.Select(m => m.IsEmbedded
                     ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
-                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : Path.GetRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
+                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : PortableRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
                 tracks,
                 voiceTrack));
         }
@@ -381,9 +381,14 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             return absolute;
         }
 
-        var relative = Path.GetFullPath(Path.Combine(projectFolder, media.RelativePath));
+        // Projects saved on Windows before this was written with "/" have "\".
+        var relative = Path.GetFullPath(Path.Combine(projectFolder, media.RelativePath.Replace('\\', '/')));
         return File.Exists(relative) ? relative : absolute;
     }
+
+    /// <summary>The path from the project to its media, with "/" so that it can be opened on the other system.</summary>
+    private static string PortableRelativePath(string projectFolder, string path) =>
+        Path.GetRelativePath(projectFolder, path).Replace(Path.DirectorySeparatorChar, '/');
 
     private static string ExtractEmbedded(ZipArchive zip, string entryName, string folder)
     {

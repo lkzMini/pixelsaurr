@@ -122,7 +122,7 @@ public sealed class AutosaveStore : IDisposable
         {
             return false;
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return true;
         }
@@ -134,7 +134,7 @@ public sealed class AutosaveStore : IDisposable
         {
             return JsonSerializer.Deserialize(File.ReadAllBytes(file), AutosaveJsonContext.Default.AutosaveInfo);
         }
-        catch (Exception ex) when (ex is JsonException or IOException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
             return null;
         }

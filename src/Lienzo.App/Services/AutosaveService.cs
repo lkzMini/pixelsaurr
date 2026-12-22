@@ -61,6 +61,9 @@ public sealed class AutosaveService(AppServices services, Func<IEnumerable<Docum
         }
     }
 
+    /// <summary>Whether this session holds a copy of the document, so an older one can go.</summary>
+    public bool Holds(Guid documentId) => _savedVersions.ContainsKey(documentId);
+
     /// <summary>The document was saved by the user or closed: its autosave is no longer needed.</summary>
     public void Forget(Guid documentId)
     {
@@ -75,7 +78,7 @@ public sealed class AutosaveService(AppServices services, Func<IEnumerable<Docum
         {
             services.Autosave.Remove(documentId);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Error($"Removing autosave of {documentId}", ex);
         }

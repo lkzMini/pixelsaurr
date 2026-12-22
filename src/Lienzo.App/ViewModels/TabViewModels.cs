@@ -119,6 +119,9 @@ public abstract partial class DocumentViewModel : TabViewModel
     [ObservableProperty]
     public partial bool IsSaving { get; set; }
 
+    /// <summary>Saves of one document go one after the other, so an older state never replaces a newer one.</summary>
+    public SemaphoreSlim SaveTurn { get; } = new(1, 1);
+
     protected static string FormatBytes(long bytes) => bytes switch
     {
         < 1024 => $"{bytes} B",

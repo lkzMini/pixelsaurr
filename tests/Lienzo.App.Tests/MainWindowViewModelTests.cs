@@ -262,6 +262,26 @@ public sealed class MainWindowViewModelTests : IDisposable
         Assert.Equal(2, recovered.Layers.Count);
         Assert.True(recovered.Document.IsDirty);
         Assert.Empty(nextServices.Autosave.FindRecoverable());
+
+        // A second crash right after recovering loses nothing either.
+        Assert.True(File.Exists(AutosaveStore.ProjectFileFor(nextServices.Autosave.SessionDirectory, recovered.Document.Id)));
+    }
+
+    [Fact]
+    public async Task Saving_twice_at_once_keeps_the_newest_state()
+    {
+        var document = NewRaster();
+        _dialogs.SavePath = PathIn("twice.lienzo");
+        document.AddLayerCommand.Execute(null);
+
+        var first = _viewModel.SaveDocumentAsync(document, saveAs: false);
+        document.AddLayerCommand.Execute(null);
+        var second = _viewModel.SaveDocumentAsync(document, saveAs: false);
+        Assert.True(await first && await second);
+
+        Assert.False(document.Document.IsDirty);
+        var saved = Assert.IsType<RasterDocument>(_services.Serializer.Load(PathIn("twice.lienzo"), PathIn("embedded")));
+        Assert.Equal(3, saved.Layers.Count);
     }
 
     [Fact]

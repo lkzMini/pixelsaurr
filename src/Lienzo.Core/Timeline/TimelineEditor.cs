@@ -268,6 +268,17 @@ public static class TimelineEditor
             }
         }
 
+        // They all move by the same amount, so two of them clash only if the change of track puts them together.
+        var landed = moving.Select(id => (Track: destination[id], document.FindClip(id)!.Value.Clip)).OrderBy(m => m.Clip.Start).ToList();
+        foreach (var track in destination.Values.Distinct())
+        {
+            var onTrack = landed.Where(m => m.Track == track).Select(m => m.Clip).ToList();
+            if (onTrack.Zip(onTrack.Skip(1)).Any(p => p.Second.Start < p.First.End))
+            {
+                return (new TimelineEdit([]), MediaTime.Zero);
+            }
+        }
+
         var applied = MediaTime.Clamp(delta, low, high);
 
         var affected = destination.Values.Concat(destination.Keys.Select(k => document.FindClip(k)!.Value.Track)).Distinct().ToList();
@@ -405,21 +416,16 @@ public static class TimelineEditor
         return new TimelineEdit(changes);
     }
 
-    /// <summary>Unlinks a clip from its audio (or video) so each can be moved, trimmed and deleted on its own.</summary>
-    public static TimelineEdit SeparateAudio(VideoDocument document, Guid clipId)
+    /// <summary>Unlinks clips from their audio (or video) so each can be moved, trimmed and deleted on its own.</summary>
+    public static TimelineEdit SeparateAudio(VideoDocument document, params IReadOnlyCollection<Guid> clipIds)
     {
-        if (document.FindClip(clipId) is not { } found || found.Clip.LinkedClipId is not { } partnerId || document.FindClip(partnerId) is not { } partner)
-        {
-            return new TimelineEdit([]);
-        }
-
-        var changes = new List<TrackChange>();
-        foreach (var (track, clip) in new[] { found, partner })
-        {
-            changes.Add(new TrackChange(track, track.Clips, [.. track.Clips.Select(c => c.Id == clip.Id ? c with { LinkedClipId = null } : c)]));
-        }
-
-        return new TimelineEdit(changes) { ResultingClipIds = [found.Clip.Id, partner.Clip.Id] };
+        var separated = WithLinked(document, clipIds);
+        separated.RemoveWhere(id => document.FindClip(id)?.Clip.LinkedClipId is not { } partner || document.FindClip(partner) is null);
+        var changes = document.Tracks
+            .Where(t => t.Clips.Any(c => separated.Contains(c.Id)))
+            .Select(t => new TrackChange(t, t.Clips, [.. t.Clips.Select(c => separated.Contains(c.Id) ? c with { LinkedClipId = null } : c)]))
+            .ToList();
+        return new TimelineEdit(changes) { ResultingClipIds = [.. separated] };
     }
 
     /// <summary>Times other edits can snap to: 0, the playhead and the edges of every clip not in <paramref name="exclude"/>.</summary>

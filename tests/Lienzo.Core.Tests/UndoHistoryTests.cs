@@ -242,6 +242,54 @@ public class UndoHistoryTests
     }
 
     [Fact]
+    public void A_slider_moved_while_saving_keeps_the_document_dirty()
+    {
+        var target = new Counter();
+        var history = new UndoHistory();
+        history.Execute(new SetPropertyCommand<int>(target, "Value", v => target.Value = v, 0, 10, "value"));
+
+        var savePoint = history.CaptureSavePoint();
+        history.Execute(new SetPropertyCommand<int>(target, "Value", v => target.Value = v, 10, 20, "value"));
+        history.MarkSaved(savePoint);
+
+        Assert.Equal(1, history.UndoCount);
+        Assert.True(history.IsDirty);
+    }
+
+    [Fact]
+    public void Undoing_everything_that_is_left_does_not_pass_for_saved_when_older_steps_were_dropped()
+    {
+        var counter = new Counter();
+        var history = new UndoHistory(maxSteps: 2);
+        for (var i = 0; i < 4; i++)
+        {
+            history.Execute(new AddCommand(counter, 1));
+        }
+
+        history.Undo();
+        history.Undo();
+
+        Assert.Equal(2, counter.Value);
+        Assert.True(history.IsDirty);
+    }
+
+    [Fact]
+    public void Clearing_the_history_keeps_what_is_saved()
+    {
+        var counter = new Counter();
+        var history = new UndoHistory();
+        history.Execute(new AddCommand(counter, 1));
+        history.MarkSaved();
+
+        history.Clear();
+        Assert.False(history.IsDirty);
+
+        history.Execute(new AddCommand(counter, 1));
+        history.Clear();
+        Assert.True(history.IsDirty);
+    }
+
+    [Fact]
     public void Edit_during_background_save_keeps_document_dirty()
     {
         var counter = new Counter();

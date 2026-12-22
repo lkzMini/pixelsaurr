@@ -9,15 +9,29 @@ public sealed class UndoHistory
     public const int DefaultMaxSteps = 100;
     public const long DefaultMaxBytes = 1L << 30;
 
-    private readonly LinkedList<IUndoableCommand> _undo = new();
-    private readonly Stack<IUndoableCommand> _redo = new();
-    private IUndoableCommand? _savedTop;
+    private readonly LinkedList<Entry> _undo = new();
+    private readonly Stack<Entry> _redo = new();
+
+    // The state before the oldest command kept, and the state that was saved. Tokens, so a dropped command is not held.
+    private object _baseState = new();
+    private object _savedState;
     private long _bytes;
 
     public UndoHistory(int maxSteps = DefaultMaxSteps, long maxBytes = DefaultMaxBytes)
     {
+        _savedState = _baseState;
         SetLimits(maxSteps, maxBytes);
     }
+
+    /// <summary>A recorded command and the document state it leads to.</summary>
+    private sealed class Entry(IUndoableCommand command)
+    {
+        public IUndoableCommand Command => command;
+
+        public object State { get; set; } = new();
+    }
+
+    private object CurrentState => _undo.Last?.Value.State ?? _baseState;
 
     /// <summary>Raised after any change: execute, undo, redo, trim, clear or save point.</summary>
     public event EventHandler? Changed;
@@ -39,12 +53,12 @@ public sealed class UndoHistory
 
     public long TotalBytes => _bytes;
 
-    public string? UndoDescription => _undo.Last?.Value.Description;
+    public string? UndoDescription => _undo.Last?.Value.Command.Description;
 
-    public string? RedoDescription => _redo.TryPeek(out var command) ? command.Description : null;
+    public string? RedoDescription => _redo.TryPeek(out var entry) ? entry.Command.Description : null;
 
     /// <summary>True when the document differs from the last save point.</summary>
-    public bool IsDirty => !ReferenceEquals(_undo.Last?.Value, _savedTop);
+    public bool IsDirty => !ReferenceEquals(CurrentState, _savedState);
 
     public void SetLimits(int maxSteps, long maxBytes)
     {
@@ -73,15 +87,17 @@ public sealed class UndoHistory
         ClearRedo();
         Version++;
 
-        if (_undo.Last?.Value is IMergeableCommand top
-            && !ReferenceEquals(top, _savedTop)
+        if (_undo.Last?.Value is { Command: IMergeableCommand top } last
+            && !ReferenceEquals(last.State, _savedState)
             && top.TryMerge(command))
         {
+            // A save may have captured the state before the merge.
+            last.State = new object();
             RecountBytes();
         }
         else
         {
-            _undo.AddLast(command);
+            _undo.AddLast(new Entry(command));
             _bytes += command.EstimatedBytes;
         }
 
@@ -96,7 +112,7 @@ public sealed class UndoHistory
             return;
         }
 
-        node.Value.Undo();
+        node.Value.Command.Undo();
         _undo.RemoveLast();
         _redo.Push(node.Value);
         Version++;
@@ -105,13 +121,13 @@ public sealed class UndoHistory
 
     public void Redo()
     {
-        if (!_redo.TryPop(out var command))
+        if (!_redo.TryPop(out var entry))
         {
             return;
         }
 
-        command.Execute();
-        _undo.AddLast(command);
+        entry.Command.Execute();
+        _undo.AddLast(entry);
         Version++;
         OnChanged();
     }
@@ -122,20 +138,21 @@ public sealed class UndoHistory
     /// Captures the current state before a background save starts. Passing it to <see cref="MarkSaved(SavePoint)"/>
     /// afterwards keeps the document dirty if it was edited while saving.
     /// </summary>
-    public SavePoint CaptureSavePoint() => new(_undo.Last?.Value);
+    public SavePoint CaptureSavePoint() => new(CurrentState);
 
     public void MarkSaved(SavePoint savePoint)
     {
         ArgumentNullException.ThrowIfNull(savePoint);
-        _savedTop = savePoint.Top;
+        _savedState = savePoint.State;
         OnChanged();
     }
 
     public void Clear()
     {
-        foreach (var command in _undo.Concat(_redo))
+        _baseState = CurrentState;
+        foreach (var entry in _undo.Concat(_redo))
         {
-            (command as IDisposable)?.Dispose();
+            (entry.Command as IDisposable)?.Dispose();
         }
 
         _undo.Clear();
@@ -147,10 +164,10 @@ public sealed class UndoHistory
 
     private void ClearRedo()
     {
-        while (_redo.TryPop(out var command))
+        while (_redo.TryPop(out var entry))
         {
-            _bytes -= command.EstimatedBytes;
-            (command as IDisposable)?.Dispose();
+            _bytes -= entry.Command.EstimatedBytes;
+            (entry.Command as IDisposable)?.Dispose();
         }
     }
 
@@ -162,8 +179,9 @@ public sealed class UndoHistory
         {
             var oldest = _undo.First!.Value;
             _undo.RemoveFirst();
-            _bytes -= oldest.EstimatedBytes;
-            (oldest as IDisposable)?.Dispose();
+            _baseState = oldest.State;
+            _bytes -= oldest.Command.EstimatedBytes;
+            (oldest.Command as IDisposable)?.Dispose();
             trimmed = true;
         }
 
@@ -176,7 +194,7 @@ public sealed class UndoHistory
         return trimmed;
     }
 
-    private void RecountBytes() => _bytes = _undo.Sum(c => c.EstimatedBytes) + _redo.Sum(c => c.EstimatedBytes);
+    private void RecountBytes() => _bytes = _undo.Sum(e => e.Command.EstimatedBytes) + _redo.Sum(e => e.Command.EstimatedBytes);
 
     private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
 }
@@ -184,10 +202,10 @@ public sealed class UndoHistory
 /// <summary>Opaque marker of a history state, see <see cref="UndoHistory.CaptureSavePoint"/>.</summary>
 public sealed class SavePoint
 {
-    internal SavePoint(IUndoableCommand? top)
+    internal SavePoint(object state)
     {
-        Top = top;
+        State = state;
     }
 
-    internal IUndoableCommand? Top { get; }
+    internal object State { get; }
 }

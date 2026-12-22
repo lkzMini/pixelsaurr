@@ -147,6 +147,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             model.Title = Path.GetFileNameWithoutExtension(path);
         }
 
+        await document.SaveTurn.WaitAsync();
         var savePoint = model.History.CaptureSavePoint();
         var pending = PendingSave.Nothing;
         document.IsSaving = true;
@@ -165,6 +166,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         finally
         {
             document.IsSaving = false;
+            document.SaveTurn.Release();
         }
 
         pending.Commit();
@@ -201,7 +203,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             found = _services.Autosave.FindRecoverable();
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Error("Looking for autosaves", ex);
             return;
@@ -238,9 +240,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         }
 
-        foreach (var item in found.Except(failed))
+        // The recovered documents exist only in memory until this session has its own copy of them.
+        await Autosave.RunOnceAsync();
+        foreach (var item in found.Except(failed).Where(i => !chosen.Contains(i) || Autosave.Holds(i.Info.DocumentId)))
         {
-            AutosaveStore.Discard(item);
+            try
+            {
+                AutosaveStore.Discard(item);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error($"Discarding {item.ProjectFile}", ex);
+            }
         }
     }
 

@@ -273,17 +273,14 @@ public sealed partial class VideoDocumentViewModel
     [RelayCommand]
     private void SeparateAudio()
     {
-        var edits = _selectedClips.Select(id => TimelineEditor.SeparateAudio(_document, id)).Where(e => !e.IsEmpty).ToList();
-        if (edits.Count == 0)
+        var edit = TimelineEditor.SeparateAudio(_document, _selectedClips);
+        if (edit.IsEmpty)
         {
             StatusMessage = Loc["Timeline_NoLinkedAudio"];
             return;
         }
 
-        foreach (var edit in edits)
-        {
-            ApplyEdit(edit, "Cmd_SeparateAudio");
-        }
+        ApplyEdit(edit, "Cmd_SeparateAudio");
     }
 
     [RelayCommand]

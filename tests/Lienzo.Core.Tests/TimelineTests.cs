@@ -390,6 +390,32 @@ public class TimelineEditorTests
     }
 
     [Fact]
+    public void Separate_audio_of_several_clips_unlinks_all_of_them_in_one_step()
+    {
+        var (document, video, _, _) = NewDocument();
+        Apply(document, TimelineEditor.AddMedia(document, video));
+        Apply(document, TimelineEditor.Split(document, Frame * 100));
+
+        Apply(document, TimelineEditor.SeparateAudio(document, [.. document.Tracks[0].Clips.Select(c => c.Id)]));
+
+        Assert.All(document.Tracks.SelectMany(t => t.Clips), c => Assert.Null(c.LinkedClipId));
+    }
+
+    [Fact]
+    public void Clips_moved_together_never_end_up_one_over_the_other()
+    {
+        var (document, _, _, still) = NewDocument();
+        var second = new Track(TrackKind.Video, "V2");
+        document.Tracks.Insert(1, second);
+        document.Tracks[0].Clips = [new Clip(Guid.NewGuid(), still.Id, Frame * 0, MediaTime.Zero, Frame * 50)];
+        second.Clips = [new Clip(Guid.NewGuid(), still.Id, Frame * 20, MediaTime.Zero, Frame * 50)];
+        var (lower, upper) = (document.Tracks[0].Clips[0].Id, second.Clips[0].Id);
+
+        Assert.True(TimelineEditor.Move(document, [lower, upper], Frame * 10, lower, second).Edit.IsEmpty);
+        Assert.False(TimelineEditor.Move(document, [lower, upper], Frame * 10).Edit.IsEmpty);
+    }
+
+    [Fact]
     public void Snapping_aligns_to_the_nearest_point_within_the_threshold()
     {
         var (document, video, _, _) = NewDocument();

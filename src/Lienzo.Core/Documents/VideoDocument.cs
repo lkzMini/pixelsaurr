@@ -61,7 +61,8 @@ public sealed partial class MediaReference : ObservableObject
 
     public bool IsEmbedded { get; }
 
-    public string Name => System.IO.Path.GetFileName(Path);
+    /// <summary>The file name, also when the project was made on the other system and the path is not one of this one.</summary>
+    public string Name => System.IO.Path.IsPathFullyQualified(Path) ? System.IO.Path.GetFileName(Path) : Path[(Path.LastIndexOfAny(['/', '\\']) + 1)..];
 
     public bool Exists => File.Exists(Path);
 
