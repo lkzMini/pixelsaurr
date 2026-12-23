@@ -143,6 +143,32 @@ public class OpacityTests : UiTest
         Assert.Equal(0, uncovered);
     });
 
+    /// <summary>What was left to do on the screen is not done on an image that is no longer there.</summary>
+    [Fact]
+    public Task Closing_an_image_that_is_changing_leaves_nothing_behind() => OnUi(() =>
+    {
+        var document = RasterDocument.CreateBlank("Test", 600, 400, "Photo", (Below, Below, Below, 255));
+        var display = new RasterDisplay(document) { SettleDelay = TimeSpan.Zero };
+        display.SetView(new PixelRect(0, 0, 600, 400), 1);
+        document.Layers[0].Opacity = 0.5;
+        Settle();
+        display.Live.WhenIdleAsync().Wait(TestContext.Current.CancellationToken);
+        display.Cache.WhenIdleAsync(TestContext.Current.CancellationToken).Wait(TestContext.Current.CancellationToken);
+        document.Layers[0].Opacity = 0.4;
+        display.RequestRedraw();
+        var redrawn = false;
+        display.Changed += (_, _) => redrawn = true;
+
+        display.Dispose();
+        for (var i = 0; i < 10; i++)
+        {
+            Thread.Sleep(5);
+            Settle();
+        }
+
+        Assert.False(redrawn);
+    });
+
     private static bool OpensWithin(ValueSlider slider)
     {
         for (var i = 0; i < 20 && !ToolTip.GetIsOpen(slider); i++)

@@ -32,6 +32,7 @@ public sealed class RasterDisplay : IDisposable
     private IReadOnlyCollection<RasterItem> _preview = [];
     private SKMatrix _previewMatrix = SKMatrix.Identity;
     private bool _refreshPosted;
+    private bool _disposed;
 
     public RasterDisplay(RasterDocument document)
     {
@@ -102,6 +103,11 @@ public sealed class RasterDisplay : IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             _refreshPosted = false;
+            if (_disposed)
+            {
+                return;
+            }
+
             if (_visible.IsEmpty)
             {
                 Refresh();
@@ -242,6 +248,11 @@ public sealed class RasterDisplay : IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             _redrawPosted = false;
+            if (_disposed)
+            {
+                return;
+            }
+
             if (Live.IsActive && _settling is null && _preview.Count == 0 && !_refreshPosted && Cache.IsVisibleReady)
             {
                 Live.Hide();
@@ -254,6 +265,7 @@ public sealed class RasterDisplay : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         Document.Arranged -= OnArranged;
         Document.PixelsChanged -= OnPixelsChanged;
         Document.PropertyChanged -= OnDocumentPropertyChanged;

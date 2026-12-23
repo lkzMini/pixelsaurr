@@ -705,6 +705,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Found by the first run on Linux:** the sound of a WebM made with the `ffmpeg` 6.1 of Ubuntu and Mint was a few milliseconds late. That version moves the sound to zero when it copies it, and Opus starts before zero. `-copyts` keeps the times, and changes nothing with later versions.
 - **Found by its slower machines, and true everywhere:** the tooltip of a slider opened over the picture in the middle of a drag, and the tiles could be seen changing in batches when the first live picture (D-060) took more than 150 ms. The tooltip now waits for the end of the drag, and the tiles for the live picture.
 - **Found by the first package made on Linux:** no license notices were found, because they are looked for by name and Linux tells `LICENSE` from `license`. The build stopped by itself, as it should, and now looks for them in any case.
+- **Found by running the same tests many times:** closing an image with a redraw on its way could close the program, because it asked for tiles that were already freed. What is left in the queue of a closed image now does nothing.
 
 ## D-064 — Installers that only remove what they brought
 
