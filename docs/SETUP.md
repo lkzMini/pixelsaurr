@@ -117,6 +117,8 @@ Without PowerShell 7: `powershell -ExecutionPolicy Bypass -File tools\fetch-ffmp
 .\build.ps1 package          # dist\Pixelsaurr-<version>-win-x64.zip, ready for another computer
 ```
 
+The installer is made by GitHub Actions, with the Inno Setup 6 that is already there. With it installed, `.\build.ps1 installer` makes it from the last package.
+
 The Linux package can also be made on Windows:
 
 ```powershell

@@ -204,13 +204,20 @@ Measured on the Windows PC with 20 layers of 24 MP (`Pixelsaurr.Bench -- --layer
 
 Memory: 1.7 GB with the 20 layers (they are not compressed), 2.2 GB while one is dragged and 2.5 GB after scaling and turning several.
 
+### Release 0.1.0 (2026-12-23, D-063 and D-064)
+- GitHub Actions builds and tests on Windows and Ubuntu, and a tag `v*` leaves a draft release with the installer, the zip and the `tar.gz`, tried and with their SHA-256.
+- First build on Linux since the port: no errors or warnings, and 945 of 946 tests at once. The one that failed was a real error, the sound of a WebM a few milliseconds late with ffmpeg 6.1: fixed. The next run found two more, of both systems: the tooltip of a slider covered the picture during a drag, and tiles changed in batches when the live picture was slow to start.
+- `install.sh` no longer deletes the folder of the program, where there could be a project.
+
 ## Exact next step
 
-Mini tries the Windows package by hand (`docs/TESTING.md`, "Working layer by layer", "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
+Mini looks at the draft of v0.1.0 in GitHub, tries it (`docs/TESTING.md`, "The release") and publishes it, or says what to fix. Before making the repository public, choose a license.
+
+Then Mini tries the program by hand (`docs/TESTING.md`, "Working layer by layer", "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
 ## Re-check on Linux (after D-028 and D-029)
 
-- `./build.sh build` without warnings and `./build.sh test` with 454 passing.
+- Building, the tests and the package are done by GitHub Actions on Ubuntu 24.04 since 2026-12-23 (D-063). What is below needs the laptop or a person.
 - That the app loads the system `libopenal` when there is one, and the one in `openal/` when there is not (D-044). `libopenal.so` must only be in that folder.
 - **New name (D-050):** the first start with an existing `~/.config/lienzo`, `~/.local/state/lienzo` and `~/.local/share/lienzo`; `install.sh` next to an installed Lienzo; the new icon in the menu. The copy was only tested on Windows, with folders laid out like the Linux ones.
 - **Image editor (D-051 to D-056):** the whole of it, and `Pixelsaurr.Bench` on the V330: opening a photo waits for the copy of the before (52 ms on the PC), and a text with a shadow over a 24 MP photo is the heaviest thing to draw.

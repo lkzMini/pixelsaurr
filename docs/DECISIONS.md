@@ -694,3 +694,23 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **The chosen layer never changes by itself:** adding a picture used to choose it, and tools used to jump from an empty layer to another (D-056). Now the picture is added and shown, and an empty layer is said to be empty.
 - **One tool to choose, move, scale and turn** (V) instead of a transform mode to enter and leave. Proportions are kept unless Shift is held, sizes and places are whole pixels when the layer is straight, and each drag is one undo step. With a pixel selection it moves those pixels, as before.
 - **Clicking** chooses the topmost layer with something painted there, also a locked one, to see which it is. Dragging never takes a locked one.
+
+## D-063 — Releases are made by GitHub Actions
+
+- **Date:** 2026-12-23 (requested by Mini)
+- **One workflow** (`.github/workflows/ci.yml`): every push to `testing` and `master` builds and tests on Windows Server 2025 and Ubuntu 24.04. A tag `v*` then makes the packages, tries each one after extracting and installing it, and leaves a **draft** release with their SHA-256. Publishing is always done by a person.
+- **Minutes and storage:** a newer push cancels the run before it; a commit that passed in `testing` is not tested again in `master`; .NET and Inno Setup are the ones the machines already have. There are no artifacts: the packages go straight to the draft, because the three together (about 600 MB) are more than the free storage. FFmpeg and the model are kept in the cache.
+- **Permissions:** reading the code, except the jobs that write the release. Actions are fixed by commit, and the only ones used are GitHub's own.
+- **The tests are the same everywhere, and none is skipped.** On Ubuntu there is a PulseAudio with an output and a microphone that are not real. The machines with Windows have no microphone: there the test checks that the list agrees with what Windows says.
+- **Found by the first run on Linux:** the sound of a WebM made with the `ffmpeg` 6.1 of Ubuntu and Mint was a few milliseconds late. That version moves the sound to zero when it copies it, and Opus starts before zero. `-copyts` keeps the times, and changes nothing with later versions.
+- **Found by its slower machines, and true everywhere:** the tooltip of a slider opened over the picture in the middle of a drag, and the tiles could be seen changing in batches when the first live picture (D-060) took more than 150 ms. The tooltip now waits for the end of the drag, and the tiles for the live picture.
+
+## D-064 — Installers that only remove what they brought
+
+- **Windows: Inno Setup**, for the current user, in `%LOCALAPPDATA%\Programs\Pixelsaurr`. It never asks for an administrator. MSIX was discarded because it has to be signed, and WiX because it is harder for the same result.
+- **`files.txt`** goes with the program and names every file of the package. Updating removes the ones the new version does not have, and removing takes only those. A project saved in the folder of the program stays. Before, `install.sh` deleted the whole folder.
+- **Linux copies the new version first** and changes it only when it is all there, so a full disk leaves the old one working. It leaves `uninstall.sh` in the folder of the program.
+- **Not while it is open:** the installers ask to close Pixelsaurr instead of closing it, because there may be something to save. On Windows the program holds a named mutex for that.
+- **File types** `.pixelsaurr` and `.lienzo`: optional on Windows, and taken away only if they still belong to Pixelsaurr.
+- **Tested by a machine at each release** (`test-installer.ps1` and `test-installer.sh`): install, update over an older version, remove, and look for what the user had.
+- **Not signed:** a certificate is paid every year. The README explains the warning.

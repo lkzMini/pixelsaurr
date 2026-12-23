@@ -35,6 +35,13 @@ and turned into ONNX by https://huggingface.co/onnx-community/BiRefNet_lite-ONNX
 `onnx/model_fp16.onnx`. Pixelsaurr changes how its deformable convolutions are written, not its weights
 (`tools/Pixelsaurr.Model`). It runs on the computer: no photo is sent anywhere.
 
+## ImageMagick (LGPL parts)
+
+`Magick.Native-Q8-x64.dll` (Windows) and `Magick.Native-Q8-x64.dll.so` (Linux) hold ImageMagick and the libraries it uses, some
+under the LGPL: cairo (or MPL-1.1), libcroco, libde265, fribidi, gdk-pixbuf, glib, libheif, liblqr, pango, LibRaw and librsvg. The file is
+the unmodified one of the NuGet package Magick.NET-Q8-AnyCPU 15.1.2, and may be replaced with another build of the same version.
+`Magick.NET-Q8-AnyCPU/Notice.txt` gives the exact source of each library, and https://github.com/dlemstra/Magick.Native how it is built.
+
 ## FFmpeg and OpenAL Soft (LGPL)
 
 They are separate files, unmodified, that Pixelsaurr loads or runs. You may replace them with your own build of the same

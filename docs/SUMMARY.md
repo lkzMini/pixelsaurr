@@ -9,7 +9,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 - **Images:** layers and folders with blend modes, each one cropped, turned, scaled and adjusted on its own or all at once, handles and guides on the canvas, selections by shape and by color, removing a background with a model that runs on the computer (or by its color), changing only the background or the subject, removing spots, copying one part over another, hiding without erasing, brush, eraser, fill, text, crop, straighten, shapes, shadow and outline, twelve adjustments with live preview, a list of goals, the before while a button is held, resize and rotate, system clipboard, pictures as layers. Opens what ImageMagick reads; exports seven formats.
 - **Illustrations:** shapes, pen, pencil, text, gradients, strokes, groups, alignment, snapping, booleans, object tree, clipboard. Opens SVG; exports SVG, PDF and PNG.
 - **Video:** import, library, several tracks, cut, trim, ripple delete, transitions, mixing, waveforms of what will be heard, voice-over recording with a meter, noise reduction, tone and level. Exports MP4, WebM, MP3 and WAV exactly as previewed.
-- **Packages:** Windows zip and Linux `tar.gz` with installer, both with `ffmpeg` and their licenses; `pixelsaurr --check` tests them.
+- **Packages:** Windows installer and zip, and Linux `tar.gz` with installer, all with `ffmpeg` and their licenses; `pixelsaurr --check` tests them. GitHub Actions builds and tests every change on both systems, and makes each release as a draft (D-063, D-064).
 
 ## 2. How to build and run it
 
@@ -32,7 +32,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 
 ## 5. What remains unverified
 
-- **Everything on Linux since the Windows port:** build, tests, package and installer.
+- **Linux with a person in front:** GitHub Actions builds it, runs every test, opens the window without a screen, and installs, updates and removes the package. Nobody has used it on Mint since the Windows port, and VAAPI and a real microphone have never been tried there.
 - On Linux, bringing the data of an existing Lienzo.
 - Working layer by layer with a real mouse, a PSD with folders made by Photoshop (only one built by the tests was opened), and 20 layers of 24 MP on the reference laptop.
 - The Windows package on a computer that really has nothing installed.
@@ -56,7 +56,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 
 1. Decide what to take from Kdenlive (`VIDEO_FEATURES.md`).
 2. Try the Windows package on another computer.
-3. On Mint: build, test, package, install, and measure.
+3. On Mint: install the package of the release, use it, and measure.
 4. Choose a license for Pixelsaurr before publishing it.
 5. Go through the pending checklists in `TESTING.md` for phases 5, 6 and 7.
 6. A smaller FFmpeg build, and signing the Windows program.

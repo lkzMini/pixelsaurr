@@ -553,6 +553,17 @@ Tested by code and seen in headless captures. Use a locked photo with a drawing 
 - [ ] The dinosaur in the taskbar, the title bar and the file explorer.
 - [ ] After renaming the folder of the repository: `.\build.ps1 test` passes.
 
+## The release (D-063 and D-064)
+
+GitHub Actions installs, updates and removes each package. What is left is what only a person sees.
+
+- [ ] Windows: open the setup.exe downloaded from the draft. The blue window appears, "More info" and "Run anyway" work, it does not ask for an administrator, and it is in the language of Windows.
+- [ ] Pixelsaurr is in the Start menu with its icon. A `.pixelsaurr` and a `.lienzo` open with a double click.
+- [ ] With Pixelsaurr open, open the installer again: it asks to close it.
+- [ ] Uninstall it from Settings: projects, recordings and settings are still there. Install it again: it remembers the language and the recent files.
+- [ ] Linux Mint: follow the README as if it were the first time. The menu entry, its icon, and a double click on a project.
+- [ ] Linux Mint: `~/.local/opt/pixelsaurr/uninstall.sh` leaves projects, recordings and settings.
+
 ## Phase 7 — Packages (D-044)
 
 Windows:
