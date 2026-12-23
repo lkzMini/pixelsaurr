@@ -184,9 +184,13 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         _document.PropertyChanged += OnDocumentPropertyChanged;
         _document.PixelsChanged += (_, e) =>
         {
-            _mover.Forget(e.Layer.Pixels);
             _marking?.ForgetPicture();
-            ForgetSeparation(e.Layer);
+            ScheduleThumbnails(e.Item);
+            if (e.Item is RasterLayer layer)
+            {
+                _mover.Forget(layer.Pixels);
+                ForgetSeparation(layer);
+            }
         };
     }
 
@@ -233,20 +237,6 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public void RedrawOverlay() => Display.RequestRedraw();
 
-    /// <summary>The selected layer if tools may paint on it; otherwise explains why not in the status bar.</summary>
-    public RasterLayer? PaintableLayer()
-    {
-        var message = SelectedLayer switch
-        {
-            null => "Status_NoLayer",
-            { IsLocked: true } => "Status_LayerLocked",
-            { IsVisible: false } => "Status_LayerHidden",
-            _ => null,
-        };
-        StatusMessage = message is null ? string.Empty : Loc[message];
-        return message is null ? SelectedLayer : null;
-    }
-
     public void Record(IUndoableCommand? command)
     {
         if (command is not null)
@@ -267,7 +257,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     public void WarnNothingWillShow(double x, double y)
     {
         var (px, py) = ((int)Math.Floor(x), (int)Math.Floor(y));
-        if (SelectedLayer is { IsMaskOn: true, Mask: { } mask } && _document.Grid.Bounds.Contains(px, py) && mask.Coverage[(py * mask.Width) + px] == 0)
+        if (SelectedItem is { IsMaskOn: true, Mask: { } mask } && _document.Grid.Bounds.Contains(px, py) && mask.Coverage[(py * mask.Width) + px] == 0)
         {
             Say("Status_PaintingHidden");
         }
@@ -375,7 +365,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     public void PickColor(double x, double y, bool background)
     {
-        var sampled = RasterOps.Sample([.. Layers.Select(LayerState.Of)], _document.Width, _document.Height, (int)Math.Floor(x), (int)Math.Floor(y));
+        var sampled = RasterOps.Sample(LayerState.Of(_document.Tree), _document.Width, _document.Height, (int)Math.Floor(x), (int)Math.Floor(y));
         if (sampled is not { Alpha: > 0 } c)
         {
             return;
@@ -392,10 +382,28 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         }
     }
 
-    /// <summary>Moves the layer, or the selected pixels with the selection, as one undo step.</summary>
-    public async Task MoveContentAsync(RasterLayer layer, int dx, int dy, bool isNudge = false)
+    /// <summary>What the move tool takes along: the chosen layers and folders or, with an area selected, one layer to take it from.</summary>
+    public IReadOnlyList<RasterItem> MovableItems()
     {
-        if ((dx == 0 && dy == 0) || !CanEdit || !Layers.Contains(layer))
+        if (_document.Selection is not null)
+        {
+            return PaintableLayer() is { } layer ? [layer] : [];
+        }
+
+        if (!HasSelectedItem)
+        {
+            Say("Status_NoLayer");
+            return [];
+        }
+
+        return CanChange(_selectedItems) ? _selectedItems : [];
+    }
+
+    /// <summary>Moves layers and folders, or the selected pixels of a layer with the selection, as one undo step.</summary>
+    public async Task MoveContentAsync(IReadOnlyList<RasterItem> items, int dx, int dy, bool isNudge = false)
+    {
+        var nodes = _document.Tree.Outermost(items).All().Select(n => n.Item).ToList();
+        if ((dx == 0 && dy == 0) || !CanEdit || nodes.Count == 0)
         {
             return;
         }
@@ -405,19 +413,50 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             var selection = _document.Selection;
             var (w, h) = (_document.Width, _document.Height);
-            var content = await Task.Run(() => _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy, layer.Mask));
-            var moved = layer.WithPixels(content.Pixels, content.Outside, content.Mask);
-            Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? moved : l)], w, h, "Doc_Move")
+            var (moved, after, origins) = await Task.Run(() =>
             {
-                SelectionAfter = content.Selection,
-                MergeKey = isNudge ? content.Origin : null,
+                var result = new Dictionary<RasterItem, RasterItem>();
+                var follows = selection;
+                var from = new List<object>();
+                foreach (var item in nodes)
+                {
+                    if (item is RasterLayer layer)
+                    {
+                        var content = _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy, layer.Mask);
+                        result[item] = layer.WithPixels(content.Pixels, content.Outside, content.Mask);
+                        follows = content.Selection;
+                        from.Add(content.Origin);
+                    }
+                    else if (item is RasterFolder { Mask: { } mask } folder)
+                    {
+                        result[item] = folder.WithMask(LayerPieces.Shift(mask, dx, dy));
+                    }
+                }
+
+                return (result, follows, from);
             });
-            SelectedLayer = moved;
+            Execute(new ReplaceLayersCommand(_document, _document.Tree.Replace(i => moved.GetValueOrDefault(i, i)), w, h, "Doc_Move")
+            {
+                SelectionAfter = after,
+                MergeKey = isNudge ? new NudgeKey(origins) : null,
+            });
         }
         finally
         {
             _working = false;
         }
+    }
+
+    public Task MoveContentAsync(RasterItem item, int dx, int dy, bool isNudge = false) => MoveContentAsync([item], dx, dy, isNudge);
+
+    /// <summary>The same things being nudged again.</summary>
+    private sealed class NudgeKey(List<object> origins)
+    {
+        private List<object> Origins => origins;
+
+        public override bool Equals(object? obj) => obj is NudgeKey other && other.Origins.SequenceEqual(Origins);
+
+        public override int GetHashCode() => origins.Count;
     }
 
     public async Task AddTextAsync(double x, double y)
@@ -459,7 +498,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             surface.Flush();
         }
 
-        InsertAboveSelected(layer, "Doc_Text");
+        InsertAboveSelected(layer, "Doc_Text", select: true);
         Say("Status_TextAdded");
     }
 

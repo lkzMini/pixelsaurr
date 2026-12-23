@@ -42,7 +42,7 @@ public sealed partial class RasterDocumentViewModel
     private void LeaveEmptyLayer()
     {
         if (CanEdit && SelectedLayer is { } selected && IsEmpty(selected)
-            && Layers.Take(Layers.IndexOf(selected)).LastOrDefault(l => l.IsVisible && !IsEmpty(l)) is { } below)
+            && Layers.TakeWhile(l => l != selected).LastOrDefault(l => l.IsVisible && !IsEmpty(l)) is { } below)
         {
             SelectedLayer = below;
         }

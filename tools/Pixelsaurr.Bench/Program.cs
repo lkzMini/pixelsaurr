@@ -35,13 +35,13 @@ if (args is ["--vector", ..])
 if (args is ["--three-layers", var output, ..])
 {
     var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("three layers", "Background");
-    var copy = photo.Layers[0].WithPixels(photo.Layers[0].Pixels.Clone(), [], null, "Copy");
+    var copy = photo.Layers[0].Another("Copy", photo.Layers[0].Pixels.Clone(), [], null);
     copy.BlendMode = BlendMode.Multiply;
     copy.Opacity = 0.6;
     var paint = new PixelBuffer(photo.Width, photo.Height);
     PixelCopy.Write(paint, new PixelRect(500, 500, 2000, 1000), Enumerable.Repeat((byte)200, 2000 * 1000 * 4).ToArray());
-    photo.Layers.Add(copy);
-    photo.Layers.Add(new RasterLayer("Paint", paint));
+    photo.Add(copy);
+    photo.Add(new RasterLayer("Paint", paint));
     await new Pixelsaurr.Core.Projects.ProjectSerializer(new SkiaRasterCodec(), "bench")
         .SaveAsync(Pixelsaurr.Core.Projects.ProjectSerializer.CreateSnapshot(photo), output);
     Console.WriteLine($"Wrote {output}");
@@ -61,14 +61,14 @@ Console.WriteLine($"Size: {document.Width} × {document.Height} ({document.Width
 Measure("composite all tiles (display cache)", 3, () =>
 {
     using var cache = new CompositeTileCache();
-    cache.SetLayers(document.Layers.Select(LayerState.Of).ToArray(), document.Width, document.Height);
+    cache.SetLayers(LayerState.Of(document.Tree), document.Width, document.Height);
     cache.WhenIdleAsync().GetAwaiter().GetResult();
 });
 
 MeasureTimed("recomposite one brush dab (64 px)", 20, () =>
 {
     using var cache = new CompositeTileCache();
-    cache.SetLayers(document.Layers.Select(LayerState.Of).ToArray(), document.Width, document.Height);
+    cache.SetLayers(LayerState.Of(document.Tree), document.Width, document.Height);
     cache.WhenIdleAsync().GetAwaiter().GetResult();
     var sw = Stopwatch.StartNew();
     cache.Invalidate(new PixelRect(3000, 2000, 64, 64));
@@ -79,7 +79,7 @@ MeasureTimed("recomposite one brush dab (64 px)", 20, () =>
 MeasureTimed("brush segment, 64 px, paint + recomposite", 1, () =>
 {
     using var cache = new CompositeTileCache();
-    cache.SetLayers(document.Layers.Select(LayerState.Of).ToArray(), document.Width, document.Height);
+    cache.SetLayers(LayerState.Of(document.Tree), document.Width, document.Height);
     cache.WhenIdleAsync().GetAwaiter().GetResult();
     var recorder = new PixelEditRecorder(document, document.Layers[0]);
     using var stroke = new PaintStroke(recorder, null, SKColors.Red, 1, erase: false);

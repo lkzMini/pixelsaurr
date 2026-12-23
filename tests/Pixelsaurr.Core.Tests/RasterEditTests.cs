@@ -100,7 +100,7 @@ public class RasterEditTests
         var before = document.Layers.ToList();
         var rotated = new RasterLayer("Background", new PixelBuffer(20, 40));
 
-        document.History.Execute(new ReplaceLayersCommand(document, [rotated], 20, 40, "Doc_Rotate"));
+        document.History.Execute(new ReplaceLayersCommand(document, [new LayerNode(rotated)], 20, 40, "Doc_Rotate"));
 
         Assert.Equal((20, 40), (document.Width, document.Height));
         Assert.Same(rotated, Assert.Single(document.Layers));
@@ -117,7 +117,7 @@ public class RasterEditTests
     {
         var document = RasterDocument.CreateBlank("Bad", 10, 10, "Background", null);
 
-        Assert.Throws<ArgumentException>(() => document.ReplaceLayers([new RasterLayer("x", new PixelBuffer(5, 5))], 10, 10));
+        Assert.Throws<ArgumentException>(() => document.Arrange([new LayerNode(new RasterLayer("x", new PixelBuffer(5, 5)))], 10, 10));
     }
 
     [Theory]

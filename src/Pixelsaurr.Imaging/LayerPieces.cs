@@ -56,6 +56,13 @@ public static class LayerPieces
         return result;
     }
 
+    /// <summary>The mask of a folder in another place. What comes in from beyond it is not hidden.</summary>
+    public static LayerMask Shift(LayerMask mask, int dx, int dy)
+    {
+        ArgumentNullException.ThrowIfNull(mask);
+        return JoinMasks([Plain(PixelBuffer.Empty(mask.Width, mask.Height), dx, dy, mask)], new PixelRect(0, 0, mask.Width, mask.Height))!;
+    }
+
     private static LayerMask? Turn(LayerMask? mask, Func<PixelBuffer, PixelBuffer> transform) =>
         mask is null ? null : LayerMask.FromPixels(transform(mask.ToPixels()));
 

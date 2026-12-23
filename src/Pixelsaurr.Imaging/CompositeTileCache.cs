@@ -255,23 +255,13 @@ public sealed class CompositeTileCache : IDisposable
     /// </summary>
     private static PixelBuffer? SharedLayer(IReadOnlyList<LayerState> layers, TileGrid grid)
     {
-        LayerState? only = null;
-        foreach (var layer in layers)
+        var visible = layers.Where(l => !l.IsNothing).Take(2).ToList();
+        if (visible is [FolderState { IsOpen: true } folder])
         {
-            if (!layer.IsVisible || layer.Opacity <= 0)
-            {
-                continue;
-            }
-
-            if (only is not null)
-            {
-                return null;
-            }
-
-            only = layer;
+            return SharedLayer(folder.Children, grid);
         }
 
-        return only is { Opacity: >= 1, OffsetX: 0, OffsetY: 0, Mask: null, Effects: null, Pixels: { IsPinned: true } pixels }
+        return visible is [{ Opacity: >= 1, OffsetX: 0, OffsetY: 0, Mask: null, Effects: null, Pixels: { IsPinned: true } pixels }]
             && pixels.Width == grid.ImageWidth && pixels.Height == grid.ImageHeight
             ? pixels
             : null;

@@ -23,7 +23,16 @@ internal sealed record ProjectManifest(
     VideoContent? Video = null);
 
 /// <param name="Exif">Source EXIF, base64 in JSON; optional (added in format 1 without a version bump: older readers ignore it).</param>
-internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntry> Layers, byte[]? Exif = null, byte[]? Xmp = null);
+/// <param name="Arrangement">How layers and folders are arranged; absent when there are no folders. <paramref name="Layers"/> always has every layer
+/// in order, so older versions of the app open the project without its folders.</param>
+internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntry> Layers, byte[]? Exif = null, byte[]? Xmp = null,
+    List<RasterNodeEntry>? Arrangement = null);
+
+/// <param name="Folder">What the folder is set to; null when it is the layer <paramref name="Id"/>.</param>
+internal sealed record RasterNodeEntry(Guid Id, RasterFolderEntry? Folder = null, List<RasterNodeEntry>? Children = null);
+
+internal sealed record RasterFolderEntry(string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, bool Collapsed = false,
+    string? Mask = null, bool MaskOff = false);
 
 /// <param name="Mask">What the layer hides, as a grey picture. Older versions of the app ignore it and show everything.</param>
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image,

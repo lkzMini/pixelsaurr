@@ -183,6 +183,16 @@
         <MenuItem Header="{l:Tr Cmd_NewLayer}" Command="{Binding ActiveRaster.AddLayerCommand}" c:Hint.Tip="{l:Tr Tip_NewLayer}">
           <MenuItem.Icon><c:Icon Kind="Add" /></MenuItem.Icon>
         </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_NewFolder}" Command="{Binding ActiveRaster.AddFolderCommand}" c:Hint.Tip="{l:Tr Tip_NewFolder}">
+          <MenuItem.Icon><c:Icon Kind="NewFolder" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_GroupLayers}" Command="{Binding ActiveRaster.GroupCommand}" InputGesture="Ctrl+G" c:Hint.Tip="{l:Tr Tip_GroupLayers}" c:Hint.Why="{l:Tr Why_NoLayer}">
+          <MenuItem.Icon><c:Icon Kind="Group" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{l:Tr Cmd_UngroupLayers}" Command="{Binding ActiveRaster.UngroupCommand}" InputGesture="Ctrl+Shift+G" c:Hint.Tip="{l:Tr Tip_UngroupLayers}" c:Hint.Why="{l:Tr Why_NoFolder}">
+          <MenuItem.Icon><c:Icon Kind="Ungroup" /></MenuItem.Icon>
+        </MenuItem>
+        <Separator />
         <MenuItem x:Name="MenuDuplicateLayer" Header="{l:Tr Cmd_DuplicateLayer}" Command="{Binding ActiveRaster.DuplicateLayerCommand}" c:Hint.Tip="{l:Tr Tip_DuplicateLayer}" c:Hint.Why="{l:Tr Why_NoLayer}">
           <MenuItem.Icon><c:Icon Kind="Duplicate" /></MenuItem.Icon>
         </MenuItem>

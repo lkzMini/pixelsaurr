@@ -77,6 +77,7 @@ public static class RasterOps
         using var image = pinned.CreateImage();
         surface.Canvas.DrawImage(image, dx, dy);
         surface.Flush();
+        result.MarkPainted(b with { X = b.X + dx, Y = b.Y + dy });
         return result;
     }
 
@@ -84,7 +85,12 @@ public static class RasterOps
     public static (PixelBuffer Pixels, int X, int Y)? Extract(PixelBuffer source, RasterSelection? selection)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var area = selection?.Bounds ?? new PixelRect(0, 0, source.Width, source.Height);
+        var area = source.Painted.Intersect(selection?.Bounds ?? source.Painted);
+        if (area.IsEmpty)
+        {
+            return null;
+        }
+
         var alpha = new byte[area.Width * area.Height];
         for (var y = 0; y < area.Height; y++)
         {

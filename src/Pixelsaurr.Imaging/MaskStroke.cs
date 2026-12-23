@@ -30,7 +30,7 @@ public sealed class MaskStroke(LayerMask mask, RasterSelection? selection, bool 
     }
 
     /// <summary>The undo step; null if nothing was painted.</summary>
-    public MaskEditCommand? Finish(RasterDocument document, RasterLayer layer, string description) => Touched.IsEmpty
+    public MaskEditCommand? Finish(RasterDocument document, RasterItem layer, string description) => Touched.IsEmpty
         ? null
         : new MaskEditCommand(document, layer, mask, Touched, MaskEditCommand.Read(new LayerMask(mask.Width, mask.Height, _before), Touched), description);
 }

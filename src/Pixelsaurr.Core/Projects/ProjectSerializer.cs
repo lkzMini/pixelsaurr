@@ -52,8 +52,15 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null,
                     Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn, layer.Effects);
             }).ToList();
-            var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp);
+            var arrangement = raster.Tree.Any(n => n.IsFolder) ? raster.Tree.Select(Node).ToList() : null;
+            var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp, arrangement);
             return _ => Manifest(r: content);
+
+            RasterNodeEntry Node(LayerNode node) => node.Item is RasterFolder folder
+                ? new RasterNodeEntry(folder.Id,
+                    new RasterFolderEntry(folder.Name, folder.IsVisible, folder.IsLocked, folder.Opacity, folder.BlendMode, folder.IsCollapsed, Mask(folder.Mask, $"{folder.Id:N}"), !folder.IsMaskOn),
+                    node.Children.Select(Node).ToList())
+                : new RasterNodeEntry(node.Item.Id);
 
             string? Mask(LayerMask? mask, string name)
             {
@@ -264,27 +271,59 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             Id = manifest.Id,
             Metadata = metadata.IsEmpty ? null : metadata,
         };
-        foreach (var entry in content.Layers)
+        var layers = content.Layers.Select(entry =>
         {
             var pixels = DecodeLayer(zip, entry.Image);
-            document.Layers.Add(new RasterLayer(entry.Name, pixels)
+            return new RasterLayer(entry.Name, pixels)
             {
                 Id = entry.Id,
                 IsVisible = entry.Visible,
                 IsLocked = entry.Locked,
                 Opacity = entry.Opacity,
                 BlendMode = entry.BlendMode,
-                Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y)).Select((p, i) => p with { Mask = DecodeMask(zip, entry.Outside![i].Mask, p.Pixels) })],
-                Mask = DecodeMask(zip, entry.Mask, pixels),
+                Outside = [.. (entry.Outside ?? []).Select(p => new LayerPiece(DecodeLayer(zip, p.Image), p.X, p.Y)).Select((p, i) => p with { Mask = DecodeMask(zip, entry.Outside![i].Mask, p.Pixels.Width, p.Pixels.Height) })],
+                Mask = DecodeMask(zip, entry.Mask, pixels.Width, pixels.Height),
                 IsMaskOn = !entry.MaskOff,
                 Effects = entry.Effects?.Scale(1),
-            });
-        }
+            };
+        }).ToList();
 
+        // Each layer goes once: where the arrangement says or, if it is not there, on top.
+        var waiting = layers.ToHashSet();
+        var folders = new HashSet<Guid>();
+        var tree = Arrange(content.Arrangement ?? []);
+        document.Arrange([.. tree, .. layers.Where(waiting.Contains).Select(l => new LayerNode(l))], content.Width, content.Height);
         return document;
+
+        List<LayerNode> Arrange(List<RasterNodeEntry> nodes) => [.. nodes.Select(node =>
+        {
+            if (node.Folder is null)
+            {
+                var layer = waiting.FirstOrDefault(l => l.Id == node.Id);
+                return layer is not null && waiting.Remove(layer) ? new LayerNode(layer) : null;
+            }
+
+            if (!folders.Add(node.Id))
+            {
+                throw new ProjectFormatException(ProjectError.CorruptManifest, $"folder {node.Id} is twice");
+            }
+
+            var folder = new RasterFolder(node.Folder.Name)
+            {
+                Id = node.Id,
+                IsVisible = node.Folder.Visible,
+                IsLocked = node.Folder.Locked,
+                Opacity = Math.Clamp(node.Folder.Opacity, 0, 1),
+                BlendMode = node.Folder.BlendMode,
+                IsCollapsed = node.Folder.Collapsed,
+                Mask = DecodeMask(zip, node.Folder.Mask, content.Width, content.Height),
+                IsMaskOn = !node.Folder.MaskOff,
+            };
+            return new LayerNode(folder, Arrange(node.Children ?? []));
+        }).OfType<LayerNode>()];
     }
 
-    private LayerMask? DecodeMask(ZipArchive zip, string? entryName, PixelBuffer of)
+    private LayerMask? DecodeMask(ZipArchive zip, string? entryName, int width, int height)
     {
         if (entryName is null)
         {
@@ -292,7 +331,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         }
 
         var pixels = DecodeLayer(zip, entryName);
-        return (pixels.Width, pixels.Height) == (of.Width, of.Height)
+        return (pixels.Width, pixels.Height) == (width, height)
             ? LayerMask.FromPixels(pixels)
             : throw new ProjectFormatException(ProjectError.CorruptResource, entryName);
     }

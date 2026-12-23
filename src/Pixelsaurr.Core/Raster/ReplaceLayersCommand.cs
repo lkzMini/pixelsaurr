@@ -4,24 +4,24 @@ using Pixelsaurr.Core.Documents;
 namespace Pixelsaurr.Core.Raster;
 
 /// <summary>
-/// Swaps the whole layer stack (and optionally the canvas size): merge down, flatten, resize,
-/// canvas size, rotate, flip, crop, move. The new layers are new objects, so undo only swaps lists.
+/// Swaps the whole arrangement of layers and folders (and optionally the canvas size): add, delete, order, group, merge down,
+/// flatten, resize, canvas size, rotate, flip, crop, move. What changes is a new object, so undo only swaps trees.
 /// </summary>
 public sealed class ReplaceLayersCommand : IMergeableCommand
 {
     private readonly RasterDocument _document;
-    private readonly RasterLayer[] _before;
+    private readonly IReadOnlyList<LayerNode> _before;
     private readonly RasterSelection? _selectionBefore;
     private readonly (int Width, int Height) _sizeBefore;
     private readonly (int Width, int Height) _sizeAfter;
-    private RasterLayer[] _after;
+    private IReadOnlyList<LayerNode> _after;
     private RasterSelection? _selectionAfter;
 
-    public ReplaceLayersCommand(RasterDocument document, IReadOnlyList<RasterLayer> after, int width, int height, string description)
+    public ReplaceLayersCommand(RasterDocument document, IReadOnlyList<LayerNode> after, int width, int height, string description)
     {
         _document = document;
-        _before = [.. document.Layers];
-        _after = [.. after];
+        _before = document.Tree;
+        _after = after;
         _sizeBefore = (document.Width, document.Height);
         _sizeAfter = (width, height);
         _selectionBefore = document.Selection;
@@ -44,10 +44,8 @@ public sealed class ReplaceLayersCommand : IMergeableCommand
     {
         get
         {
-            var kept = _before.SelectMany(l => l.Buffers).ToHashSet();
-            var keptMasks = _before.Select(l => l.Mask).ToHashSet();
-            return _after.SelectMany(l => l.Buffers).Where(b => !kept.Contains(b)).Sum(b => b.ByteCount)
-                + _after.Select(l => l.Mask).Where(m => !keptMasks.Contains(m)).Sum(m => m?.Coverage.LongLength ?? 0);
+            var (before, after) = (Held(_before), Held(_after));
+            return Math.Max(after.Except(before).Sum(Size), before.Except(after).Sum(Size));
         }
     }
 
@@ -57,7 +55,7 @@ public sealed class ReplaceLayersCommand : IMergeableCommand
 
     public bool TryMerge(IUndoableCommand following)
     {
-        if (following is not ReplaceLayersCommand other || MergeKey is null || !ReferenceEquals(other.MergeKey, MergeKey))
+        if (following is not ReplaceLayersCommand other || MergeKey is null || !Equals(other.MergeKey, MergeKey))
         {
             return false;
         }
@@ -67,9 +65,14 @@ public sealed class ReplaceLayersCommand : IMergeableCommand
         return true;
     }
 
-    private void Apply(RasterLayer[] layers, (int Width, int Height) size, RasterSelection? selection)
+    private static HashSet<object> Held(IReadOnlyList<LayerNode> tree) =>
+        [.. tree.Layers().SelectMany(l => l.Buffers), .. tree.All().Select(n => n.Item.Mask).OfType<LayerMask>()];
+
+    private static long Size(object held) => held is PixelBuffer buffer ? buffer.Painted.Area * PixelBuffer.BytesPerPixel : ((LayerMask)held).Coverage.LongLength;
+
+    private void Apply(IReadOnlyList<LayerNode> tree, (int Width, int Height) size, RasterSelection? selection)
     {
-        _document.ReplaceLayers(layers, size.Width, size.Height);
+        _document.Arrange(tree, size.Width, size.Height);
         _document.Selection = selection;
     }
 }

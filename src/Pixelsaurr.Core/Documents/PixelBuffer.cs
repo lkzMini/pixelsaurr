@@ -1,3 +1,5 @@
+using Pixelsaurr.Core.Raster;
+
 namespace Pixelsaurr.Core.Documents;
 
 /// <summary>
@@ -30,6 +32,7 @@ public sealed class PixelBuffer
         Width = width;
         Height = height;
         Pixels = pixels;
+        Painted = new PixelRect(0, 0, width, height);
     }
 
     public int Width { get; }
@@ -45,10 +48,25 @@ public sealed class PixelBuffer
     /// <summary>True when <see cref="Pixels"/> never moves in memory, so a native image may point at it.</summary>
     public bool IsPinned { get; }
 
+    /// <summary>
+    /// Outside of here everything is transparent, so there is no need to look (reading memory that was never written
+    /// makes the system give it for real). It never shrinks, and is everything unless the buffer started empty.
+    /// </summary>
+    public PixelRect Painted { get; private set; }
+
+    /// <summary>A transparent buffer that knows it is empty. Whoever writes on it has to say where, with <see cref="MarkPainted"/>.</summary>
+    public static PixelBuffer Empty(int width, int height) => new(width, height) { Painted = PixelRect.Empty };
+
+    public void MarkPainted(PixelRect rect) => Painted = Painted.Union(rect.Intersect(new PixelRect(0, 0, Width, Height)));
+
     public PixelBuffer Clone()
     {
-        var copy = new PixelBuffer(Width, Height);
-        Pixels.CopyTo(copy.Pixels, 0);
+        var copy = new PixelBuffer(Width, Height) { Painted = Painted };
+        if (!Painted.IsEmpty)
+        {
+            PixelCopy.Copy(this, Painted, copy, Painted.X, Painted.Y);
+        }
+
         return copy;
     }
 
@@ -77,5 +95,7 @@ public sealed class PixelBuffer
             span[i + 2] = r;
             span[i + 3] = alpha;
         }
+
+        MarkPainted(new PixelRect(0, 0, Width, Height));
     }
 }

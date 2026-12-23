@@ -52,15 +52,17 @@ public sealed partial class RasterDocumentViewModel
         /// <summary>The selection it gave: while it is the one of the document, this is what is being adjusted.</summary>
         public RasterSelection? Result { get; set; }
 
-        public bool Knows(LayerState[] picture) => _picture is not null && _picture.SequenceEqual(picture.Select(Comparable));
+        public bool Knows(LayerState[] picture) => _picture is not null && _picture.SequenceEqual(picture.SelectMany(Comparable));
 
-        public void Learn(LayerState[] picture, BackgroundMap? map) => (_picture, Map) = ([.. picture.Select(Comparable)], map);
+        public void Learn(LayerState[] picture, BackgroundMap? map) => (_picture, Map) = ([.. picture.SelectMany(Comparable)], map);
 
         /// <summary>The picture changed, or it is not needed for now: the map takes as much as two selections.</summary>
         public void ForgetPicture() => (_picture, Map) = (null, null);
 
         // The pieces outside the canvas are listed anew each time, and do not count here.
-        private static LayerState Comparable(LayerState layer) => layer with { Outside = null };
+        private static IEnumerable<LayerState> Comparable(LayerState state) => state is FolderState folder
+            ? [folder with { Children = [] }, .. folder.Children.SelectMany(Comparable), folder with { Children = [], IsVisible = false }]
+            : [state with { Outside = null }];
     }
 
     public IReadOnlyList<Choice<BackgroundMethod>> BackgroundMethods { get; } =
@@ -445,7 +447,7 @@ public sealed partial class RasterDocumentViewModel
 
     private async Task RemoveAsync(Func<RasterSelection, RasterSelection?> part, string description)
     {
-        if (!CanEdit || _document.Selection is not { } selection || PaintableLayer() is not { } layer)
+        if (!CanEdit || _document.Selection is not { } selection || ChangeableItem() is not { } layer)
         {
             return;
         }

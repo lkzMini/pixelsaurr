@@ -29,7 +29,7 @@ public sealed class RasterDocumentViewModelTests : IDisposable
     {
         _viewModel.AddLayerCommand.Execute(null);
 
-        Assert.Equal(["Layer 2", "Background"], _viewModel.LayersTopFirst.Select(l => l.Name));
+        Assert.Equal(["Layer 2", "Background"], _viewModel.Rows.Select(r => r.Item.Name));
         Assert.Same(_document.Layers[1], _viewModel.SelectedLayer);
     }
 
@@ -73,8 +73,8 @@ public sealed class RasterDocumentViewModelTests : IDisposable
     {
         var layer = _document.Layers[0];
         _viewModel.SelectedBlend = _viewModel.BlendModes.Single(b => b.Value == BlendMode.Screen);
-        _viewModel.ToggleVisibleCommand.Execute(layer);
-        _viewModel.ToggleLockedCommand.Execute(layer);
+        _viewModel.ToggleVisibleCommand.Execute(_viewModel.Rows[0]);
+        _viewModel.ToggleLockedCommand.Execute(_viewModel.Rows[0]);
 
         Assert.Equal((BlendMode.Screen, false, true), (layer.BlendMode, layer.IsVisible, layer.IsLocked));
 

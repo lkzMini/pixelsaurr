@@ -523,7 +523,7 @@ public sealed class CloneTool(RasterDocumentViewModel host) : RasterTool(host)
 public sealed class HideTool(RasterDocumentViewModel host) : RasterTool(host)
 {
     private MaskStroke? _stroke;
-    private RasterLayer? _layer;
+    private RasterItem? _layer;
     private List<IUndoableCommand> _steps = [];
     private string _description = string.Empty;
     private (double X, double Y)? _pointer;
@@ -531,7 +531,7 @@ public sealed class HideTool(RasterDocumentViewModel host) : RasterTool(host)
     public override void Pressed(CanvasPointer input)
     {
         Finish();
-        if (Host.PaintableLayer() is not { } layer)
+        if (Host.ChangeableItem() is not { } layer)
         {
             return;
         }
@@ -685,11 +685,11 @@ public sealed class StraightenTool(RasterDocumentViewModel host) : RasterTool(ho
     }
 }
 
-/// <summary>Moves the layer, or the selected pixels and the selection when there is one. Arrows nudge (Shift: 10 px).</summary>
+/// <summary>Moves what is chosen in the panel, or the selected pixels and the selection when there is one. Arrows nudge (Shift: 10 px).</summary>
 public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
 {
     private (double X, double Y)? _start;
-    private RasterLayer? _layer;
+    private IReadOnlyList<RasterItem> _items = [];
     private int _dx;
     private int _dy;
 
@@ -697,8 +697,8 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
 
     public override void Pressed(CanvasPointer input)
     {
-        _layer = Host.PaintableLayer();
-        if (_layer is not null)
+        _items = Host.MovableItems();
+        if (_items.Count > 0)
         {
             _start = (input.X, input.Y);
             (_dx, _dy) = (0, 0);
@@ -707,7 +707,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
 
     public override void Moved(CanvasPointer input, bool isPressed)
     {
-        if (_start is not { } start || _layer is null || !isPressed)
+        if (_start is not { } start || !isPressed)
         {
             return;
         }
@@ -715,7 +715,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
         (_dx, _dy) = ((int)Math.Round(input.X - start.X), (int)Math.Round(input.Y - start.Y));
         if (Document.Selection is null)
         {
-            Host.Display.SetPreviewOffset(_layer, _dx, _dy);
+            Host.Display.SetPreviewOffset(_items, _dx, _dy);
         }
 
         Host.RedrawOverlay();
@@ -723,14 +723,14 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
 
     public override void Released(CanvasPointer input)
     {
-        if (_start is null || _layer is null)
+        if (_start is null)
         {
             return;
         }
 
         _start = null;
-        Host.Display.SetPreviewOffset(null, 0, 0);
-        _ = Host.MoveContentAsync(_layer, _dx, _dy);
+        Host.Display.SetPreviewOffset([], 0, 0);
+        _ = Host.MoveContentAsync(_items, _dx, _dy);
         (_dx, _dy) = (0, 0);
     }
 
@@ -745,12 +745,12 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
             Avalonia.Input.Key.Down => (0, step),
             _ => null,
         };
-        if (delta is not { } d || Host.PaintableLayer() is not { } layer)
+        if (delta is not { } d || Host.MovableItems() is not { Count: > 0 } items)
         {
             return false;
         }
 
-        _ = Host.MoveContentAsync(layer, d.X, d.Y, isNudge: true);
+        _ = Host.MoveContentAsync(items, d.X, d.Y, isNudge: true);
         return true;
     }
 
@@ -765,7 +765,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
     public override void Deactivate()
     {
         _start = null;
-        Host.Display.SetPreviewOffset(null, 0, 0);
+        Host.Display.SetPreviewOffset([], 0, 0);
     }
 }
 

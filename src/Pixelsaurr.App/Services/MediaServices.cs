@@ -79,10 +79,7 @@ internal sealed class ImagingStillLoader : IStillImageLoader
 
     private static SKBitmap Flatten(ImportResult imported)
     {
-        var layers = imported.Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode)).ToList();
-        var buffer = layers.Count == 1 && layers[0].IsVisible && layers[0].Opacity >= 1
-            ? layers[0].Pixels
-            : Compositor.Flatten(layers, imported.Width, imported.Height);
+        var buffer = imported.Flatten();
         var bitmap = new SKBitmap(new SKImageInfo(buffer.Width, buffer.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         System.Runtime.InteropServices.Marshal.Copy(buffer.Pixels, 0, bitmap.GetPixels(), buffer.Pixels.Length);
         return bitmap;

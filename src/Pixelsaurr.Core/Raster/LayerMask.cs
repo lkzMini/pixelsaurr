@@ -4,7 +4,7 @@ using Pixelsaurr.Core.Documents;
 namespace Pixelsaurr.Core.Raster;
 
 /// <summary>
-/// What a layer hides without erasing it: one byte per pixel, 0 = hidden, 255 = shown. Strokes change it in place and
+/// What a layer or folder hides without erasing it: one byte per pixel, 0 = hidden, 255 = shown. Strokes change it in place and
 /// tell the document, like those on the pixels.
 /// </summary>
 public sealed class LayerMask
@@ -76,8 +76,8 @@ public sealed class LayerMask
     }
 }
 
-/// <summary>Undo step for giving a layer another mask, or none.</summary>
-public sealed class SetMaskCommand(RasterLayer layer, LayerMask? after, string description) : IUndoableCommand
+/// <summary>Undo step for giving a layer or folder another mask, or none.</summary>
+public sealed class SetMaskCommand(RasterItem layer, LayerMask? after, string description) : IUndoableCommand
 {
     private readonly LayerMask? _before = layer.Mask;
 
@@ -91,7 +91,7 @@ public sealed class SetMaskCommand(RasterLayer layer, LayerMask? after, string d
 }
 
 /// <summary>Undo step for a stroke on the mask, already done, given what was inside <paramref name="rect"/> before it.</summary>
-public sealed class MaskEditCommand(RasterDocument document, RasterLayer layer, LayerMask mask, PixelRect rect, byte[] before, string description) : IUndoableCommand
+public sealed class MaskEditCommand(RasterDocument document, RasterItem layer, LayerMask mask, PixelRect rect, byte[] before, string description) : IUndoableCommand
 {
     private readonly byte[] _after = Read(mask, rect);
 

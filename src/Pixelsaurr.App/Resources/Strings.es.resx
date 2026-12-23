@@ -638,12 +638,12 @@ Detalle: {1}</value></data>
   <data name="Tip_Foreground" xml:space="preserve"><value>Color principal: lo usan el pincel, el balde, el texto y las formas.</value></data>
   <data name="Tip_Background" xml:space="preserve"><value>Color secundario. Con X se intercambia con el principal.</value></data>
   <data name="Tip_SwapColors" xml:space="preserve"><value>Intercambiá los dos colores (X).</value></data>
-  <data name="Tip_LayerName" xml:space="preserve"><value>Nombre de la capa elegida. Escribí otro y apretá Tab.</value></data>
-  <data name="Tip_LayerOpacity" xml:space="preserve"><value>Qué tan sólida es la capa: menos deja ver las de abajo.</value></data>
+  <data name="Tip_LayerName" xml:space="preserve"><value>Nombre de la capa o carpeta elegida. Escribí otro y presioná Enter.</value></data>
+  <data name="Tip_LayerOpacity" xml:space="preserve"><value>Qué tan sólida es la capa o carpeta: más baja deja ver lo que hay debajo.</value></data>
   <data name="Tip_Blend" xml:space="preserve"><value>Cómo se mezclan los colores de esta capa con los de abajo.</value></data>
   <data name="Tip_Visible" xml:space="preserve"><value>Mostralo u ocultalo. Lo oculto no se exporta.</value></data>
   <data name="Tip_Locked" xml:space="preserve"><value>Bloquealo para que no se modifique sin querer.</value></data>
-  <data name="Tip_LayerRow" xml:space="preserve"><value>Una capa: una hoja transparente de la imagen. La primera de la lista va adelante.</value></data>
+  <data name="Tip_LayerRow" xml:space="preserve"><value>Una capa o una carpeta de capas. Lo de arriba en la lista está adelante. Arrastrala para cambiarla de lugar, o sobre una carpeta para meterla.</value></data>
   <data name="Tip_SnapObjects" xml:space="preserve"><value>Al arrastrar, se pega a los bordes y centros de otros objetos.</value></data>
   <data name="Tip_SnapGrid" xml:space="preserve"><value>Al arrastrar, se pega a la cuadrícula.</value></data>
   <data name="Tip_ShowGrid" xml:space="preserve"><value>Mostrá u ocultá la cuadrícula guía. No se exporta.</value></data>
@@ -1277,4 +1277,25 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Status_GrayBackground" xml:space="preserve"><value>El fondo quedó en blanco y negro. Ctrl + Z para deshacer.</value></data>
   <data name="Status_BrightenSubject" xml:space="preserve"><value>Se aclaró solo al protagonista. Ctrl + Z para deshacer.</value></data>
   <data name="Status_NewLayer" xml:space="preserve"><value>El objeto ya tiene su propia capa: arrastralo para moverlo, o cambiá la de abajo.</value></data>
+  <data name="Doc_FolderN" xml:space="preserve"><value>Carpeta {0}</value></data>
+  <data name="Doc_AddFolder" xml:space="preserve"><value>Añadir carpeta</value></data>
+  <data name="Cmd_NewFolder" xml:space="preserve"><value>Carpeta nueva</value></data>
+  <data name="Cmd_GroupLayers" xml:space="preserve"><value>Agrupar en una carpeta</value></data>
+  <data name="Cmd_UngroupLayers" xml:space="preserve"><value>Sacar de la carpeta</value></data>
+  <data name="Cmd_RenameLayer" xml:space="preserve"><value>Cambiar el nombre</value></data>
+  <data name="Status_ChooseLayerInFolder" xml:space="preserve"><value>Hay una carpeta elegida. Hacé clic en una de las capas de adentro para trabajar en ella.</value></data>
+  <data name="Status_SeveralLayers" xml:space="preserve"><value>Hay varias capas elegidas. Hacé clic en una sola para trabajar en ella.</value></data>
+  <data name="Status_FolderHidden" xml:space="preserve"><value>La carpeta de esta capa está oculta. Hacé clic en su ojo para mostrarla.</value></data>
+  <data name="Status_ThisFolderHidden" xml:space="preserve"><value>La carpeta está oculta. Hacé clic en su ojo para mostrarla.</value></data>
+  <data name="Status_LockedInside" xml:space="preserve"><value>«{0}» está bloqueada. Hacé clic en su candado para desbloquearla.</value></data>
+  <data name="Status_UngroupLook" xml:space="preserve"><value>La opacidad, la mezcla o lo oculto de la carpeta se fueron con ella, así que la imagen puede verse distinta.</value></data>
+  <data name="Tip_NewFolder" xml:space="preserve"><value>Añade una carpeta vacía. Arrastrá capas encima para tenerlas juntas.</value></data>
+  <data name="Tip_GroupLayers" xml:space="preserve"><value>Pone las capas elegidas en una carpeta, para moverlas, ocultarlas o aclararlas juntas (Ctrl+G). Elegí varias con Ctrl o Shift y clic.</value></data>
+  <data name="Tip_UngroupLayers" xml:space="preserve"><value>Quita la carpeta y deja lo que tiene adentro (Ctrl+Shift+G).</value></data>
+  <data name="Tip_FoldFolder" xml:space="preserve"><value>Muestra o pliega lo que hay en la carpeta.</value></data>
+  <data name="Tip_RenameLayer" xml:space="preserve"><value>Le da otro nombre a la capa o carpeta. Con doble clic se hace lo mismo.</value></data>
+  <data name="Why_NoFolder" xml:space="preserve"><value>Desactivado: elegí primero una carpeta.</value></data>
+  <data name="Why_LookLocked" xml:space="preserve"><value>Desactivado: no hay nada elegido, o está bloqueado. Hacé clic en su candado para desbloquearlo.</value></data>
+  <data name="Doc_Group" xml:space="preserve"><value>Agrupar en una carpeta</value></data>
+  <data name="Doc_Ungroup" xml:space="preserve"><value>Sacar de la carpeta</value></data>
 </root>

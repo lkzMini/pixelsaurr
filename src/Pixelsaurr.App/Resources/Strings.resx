@@ -638,12 +638,12 @@ Detail: {1}</value></data>
   <data name="Tip_Foreground" xml:space="preserve"><value>Main color: used by the brush, fill, text and shapes.</value></data>
   <data name="Tip_Background" xml:space="preserve"><value>Second color. Press X to swap it with the main one.</value></data>
   <data name="Tip_SwapColors" xml:space="preserve"><value>Swap the two colors (X).</value></data>
-  <data name="Tip_LayerName" xml:space="preserve"><value>Name of the selected layer. Type a new one and press Tab.</value></data>
-  <data name="Tip_LayerOpacity" xml:space="preserve"><value>How solid the layer is: lower lets the layers below show through.</value></data>
+  <data name="Tip_LayerName" xml:space="preserve"><value>Name of the selected layer or folder. Type a new one and press Enter.</value></data>
+  <data name="Tip_LayerOpacity" xml:space="preserve"><value>How solid the layer or folder is: lower lets what is below show through.</value></data>
   <data name="Tip_Blend" xml:space="preserve"><value>How the colors of this layer mix with the ones below.</value></data>
   <data name="Tip_Visible" xml:space="preserve"><value>Show or hide it. Hidden content is not exported.</value></data>
   <data name="Tip_Locked" xml:space="preserve"><value>Lock it so it cannot be changed by accident.</value></data>
-  <data name="Tip_LayerRow" xml:space="preserve"><value>A layer: a transparent sheet of the picture. The top of the list is in front.</value></data>
+  <data name="Tip_LayerRow" xml:space="preserve"><value>A layer or a folder of layers. The top of the list is in front. Drag it to change its place, or onto a folder to put it inside.</value></data>
   <data name="Tip_SnapObjects" xml:space="preserve"><value>While dragging, stick to the edges and centers of other objects.</value></data>
   <data name="Tip_SnapGrid" xml:space="preserve"><value>While dragging, stick to the grid.</value></data>
   <data name="Tip_ShowGrid" xml:space="preserve"><value>Show or hide the guide grid. It is not exported.</value></data>
@@ -1277,4 +1277,25 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Status_GrayBackground" xml:space="preserve"><value>The background is in black and white. Ctrl + Z to undo.</value></data>
   <data name="Status_BrightenSubject" xml:space="preserve"><value>Only the subject is lighter. Ctrl + Z to undo.</value></data>
   <data name="Status_NewLayer" xml:space="preserve"><value>The subject has its own layer: drag it to move it, or change the one below.</value></data>
+  <data name="Doc_FolderN" xml:space="preserve"><value>Folder {0}</value></data>
+  <data name="Doc_AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="Cmd_NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="Cmd_GroupLayers" xml:space="preserve"><value>Group in a folder</value></data>
+  <data name="Cmd_UngroupLayers" xml:space="preserve"><value>Take out of the folder</value></data>
+  <data name="Cmd_RenameLayer" xml:space="preserve"><value>Rename</value></data>
+  <data name="Status_ChooseLayerInFolder" xml:space="preserve"><value>A folder is selected. Click one of the layers inside it to work on it.</value></data>
+  <data name="Status_SeveralLayers" xml:space="preserve"><value>Several layers are selected. Click only one to work on it.</value></data>
+  <data name="Status_FolderHidden" xml:space="preserve"><value>The folder of this layer is hidden. Click its eye to show it.</value></data>
+  <data name="Status_ThisFolderHidden" xml:space="preserve"><value>The folder is hidden. Click its eye to show it.</value></data>
+  <data name="Status_LockedInside" xml:space="preserve"><value>“{0}” is locked. Click its padlock to unlock it.</value></data>
+  <data name="Status_UngroupLook" xml:space="preserve"><value>The opacity, blend or hidden parts of the folder went away with it, so the picture may look different.</value></data>
+  <data name="Tip_NewFolder" xml:space="preserve"><value>Add an empty folder. Drag layers onto it to keep them together.</value></data>
+  <data name="Tip_GroupLayers" xml:space="preserve"><value>Put the selected layers in a folder, to move, hide or fade them together (Ctrl+G). Select several with Ctrl or Shift and a click.</value></data>
+  <data name="Tip_UngroupLayers" xml:space="preserve"><value>Remove the folder and keep what is inside (Ctrl+Shift+G).</value></data>
+  <data name="Tip_FoldFolder" xml:space="preserve"><value>Show or fold what is inside the folder.</value></data>
+  <data name="Tip_RenameLayer" xml:space="preserve"><value>Give the layer or folder another name. Double-clicking it does the same.</value></data>
+  <data name="Why_NoFolder" xml:space="preserve"><value>Disabled: select a folder first.</value></data>
+  <data name="Why_LookLocked" xml:space="preserve"><value>Disabled: nothing is selected, or it is locked. Click its padlock to unlock it.</value></data>
+  <data name="Doc_Group" xml:space="preserve"><value>Group in a folder</value></data>
+  <data name="Doc_Ungroup" xml:space="preserve"><value>Take out of the folder</value></data>
 </root>

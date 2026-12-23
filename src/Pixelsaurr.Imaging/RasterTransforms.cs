@@ -29,36 +29,42 @@ public static class RasterTransforms
         ArgumentNullException.ThrowIfNull(source);
         var (w, h) = (source.Width, source.Height);
         var input = MemoryMarshal.Cast<byte, uint>(source.Pixels.AsSpan());
-        var result = angle == RotateAngle.Half ? new PixelBuffer(w, h) : new PixelBuffer(h, w);
+        var painted = source.Painted;
+        var result = angle == RotateAngle.Half ? PixelBuffer.Empty(w, h) : PixelBuffer.Empty(h, w);
         var output = MemoryMarshal.Cast<byte, uint>(result.Pixels.AsSpan());
         switch (angle)
         {
             case RotateAngle.Half:
-                for (var i = 0; i < input.Length; i++)
+                for (var y = painted.Y; y < painted.Bottom; y++)
                 {
-                    output[input.Length - 1 - i] = input[i];
+                    var row = output.Slice(((h - 1 - y) * w) + w - painted.Right, painted.Width);
+                    input.Slice((y * w) + painted.X, painted.Width).CopyTo(row);
+                    row.Reverse();
                 }
 
+                result.MarkPainted(new PixelRect(w - painted.Right, h - painted.Bottom, painted.Width, painted.Height));
                 break;
             case RotateAngle.Clockwise90:
-                for (var y = 0; y < h; y++)
+                for (var y = painted.Y; y < painted.Bottom; y++)
                 {
-                    for (var x = 0; x < w; x++)
+                    for (var x = painted.X; x < painted.Right; x++)
                     {
                         output[(x * h) + (h - 1 - y)] = input[(y * w) + x];
                     }
                 }
 
+                result.MarkPainted(new PixelRect(h - painted.Bottom, painted.X, painted.Height, painted.Width));
                 break;
             case RotateAngle.CounterClockwise90:
-                for (var y = 0; y < h; y++)
+                for (var y = painted.Y; y < painted.Bottom; y++)
                 {
-                    for (var x = 0; x < w; x++)
+                    for (var x = painted.X; x < painted.Right; x++)
                     {
                         output[((w - 1 - x) * h) + y] = input[(y * w) + x];
                     }
                 }
 
+                result.MarkPainted(new PixelRect(painted.Y, w - painted.Right, painted.Height, painted.Width));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(angle), angle, null);
@@ -70,25 +76,32 @@ public static class RasterTransforms
     public static PixelBuffer FlipHorizontal(PixelBuffer source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var result = source.Clone();
-        var pixels = MemoryMarshal.Cast<byte, uint>(result.Pixels.AsSpan());
-        for (var y = 0; y < source.Height; y++)
+        var painted = source.Painted;
+        var result = PixelBuffer.Empty(source.Width, source.Height);
+        var input = MemoryMarshal.Cast<byte, uint>(source.Pixels.AsSpan());
+        var output = MemoryMarshal.Cast<byte, uint>(result.Pixels.AsSpan());
+        for (var y = painted.Y; y < painted.Bottom; y++)
         {
-            pixels.Slice(y * source.Width, source.Width).Reverse();
+            var row = output.Slice(((y + 1) * source.Width) - painted.Right, painted.Width);
+            input.Slice((y * source.Width) + painted.X, painted.Width).CopyTo(row);
+            row.Reverse();
         }
 
+        result.MarkPainted(painted with { X = source.Width - painted.Right });
         return result;
     }
 
     public static PixelBuffer FlipVertical(PixelBuffer source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var result = new PixelBuffer(source.Width, source.Height);
-        for (var y = 0; y < source.Height; y++)
+        var painted = source.Painted;
+        var result = PixelBuffer.Empty(source.Width, source.Height);
+        for (var y = painted.Y; y < painted.Bottom; y++)
         {
-            Array.Copy(source.Pixels, y * source.Stride, result.Pixels, (source.Height - 1 - y) * source.Stride, source.Stride);
+            PixelCopy.Copy(source, painted with { Y = y, Height = 1 }, result, painted.X, source.Height - 1 - y);
         }
 
+        result.MarkPainted(painted with { Y = source.Height - painted.Bottom });
         return result;
     }
 
@@ -100,16 +113,19 @@ public static class RasterTransforms
     public static PixelBuffer Reframe(PixelBuffer source, int width, int height, int offsetX, int offsetY, uint? fill = null)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var result = new PixelBuffer(width, height);
+        var result = PixelBuffer.Empty(width, height);
         if (fill is { } color)
         {
+            result.MarkPainted(new PixelRect(0, 0, width, height));
             MemoryMarshal.Cast<byte, uint>(result.Pixels.AsSpan()).Fill(color);
         }
 
-        var target = new PixelRect(offsetX, offsetY, source.Width, source.Height).Intersect(new PixelRect(0, 0, width, height));
+        var painted = source.Painted;
+        var target = (painted with { X = painted.X + offsetX, Y = painted.Y + offsetY }).Intersect(new PixelRect(0, 0, width, height));
         if (!target.IsEmpty)
         {
             PixelCopy.Copy(source, target with { X = target.X - offsetX, Y = target.Y - offsetY }, result, target.X, target.Y);
+            result.MarkPainted(target);
         }
 
         return result;

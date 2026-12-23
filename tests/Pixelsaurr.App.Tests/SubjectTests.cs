@@ -302,7 +302,7 @@ public sealed class SubjectTests : IDisposable
     [Fact]
     public async Task Only_the_selected_layer_is_looked_at()
     {
-        _document.Layers.Add(new RasterLayer("Above", new PixelBuffer(Width, Height)));
+        _document.Add(new RasterLayer("Above", new PixelBuffer(Width, Height)));
         await Start();
         await _viewModel.RemoveSelectedCommand.ExecuteAsync(null);
         Assert.Null(_document.Layers[1].Mask);

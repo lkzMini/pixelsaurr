@@ -25,7 +25,7 @@ public sealed class LayerOutsideTests : IDisposable
     public LayerOutsideTests()
     {
         Localizer.Instance.SetLanguage("en");
-        _document.Layers.Add(new RasterLayer("Photo", Picture(Width, Height)));
+        _document.Add(new RasterLayer("Photo", Picture(Width, Height)));
         _viewModel = new RasterDocumentViewModel(_document, _dir, _dialogs);
     }
 

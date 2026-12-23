@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Pixelsaurr.App.ViewModels"
-             xmlns:doc="using:Pixelsaurr.Core.Documents"
              xmlns:c="using:Pixelsaurr.App.Controls"
              xmlns:v="using:Pixelsaurr.App.Views"
              xmlns:l="using:Pixelsaurr.App.Services"
@@ -249,21 +248,23 @@
               </Button>
           </UniformGrid>
         </StackPanel>
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2" Margin="0,0,0,6">
           <TextBlock Classes="title" Text="{l:Tr Doc_Layers}" />
-          <Button Classes="icon" Command="{Binding AddLayerCommand}" Grid.Column="1" c:Hint.Tip="{l:Tr Tip_NewLayer}"><c:Icon Kind="Add" /></Button>
+          <Button Classes="icon" Command="{Binding GroupCommand}" Grid.Column="1" c:Hint.Tip="{l:Tr Tip_GroupLayers}" c:Hint.Why="{l:Tr Why_NoLayer}"><c:Icon Kind="Group" /></Button>
+          <Button Classes="icon" Command="{Binding AddFolderCommand}" Grid.Column="2" c:Hint.Tip="{l:Tr Tip_NewFolder}"><c:Icon Kind="NewFolder" /></Button>
+          <Button Classes="icon" Command="{Binding AddLayerCommand}" Grid.Column="3" c:Hint.Tip="{l:Tr Tip_NewLayer}"><c:Icon Kind="Add" /></Button>
         </Grid>
-        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedLayer}">
-          <TextBox Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_LayerName}" c:Hint.Why="{l:Tr Why_NoLayer}" />
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedItem}">
+          <TextBox x:Name="LayerName" IsEnabled="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_LayerName}" c:Hint.Why="{l:Tr Why_NoLayer}" />
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsEnabled="{Binding CanChangeLook}">
             <TextBlock Classes="label" Text="{l:Tr Layer_Opacity}" />
-            <c:ValueSlider x:Name="OpacitySlider" Grid.Column="1" Normal="100" Unit=" %" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" c:Hint.Tip="{l:Tr Tip_LayerOpacity}" c:Hint.Why="{l:Tr Why_NoLayer}" />
+            <c:ValueSlider x:Name="OpacitySlider" Grid.Column="1" Normal="100" Unit=" %" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" c:Hint.Tip="{l:Tr Tip_LayerOpacity}" c:Hint.Why="{l:Tr Why_LookLocked}" />
             <c:ValueText Grid.Column="2" TextElement.FontSize="12" MinWidth="40" Slider="{Binding #OpacitySlider}" Text="{Binding SelectedOpacity, StringFormat='{}{0:0} %'}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
           </Grid>
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsEnabled="{Binding CanChangeLook}">
             <TextBlock Classes="label" Text="{l:Tr Layer_Blend}" />
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BlendModes}" SelectedItem="{Binding SelectedBlend}"
-                      DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Blend}" c:Hint.Why="{l:Tr Why_NoLayer}" />
+                      DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_Blend}" c:Hint.Why="{l:Tr Why_LookLocked}" />
           </Grid>
           <StackPanel Spacing="6" IsVisible="{Binding HasHidden}">
             <CheckBox IsChecked="{Binding SeesHidden}" Content="{l:Tr Layer_SeeHidden}" c:Hint.Tip="{l:Tr Tip_SeeHidden}" />
@@ -282,27 +283,56 @@
           <Button Classes="icon" Command="{Binding FlattenCommand}" c:Hint.Tip="{l:Tr Tip_Flatten}" c:Hint.Why="{l:Tr Why_OneLayer}"><c:Icon Kind="Flatten" /></Button>
           <Button Classes="icon" Command="{Binding DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}"><c:Icon Kind="Trash" /></Button>
         </WrapPanel>
-        <ListBox x:Name="LayerList" ItemsSource="{Binding LayersTopFirst}" SelectedItem="{Binding SelectedLayer}">
+        <ListBox x:Name="LayerList" ItemsSource="{Binding Rows}" SelectionMode="Multiple">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem"><Setter Property="Padding" Value="4,0" /></Style>
+          </ListBox.Styles>
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{l:Tr Cmd_GroupLayers}" Command="{Binding GroupCommand}" InputGesture="Ctrl+G" c:Hint.Tip="{l:Tr Tip_GroupLayers}" c:Hint.Why="{l:Tr Why_NoLayer}" />
+              <MenuItem Header="{l:Tr Cmd_UngroupLayers}" Command="{Binding UngroupCommand}" InputGesture="Ctrl+Shift+G" c:Hint.Tip="{l:Tr Tip_UngroupLayers}" c:Hint.Why="{l:Tr Why_NoFolder}" />
+              <Separator />
+              <MenuItem Header="{l:Tr Cmd_RenameLayer}" Click="OnRename" InputGesture="F2" c:Hint.Tip="{l:Tr Tip_RenameLayer}" />
+              <MenuItem Header="{l:Tr Cmd_DuplicateLayer}" Command="{Binding DuplicateLayerCommand}" InputGesture="Ctrl+J" c:Hint.Tip="{l:Tr Tip_DuplicateLayer}" c:Hint.Why="{l:Tr Why_NoLayer}" />
+              <MenuItem Header="{l:Tr Cmd_DeleteLayer}" Command="{Binding DeleteLayerCommand}" c:Hint.Tip="{l:Tr Tip_DeleteLayer}" c:Hint.Why="{l:Tr Why_OneLayer}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
           <ListBox.ItemTemplate>
-            <DataTemplate DataType="doc:RasterLayer">
-              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="4" c:Hint.Tip="{l:Tr Tip_LayerRow}">
-                <ToggleButton Classes="flag" IsChecked="{Binding IsVisible, Mode=OneWay}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Visible}">
-                  <Panel>
-                    <c:Icon Kind="Eye" Size="16" IsVisible="{Binding IsVisible}" />
-                    <c:Icon Kind="EyeOff" Size="16" Opacity="0.4" IsVisible="{Binding !IsVisible}" />
+            <DataTemplate DataType="vm:LayerRow">
+              <Panel>
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="4" Margin="0,3" Background="Transparent" c:Hint.Tip="{l:Tr Tip_LayerRow}">
+                  <ToggleButton Classes="flag" IsChecked="{Binding Item.IsVisible, Mode=OneWay}"
+                                Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleVisibleCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Visible}">
+                    <Panel>
+                      <c:Icon Kind="Eye" Size="16" IsVisible="{Binding Item.IsVisible}" />
+                      <c:Icon Kind="EyeOff" Size="16" Opacity="0.4" IsVisible="{Binding !Item.IsVisible}" />
+                    </Panel>
+                  </ToggleButton>
+                  <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding Item.IsLocked, Mode=OneWay}"
+                                Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Locked}">
+                    <Panel>
+                      <c:Icon Kind="Lock" Size="15" IsVisible="{Binding Item.IsLocked}" />
+                      <c:Icon Kind="Unlock" Size="15" Opacity="0.4" IsVisible="{Binding !Item.IsLocked}" />
+                    </Panel>
+                  </ToggleButton>
+                  <Border Grid.Column="2" Margin="{Binding Indent}" />
+                  <ToggleButton Grid.Column="3" Classes="flag" Width="16" IsVisible="{Binding IsFolder}" IsChecked="{Binding IsExpanded, Mode=OneWay}"
+                                Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleExpandedCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_FoldFolder}">
+                    <c:Icon Kind="{Binding Arrow}" Size="12" />
+                  </ToggleButton>
+                  <Panel Grid.Column="4">
+                    <Border BorderBrush="{DynamicResource Lz.Border}" BorderThickness="1" IsVisible="{Binding !IsFolder}">
+                      <c:LayerThumbnail Width="34" Height="26" Picture="{Binding Thumbnail}" />
+                    </Border>
+                    <c:Icon Kind="Folder" Size="20" Margin="2,4" IsVisible="{Binding IsFolder}" />
                   </Panel>
-                </ToggleButton>
-                <ToggleButton Grid.Column="1" Classes="flag" IsChecked="{Binding IsLocked, Mode=OneWay}"
-                              Command="{Binding #LayerList.((vm:RasterDocumentViewModel)DataContext).ToggleLockedCommand}" CommandParameter="{Binding}" c:Hint.Tip="{l:Tr Tip_Locked}">
-                  <Panel>
-                    <c:Icon Kind="Lock" Size="15" IsVisible="{Binding IsLocked}" />
-                    <c:Icon Kind="Unlock" Size="15" Opacity="0.4" IsVisible="{Binding !IsLocked}" />
-                  </Panel>
-                </ToggleButton>
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                <c:Icon Grid.Column="3" Kind="Hide" Size="14" Opacity="0.7" IsVisible="{Binding HasMask}" c:Hint.Tip="{l:Tr Tip_HasHidden}" />
-              </Grid>
+                  <TextBlock Grid.Column="5" VerticalAlignment="Center" Text="{Binding Item.Name}" TextTrimming="CharacterEllipsis" />
+                  <c:Icon Grid.Column="6" Kind="Hide" Size="14" Opacity="0.7" IsVisible="{Binding Item.HasMask}" c:Hint.Tip="{l:Tr Tip_HasHidden}" />
+                </Grid>
+                <Border Height="2" VerticalAlignment="Top" Background="{DynamicResource Lz.Accent}" IsVisible="{Binding DropsAbove}" IsHitTestVisible="False" />
+                <Border Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Lz.Accent}" IsVisible="{Binding DropsBelow}" IsHitTestVisible="False" />
+                <Border BorderThickness="2" BorderBrush="{DynamicResource Lz.Accent}" IsVisible="{Binding DropsInside}" IsHitTestVisible="False" />
+              </Panel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>

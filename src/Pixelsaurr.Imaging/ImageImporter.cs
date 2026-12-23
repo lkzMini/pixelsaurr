@@ -8,20 +8,28 @@ namespace Pixelsaurr.Imaging;
 
 public sealed record ImportedLayer(string? Name, PixelBuffer Pixels, bool IsVisible = true, double Opacity = 1, BlendMode BlendMode = BlendMode.Normal);
 
-public sealed record ImportResult(int Width, int Height, IReadOnlyList<ImportedLayer> Layers, ImageMetadata? Metadata, IReadOnlyList<ImportWarning> Warnings)
+/// <param name="Folders">The layers arranged in folders, when the file has any.</param>
+public sealed record ImportResult(int Width, int Height, IReadOnlyList<ImportedLayer> Layers, ImageMetadata? Metadata, IReadOnlyList<ImportWarning> Warnings,
+    IReadOnlyList<LayerNode>? Folders = null)
 {
     /// <summary>The whole picture as one layer.</summary>
     public PixelBuffer Flatten() => Layers is [{ IsVisible: true, Opacity: 1, BlendMode: BlendMode.Normal } only]
         ? only.Pixels
-        : Compositor.Flatten([.. Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode))], Width, Height);
+        : Compositor.Flatten(Folders is { } folders ? LayerState.Of(folders) : [.. Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode))], Width, Height);
 
     public RasterDocument ToDocument(string title, string defaultLayerName)
     {
         var document = new RasterDocument(title, Width, Height) { Metadata = Metadata };
+        if (Folders is not null)
+        {
+            document.Arrange(Folders, Width, Height);
+            return document;
+        }
+
         for (var i = 0; i < Layers.Count; i++)
         {
             var layer = Layers[i];
-            document.Layers.Add(new RasterLayer(layer.Name ?? (i == 0 ? defaultLayerName : $"{defaultLayerName} {i + 1}"), layer.Pixels)
+            document.Add(new RasterLayer(layer.Name ?? (i == 0 ? defaultLayerName : $"{defaultLayerName} {i + 1}"), layer.Pixels)
             {
                 IsVisible = layer.IsVisible,
                 Opacity = layer.Opacity,
@@ -202,28 +210,68 @@ public static class ImageImporter
             return new ImportResult(width, height, [new ImportedLayer(null, ToBuffer(composite))], metadata, [ImportWarning.PsdFlattened]);
         }
 
-        var layers = new List<ImportedLayer>();
-        foreach (var layer in images.Skip(1))
+        var layers = images.Skip(1).Select(layer =>
         {
             cancellationToken.ThrowIfCancellationRequested();
             var pixels = ToBuffer(layer);
-            var full = new PixelBuffer(width, height);
             var page = layer.Page;
-            var target = new Core.Raster.PixelRect(page.X, page.Y, pixels.Width, pixels.Height).Intersect(new(0, 0, width, height));
-            if (!target.IsEmpty)
-            {
-                Core.Raster.PixelCopy.Copy(pixels, target with { X = target.X - page.X, Y = target.Y - page.Y }, full, target.X, target.Y);
-            }
-
-            layers.Add(new ImportedLayer(
+            return new ImportedLayer(
                 string.IsNullOrWhiteSpace(layer.Label) ? null : layer.Label,
-                full,
+                RasterTransforms.Reframe(pixels, width, height, page.X, page.Y),
                 layer.GetArtifact("psd:layer.visible") != "0",
                 byte.TryParse(layer.GetArtifact("psd:layer.opacity"), CultureInfo.InvariantCulture, out var opacity) ? opacity / 255.0 : 1,
-                BlendFromCompose(layer.Compose)));
+                BlendFromCompose(layer.Compose));
+        }).ToList();
+        return new ImportResult(width, height, layers, metadata, [], Arrange(PsdFolders.Read(path), layers, width, height));
+    }
+
+    /// <summary>Puts the layers in the folders of the file; null when it has none, or they do not match what Magick.NET read.</summary>
+    private static List<LayerNode>? Arrange(IReadOnlyList<PsdRecord>? records, List<ImportedLayer> layers, int width, int height)
+    {
+        if (records is null || records.All(r => r.Kind == PsdRecordKind.Layer) || records.Count(r => !r.IsEmpty) != layers.Count)
+        {
+            return null;
         }
 
-        return new ImportResult(width, height, layers, metadata, []);
+        var remaining = new Queue<ImportedLayer>(layers);
+        var open = new Stack<List<LayerNode>>([[]]);
+        foreach (var record in records)
+        {
+            var layer = record.IsEmpty ? null : remaining.Dequeue();
+            switch (record.Kind)
+            {
+                case PsdRecordKind.FolderEnd:
+                    open.Push([]);
+                    break;
+                case PsdRecordKind.Folder:
+                    if (open.Count < 2)
+                    {
+                        return null;
+                    }
+
+                    var folder = new RasterFolder(record.Name)
+                    {
+                        IsVisible = record.IsVisible,
+                        Opacity = record.Opacity,
+                        BlendMode = record.BlendMode,
+                        IsCollapsed = record.IsCollapsed,
+                        Mask = record.Mask,
+                    };
+                    var inside = open.Pop();
+                    open.Peek().Add(new LayerNode(folder, inside));
+                    break;
+                default:
+                    open.Peek().Add(new LayerNode(new RasterLayer(record.Name, layer?.Pixels ?? PixelBuffer.Empty(width, height))
+                    {
+                        IsVisible = record.IsVisible,
+                        Opacity = record.Opacity,
+                        BlendMode = layer?.BlendMode ?? record.BlendMode,
+                    }));
+                    break;
+            }
+        }
+
+        return open.Count == 1 ? open.Pop() : null;
     }
 
     private static BlendMode BlendFromCompose(CompositeOperator compose) => compose switch

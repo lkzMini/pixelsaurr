@@ -42,4 +42,8 @@ public interface ICanvasDocument
 
     /// <summary>Ctrl+J: duplicates the layer (raster) or the selected objects (vector).</summary>
     ICommand DuplicateCommand { get; }
+
+    ICommand GroupCommand { get; }
+
+    ICommand UngroupCommand { get; }
 }

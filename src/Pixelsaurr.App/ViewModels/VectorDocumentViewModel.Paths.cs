@@ -329,7 +329,7 @@ public sealed partial class VectorDocumentViewModel
         }
 
         var import = ImageImporter.Import(path);
-        var flat = Compositor.Flatten(import.Layers.Select(l => new LayerState(l.Pixels, l.IsVisible, l.Opacity, l.BlendMode)).ToList(), import.Width, import.Height);
+        var flat = import.Flatten();
         using var pinned = new PinnedPixels(flat);
         using var image = pinned.CreateImage();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);

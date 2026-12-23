@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia.Threading;
 using Pixelsaurr.Core.Documents;
@@ -13,16 +12,16 @@ namespace Pixelsaurr.App.Services;
 /// </summary>
 public sealed class RasterDisplay : IDisposable
 {
-    private readonly List<RasterLayer> _watched = [];
+    private readonly List<RasterItem> _watched = [];
     private bool _redrawPosted;
-    private RasterLayer? _previewLayer;
+    private IReadOnlyCollection<RasterItem> _preview = [];
     private (int X, int Y) _previewOffset;
     private bool _refreshPosted;
 
     public RasterDisplay(RasterDocument document)
     {
         Document = document;
-        document.Layers.CollectionChanged += OnLayersChanged;
+        document.Arranged += OnArranged;
         document.PixelsChanged += OnPixelsChanged;
         document.PropertyChanged += OnDocumentPropertyChanged;
         Cache.Failed += (_, ex) => Log.Error("Compositing the image", ex);
@@ -48,20 +47,20 @@ public sealed class RasterDisplay : IDisposable
         }
     }
 
-    private void OnLayersChanged(object? sender, NotifyCollectionChangedEventArgs e) => PostRefresh();
+    private void OnArranged(object? sender, EventArgs e) => PostRefresh();
 
     private void OnLayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(RasterLayer.IsVisible) or nameof(RasterLayer.Opacity) or nameof(RasterLayer.BlendMode)
-            or nameof(RasterLayer.Mask) or nameof(RasterLayer.IsMaskOn) or nameof(RasterLayer.Effects))
+        if (e.PropertyName is nameof(RasterItem.IsVisible) or nameof(RasterItem.Opacity) or nameof(RasterItem.BlendMode)
+            or nameof(RasterItem.Mask) or nameof(RasterItem.IsMaskOn) or nameof(RasterLayer.Effects))
         {
             PostRefresh();
         }
     }
 
-    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e) => Cache.Invalidate(e.Layer.Effects is { } effects ? e.Rect.Inflate(effects.Reach()) : e.Rect);
+    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e) => Cache.Invalidate((e.Item as RasterLayer)?.Effects is { } effects ? e.Rect.Inflate(effects.Reach()) : e.Rect);
 
-    /// <summary>Coalesces bursts of structural changes (ReplaceLayers adds layers one at a time).</summary>
+    /// <summary>Coalesces the changes of one operation (size, arrangement, properties).</summary>
     private void PostRefresh()
     {
         if (_refreshPosted)
@@ -86,28 +85,40 @@ public sealed class RasterDisplay : IDisposable
         }
 
         _watched.Clear();
-        _watched.AddRange(Document.Layers);
+        _watched.AddRange(Document.Tree.All().Select(n => n.Item));
         foreach (var layer in _watched)
         {
             layer.PropertyChanged += OnLayerPropertyChanged;
         }
 
-        Cache.SetLayers(Document.Layers.SelectMany(States).ToArray(), Document.Width, Document.Height);
+        Cache.SetLayers(States(Document.Tree, false), Document.Width, Document.Height);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private IEnumerable<LayerState> States(RasterLayer layer) =>
-        layer == _previewLayer ? LayerPieces.States(layer, _previewOffset.X, _previewOffset.Y) : [LayerState.Of(layer)];
+    private LayerState[] States(IReadOnlyList<LayerNode> tree, bool isMoving) =>
+    [
+        .. tree.SelectMany<LayerNode, LayerState>(node =>
+        {
+            var moves = isMoving || _preview.Contains(node.Item);
+            var (dx, dy) = moves ? _previewOffset : (0, 0);
+            return node.Item switch
+            {
+                RasterFolder folder => [new FolderState(folder, States(node.Children, moves)) { OffsetX = dx, OffsetY = dy }],
+                RasterLayer layer => moves ? LayerPieces.States(layer, dx, dy) : [LayerState.Of(layer)],
+                _ => [],
+            };
+        }),
+    ];
 
-    /// <summary>Shows <paramref name="layer"/> shifted while the move tool drags it (null ends the preview).</summary>
-    public void SetPreviewOffset(RasterLayer? layer, int dx, int dy)
+    /// <summary>Shows layers and folders shifted while the move tool drags them (none ends the preview).</summary>
+    public void SetPreviewOffset(IReadOnlyCollection<RasterItem> items, int dx, int dy)
     {
-        if (layer == _previewLayer && (dx, dy) == _previewOffset)
+        if (items.SequenceEqual(_preview) && (dx, dy) == _previewOffset)
         {
             return;
         }
 
-        _previewLayer = layer;
+        _preview = items;
         _previewOffset = (dx, dy);
         PostRefresh();
     }
@@ -134,7 +145,7 @@ public sealed class RasterDisplay : IDisposable
         }
     }
 
-    public bool HasPreview => _previewLayer is not null;
+    public bool HasPreview => _preview.Count > 0;
 
     /// <summary>Repaints the canvas without recompositing (tool overlays changed).</summary>
     public void RequestRedraw() => PostRedraw();
@@ -156,7 +167,7 @@ public sealed class RasterDisplay : IDisposable
 
     public void Dispose()
     {
-        Document.Layers.CollectionChanged -= OnLayersChanged;
+        Document.Arranged -= OnArranged;
         Document.PixelsChanged -= OnPixelsChanged;
         Document.PropertyChanged -= OnDocumentPropertyChanged;
         foreach (var layer in _watched)

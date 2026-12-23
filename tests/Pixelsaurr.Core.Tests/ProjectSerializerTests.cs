@@ -36,7 +36,7 @@ public sealed class ProjectSerializerTests : IDisposable
             BlendMode = BlendMode.Multiply,
         };
         top.Pixels.Pixels[5] = 77;
-        document.Layers.Add(top);
+        document.Add(top);
 
         var loaded = await RoundTrip(document);
 
@@ -50,6 +50,42 @@ public sealed class ProjectSerializerTests : IDisposable
         Assert.Equal(77, loadedTop.Pixels.Pixels[5]);
         Assert.False(loaded.IsDirty);
         Assert.Equal(_temp.File("doc.pixelsaurr"), loaded.FilePath);
+    }
+
+    [Fact]
+    public async Task Folders_are_saved_with_everything_they_have()
+    {
+        var document = RasterDocument.CreateBlank("Photo", 4, 3, "Background", (10, 20, 30, 255));
+        var (inner, outer) = (new RasterFolder("Inner"), new RasterFolder("Outer")
+        {
+            IsVisible = false,
+            IsLocked = true,
+            Opacity = 0.25,
+            BlendMode = BlendMode.Screen,
+            IsCollapsed = true,
+            Mask = new LayerMask(4, 3, [.. Enumerable.Range(0, 12).Select(i => (byte)(i * 20))]),
+            IsMaskOn = false,
+        });
+        var (one, two) = (new RasterLayer("One", new PixelBuffer(4, 3)), new RasterLayer("Two", new PixelBuffer(4, 3)));
+        document.Arrange([document.Tree[0], new LayerNode(outer, [new LayerNode(one), new LayerNode(inner, [new LayerNode(two)])])], 4, 3);
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal(document.Tree.All().Select(n => (n.Item.Id, n.Item.Name, n.Children.Count)), loaded.Tree.All().Select(n => (n.Item.Id, n.Item.Name, n.Children.Count)));
+        var folder = Assert.IsType<RasterFolder>(loaded.Tree[1].Item);
+        Assert.Equal((false, true, 0.25, BlendMode.Screen, true, false), (folder.IsVisible, folder.IsLocked, folder.Opacity, folder.BlendMode, folder.IsCollapsed, folder.IsMaskOn));
+        Assert.Equal(outer.Mask!.Coverage, folder.Mask!.Coverage);
+    }
+
+    [Fact]
+    public async Task A_project_without_folders_is_written_like_before_them()
+    {
+        var document = RasterDocument.CreateBlank("Photo", 4, 3, "Background", null);
+        await RoundTrip(document, "flat.pixelsaurr");
+
+        using var zip = ZipFile.OpenRead(_temp.File("flat.pixelsaurr"));
+        using var manifest = new StreamReader(zip.GetEntry("manifest.json")!.Open());
+        Assert.DoesNotContain("arrangement", await manifest.ReadToEndAsync(TestContext.Current.CancellationToken), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

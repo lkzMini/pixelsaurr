@@ -140,6 +140,7 @@ public sealed class PixelEditRecorder
             return;
         }
 
+        _buffer.MarkPainted(clipped);
         foreach (var index in _grid.TilesIn(clipped))
         {
             if (!_before.ContainsKey(index))

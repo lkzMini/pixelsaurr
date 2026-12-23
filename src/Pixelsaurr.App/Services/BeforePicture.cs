@@ -20,7 +20,7 @@ public sealed class BeforePicture
         var (width, height) = (document.Width, document.Height);
 
         // Copied now, because the layers can be painted on while it is being compressed.
-        var picture = Compositor.Flatten([.. document.Layers.Select(LayerState.Of)], width, height);
+        var picture = Compositor.Flatten(LayerState.Of(document.Tree), width, height);
         _file = Task.Run(() => Compress(picture));
     }
 

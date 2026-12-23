@@ -18,15 +18,17 @@ public sealed partial class RasterDocumentViewModel
 
     public bool ShowHideOptions => ActiveTool == RasterToolKind.Hide;
 
-    public bool HasHidden => SelectedLayer?.HasMask == true;
+    public bool HasHidden => SelectedItem?.HasMask == true;
+
+    private bool CanEraseHidden => SelectedLayer?.HasMask == true;
 
     /// <summary>See the whole layer for a moment, also what is hidden.</summary>
     public bool SeesHidden
     {
-        get => SelectedLayer is { HasMask: true, IsMaskOn: false };
+        get => SelectedItem is { HasMask: true, IsMaskOn: false };
         set
         {
-            if (CanEdit && SelectedLayer is { HasMask: true } layer && layer.IsMaskOn == value)
+            if (CanEdit && SelectedItem is { HasMask: true } layer && layer.IsMaskOn == value)
             {
                 Execute(SwitchMask(layer, !value));
             }
@@ -36,15 +38,14 @@ public sealed partial class RasterDocumentViewModel
     [RelayCommand(CanExecute = nameof(HasHidden))]
     private void BringBackHidden()
     {
-        if (CanEdit && PaintableLayer() is { Mask: not null } layer)
+        if (CanEdit && ChangeableItem() is { Mask: not null } item)
         {
-            var outside = layer.Outside.Select(p => p with { Mask = null }).ToList();
-            Execute(new CompositeCommand("Doc_BringBack",
-                [new SetMaskCommand(layer, null, "Doc_BringBack"), new SetOutsideCommand(layer, layer.Outside, outside, "Doc_BringBack"), SwitchMask(layer, true)]));
+            IUndoableCommand[] outside = item is RasterLayer layer ? [new SetOutsideCommand(layer, layer.Outside, [.. layer.Outside.Select(p => p with { Mask = null })], "Doc_BringBack")] : [];
+            Execute(new CompositeCommand("Doc_BringBack", [new SetMaskCommand(item, null, "Doc_BringBack"), .. outside, SwitchMask(item, true)]));
         }
     }
 
-    [RelayCommand(CanExecute = nameof(HasHidden))]
+    [RelayCommand(CanExecute = nameof(CanEraseHidden))]
     private async Task EraseHidden()
     {
         if (!CanEdit || PaintableLayer() is not { Mask: not null } layer)
@@ -55,13 +56,12 @@ public sealed partial class RasterDocumentViewModel
         var (width, height) = (_document.Width, _document.Height);
         if (await RunBusyAsync(Loc["Busy_Working"], _ => LayerPieces.Bake(layer, [.. LayerPieces.Plain(layer)], width, height)) is { } baked)
         {
-            Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? baked : l)], width, height, "Doc_EraseHidden") { SelectionAfter = _document.Selection });
-            SelectedLayer = baked;
+            Rearrange(_document.Tree.Replace(layer, baked), "Doc_EraseHidden");
         }
     }
 
-    /// <summary>Gives the layer a mask to work on, being seen. Returns what it had to do, already done.</summary>
-    public List<IUndoableCommand> PrepareMask(RasterLayer layer, string description)
+    /// <summary>Gives a layer or folder a mask to work on, being seen. Returns what it had to do, already done.</summary>
+    public List<IUndoableCommand> PrepareMask(RasterItem layer, string description)
     {
         var steps = new List<IUndoableCommand>();
         if (layer.Mask is null)
@@ -78,8 +78,8 @@ public sealed partial class RasterDocumentViewModel
         return steps;
     }
 
-    private static SetPropertyCommand<bool> SwitchMask(RasterLayer layer, bool isOn) =>
-        new(layer, nameof(RasterLayer.IsMaskOn), v => layer.IsMaskOn = v, layer.IsMaskOn, isOn, isOn ? "Doc_HideAgain" : "Doc_SeeHidden");
+    private static SetPropertyCommand<bool> SwitchMask(RasterItem layer, bool isOn) =>
+        new(layer, nameof(RasterItem.IsMaskOn), v => layer.IsMaskOn = v, layer.IsMaskOn, isOn, isOn ? "Doc_HideAgain" : "Doc_SeeHidden");
 
     [RelayCommand(CanExecute = nameof(HasSelectedLayer))]
     private async Task EditEffects()

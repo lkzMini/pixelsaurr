@@ -681,6 +681,10 @@ public sealed partial class VectorDocumentViewModel : DocumentViewModel, ICanvas
 
     ICommand ICanvasDocument.DuplicateCommand => DuplicateCommand;
 
+    ICommand ICanvasDocument.GroupCommand => GroupCommand;
+
+    ICommand ICanvasDocument.UngroupCommand => UngroupCommand;
+
     ICommand ICanvasDocument.AddPictureCommand => AddPictureCommand;
 
     ICommand ICanvasDocument.CutCommand => CutCommand;

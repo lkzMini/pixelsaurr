@@ -55,7 +55,7 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        InsertAboveSelected(layer, description);
+        InsertAboveSelected(layer, description, select: true);
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Move);
         Say(fit < 1 ? "Status_PictureShrunk" : "Status_PictureAdded");
     }
@@ -157,7 +157,6 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        Execute(new ReplaceLayersCommand(_document, [.. Layers.Select(l => l == layer ? resized : l)], _document.Width, _document.Height, "Doc_ResizeLayer"));
-        SelectedLayer = resized;
+        Rearrange(_document.Tree.Replace(layer, resized), "Doc_ResizeLayer");
     }
 }

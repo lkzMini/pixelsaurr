@@ -1,81 +1,6 @@
-using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 using Pixelsaurr.Core.Raster;
 
 namespace Pixelsaurr.Core.Documents;
-
-public enum BlendMode
-{
-    Normal,
-    Multiply,
-    Screen,
-    Overlay,
-    Darken,
-    Lighten,
-}
-
-public sealed partial class RasterLayer : ObservableObject
-{
-    public RasterLayer(string name, PixelBuffer pixels)
-    {
-        Name = name;
-        Pixels = pixels;
-    }
-
-    public Guid Id { get; init; } = Guid.NewGuid();
-
-    [ObservableProperty]
-    public partial string Name { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsVisible { get; set; } = true;
-
-    [ObservableProperty]
-    public partial bool IsLocked { get; set; }
-
-    /// <summary>0 to 1.</summary>
-    [ObservableProperty]
-    public partial double Opacity { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial BlendMode BlendMode { get; set; }
-
-    /// <summary>What the canvas shows; always of its size.</summary>
-    public PixelBuffer Pixels { get; }
-
-    /// <summary>What the layer has beyond the canvas after being moved, never over it. Tools do not reach it.</summary>
-    public IReadOnlyList<LayerPiece> Outside { get; set; } = [];
-
-    /// <summary>What of <see cref="Pixels"/> is hidden without being erased, of the same size; null when all is shown.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMask))]
-    public partial LayerMask? Mask { get; set; }
-
-    public bool HasMask => Mask is not null;
-
-    /// <summary>False to see the whole layer for a moment, without losing the mask.</summary>
-    [ObservableProperty]
-    public partial bool IsMaskOn { get; set; } = true;
-
-    /// <summary>Shadow and outline; null when it has neither.</summary>
-    [ObservableProperty]
-    public partial LayerEffects? Effects { get; set; }
-
-    public IEnumerable<PixelBuffer> Buffers => Outside.Select(p => p.Pixels).Prepend(Pixels);
-
-    /// <summary>New layer with the same properties and other pixels (for transforms that create new layers).</summary>
-    public RasterLayer WithPixels(PixelBuffer pixels, IReadOnlyList<LayerPiece> outside, LayerMask? mask, string? name = null) => new(name ?? Name, pixels)
-    {
-        Outside = outside,
-        Mask = mask,
-        IsMaskOn = IsMaskOn,
-        Effects = Effects,
-        IsVisible = IsVisible,
-        IsLocked = IsLocked,
-        Opacity = Opacity,
-        BlendMode = BlendMode,
-    };
-}
 
 /// <summary>
 /// Metadata kept from the imported file so export can preserve it. Pixels are converted to sRGB on import,
@@ -101,8 +26,11 @@ public sealed class RasterDocument : Document
         _height = height;
     }
 
-    /// <summary>Raised after pixels of <c>Layer</c> changed in place inside <c>Rect</c>.</summary>
+    /// <summary>Raised after what an item shows changed in place inside <c>Rect</c>: its pixels, or what it hides.</summary>
     public event EventHandler<PixelsChangedEventArgs>? PixelsChanged;
+
+    /// <summary>Raised once after layers and folders were added, taken away, replaced or put in another order.</summary>
+    public event EventHandler? Arranged;
 
     public override DocumentKind Kind => DocumentKind.Raster;
 
@@ -125,14 +53,29 @@ public sealed class RasterDocument : Document
     /// <summary>EXIF / XMP of the source file, if any.</summary>
     public ImageMetadata? Metadata { get; set; }
 
-    public void NotifyPixelsChanged(RasterLayer layer, PixelRect rect) => PixelsChanged?.Invoke(this, new PixelsChangedEventArgs(layer, rect));
-
-    /// <summary>Replaces the layer stack and canvas size in one step (used by <see cref="ReplaceLayersCommand"/>).</summary>
-    public void ReplaceLayers(IReadOnlyList<RasterLayer> layers, int width, int height)
+    public void NotifyPixelsChanged(RasterItem item, PixelRect rect)
     {
+        (item as RasterLayer)?.Pixels.MarkPainted(rect);
+        PixelsChanged?.Invoke(this, new PixelsChangedEventArgs(item, rect));
+    }
+
+    /// <summary>Layers and folders, bottom to top: the first one is drawn first.</summary>
+    public IReadOnlyList<LayerNode> Tree { get; private set; } = [];
+
+    /// <summary>Every layer, also those inside folders, bottom to top.</summary>
+    public IReadOnlyList<RasterLayer> Layers { get; private set; } = [];
+
+    /// <summary>Puts an item on top of everything. For documents being built: it is not an undo step.</summary>
+    public void Add(RasterItem item) => Arrange([.. Tree, new LayerNode(item)], _width, _height);
+
+    /// <summary>Replaces layers, folders and canvas size in one step (used by <see cref="ReplaceLayersCommand"/>).</summary>
+    public void Arrange(IReadOnlyList<LayerNode> tree, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        RasterLayer[] layers = [.. tree.Layers()];
         if (layers.Any(l => l.Pixels.Width != width || l.Pixels.Height != height))
         {
-            throw new ArgumentException("Every layer must match the canvas size.", nameof(layers));
+            throw new ArgumentException("Every layer must match the canvas size.", nameof(tree));
         }
 
         var sizeChanged = width != _width || height != _height;
@@ -150,15 +93,10 @@ public sealed class RasterDocument : Document
             OnPropertyChanged(nameof(Grid));
         }
 
-        Layers.Clear();
-        foreach (var layer in layers)
-        {
-            Layers.Add(layer);
-        }
+        Tree = tree;
+        Layers = layers;
+        Arranged?.Invoke(this, EventArgs.Empty);
     }
-
-    /// <summary>Bottom to top: index 0 is drawn first.</summary>
-    public ObservableCollection<RasterLayer> Layers { get; } = [];
 
     /// <summary>Creates a document with one background layer filled with <paramref name="background"/> (straight BGRA), or transparent.</summary>
     public static RasterDocument CreateBlank(string title, int width, int height, string backgroundLayerName, (byte B, byte G, byte R, byte A)? background)
@@ -170,14 +108,14 @@ public sealed class RasterDocument : Document
             pixels.Fill(color.B, color.G, color.R, color.A);
         }
 
-        document.Layers.Add(new RasterLayer(backgroundLayerName, pixels));
+        document.Add(new RasterLayer(backgroundLayerName, pixels));
         return document;
     }
 }
 
-public sealed class PixelsChangedEventArgs(RasterLayer layer, PixelRect rect) : EventArgs
+public sealed class PixelsChangedEventArgs(RasterItem item, PixelRect rect) : EventArgs
 {
-    public RasterLayer Layer => layer;
+    public RasterItem Item => item;
 
     public PixelRect Rect => rect;
 }

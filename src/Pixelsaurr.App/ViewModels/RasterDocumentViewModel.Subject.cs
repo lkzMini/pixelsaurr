@@ -205,14 +205,14 @@ public sealed partial class RasterDocumentViewModel
                 return false;
             }
 
-            var copy = layer.WithPixels(parts.Pixels, [], parts.Above, Loc["Doc_SubjectLayerName"]);
+            var copy = layer.Another(Loc["Doc_SubjectLayerName"], parts.Pixels, [], parts.Above);
             copy.Effects = null;
             copy.IsMaskOn = true;
             var steps = PrepareMask(layer, Description);
             List<IUndoableCommand> rest =
             [
                 new SetMaskCommand(layer, parts.Below, Description),
-                new InsertItemCommand<RasterLayer>(Layers, Layers.IndexOf(layer) + 1, copy, Description, copy.Pixels.ByteCount),
+                new ReplaceLayersCommand(_document, _document.Tree.InsertAbove(layer, new LayerNode(copy)), _document.Width, _document.Height, Description),
             ];
             if (leavesMark)
             {

@@ -80,6 +80,7 @@ public static class IconData
         ["Stop"] = new("M7,7 H17 V17 H7 Z", Filled: true),
         ["ChevronRight"] = new("M9,5 L16,12 L9,19"),
         ["ChevronDown"] = new("M5,9 L12,16 L19,9"),
+        ["NewFolder"] = new("M3,6 H9 L11,8 H21 V19 H3 Z M12,10.5 V16.5 M9,13.5 H15"),
         ["Layer"] = new("M12,3 L21,8 L12,13 L3,8 Z M3,14 L12,19 L21,14"),
 
         // Arranging objects.

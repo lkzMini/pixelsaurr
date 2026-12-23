@@ -138,7 +138,7 @@ public sealed class EndToEndTests : IDisposable
         await viewModel.AddTextAsync(10, 10);
         _dialogs.Pictures = [_photo];
         await viewModel.AddPictureCommand.ExecuteAsync(null);
-        viewModel.ToggleVisibleCommand.Execute(viewModel.SelectedLayer);
+        viewModel.ToggleVisibleCommand.Execute(viewModel.Rows[0]);
 
         var layers = document.Layers.Select(l => (l.Name, l.IsVisible, l.Opacity, l.BlendMode)).ToArray();
         var pixels = document.Layers.Select(l => l.Pixels.Pixels.ToArray()).ToArray();
@@ -233,7 +233,7 @@ public sealed class EndToEndTests : IDisposable
     private static byte[] OnWhite(PixelBuffer picture)
     {
         var page = RasterDocument.CreateBlank("Page", picture.Width, picture.Height, "Page", (255, 255, 255, 255));
-        page.Layers.Add(new RasterLayer("Drawing", picture));
+        page.Add(new RasterLayer("Drawing", picture));
         return Flat(page);
     }
 

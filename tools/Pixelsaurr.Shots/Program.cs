@@ -201,7 +201,7 @@ void Capture(AppTheme theme, string language, string folder)
     var raster = (RasterDocumentViewModel)main.ActiveDocument!;
     Shot("image-photo-open");
     raster.AddLayerCommand.Execute(null);
-    raster.ToggleLockedCommand.Execute(raster.SelectedLayer!);
+    raster.ToggleLockedCommand.Execute(raster.Rows[0]);
     raster.ClearSelectionCommand.Execute(null);
     raster.PaintableLayer();
     Shot("image-message");
@@ -278,15 +278,23 @@ void Capture(AppTheme theme, string language, string folder)
     }
 
     title.Effects = new LayerEffectsViewModel(null, 1000, false) { HasOutline = true, OutlineColor = Avalonia.Media.Colors.DarkSlateBlue }.Effects;
-    raster.Layers.Add(title);
+    raster.Raster.Add(title);
     raster.SelectedLayer = title;
     Shot("image-effects");
     raster.SeesBefore = true;
     Settle(40);
     Shot("image-before");
     raster.SeesBefore = false;
-    raster.Layers.Remove(title);
-    foreach (var tool in new[] { RasterToolKind.Wand, RasterToolKind.Spot, RasterToolKind.Clone, RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
+    var birds = new RasterLayer("Birds", PixelBuffer.Empty(raster.Raster.Width, raster.Raster.Height));
+    raster.Raster.Add(birds);
+    raster.Select(title, birds);
+    raster.GroupCommand.Execute(null);
+    raster.AddLayerCommand.Execute(null);
+    raster.Select(title, birds);
+    Wait(raster.DrawThumbnailsAsync());
+    Shot("image-folders");
+    raster.Raster.Arrange(raster.Raster.Tree.Without([raster.Raster.Tree[^1].Item]), raster.Raster.Width, raster.Raster.Height);
+        foreach (var tool in new[] { RasterToolKind.Wand, RasterToolKind.Spot, RasterToolKind.Clone, RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
     {
         raster.SelectedTool = raster.Tools.First(t => t.Kind == tool);
         Shot("image-tool-" + tool.ToString().ToLowerInvariant());

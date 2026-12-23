@@ -90,10 +90,10 @@ public sealed partial class RasterDocumentViewModel
     private Func<PixelBuffer> Picture()
     {
         var (states, width, height) = (SeenLayers(), _document.Width, _document.Height);
-        return () => states is [{ Opacity: >= 1, Mask: null, Effects: null } only] ? only.Pixels : Compositor.Flatten(states, width, height);
+        return () => states is [{ Opacity: >= 1, Mask: null, Effects: null } and not FolderState and var only] ? only.Pixels : Compositor.Flatten(states, width, height);
     }
 
-    private LayerState[] SeenLayers() => [.. Layers.Select(LayerState.Of).Where(s => s.IsVisible && s.Opacity > 0)];
+    private LayerState[] SeenLayers() => [.. LayerState.Of(_document.Tree).Where(s => !s.IsNothing)];
 
     /// <summary>Shapes with a sharp edge take a few milliseconds; the rest is done in the background.</summary>
     private static bool IsQuick(RasterSelection? current, double softness) => softness <= 0 && current is not { Sharp.IsShape: false };
