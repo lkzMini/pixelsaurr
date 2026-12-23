@@ -85,7 +85,7 @@ public sealed class LayerScopeTests : IDisposable
                 Use(RasterToolKind.Crop);
                 var area = _viewModel.CropArea();
                 Drag(area.X, area.Y + (area.Height / 2.0), area.X + 10, area.Y + (area.Height / 2.0));
-                _viewModel.ApplyCropCommand.Execute(null);
+                await _viewModel.ApplyCropCommand.ExecuteAsync(null);
                 break;
             case "straighten":
                 Use(RasterToolKind.Straighten);
@@ -116,12 +116,6 @@ public sealed class LayerScopeTests : IDisposable
             default:
                 await _viewModel.AdjustCommand.ExecuteAsync(AdjustmentKind.Invert);
                 break;
-        }
-
-        // What a click starts and nobody waits for.
-        for (var i = 0; i < 200 && _viewModel.IsBusy; i++)
-        {
-            await Task.Delay(5, TestContext.Current.CancellationToken);
         }
     }
 

@@ -220,6 +220,9 @@ public sealed partial class VideoDocumentViewModelTests
         await _main.CloseTabCommand.ExecuteAsync(null);
 
         Assert.DoesNotContain(viewModel, _main.Tabs);
+
+        // Stopping the take opens the microphone again to show its level: the one that is on its way is let go when it comes.
+        await viewModel.MicrophoneReady;
         Assert.True(_audio.Microphone.Disposed);
         var saved = _services.Serializer.Load(ProjectPath, Path.Combine(_root, "extracted"));
         Assert.Single(Assert.IsType<VideoDocument>(saved).Tracks[1].Clips);

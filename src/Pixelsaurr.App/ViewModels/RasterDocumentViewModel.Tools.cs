@@ -532,7 +532,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     }
 
     [RelayCommand(CanExecute = nameof(HasCropFrame))]
-    private void ApplyCrop() => Crop?.Apply();
+    private Task ApplyCrop() => Crop?.Apply() ?? Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(HasCropFrame))]
     private void CancelCrop() => Crop?.Reset();

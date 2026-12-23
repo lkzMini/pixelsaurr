@@ -119,12 +119,7 @@ public sealed class EndToEndTests : IDisposable
 
         viewModel.StartToolCommand.Execute(RasterToolKind.Crop);
         Drag(viewModel, 0, 0, 40, 20);
-        viewModel.ApplyCropCommand.Execute(null);
-        while (viewModel.IsBusy)
-        {
-            await Task.Delay(5, Token);
-        }
-
+        await viewModel.ApplyCropCommand.ExecuteAsync(null);
         Assert.Equal((120, 100), (document.Width, document.Height));
         await viewModel.RotateClockwiseCommand.ExecuteAsync(null);
 

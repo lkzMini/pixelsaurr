@@ -567,12 +567,7 @@ public sealed class RasterToolTests : IDisposable
         Drag(10, 10, 70, 40);
         Assert.True(_viewModel.HasCropFrame);
 
-        _viewModel.ApplyCropCommand.Execute(null);
-        await Task.Delay(50, TestContext.Current.CancellationToken);
-        for (var i = 0; i < 100 && _document.Width == 200; i++)
-        {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-        }
+        await _viewModel.ApplyCropCommand.ExecuteAsync(null);
 
         Assert.Equal((60, 60), (_document.Width, _document.Height));
         _document.History.Undo();
@@ -711,7 +706,7 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
-    public void The_crop_frame_starts_whole_and_its_edges_and_inside_can_be_dragged()
+    public async Task The_crop_frame_starts_whole_and_its_edges_and_inside_can_be_dragged()
     {
         Use(RasterToolKind.Crop);
         Assert.False(_viewModel.HasCropFrame);
@@ -720,21 +715,19 @@ public sealed class RasterToolTests : IDisposable
         Assert.True(_viewModel.HasCropFrame);
         Drag(75, 0, 75, 40);
         Drag(75, 70, 95, 60);
-        _viewModel.ApplyCropCommand.Execute(null);
+        await _viewModel.ApplyCropCommand.ExecuteAsync(null);
 
-        Assert.True(SpinWait.SpinUntil(() => _document.Width != 200, 5000));
         Assert.Equal((150, 60), (_document.Width, _document.Height));
     }
 
     [Fact]
-    public void A_ratio_holds_at_the_edge_of_the_image()
+    public async Task A_ratio_holds_at_the_edge_of_the_image()
     {
         Use(RasterToolKind.Crop);
         _viewModel.CropRatio = _viewModel.CropRatios.Single(r => r.Value == "16:9");
         Drag(189, 100, 200, 100);
-        _viewModel.ApplyCropCommand.Execute(null);
+        await _viewModel.ApplyCropCommand.ExecuteAsync(null);
 
-        Assert.True(SpinWait.SpinUntil(() => _document.Width != 200, 5000));
         Assert.Equal((178, 100), (_document.Width, _document.Height));
     }
 

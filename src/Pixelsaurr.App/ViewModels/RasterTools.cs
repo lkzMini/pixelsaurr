@@ -774,7 +774,7 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
 
         if (input.ClickCount == 2 && HasFrame)
         {
-            Apply();
+            _ = Apply();
             return;
         }
 
@@ -819,7 +819,7 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
         switch (key)
         {
             case Avalonia.Input.Key.Enter when HasFrame:
-                Apply();
+                _ = Apply();
                 return true;
             case Avalonia.Input.Key.Escape when HasFrame:
                 Reset();
@@ -829,15 +829,15 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
         }
     }
 
-    public void Apply()
+    public Task Apply()
     {
         if (!HasFrame || _frame is not { } frame)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         _grip = Grip.None;
-        _ = Host.CropAsync(PixelRect.Enclosing(frame.Left, frame.Top, frame.Right, frame.Bottom));
+        return Host.CropAsync(PixelRect.Enclosing(frame.Left, frame.Top, frame.Right, frame.Bottom));
     }
 
     /// <summary>Back to a frame around the whole image (Escape, a new image size).</summary>
