@@ -1,4 +1,6 @@
 # Every push to testing and master: build and test on Windows and Ubuntu.
+# A tag v*: that, and the packages, each one tried after extracting or installing it, in a draft release. Publishing it is
+# done by hand. The packages go straight to the draft: kept as artifacts they would not fit in the free storage.
 name: CI
 
 on:
@@ -51,23 +53,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # FFmpeg and the model that ship with the app, and the ffmpeg that makes the videos of the tests on Windows.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: third_party
-          key: third-party-${{ runner.os }}-${{ hashFiles('tools/fetch-*', 'tools/Pixelsaurr.Model/*.cs', '.github/workflows/ci.yml') }}
-
-      - name: Fetch what ships with the app
-        if: runner.os == 'Windows'
-        run: |
-          tools\fetch-ffmpeg.ps1
-          tools\fetch-model.ps1
-
-      - name: Fetch what ships with the app
-        if: runner.os == 'Linux'
-        run: |
-          bash tools/fetch-ffmpeg.sh
-          bash tools/fetch-model.sh
+      - uses: ./.github/actions/fetch
 
       - name: Prepare ffmpeg for the tests
         if: runner.os == 'Windows'
@@ -75,12 +61,10 @@ jobs:
           URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-gpl-shared-8.1.zip
           SHA256: c857d67074b27ebbe31f22aaffea840dbf471d199c141b7fa89f1f18c28c4022
         run: |
-          $folder = 'third_party\ffmpeg-for-tests'
-          if (-not (Test-Path $folder)) {
-            Invoke-WebRequest $env:URL -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
-            if ((Get-FileHash "$env:RUNNER_TEMP\ffmpeg.zip").Hash -ne $env:SHA256) { throw 'Checksum mismatch for the ffmpeg of the tests.' }
-            Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" $folder
-          }
+          $folder = "$env:RUNNER_TEMP\ffmpeg-for-tests"
+          Invoke-WebRequest $env:URL -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\ffmpeg.zip").Hash -ne $env:SHA256) { throw 'Checksum mismatch for the ffmpeg of the tests.' }
+          Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" $folder
           (Resolve-Path "$folder\*\bin").Path >> $env:GITHUB_PATH
 
       # The computer of a person has sound: here, an output and a microphone that are not real.
@@ -101,3 +85,142 @@ jobs:
       # One project at a time: some tests measure time, and these computers have few processors.
       - name: Test
         run: dotnet test --solution Pixelsaurr.sln --no-build --max-parallel-test-modules 1
+
+  draft:
+    needs: test
+    if: ${{ !cancelled() && needs.test.result == 'success' && github.ref_type == 'tag' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start an empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)"
+          [[ "$TAG" == "v$version" ]] || { echo "The tag is $TAG and the program says $version."; exit 1; }
+          # A run for the same tag may have left a draft. One that was published is never touched.
+          case "$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null)" in
+            true) gh release delete "$TAG" --yes ;;
+            false) echo "$TAG is already published."; exit 1 ;;
+          esac
+          gh release create "$TAG" --draft --verify-tag --title "Pixelsaurr $version (incomplete)" --notes "The packages are being made. Do not publish this yet."
+
+  package:
+    needs: draft
+    if: ${{ !cancelled() && needs.draft.result == 'success' }}
+    strategy:
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/fetch
+
+      - name: Make the zip and the installer
+        if: runner.os == 'Windows'
+        run: |
+          .\build.ps1 package
+          .\build.ps1 installer
+
+      - name: Try the zip, extracted
+        if: runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          $folder = "$env:RUNNER_TEMP\zip"
+          Expand-Archive (Get-Item dist\*.zip) $folder
+          & "$folder\Pixelsaurr\pixelsaurr.exe" --check | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'The package does not work.' }
+          & "$folder\Pixelsaurr\pixelsaurr.exe" --render-info | Tee-Object -Variable window | Out-Host
+          if (-not $window) { throw 'The window did not open.' }
+
+      - name: Try the installer
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        run: packaging\windows\test-installer.ps1 (Get-Item dist\*-setup.exe).FullName
+
+      - name: Make the tar.gz
+        if: runner.os == 'Linux'
+        run: ./build.sh package
+
+      # In a system with nothing but what the README asks for, which any desktop has.
+      - name: Try the tar.gz, extracted
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          mkdir "$RUNNER_TEMP/tar"
+          tar -xf dist/*.tar.gz -C "$RUNNER_TEMP/tar" --strip-components=1
+          docker run --rm -v "$RUNNER_TEMP/tar:/package:ro" ubuntu:24.04 bash -c '
+            apt-get update -q > /dev/null && apt-get install -yq --no-install-recommends libicu74 libfontconfig1 > /dev/null 2>&1 && /package/app/pixelsaurr --check'
+          window="$(timeout 60 xvfb-run -a "$RUNNER_TEMP/tar/app/pixelsaurr" --render-info)"
+          echo "$window"
+          [[ -n "$window" ]] || { echo "The window did not open."; exit 1; }
+
+      - name: Try installing, updating and removing
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: packaging/linux/test-installer.sh "$RUNNER_TEMP/tar"
+
+      - name: Add them to the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          files=(Pixelsaurr-*.*)
+          gh release upload "$TAG" "${files[@]}"
+          # What GitHub has is what was tried here.
+          for file in "${files[@]}"; do
+            sum="$(sha256sum "$file" | cut -d' ' -f1)"
+            kept="$(gh release view "$TAG" --json assets -q ".assets[] | select(.name == \"$file\") | .digest" | tr -d '\r')"
+            echo "$sum  $file"
+            [[ "$kept" == "sha256:$sum" ]] || { echo "GitHub has $kept"; exit 1; }
+          done
+
+  finish:
+    needs: package
+    if: ${{ !cancelled() && needs.package.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Add the checksums and the notes to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" --json assets -q '.assets[] | select(.name | startswith("Pixelsaurr-")) | "\(.digest | ltrimstr("sha256:"))  \(.name)"' | sort -k2 | tee SHA256SUMS.txt
+          [[ "$(wc -l < SHA256SUMS.txt)" -eq 3 ]] || { echo "There should be three packages."; exit 1; }
+          gh release upload "$TAG" SHA256SUMS.txt
+          {
+            awk -v version="${TAG#v}" '/^## /{ found = index($0, "[" version "]") > 0; next } found' CHANGELOG.md
+            echo "## Which file"
+            echo
+            echo "- **Windows 10 or 11:** \`Pixelsaurr-${TAG#v}-win-x64-setup.exe\`. To use it without installing: \`Pixelsaurr-${TAG#v}-win-x64.zip\`."
+            echo "- **Linux Mint 22, Ubuntu 24.04 or newer:** \`Pixelsaurr-${TAG#v}-linux-x64.tar.gz\`."
+            echo
+            echo "The README says how to install, update and remove it, step by step."
+            echo
+            echo "## SHA-256"
+            echo
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } > notes.md
+          gh release edit "$TAG" --draft --title "Pixelsaurr ${TAG#v}" --notes-file notes.md

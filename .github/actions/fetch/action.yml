@@ -1,0 +1,19 @@
+name: Fetch what ships with the app
+description: The FFmpeg and the model that go inside the packages, checked by their SHA-256. They are kept between runs.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: third_party
+        key: third-party-${{ runner.os }}-${{ hashFiles('tools/fetch-*', 'tools/Pixelsaurr.Model/*.cs') }}
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        tools\fetch-ffmpeg.ps1
+        tools\fetch-model.ps1
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        bash tools/fetch-ffmpeg.sh
+        bash tools/fetch-model.sh
