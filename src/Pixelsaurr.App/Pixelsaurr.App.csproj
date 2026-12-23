@@ -54,7 +54,9 @@
       <_ShippedPackageFolder Include="@(ResolvedRuntimePack->'%(PackageDirectory)')" PackageId="NET-runtime" />
     </ItemGroup>
     <ItemGroup>
-      <_ShippedNotice Include="%(_ShippedPackageFolder.Identity)/*license*;%(_ShippedPackageFolder.Identity)/*notice*" PackageId="%(_ShippedPackageFolder.PackageId)" />
+      <_ShippedPackageFile Include="%(_ShippedPackageFolder.Identity)/*" PackageId="%(_ShippedPackageFolder.PackageId)" />
+      <!-- LICENSE, License.txt, Notice.txt…: Linux tells capitals apart. -->
+      <_ShippedNotice Include="@(_ShippedPackageFile)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '(?i)license|notice'))" />
       <_ShippedLicense Include="$(MSBuildThisFileDirectory)../../packaging/licenses/*" />
     </ItemGroup>
     <Error Condition="'@(_ShippedNotice)' == ''" Text="The license notices of the packages were not found." />
