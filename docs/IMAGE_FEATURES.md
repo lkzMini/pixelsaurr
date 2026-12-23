@@ -93,9 +93,9 @@ Compared on 2026-12-22 with the public manuals of **GIMP** (3.0, and 2.10 where 
 | Macros, scripts, batch | Repeat on many photos | ● | | ● | No | No |
 | Channels, color spaces, 16 bits | Printing and professional work | ● | ● | ● | No | No |
 
-## Removing the background with a local AI model (not added)
+## Removing the background with a local AI model (BiRefNet lite, added)
 
-The simple version works by color: it is good with plain backgrounds (a wall, the sky, a product on a table) and bad with hair, or with a background that looks like the person. A model that runs on the computer, without internet, would solve those cases. Sizes and licences read on 2026-12-22 from the pages of each project.
+The simple version works by color: it is good with plain backgrounds (a wall, the sky, a product on a table) and bad with hair, or with a background that looks like the person. A model that runs on the computer, without internet, solves those cases. Sizes and licences read on 2026-12-22 from the pages of each project.
 
 | Model | Size | Licence | Result |
 |---|---|---|---|
@@ -107,7 +107,7 @@ The simple version works by color: it is good with plain backgrounds (a wall, th
 
 All of them also need **ONNX Runtime** (Microsoft, MIT). Its NuGet package is 184 MB because it holds every system; each package of the app would carry only its own part.
 
-Recommended, if it is wanted: BiRefNet lite, downloaded the first time it is used, so the app does not grow for those who never use it. In favour: one click, hair, any background, private and without internet. Against: the download, about 1 GB of memory while it works and several seconds per photo on the reference laptop (**both are estimates: nothing was run**), and one more dependency to keep up to date.
+BiRefNet lite was chosen and ships with the app (D-058): 92 MB once prepared, 1.4–1.6 GB of memory while it works and 6–9 seconds per photo on the Windows PC. Not measured on the reference laptop. The way by color is still there, for plain backgrounds and computers with little memory.
 
 ## Pages read
 

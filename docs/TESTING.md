@@ -517,6 +517,19 @@ Use photos of your own. All of it was tested with generated images, and seen onl
 - [ ] Make the window small: the tools go in two columns and the list of goals folds.
 - [ ] Ctrl+Z goes back one step for each action.
 
+## The subject of a photo (D-058)
+
+Tested with a made-up picture and seen in headless captures with a photo of curly hair. Use your own photos.
+
+- [ ] "Remove the background" with a person with loose hair, an animal and a group: a bar moves while it looks, the window answers, and what goes is tinted red. Then "Remove what is marked".
+- [ ] Cancel half way: nothing changes, and the memory goes down in a few seconds (Task Manager).
+- [ ] Correct the mark with clicks, and with the brush: paint adds, Alt + paint takes away. Change "Find it" to "By its color" and back: what was corrected stays.
+- [ ] "Background and subject": blur the background, black and white, brighten only the subject, and move the subject to a new layer. Each is one Ctrl+Z, and the second one does not wait again.
+- [ ] From the mark, "Instead of removing it…" uses the mark as it was corrected.
+- [ ] With less than 2 GB free: it marks by color and says why.
+- [ ] Without internet everything works the same.
+- [ ] On the reference laptop: how long it takes and whether the window stays smooth.
+
 ## New name (D-050)
 
 - [ ] First start of Pixelsaurr with data of Lienzo: same language, theme, window and recent files. `%LOCALAPPDATA%\Pixelsaurr\recordings` has the recordings, and the `Lienzo` folders are still there.

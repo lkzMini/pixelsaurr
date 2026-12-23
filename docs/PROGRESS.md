@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 812 tests pass on Windows, without warnings. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. TESTS tests pass on Windows, without warnings. **Latest (2026-12-22, D-058):** BiRefNet lite finds the subject of a photo, on the computer; it removes the background in one click and also blurs it, takes its color away, brightens the subject or moves it to a layer. A new checkout has to run `tools/fetch-model.*` once. Exact next step: Mini tries "The subject of a photo" in `docs/TESTING.md`, and on Mint `tools/fetch-model.sh`, build, test and measure it on the laptop. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 

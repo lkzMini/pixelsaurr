@@ -48,6 +48,7 @@ Pixelsaurr decodes with LGPL **FFmpeg 8.1 libraries bundled with the app** (D-00
 
 ```bash
 tools/fetch-ffmpeg.sh
+tools/fetch-model.sh       # BiRefNet lite: needs the .NET SDK to prepare it (D-058)
 ```
 
 They end up in `third_party/ffmpeg/linux-x64` (ignored by git) and the build copies them to `ffmpeg/` next to the executable. If they were not downloaded, the app shows a clear message and the Media tests fail.
@@ -77,6 +78,7 @@ Tested on 2026-12-21 on Windows 11 Pro (build 26300): builds with 0 warnings and
 | .NET 10 SDK | `dotnet --list-sdks` | 10.0.405 (installed with winget) |
 | `ffmpeg.exe` on the PATH, with libx264 and libmp3lame (only for the tests; the app has its own) | `ffmpeg -version` | BtbN GPL build installed with winget |
 | LGPL FFmpeg 8.1, libraries and executable | `tools\fetch-ffmpeg.ps1` | in `third_party\ffmpeg\win-x64` |
+| BiRefNet lite, the model that finds the subject of a photo | `tools\fetch-model.ps1` | in `third_party\birefnet`, 92 MB, the same file for both systems |
 | OpenAL Soft | nothing: it comes from NuGet (D-028) | 1.23.1 |
 | Visual C++ runtime to ship (only for `package`) | comes with Visual Studio or its Build Tools | 14.52 |
 
@@ -95,6 +97,12 @@ The second one only if there is no `ffmpeg.exe` with libx264 on the PATH already
 ```powershell
 pwsh -File tools\fetch-ffmpeg.ps1
 ```
+
+```powershell
+pwsh -File tools\fetch-model.ps1
+```
+
+The second one downloads 115 MB from Hugging Face, checks the SHA-256, prepares the model and checks the SHA-256 of the result. Without it the app works and removes backgrounds by their color; `package` refuses to go on, and the tests of the model fail.
 
 Without PowerShell 7: `powershell -ExecutionPolicy Bypass -File tools\fetch-ffmpeg.ps1` (not tried with Windows PowerShell 5.1).
 

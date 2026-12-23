@@ -607,7 +607,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Magic wand:** compares each channel with the color clicked. All selections share four modes (new, add, subtract, intersect) and a soft edge.
 - **Remove the background:** guesses the colors of the background from the edge of the photo, marks what is connected to them (see also D-057), and lets the person add (click) or take out (Alt+click) before anything changes. A sky that goes from one color to another counts as one background: the shades next to those found are added, up to eight. It works with skies, walls and plain tables. With hair, or a background full of things, it has to be corrected by hand.
 - **Nothing is erased:** "Remove this", "Keep only this" and the background go to what the layer hides (D-053). Del still erases.
-- **Local AI model: not added, for Mini to decide.** BiRefNet lite would be the choice (MIT, 114 MB with 16-bit numbers or 224 MB). U²-Net small (Apache-2.0, 4.6 MB) is lighter and rougher. RMBG-2.0 does not allow commercial use. All of them need ONNX Runtime (MIT). None was run, so quality, time and memory on the reference laptop are not known.
+- **Local AI model:** added later (D-058). At the time: BiRefNet lite would be the choice (MIT, 114 MB with 16-bit numbers or 224 MB). U²-Net small (Apache-2.0, 4.6 MB) is lighter and rougher. RMBG-2.0 does not allow commercial use. All of them need ONNX Runtime (MIT). None was run, so quality, time and memory on the reference laptop are not known.
 
 ## D-052 — Removing a spot by copying a similar piece
 
@@ -649,3 +649,16 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Large photos:** while the bar moves, a mark of up to 1.5 MP is drawn (about 30 ms); 0.12 s after it stops, the exact one is made. "Remove what is marked" waits for it.
 - **One undo step** for the mark, its settings and its clicks: a click is taken back with the opposite one (Alt). Undoing the removal goes back to the mark, which can still be adjusted. Choosing another tool pauses it; any other change of the selection ends it.
 - **Red tint** over what will be removed, besides the dashed line. The tolerance of the bucket and the wand is a separate value, and also has a bar now.
+
+## D-058 — BiRefNet lite finds the subject of a photo, on the computer
+
+- **Date:** 2026-12-22 (requested by Mini, who allowed the model and ONNX Runtime). Replaces what D-051 left open.
+- **Compared before adding it**, with nine photos of free licence and one of fruit: loose hair, curly hair, a dog, a cat, groups, a market. By color fails completely with hair, animals and groups; the model gets all of them. By color takes 0.07–1 s and 30–230 MB, and the model 6–9 s and 1.4–1.6 GB while it works.
+- **The small file** (16-bit numbers, 114 MB) and not the full one (224 MB): over the ten photos, the marks differ by 0.024 out of 255 on average.
+- **The file is changed before shipping it** (`tools/Pixelsaurr.Model`). As published, its 20 deformable convolutions are spelled out in 2,240 extra steps and take 13–15 s and 6 GB. ONNX 22 has that operation and ONNX Runtime 1.32 does it on the processor: half the time, a quarter of the memory, the same marks, and a file of 92 MB. The weights are not touched.
+- **Not in git** (GitHub refuses files over 100 MB, and it would weigh forever): `tools/fetch-model.*` downloads a fixed revision and checks the SHA-256 of what comes and of the result. `package` needs it. The app never downloads anything and no photo leaves the computer; the telemetry of ONNX Runtime is switched off.
+- **Memory:** the model is loaded for each photo and let go at the end (3–4 s of the total, for giving back 1.5 GB). Before starting it looks at the free memory of the system: with less than 2 GB, or if the model or the library is missing or fails, the background is marked by its color and a message says why.
+- **Progress and cancelling:** ONNX Runtime does not tell how far it is, so the bar follows the time of the last run and slows down at the end. Cancelling is immediate: the run is stopped, and a loading that is under way ends by itself in the background.
+- **Only the processor.** DirectML comes in another package, stopped at 1.24, and does not have the deformable convolution; on Linux it would need CUDA. Neither is simple or safe.
+- **In the app:** the mark is the one of D-057 (red tint, clicks, soft edge, trim, one undo step), and *Find it* changes between "By itself" and "By its color" keeping what was corrected. There is also a brush. The answer of the model is made larger without sharpening: matching it with the large photo (guided filter) was tried and damaged the hair in front of leaves.
+- **The same separation** blurs the background, takes its color away, brightens the subject or moves it to a layer. It is kept, corrected or not, until the pixels of the layer change, so the model runs once. The blur only counts what is background, so the subject leaves no halo. The new layer keeps all the pixels and hides the background, and the old one hides the subject.

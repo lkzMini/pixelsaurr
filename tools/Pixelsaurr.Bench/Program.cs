@@ -165,13 +165,25 @@ Measure("mark the background, while a slider moves", 9, () => _ = BackgroundMark
 Measure("mark the background, slider let go", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, null, byHand, new BackgroundMarkSettings(BackgroundMethod.Color, 30, true, 1, 0)));
 Measure("mark the background, let go, soft edge", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, null, byHand, new BackgroundMarkSettings(BackgroundMethod.Color, 30, true, 1, 12)));
 byte[] subject = [];
-Measure("find the subject with the model", 1, () => subject = new SubjectFinder(SubjectFinder.BundledModel, () => long.MaxValue).Find(document.Layers[0].Pixels, null, CancellationToken.None));
-if (subject.Length > 0 && BackgroundMark.Build(document.Width, document.Height, null, subject, null, new BackgroundMarkSettings(BackgroundMethod.Subject, 0, true, 0, 0)) is { } behind)
+var (portrait, changed) = (new PixelBuffer(document.Width, document.Height), new PixelBuffer(document.Width, document.Height));
+using (var pinned = new PinnedPixels(portrait))
+using (var surface = pinned.CreateSurface())
+using (var paint = new SKPaint { IsAntialias = true, Color = new SKColor(200, 30, 30) })
 {
-    var (original, changed) = (document.Layers[0].Pixels, document.Layers[0].Pixels.Clone());
+    surface.Canvas.Clear(new SKColor(200, 206, 212));
+    surface.Canvas.DrawCircle(document.Width / 2, document.Height / 2, document.Height / 4, paint);
+    surface.Flush();
+}
+
+Measure("subject: find it with the model", 1, () => subject = new SubjectFinder(SubjectFinder.BundledModel, () => long.MaxValue).Find(portrait, null, CancellationToken.None));
+if (subject.Length > 0)
+{
+    var settings = new BackgroundMarkSettings(BackgroundMethod.Subject, 0, true, 0, 0);
+    RasterSelection behind = null!;
+    Measure("subject: mark the rest", 3, () => behind = BackgroundMark.Build(document.Width, document.Height, null, subject, null, settings)!);
     foreach (var kind in new[] { AdjustmentKind.BlurBackground, AdjustmentKind.BrightenSubject })
     {
-        Measure("subject: " + kind, 5, () => Adjustments.Apply(kind, [35], original, changed, new PixelRect(0, 0, original.Width, original.Height), behind));
+        Measure("subject: " + kind, 5, () => Adjustments.Apply(kind, [35], portrait, changed, new PixelRect(0, 0, document.Width, document.Height), behind));
     }
 }
 

@@ -12,7 +12,7 @@ Windows 11 and Linux Mint 22 / Ubuntu 24.04. In English and Spanish.
 
 ## What it does
 
-- **Images:** open photos (JPG, PNG, WebP, HEIC, TIFF, PSD, camera RAW…), improve them with one slider, remove the background, remove spots, crop, straighten, resize, change light and color, paint, write with shadow and outline, and hide parts without erasing them. Export to PNG, JPG, WebP, AVIF, TIFF, BMP or ICO.
+- **Images:** open photos (JPG, PNG, WebP, HEIC, TIFF, PSD, camera RAW…), improve them with one slider, remove the background in one click (or blur it, or take its color away) with a model that runs on your computer, remove spots, crop, straighten, resize, change light and color, paint, write with shadow and outline, and hide parts without erasing them. Export to PNG, JPG, WebP, AVIF, TIFF, BMP or ICO.
 - **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes. Opens SVG. Exports SVG, PDF and PNG.
 - **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, and voice improvement. Exports MP4, WebM, MP3 or WAV.
 
@@ -87,6 +87,7 @@ Windows (the package also needs Visual Studio or its Build Tools, for the Visual
 
 ```powershell
 .\tools\fetch-ffmpeg.ps1    # once: downloads the FFmpeg that goes with the app
+.\tools\fetch-model.ps1     # once: downloads the model that finds the subject of a photo
 .\build.ps1 run             # opens the app
 .\build.ps1 test            # needs an ffmpeg with libx264 in the PATH
 .\build.ps1 package         # dist\Pixelsaurr-<version>-win-x64.zip
@@ -96,12 +97,13 @@ Linux:
 
 ```bash
 tools/fetch-ffmpeg.sh
+tools/fetch-model.sh
 ./build.sh run
 ./build.sh test
 ./build.sh package          # dist/Pixelsaurr-<version>-linux-x64.tar.gz
 ```
 
-It is written in C# with [Avalonia](https://avaloniaui.net), SkiaSharp, Magick.NET, FFmpeg and OpenAL Soft. [docs/DECISIONS.md](docs/DECISIONS.md) explains why things are the way they are, and [docs/PROGRESS.md](docs/PROGRESS.md) what is done and what is pending.
+It is written in C# with [Avalonia](https://avaloniaui.net), SkiaSharp, Magick.NET, FFmpeg, ONNX Runtime with BiRefNet lite, and OpenAL Soft. [docs/DECISIONS.md](docs/DECISIONS.md) explains why things are the way they are, and [docs/PROGRESS.md](docs/PROGRESS.md) what is done and what is pending.
 
 ## Licenses
 
