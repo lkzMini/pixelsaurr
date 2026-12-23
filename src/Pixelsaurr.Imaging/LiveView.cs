@@ -39,6 +39,18 @@ public sealed class LiveView : IDisposable
 
     public bool IsActive { get; private set; }
 
+    /// <summary>The first picture is being made, and the screen still shows the tiles.</summary>
+    public bool IsStarting
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return IsActive && _isWorking && _image is null;
+            }
+        }
+    }
+
     /// <summary>Asks for a picture of <paramref name="visible"/>. The ones asked for before and not started yet are skipped.</summary>
     public void Show(IReadOnlyList<LayerState> layers, int width, int height, PixelRect visible, double zoom)
     {

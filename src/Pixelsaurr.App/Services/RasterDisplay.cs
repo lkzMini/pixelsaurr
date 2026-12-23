@@ -14,8 +14,8 @@ namespace Pixelsaurr.App.Services;
 /// </summary>
 public sealed class RasterDisplay : IDisposable
 {
-    /// <summary>The tiles are made again when the changes stop for this long.</summary>
-    private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(150);
+    /// <summary>The tiles are made again when the changes stop for this long (tests shorten it).</summary>
+    internal TimeSpan SettleDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 
     /// <summary>What the live view keeps to be quick is freed this long after it was last used.</summary>
     private static readonly TimeSpan ForgetDelay = TimeSpan.FromSeconds(5);
@@ -127,6 +127,13 @@ public sealed class RasterDisplay : IDisposable
         _settling = _preview.Count > 0 ? null : DispatcherTimer.RunOnce(() =>
         {
             _settling = null;
+            if (Live.IsStarting)
+            {
+                // The tiles would be seen changing in batches, as nothing covers them yet.
+                Settle();
+                return;
+            }
+
             Cache.SetLayers(LayerState.Of(Document.Tree), Document.Width, Document.Height);
         }, SettleDelay, DispatcherPriority.Background);
     }

@@ -162,6 +162,9 @@ public sealed partial class ValueSlider : Slider
 
         RaiseEvent(new RoutedEventArgs(AdjustingEvent));
         e.Pointer.Capture(this);
+
+        // It would open over the picture, and over the bar itself, in the middle of the drag.
+        ToolTip.SetServiceEnabled(this, false);
         PseudoClasses.Set(":pressed", true);
         var x = e.GetPosition(_track).X;
         var onHandle = Math.Abs(x - thumb.Bounds.Center.X) <= thumb.Bounds.Width / 2;
@@ -193,6 +196,7 @@ public sealed partial class ValueSlider : Slider
 
     private void Release()
     {
+        ToolTip.SetServiceEnabled(this, true);
         _grab = null;
         PseudoClasses.Set(":pressed", false);
     }

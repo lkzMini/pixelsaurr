@@ -4,8 +4,10 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Pixelsaurr.App.Controls;
+using Pixelsaurr.App.Services;
 using Pixelsaurr.App.ViewModels;
 using Pixelsaurr.Core.Documents;
+using PixelRect = Pixelsaurr.Core.Raster.PixelRect;
 
 namespace Pixelsaurr.Ui.Tests;
 
@@ -62,7 +64,7 @@ public class OpacityTests : UiTest
             }
 
             var colors = Colors(window, canvas, document);
-            Assert.InRange(colors.Max() - colors.Min(), 0, 1);
+            Assert.True(colors.Max() - colors.Min() <= 1, $"step {step}: {string.Join(' ', colors)}");
             if (step % 8 == 0)
             {
                 Assert.InRange(colors[0], Expected(document.Layers[1].Opacity) - 1, Expected(document.Layers[1].Opacity) + 1);
@@ -75,5 +77,82 @@ public class OpacityTests : UiTest
         Settle();
     });
 
-    private static double Expected(double opacity) => (Above * opacity) + (Below * (1 - opacity));
+    [Fact]
+    public Task The_tooltip_does_not_open_over_the_picture_during_a_drag() => OnUi(() =>
+    {
+        using var services = CreateServices();
+        var (window, main) = CreateWindow(services);
+        window.Show();
+        main.AddDocument(RasterDocument.CreateBlank("Test", 400, 300, "Photo", (Below, Below, Below, 255)));
+        Settle();
+        var slider = Find<ValueSlider>(window, s => s.Name == "OpacitySlider");
+        ToolTip.SetShowDelay(slider, 1);
+        var middle = slider.TranslatePoint(new Point(slider.Bounds.Width / 2, slider.Bounds.Height / 2), window)!.Value;
+
+        // Without resting on it first, which is when the tooltip would come during the drag.
+        window.MouseDown(middle, MouseButton.Left);
+        for (var x = 0; x <= 60; x += 10)
+        {
+            window.MouseMove(middle - new Point(x, 0), RawInputModifiers.LeftMouseButton);
+            Assert.False(OpensWithin(slider));
+        }
+
+        window.MouseUp(middle, MouseButton.Left);
+        window.MouseMove(new Point(1, 1));
+        Settle();
+        window.MouseMove(middle);
+        Assert.True(OpensWithin(slider));
+
+        main.Tabs.RemoveAt(main.Tabs.Count - 1);
+        window.Close();
+        Settle();
+    });
+
+    /// <summary>On a slow computer the tiles are due before the first live picture, and nothing would cover them.</summary>
+    [Fact]
+    public Task The_tiles_wait_for_the_first_live_picture() => OnUi(() =>
+    {
+        var document = RasterDocument.CreateBlank("Test", 4000, 3000, "Photo", (Below, Below, Below, 255));
+        for (var i = 0; i < 6; i++)
+        {
+            document.Add(Plain("Drawing", Above));
+        }
+
+        using var display = new RasterDisplay(document) { SettleDelay = TimeSpan.Zero };
+        display.SetView(new PixelRect(0, 0, 4000, 3000), 0.14);
+        display.Cache.WhenIdleAsync(TestContext.Current.CancellationToken).Wait(TestContext.Current.CancellationToken);
+        var seen = 0;
+        var uncovered = 0;
+        display.Cache.TilesReady += (_, _) =>
+        {
+            Interlocked.Increment(ref seen);
+            if (display.Live.IsStarting)
+            {
+                Interlocked.Increment(ref uncovered);
+            }
+        };
+
+        document.Layers[1].Opacity = 0.5;
+        for (var i = 0; i < 1000 && (seen == 0 || display.Cache.PendingTiles > 0); i++)
+        {
+            Thread.Sleep(5);
+            Settle();
+        }
+
+        Assert.NotEqual(0, seen);
+        Assert.Equal(0, uncovered);
+    });
+
+    private static bool OpensWithin(ValueSlider slider)
+    {
+        for (var i = 0; i < 20 && !ToolTip.GetIsOpen(slider); i++)
+        {
+            Thread.Sleep(10);
+            Settle();
+        }
+
+        return ToolTip.GetIsOpen(slider);
+    }
+
+    private static double Expected(double opacity) => Math.Round((Above * opacity) + (Below * (1 - opacity)), 6);
 }
