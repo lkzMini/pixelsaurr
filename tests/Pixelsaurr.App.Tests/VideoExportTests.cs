@@ -196,7 +196,7 @@ public sealed partial class VideoDocumentViewModelTests
         _dialogs.SaveChoices.Enqueue(SaveChangesChoice.DontSave);
         var path = ExportAs(Slow, "film.webm");
         var export = viewModel.ExportCommand.ExecuteAsync(null);
-        await Eventually(() => viewModel.IsExporting);
+        await Eventually(() => viewModel.ExportPercent > 0);
 
         await _main.CloseTabCommand.ExecuteAsync(viewModel);
         Assert.False(await _main.ConfirmCloseAllAsync());
@@ -207,9 +207,10 @@ public sealed partial class VideoDocumentViewModelTests
         _dialogs.StopsExport = true;
         await _main.CloseTabCommand.ExecuteAsync(viewModel);
         Assert.DoesNotContain(viewModel, _main.Tabs);
-        Assert.True(export.IsCompleted);
+        Assert.False(viewModel.IsExporting);
         Assert.False(File.Exists(path));
         AssertNothingHalfMade();
+        await export;
     }
 
     [Fact]
