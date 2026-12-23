@@ -161,7 +161,7 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 - `tests/Pixelsaurr.Ui.Tests`: the real window, laid out and clicked in memory.
 
 ### New name: Pixelsaurr (2026-12-22, D-050)
-- Everything is renamed but the repository and its folder, which Mini renames by hand; nothing depends on their name.
+- Everything is renamed. The repository is `lkzMini/pixelsaurr` and its folder on the Windows PC `D:\projects\Pixelsaurr`; nothing depends on their name.
 - New projects are `.pixelsaurr`. The `.lienzo` ones open and are saved in their own file (`LienzoProjectTests`, with files written by Lienzo 0.1.0).
 - The first start copies settings, recent files, autosaves and recordings from the folders of Lienzo and never touches those (`LienzoData`, `LienzoDataTests`, on both kinds of folders).
 - New icon, and two spare ones, in `packaging/icons`.
@@ -224,7 +224,7 @@ Mini tries the Windows package by hand (`docs/TESTING.md`, "The image editor by 
 Self-contained Release publish of phase 4 in `publish/fase4/` (the earlier ones are still in `publish/fase3/` and `publish/fase2/`). Code does not use these folders for its builds.
 
 ```bash
-/home/notminis/proyectos/lienzo/publish/fase4/lienzo
+publish/fase4/lienzo
 ```
 
 A video, audio, image, `.svg` or `.lienzo` can be passed as an argument.
@@ -234,7 +234,7 @@ A video, audio, image, `.svg` or `.lienzo` can be passed as an argument.
 Self-contained Release publish of phase 3 in `publish/fase3/` (the phase 2 one is still in `publish/fase2/`). Code does not use these folders for its builds.
 
 ```bash
-/home/notminis/proyectos/lienzo/publish/fase3/lienzo
+publish/fase3/lienzo
 ```
 
 A `.svg` or a `.lienzo` can be passed as an argument.
@@ -244,7 +244,7 @@ A `.svg` or a `.lienzo` can be passed as an argument.
 Self-contained Release publish of phase 2, with the adjustments before phase 3 (keys in editable fields, focus to the canvas, D-017), in `publish/fase2/`. That folder is only for Mini to try it; Code does not use it for its builds. To launch it:
 
 ```bash
-/home/notminis/proyectos/lienzo/publish/fase2/lienzo
+publish/fase2/lienzo
 ```
 
 To open an image directly, pass the path as an argument: `publish/fase2/lienzo photo.jpg`.

@@ -188,7 +188,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 ## D-007 — Tests with xUnit v3 on Microsoft.Testing.Platform
 
 - **Date:** 2026-12-19
-- **Decision:** xunit.v3 4.0.4, with the Microsoft.Testing.Platform runner enabled in `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`). Run with `dotnet test --solution Lienzo.sln` (or `./build.sh test`).
+- **Decision:** xunit.v3 4.0.4, with the Microsoft.Testing.Platform runner enabled in `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`). Run with `dotnet test --solution Pixelsaurr.sln` (or `./build.sh test`).
 - **Why:** the .NET 10 SDK no longer allows VSTest mode with the current xUnit v3 packages (`dotnet test` fails with "Testing with VSTest target is no longer supported"). With MTP, `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not needed.
 - **Discarded:** xUnit 2.9.3 (in maintenance, the new line is v3).
 
@@ -261,7 +261,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Decisions:**
   - **Languages:** `Resources/Strings.resx` (Spanish, neutral language: `NeutralLanguage=es`) and `Strings.en.resx` (satellite assembly). In XAML `{l:Tr Key}` is used, an extension that creates a binding to the `Localizer` indexer. When the language is changed in Settings, the whole interface updates without restarting. Tests: both languages have the same keys and the same `{0}` placeholders, and every key used in the code exists.
   - **Shortcuts:** `ShortcutCatalog` is the single source for the `KeyBinding`s, the gestures shown in the menu and the shortcuts panel (F1). Switching tabs is Ctrl+PageDown / Ctrl+PageUp, because Ctrl+Tab is consumed by focus navigation.
-  - **Dialogs:** ViewModels only know `IDialogService`. The real implementation uses Avalonia windows and the system file picker (GTK portal on Mint). This allows testing the whole flow of opening, saving, closing with changes and recovering without UI (`tests/Lienzo.App.Tests`).
+  - **Dialogs:** ViewModels only know `IDialogService`. The real implementation uses Avalonia windows and the system file picker (GTK portal on Mint). This allows testing the whole flow of opening, saving, closing with changes and recovering without UI (`tests/Pixelsaurr.App.Tests`).
   - **Errors:** `Dispatcher.UIThread.UnhandledException` logs to `~/.local/state/lienzo/logs/lienzo.log`, shows a message and the app keeps running. It has already been checked live with a real XAML error.
   - **Media (D-002):** `IMediaBackend` (analyze a file and open an `IVideoDecoder` with precise seek and scaling to BGRA) separates the app from FFmpeg. The only implementation, `FFmpegMediaBackend`, lives in `Lienzo.Media/FFmpeg/`. Errors come out as `MediaException` with a code.
   - **Audio device list:** minimal interop with `alcGetString` (output, capture and defaults) on the same `libopenal` that Silk.NET uses. Silk.NET's enumeration extension does not list capture devices, and the microphone is the priority of phase 5. No package was added.
@@ -434,8 +434,8 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 ## D-033 — Screenshots of the UI with headless rendering
 
 - **Date:** 2026-12-21 (visual design pass; package approved by Mini)
-- **Decision:** `tools/Lienzo.Shots` renders every screen, in both themes and both languages, with `Avalonia.Headless` 12.2.2 (MIT, same version as Avalonia) and real Skia drawing. It is a developer tool: not part of the solution, the tests or the published app. Audio devices are fakes.
-- **Use:** `dotnet run -c Release --project tools/Lienzo.Shots -- shots/after` (ffmpeg in PATH; output ignored by git). A second argument renders one variant, such as `dark-es`.
+- **Decision:** `tools/Pixelsaurr.Shots` renders every screen, in both themes and both languages, with `Avalonia.Headless` 12.2.2 (MIT, same version as Avalonia) and real Skia drawing. It is a developer tool: not part of the solution, the tests or the published app. Audio devices are fakes.
+- **Use:** `dotnet run -c Release --project tools/Pixelsaurr.Shots -- shots/after` (ffmpeg in PATH; output ignored by git). A second argument renders one variant, such as `dark-es`.
 - **Limits:** no window manager, menus and pop-ups closed, software rendering. It checks layout and colours, not feel.
 - **Discarded:** capturing the real window on Windows (it would drive Mini's desktop).
 
@@ -482,7 +482,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Transitions** stay on the toolbar. A first version moved them to a tab of the left column; that added a click, and Mini asked for them back (2026-12-22).
 - **Narrow window** (editor below 1150 px): microphone, improve voice, the three transitions and "More" show only their icons, with the same tooltips, so the bar stays on one line.
 - **Row headers:** silence, listen alone, record here and volume, always on view (the header is 256 px wide); only "improve the sound" is in the "⋯" menu. A first version hid listen alone and record in that menu; Mini asked for them back (2026-12-22).
-- **Removed:** the decoder figures under the viewer (`Lienzo.Bench --playback` still measures them).
+- **Removed:** the decoder figures under the viewer (`Pixelsaurr.Bench --playback` still measures them).
 
 ## D-039 — Timeline zoom and horizontal scroll bar
 
@@ -547,7 +547,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Decision:** `SceneCache` paints what does not change into a picture a quarter larger than the screen on each side, in graphics memory when there is any. Dragging and panning copy it and paint only the selection.
 - **When:** from 400 drawing operations, and from the second frame of the same drawing and zoom: while editing or zooming every frame is different and the copy would be wasted. It only moves by whole pixels, so nothing looks blurred.
 - **Memory:** about 9 MB at 1366 × 768, only with large drawings. Graphics memory is freed on the render thread; the copy of a closed tab waits for the next frame of any illustration.
-- **Measured** with `Lienzo.Bench --vector` (now also on Windows, through the ANGLE library Avalonia uses): `docs/PROGRESS.md`.
+- **Measured** with `Pixelsaurr.Bench --vector` (now also on Windows, through the ANGLE library Avalonia uses): `docs/PROGRESS.md`.
 
 ## D-046 — Images and illustrations for someone who never edited a picture
 
@@ -566,7 +566,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **What is kept:** size, position and whether it was maximized (`WindowPlacement`), and the size of each panel of the three editors (`PanelSizes`), in `settings.json`. They are written when the app closes. A maximized window also keeps the size it goes back to.
 - **When it does not fit** (monitor gone, other resolution or scale): it moves to where all of it can be seen, and only shrinks if it has to. If its monitor is gone, it opens in the middle of the main one.
 - **Panels in a small window** shrink without forgetting their size. Tabs of the same kind share it.
-- **Tests with the real window:** `tests/Lienzo.Ui.Tests` lays out and clicks the real views in memory with Avalonia.Headless, already used by `Lienzo.Shots`. They have their own project because a process can only have one UI thread.
+- **Tests with the real window:** `tests/Pixelsaurr.Ui.Tests` lays out and clicks the real views in memory with Avalonia.Headless, already used by `Lienzo.Shots`. They have their own project because a process can only have one UI thread.
 
 ## D-048 — One kind of slider for the whole app
 
