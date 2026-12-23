@@ -6,7 +6,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 
 - **Core:** documents, undo with a limit by steps and memory, `.pixelsaurr` format (and the older `.lienzo`), settings, autosave and recovery, and the copy of the data Lienzo kept.
 - **Shell:** start screen, tabs, English and Spanish, dark and light themes, shortcuts and their panel, a first steps guide, drag and drop.
-- **Images:** layers with blend modes, selections by shape and by color, removing a background with a model that runs on the computer (or by its color), changing only the background or the subject, removing spots, copying one part over another, hiding without erasing, brush, eraser, fill, text, crop, straighten, shapes, shadow and outline, twelve adjustments with live preview, a list of goals, the before while a button is held, resize and rotate, system clipboard, pictures as layers. Opens what ImageMagick reads; exports seven formats.
+- **Images:** layers and folders with blend modes, each one cropped, turned, scaled and adjusted on its own or all at once, handles and guides on the canvas, selections by shape and by color, removing a background with a model that runs on the computer (or by its color), changing only the background or the subject, removing spots, copying one part over another, hiding without erasing, brush, eraser, fill, text, crop, straighten, shapes, shadow and outline, twelve adjustments with live preview, a list of goals, the before while a button is held, resize and rotate, system clipboard, pictures as layers. Opens what ImageMagick reads; exports seven formats.
 - **Illustrations:** shapes, pen, pencil, text, gradients, strokes, groups, alignment, snapping, booleans, object tree, clipboard. Opens SVG; exports SVG, PDF and PNG.
 - **Video:** import, library, several tracks, cut, trim, ripple delete, transitions, mixing, waveforms of what will be heard, voice-over recording with a meter, noise reduction, tone and level. Exports MP4, WebM, MP3 and WAV exactly as previewed.
 - **Packages:** Windows zip and Linux `tar.gz` with installer, both with `ffmpeg` and their licenses; `pixelsaurr --check` tests them.
@@ -24,7 +24,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 ## 4. Known problems
 
 - While a video project is open on Windows, its files cannot be moved or deleted.
-- Several full-size layers use a lot of memory (about 545 MB with three layers of 24 MP).
+- Several full-size layers use a lot of memory (about 545 MB with three layers of 24 MP, 1.7 GB with twenty, and up to 2.5 GB while they are changed).
 - Finding the subject of a photo needs 2 GB of free memory and several seconds, on the processor. With less memory it goes by color, and hair has to be corrected by hand (D-058).
 - An older version of the app opens a project with hidden parts or effects without them (D-053).
 - The Windows program is not signed, so Windows warns the first time.
@@ -34,6 +34,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 
 - **Everything on Linux since the Windows port:** build, tests, package and installer.
 - On Linux, bringing the data of an existing Lienzo.
+- Working layer by layer with a real mouse, a PSD with folders made by Photoshop (only one built by the tests was opened), and 20 layers of 24 MP on the reference laptop.
 - The Windows package on a computer that really has nothing installed.
 - The new image tools with real photos, and their speed on the reference laptop, above all the model that finds the subject.
 - ONNX Runtime and `tools/fetch-model.sh` on Linux (the script ran on Windows, only when the model was already there).
@@ -47,6 +48,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 - The app makes every frame and sound of an export and `ffmpeg` only compresses, so the file matches the preview (D-041).
 - An `ffmpeg` installed on the computer goes before the bundled one, because it usually compresses better (D-044).
 - The image editor asks what the person wants to achieve, and hides instead of erasing (D-053, D-056).
+- Every action says whether it changes one layer or the whole image, and a layer keeps its original while it is scaled or turned (D-061, D-062).
 - The model that finds the subject ships with the app, runs only on the processor and is loaded only while it works (D-058).
 - Hints, reasons and next steps are part of the screen, not of a manual (D-031, D-046).
 

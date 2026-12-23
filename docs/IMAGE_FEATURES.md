@@ -41,6 +41,7 @@ Compared on 2026-12-22 with the public manuals of **GIMP** (3.0, and 2.10 where 
 | Layer mask | Hide parts of a layer and bring them back at any time | ● | ● | ● | Yes, called "Hide without erasing" | Yes |
 | Paint on the mask | Hide or bring back with a brush | ● | ● | ● | Yes, as the choice "Hide / Bring back" and not as black and white | Yes |
 | Turn a mask off, delete it, apply it | See the whole layer, or make it final | ● | | ● | Yes | Yes |
+| Folders of layers | Several layers that move, hide, fade and turn as one | ● | ● | ● | Yes, also from a PSD | Yes |
 | Vector masks, clipping masks, masks for filters | Masks made of shapes or of other layers | | ● | ● | No | No: one kind of mask is enough |
 
 ## Light and color
@@ -65,7 +66,7 @@ Compared on 2026-12-22 with the public manuals of **GIMP** (3.0, and 2.10 where 
 |---|---|:-:|:-:|:-:|---|---|
 | Crop with proportions, resize, canvas size, turn, flip | The usual | ● | ● | ● | Yes | Yes |
 | Straighten | Level the horizon, without empty corners | ● | | | Yes | Yes |
-| Turn and scale a layer by hand | Handles around a pasted picture | ● | ● | ● | Only its size, in a window | Later: the first one of the next round |
+| Turn and scale a layer by hand | Handles around a pasted picture | ● | ● | ● | Yes, with Move (V), without losing quality | Yes |
 | Perspective | Straighten a leaning building or a document | ● | ● | ● | No | Later |
 | Liquify, warp, cage | Deform with the finger | ● | ● | ● | No | No |
 

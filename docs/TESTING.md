@@ -530,6 +530,22 @@ Tested with a made-up picture and seen in headless captures with a photo of curl
 - [ ] Without internet everything works the same.
 - [ ] On the reference laptop: how long it takes and whether the window stays smooth.
 
+## Working layer by layer (D-059 to D-062)
+
+Tested by code and seen in headless captures. Use a locked photo with a drawing and a picture over it.
+
+- [ ] Click on the drawing: the panel shows its name and thumbnail. Crop it by dragging a corner, "Crop": the photo is as it was. "Bring it all back" in "Hide without erasing": the drawing is whole.
+- [ ] Rotate, flip, resize, straighten and improve with "This layer": only the drawing changes. Choose the photo and try again: nothing changes and a message says it is locked.
+- [ ] With "Whole image", crop: a window says the photo is locked. Cancel leaves everything the same.
+- [ ] Add a picture and change tools several times: the chosen layer stays the same.
+- [ ] With Move (V): drag a layer, its corners, its sides and the round handle. Try Shift, Alt and Ctrl. The pink lines appear at the middle, the edges and other layers.
+- [ ] Make a picture tiny, let go, save, close, open and make it large again: it is as sharp as at the start.
+- [ ] Choose several layers with Ctrl and Shift, Ctrl+G. Move, turn, hide, lock and duplicate the folder; change its opacity and blend. Rename it, fold it, drag layers in and out, and put a folder in another.
+- [ ] Open a PSD made with Photoshop that has folders: they are there, with their names.
+- [ ] Drag the opacity slowly and fast, over a large photo: the whole layer changes at once, without blocks.
+- [ ] Open projects saved before this: they look the same.
+- [ ] On the reference laptop, 20 layers of 24 MP: how smooth it is to drag and how much memory it takes.
+
 ## New name (D-050)
 
 - [ ] First start of Pixelsaurr with data of Lienzo: same language, theme, window and recent files. `%LOCALAPPDATA%\Pixelsaurr\recordings` has the recordings, and the `Lienzo` folders are still there.

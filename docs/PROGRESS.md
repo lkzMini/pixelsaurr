@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 837 tests pass on Windows, without warnings. **Latest (2026-12-22, D-058):** BiRefNet lite finds the subject of a photo, on the computer; it removes the background in one click and also blurs it, takes its color away, brightens the subject or moves it to a layer. A new checkout has to run `tools/fetch-model.*` once. Exact next step: Mini tries "The subject of a photo" in `docs/TESTING.md`, and on Mint `tools/fetch-model.sh`, build, test and measure it on the laptop. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
+**Phase 7 — Polish and packaging: done on Windows, waiting for Linux and for Mini's tests** (`docs/TESTING.md`, last three sections). There are packages for both systems that work without installing anything else; the Linux one was made on Windows and **has never been run**. Before it, the image and illustration editors were audited and made as clear as the video one. 946 tests pass on Windows, without warnings. **Latest (2026-12-22, D-059 to D-062):** the image editor works layer by layer: folders, a "This layer / Whole image" selector, handles and guides on the canvas, and an opacity that is seen whole while it is dragged. Before it (D-058): BiRefNet lite finds the subject of a photo, on the computer; it removes the background in one click and also blurs it, takes its color away, brightens the subject or moves it to a layer. A new checkout has to run `tools/fetch-model.*` once. Exact next step: Mini tries "Working layer by layer" and "The subject of a photo" in `docs/TESTING.md`, and on Mint `tools/fetch-model.sh`, build, test and measure it on the laptop. Nothing since D-028 was built or run on Linux. Phases 5 and 6 also wait for Mini's checklists.
 
 **Windows 11 port done (2026-12-21, D-028):** builds without warnings and all 454 tests pass on Windows. Mini tried the app there and reported that it works (the checklist items have not been marked one by one). The changes have not been rebuilt on Linux.
 
@@ -186,9 +186,27 @@ Core, undo/redo, `.lienzo` format, shell, languages, themes, shortcuts, settings
 | Straighten | 132 ms | 80 MB |
 | Keep the before: wait when opening / compress in the background | 52 ms / 1.2 s | 234 MB |
 
+### Working layer by layer (2026-12-22, D-059 to D-062)
+- Folders (`LayerTree`), several layers at once, Ctrl+G, thumbnails, and the folders of a PSD.
+- `LiveView`: the opacity, and anything that is dragged, seen whole at each value.
+- Crop, straighten, turn, flip, resize and adjust act on what is chosen or on the whole image; locked layers are respected, and a window asks before changing them.
+- Move (V) chooses, moves, scales and turns on the canvas, with guides. `LayerSource` keeps the original.
+- The size of the undo history was counted wrong and could go below zero: fixed.
+
+Measured on the Windows PC with 20 layers of 24 MP (`Pixelsaurr.Bench -- --layers` and `--opacity`):
+
+| | Time |
+|---|---|
+| Drag the opacity: first picture / next ones / with masks, shadow and folder | 371 / 4.5 / 14 ms |
+| Drag a 6 MP drawing / a layer of 24 MP: next pictures | 9 / 21 ms |
+| Let go after scaling: 6 MP / 24 MP | 53 / 77 ms |
+| Let go after turning: 6 MP / 24 MP | 47 / 239 ms |
+
+Memory: 1.7 GB with the 20 layers (they are not compressed), 2.2 GB while one is dragged and 2.5 GB after scaling and turning several.
+
 ## Exact next step
 
-Mini tries the Windows package by hand (`docs/TESTING.md`, "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
+Mini tries the Windows package by hand (`docs/TESTING.md`, "Working layer by layer", "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
 ## Re-check on Linux (after D-028 and D-029)
 
@@ -196,6 +214,7 @@ Mini tries the Windows package by hand (`docs/TESTING.md`, "The image editor by 
 - That the app loads the system `libopenal` when there is one, and the one in `openal/` when there is not (D-044). `libopenal.so` must only be in that folder.
 - **New name (D-050):** the first start with an existing `~/.config/lienzo`, `~/.local/state/lienzo` and `~/.local/share/lienzo`; `install.sh` next to an installed Lienzo; the new icon in the menu. The copy was only tested on Windows, with folders laid out like the Linux ones.
 - **Image editor (D-051 to D-056):** the whole of it, and `Pixelsaurr.Bench` on the V330: opening a photo waits for the copy of the before (52 ms on the PC), and a text with a shadow over a 24 MP photo is the heaviest thing to draw.
+- **Layer by layer (D-059 to D-062):** the whole of it, and `Pixelsaurr.Bench -- --layers` on the V330: it needs about 2.5 GB free. The keys held while dragging (Alt may be taken by Cinnamon to move windows).
 - **Phase 7:** `tools/fetch-ffmpeg.sh` (it now brings the executable and two more libraries); `./build.sh package`; `install.sh`, the menu entry and its icon; `app/pixelsaurr --check`; that the bundled `ffmpeg` finds its libraries (`LD_LIBRARY_PATH`, only tested by reading the code) and that its VAAPI failing on Mint only means going on with OpenH264; an AppImage with `appimagetool`. The `tar.gz` made on Windows has its permissions checked, but it was never extracted on Linux.
 - **Large illustrations (D-045):** `dotnet run -c Release --project tools/Pixelsaurr.Bench -- --vector` on the V330, and dragging with the real mouse: the copy was only checked on software and on ANGLE (Windows).
 - Images and illustrations: clipboard with other programs on X11, dropping files on the canvas from Nemo.
@@ -334,6 +353,7 @@ _None._
 
 ## Unverified
 
+- **Layer by layer** (2026-12-22): checked with tests and headless captures; not with a real mouse, nor on the laptop. The PSD with folders was built by the tests, not by Photoshop.
 - **New name** (2026-12-22): the copy of the data was run on a copy of Mini's real folders, not on the real ones; the notice about what could not be copied and the icon on the real taskbar were not seen.
 - **Phase 7** (2026-12-22): the Windows package on a computer that really has nothing installed (it was imitated with an empty environment, but this PC has the Visual C++ runtime in the system); the SmartScreen notice; everything on Linux ("Re-check on Linux"). The packaged window was not opened: only `--check`.
 - **Window, sliders and layers outside** (2026-12-22): checked with the real window in memory. Not tried: two real monitors, a real change of scale, real maximizing, and the sliders with a real mouse or touchpad.

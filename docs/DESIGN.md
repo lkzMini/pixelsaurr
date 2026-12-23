@@ -10,7 +10,7 @@ Rules for every screen. References: DaVinci Resolve, CapCut and Kdenlive — den
 | Options bar | Settings of the current tool, grouped, under the tabs | `Panel` |
 | Tool rail | One column of 34 px icon buttons at the left (image, illustration); two when the window is too low for the image tools (class `low`) | `Panel` |
 | Work area | Canvas or viewer. Never holds permanent controls | `Workspace` |
-| Properties | Right panel: inspector on top, layers/objects under it. In images, what the person wants to achieve goes first | `Panel` |
+| Properties | Right panel: inspector on top, layers/objects under it. In images, what is being edited (name, thumbnail and "This layer / Whole image") goes first, then what the person wants to achieve. With several layers the goals scroll, so that the list of layers keeps its room | `Panel` |
 | Media library | Left panel (video) | `Panel` |
 | Timeline | Full width at the bottom, with its own toolbar (video) | `Panel` |
 | Status bar | Zoom buttons, size, cursor, history | `Chrome` |

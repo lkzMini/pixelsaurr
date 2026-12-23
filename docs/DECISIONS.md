@@ -637,7 +637,7 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Ten goals** at the top of the right panel, in the words of the person ("Remove a spot") and not of the tool ("Healing brush"). They open the same tools and windows as always. The list folds, and folds by itself in a low window.
 - **Before:** a button in the first row that shows the image as it was opened while it is held. Windows with sliders have their own, for that change only.
 - **`BeforePicture`** keeps one compressed copy, and opens it only while it is looked at: an uncompressed one would take 96 MB for as long as a 24 MP photo is open. With JPEG quality 92 the difference cannot be seen. An image that started empty has no before.
-- **Tools that change a picture leave an empty layer:** after adding a layer, "Remove a spot" did nothing on it. The goal now goes to the first layer below with something in it.
+- *(Replaced by D-062.)* **Tools that change a picture leave an empty layer:** after adding a layer, "Remove a spot" did nothing on it. The goal now goes to the first layer below with something in it.
 - **Two columns of tools** when the window is too low for one: fifteen tools do not fit in a 768-pixel screen, and the last ones could only be reached by scrolling.
 
 ## D-057 — The mark of the background is adjusted live
@@ -662,3 +662,35 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Only the processor.** DirectML comes in another package, stopped at 1.24, and does not have the deformable convolution; on Linux it would need CUDA. Neither is simple or safe.
 - **In the app:** the mark is the one of D-057 (red tint, clicks, soft edge, trim, one undo step), and *Find it* changes between "By itself" and "By its color" keeping what was corrected. There is also a brush. The answer of the model is made larger without sharpening: matching it with the large photo (guided filter) was tried and damaged the hair in front of leaves.
 - **The same separation** blurs the background, takes its color away, brightens the subject or moves it to a layer. It is kept, corrected or not, until the pixels of the layer change, so the model runs once. The blur only counts what is background, so the subject leaves no halo. The new layer keeps all the pixels and hides the background, and the old one hides the subject.
+
+## D-059 — Folders of layers
+
+- **Date:** 2026-12-22 (this and the next three, requested by Mini: with a locked photo and a drawing over it, it was impossible to work on one of them)
+- **`LayerTree`:** the arrangement is a tree that never changes; another arrangement is another tree, so undoing it is going back to the previous one. Pixels are not copied.
+- **A folder is drawn apart and then placed** with its opacity, its blend mode and what it hides. A folder with nothing of that is drawn as if it were not there, and takes no time or memory.
+- **Locking counts for everything inside**, and a folder with something locked inside is not moved or changed.
+- **PSD:** Magick.NET gives the layers and not their folders. `PsdFolders` reads only the records of the layers, with Adobe's published format, and the pixels still come from Magick.NET. If anything does not match, the layers open without folders, as before.
+- **File:** optional fields. Older projects open the same.
+
+## D-060 — While something is dragged, the whole picture shows one value
+
+- **The formula of the opacity was right.** At rest, 0, 25, 50, 75 and 100 % gave exactly what had to be on the screen. While dragging, the tiles of the canvas arrived one by one: with 24 MP, 101 of 101 frames mixed old and new values in blocks, up to 200 levels (of 255) away. That was the jump.
+- **`LiveView`** makes one picture of what is on the screen, at the size of the screen, for each value, and shows it only when it is whole. Now 0 of 101 frames mix values. When nothing changes for a moment, the tiles are made and take its place.
+- With 20 layers of 24 MP: about 0.4 s for the first picture (it reduces each layer once) and then 4.5 ms (14 ms with masks, shadow and a folder).
+- `docs/images/opacity.png` has the five levels, calculated and as they are seen: they differ by 1 level at most.
+
+## D-061 — A layer keeps its original while it is scaled and turned
+
+- **`LayerSource`:** the pixels as they were before the first change of size or angle, and where they go now. Each change starts from them, so making a layer small and large again gives exactly the same pixels. Painting on the layer makes a new original from what is seen.
+- **It takes memory:** the painted part of the layer once more, only for layers that were scaled or turned. It is shared with the undo steps and saved in the project (optional fields).
+- **Adjustments** change the original too. What is hidden also has its own.
+- Discarded: keeping only a matrix and drawing the layer from it every time. Brushes, selections and fills would all need to work on turned pixels.
+
+## D-062 — Everything says what it acts on
+
+- **A selector, "This layer / Whole image"**, at the top of the right panel, next to the name and the thumbnail of what is being edited, and again in the options of Crop and Straighten. It starts on the layer. With a single layer it is not shown: both are the same, and it works on the image as before.
+- **Cropping a layer hides** the rest (D-053), also what is outside the canvas, and "Bring it all back" recovers it. Cropping the whole image does cut the canvas.
+- **Locked layers do not change.** With "Whole image" a window says which ones would, before doing it. Merging everything asks as well.
+- **The chosen layer never changes by itself:** adding a picture used to choose it, and tools used to jump from an empty layer to another (D-056). Now the picture is added and shown, and an empty layer is said to be empty.
+- **One tool to choose, move, scale and turn** (V) instead of a transform mode to enter and leave. Proportions are kept unless Shift is held, sizes and places are whole pixels when the layer is straight, and each drag is one undo step. With a pixel selection it moves those pixels, as before.
+- **Clicking** chooses the topmost layer with something painted there, also a locked one, to see which it is. Dragging never takes a locked one.
