@@ -351,7 +351,7 @@ public class ToolEngineTests
         var before = new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(layer.Pixels, rect));
 
         Adjustments.Apply(AdjustmentKind.Invert, [], before, layer.Pixels, rect, null);
-        var command = PixelEditCommand.FromRegion(document, layer, rect, before, "invert");
+        var command = PixelEditCommand.FromRegion(document, layer, rect, before, 0, "invert");
         document.History.Record(command);
 
         Assert.Equal(2, command.TileCount);

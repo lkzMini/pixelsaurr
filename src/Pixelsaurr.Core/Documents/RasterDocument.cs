@@ -53,9 +53,25 @@ public sealed class RasterDocument : Document
     /// <summary>EXIF / XMP of the source file, if any.</summary>
     public ImageMetadata? Metadata { get; set; }
 
-    public void NotifyPixelsChanged(RasterItem item, PixelRect rect)
+    /// <summary>The pixels of a layer were changed in place.</summary>
+    /// <param name="version">When they went back to what they were, the <see cref="PixelBuffer.Version"/> they had.</param>
+    public void NotifyPixelsChanged(RasterLayer layer, PixelRect rect, long? version = null)
     {
-        (item as RasterLayer)?.Pixels.MarkPainted(rect);
+        ArgumentNullException.ThrowIfNull(layer);
+        layer.Pixels.MarkPainted(rect);
+        layer.Pixels.Version = version ?? ContentVersion.Next();
+        PixelsChanged?.Invoke(this, new PixelsChangedEventArgs(layer, rect));
+    }
+
+    /// <summary>What a layer or folder hides was changed in place.</summary>
+    public void NotifyMaskChanged(RasterItem item, PixelRect rect, long? version = null)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item.Mask is { } mask)
+        {
+            mask.Version = version ?? ContentVersion.Next();
+        }
+
         PixelsChanged?.Invoke(this, new PixelsChangedEventArgs(item, rect));
     }
 

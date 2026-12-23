@@ -20,6 +20,9 @@ public record LayerState(PixelBuffer Pixels, bool IsVisible, double Opacity, Ble
         return [.. tree.SelectMany(n => n.Item is RasterLayer layer ? change?.Invoke(layer) ?? [Of(layer)] : [new FolderState((RasterFolder)n.Item, Of(n.Children, change))])];
     }
 
+    /// <summary>Turns or scales it on the screen, after the offset. Only <see cref="LiveView"/> draws it: it is a preview.</summary>
+    public SKMatrix? Transform { get; init; }
+
     /// <summary>Nothing of it reaches the picture.</summary>
     public bool IsNothing => !IsVisible || Opacity <= 0;
 }
@@ -49,7 +52,7 @@ public sealed record FolderState : LayerState
     public bool NeedsBackdrop => BlendMode == BlendMode.Normal && !Children.Where(c => !c.IsNothing).All(IsPlain);
 
     /// <summary>It only covers what is below, so it can be drawn apart and put on top.</summary>
-    private static bool IsPlain(LayerState state) => state.BlendMode == BlendMode.Normal && (state is not FolderState folder || !folder.NeedsBackdrop);
+    public static bool IsPlain(LayerState state) => state.BlendMode == BlendMode.Normal && (state is not FolderState folder || !folder.NeedsBackdrop);
 }
 
 /// <summary>
@@ -184,7 +187,7 @@ public static class Compositor
         canvas.DrawImage(image, 0, 0, Nearest, paint);
     }
 
-    /// <summary>Draws the opacity and mask of a folder. What is beyond the mask is not hidden.</summary>
+    /// <summary>Draws the opacity and mask of a folder. What is beyond the mask is as it says.</summary>
     private static unsafe void FadeByFolder(FolderState folder, PixelRect rect, SKCanvas canvas, SKPaint paint)
     {
         if (folder.Mask is not { } mask)
@@ -198,7 +201,10 @@ public static class Compositor
         var target = SKRect.Create(part.X - rect.X, part.Y - rect.Y, part.Width, part.Height);
         canvas.Save();
         canvas.ClipRect(target, SKClipOperation.Difference);
+        var color = paint.Color;
+        paint.Color = color.WithAlpha((byte)(((color.Alpha * mask.Around) + 127) / 255));
         canvas.DrawPaint(paint);
+        paint.Color = color;
         canvas.Restore();
         if (part.IsEmpty)
         {

@@ -3,6 +3,7 @@ using Pixelsaurr.App.Controls;
 using Avalonia.Input;
 // Renders every screen of the app without a display, to review the visual design:
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image] [photo to edit]
+//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> opacity     a layer at five opacities, measured
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
 // Needs ffmpeg in PATH (sample media) and never opens an audio device.
 using System.Diagnostics;
@@ -68,6 +69,12 @@ File.WriteAllText(landscape, """
     </svg>
     """);
 ImageExporter.Export(ImageImporter.Import(landscape, new SKSizeI(1600, 1000)).Layers[0].Pixels, null, photo, new ExportOptions(Pixelsaurr.Imaging.ExportFormat.Png));
+if (only == "opacity")
+{
+    OpacityShot.Run(photo, Path.Combine(output, "opacity.png"));
+    return;
+}
+
 Ffmpeg($"-loop 1 -framerate 25 -i \"{photo}\" -f lavfi -i sine=frequency=220:duration=12 -vf \"crop=1280:720:x='26*t':y='20*t',scale=640:360\" -t 12 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \"{clip}\"");
 File.WriteAllText(svg, """
     <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080">

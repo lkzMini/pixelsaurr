@@ -39,12 +39,12 @@ public static class LayerPieces
     private static PixelBuffer Join(IEnumerable<LayerState> content, PixelRect rect) => Compositor.Flatten([.. content.Select(s => s with { Mask = null })], rect);
 
     /// <summary>What is hidden of those contents; null when nothing is. What nobody painted is not hidden.</summary>
-    private static LayerMask? JoinMasks(IEnumerable<LayerState> content, PixelRect rect)
+    private static LayerMask? JoinMasks(IEnumerable<LayerState> content, PixelRect rect, byte around = 255)
     {
         LayerMask? result = null;
         foreach (var state in content.Where(s => s.Mask is not null))
         {
-            result ??= LayerMask.Filled(rect.Width, rect.Height, 255);
+            result ??= LayerMask.Filled(rect.Width, rect.Height, around);
             var part = Bounds(state).Intersect(rect);
             for (var y = part.Y; y < part.Bottom; y++)
             {
@@ -56,11 +56,12 @@ public static class LayerPieces
         return result;
     }
 
-    /// <summary>The mask of a folder in another place. What comes in from beyond it is not hidden.</summary>
+    /// <summary>The mask of a folder in another place. What comes in from beyond it is as the mask says.</summary>
     public static LayerMask Shift(LayerMask mask, int dx, int dy)
     {
         ArgumentNullException.ThrowIfNull(mask);
-        return JoinMasks([Plain(PixelBuffer.Empty(mask.Width, mask.Height), dx, dy, mask)], new PixelRect(0, 0, mask.Width, mask.Height))!;
+        var moved = JoinMasks([Plain(PixelBuffer.Empty(mask.Width, mask.Height), dx, dy, mask)], new PixelRect(0, 0, mask.Width, mask.Height), mask.Around)!;
+        return new LayerMask(mask.Width, mask.Height, moved.Coverage) { Around = mask.Around };
     }
 
     private static LayerMask? Turn(LayerMask? mask, Func<PixelBuffer, PixelBuffer> transform) =>

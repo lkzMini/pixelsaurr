@@ -83,7 +83,7 @@ public sealed class RasterCanvas : ZoomPanCanvas
     {
         if (Viewport is { } viewport && Display is { } display)
         {
-            display.Cache.SetVisible(viewport.VisibleImageRect(Bounds.Width, Bounds.Height));
+            display.SetView(viewport.VisibleImageRect(Bounds.Width, Bounds.Height), viewport.Zoom);
         }
     }
 
@@ -99,11 +99,11 @@ public sealed class RasterCanvas : ZoomPanCanvas
 
         var document = display.Document;
         var overlay = display.Before is null ? InputHandler?.CreateOverlay(viewport) : null;
-        context.Custom(new DrawOperation(new Rect(Bounds.Size), display.Cache, viewport.Zoom, viewport.OffsetX, viewport.OffsetY,
+        context.Custom(new DrawOperation(new Rect(Bounds.Size), display.Cache, display.Live, viewport.Zoom, viewport.OffsetX, viewport.OffsetY,
             document.Width, document.Height, display.PreviewAngle, display.Before, overlay));
     }
 
-    private sealed class DrawOperation(Rect bounds, CompositeTileCache cache, double zoom, double offsetX, double offsetY,
+    private sealed class DrawOperation(Rect bounds, CompositeTileCache cache, LiveView live, double zoom, double offsetX, double offsetY,
         int imageWidth, int imageHeight, double angle, SKImage? before, ICanvasOverlay? overlay) : ICustomDrawOperation
     {
         private static readonly SKShader Checker = CreateChecker();
@@ -156,7 +156,7 @@ public sealed class RasterCanvas : ZoomPanCanvas
             var sampling = zoom >= 1 && angle == 0
                 ? new SKSamplingOptions(SKFilterMode.Nearest)
                 : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
-            if (before is null)
+            if (before is null && (angle != 0 || !live.Draw(canvas, zoom >= 1 ? sampling : new SKSamplingOptions(SKFilterMode.Linear))))
             {
                 cache.Draw(canvas, visible, sampling);
             }

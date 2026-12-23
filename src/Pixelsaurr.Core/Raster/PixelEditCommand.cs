@@ -15,9 +15,11 @@ public sealed class PixelEditCommand : IUndoableCommand
     private readonly TileGrid _grid;
     private readonly Dictionary<int, byte[]> _before;
     private readonly Dictionary<int, byte[]> _after;
+    private readonly long _versionBefore;
+    private readonly long _versionAfter;
 
     internal PixelEditCommand(RasterDocument document, RasterLayer layer, PixelBuffer buffer, TileGrid grid,
-        Dictionary<int, byte[]> before, Dictionary<int, byte[]> after, string description)
+        Dictionary<int, byte[]> before, Dictionary<int, byte[]> after, long versionBefore, string description)
     {
         _document = document;
         _layer = layer;
@@ -25,6 +27,7 @@ public sealed class PixelEditCommand : IUndoableCommand
         _grid = grid;
         _before = before;
         _after = after;
+        (_versionBefore, _versionAfter) = (versionBefore, buffer.Version);
         Description = description;
         EstimatedBytes = before.Values.Sum(b => (long)b.Length) + after.Values.Sum(a => (long)a.Length);
     }
@@ -37,7 +40,8 @@ public sealed class PixelEditCommand : IUndoableCommand
     /// Undo step for an edit already done inside <paramref name="rect"/>, given a copy of that region from before
     /// the edit (<paramref name="before"/> is rect-sized). Used by live previews, which keep that copy anyway.
     /// </summary>
-    public static PixelEditCommand FromRegion(RasterDocument document, RasterLayer layer, PixelRect rect, PixelBuffer before, string description)
+    /// <param name="versionBefore">The <see cref="PixelBuffer.Version"/> from before the edit.</param>
+    public static PixelEditCommand FromRegion(RasterDocument document, RasterLayer layer, PixelRect rect, PixelBuffer before, long versionBefore, string description)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(layer);
@@ -63,25 +67,25 @@ public sealed class PixelEditCommand : IUndoableCommand
             afterTiles[index] = after;
         }
 
-        return new PixelEditCommand(document, layer, buffer, grid, beforeTiles, afterTiles, description);
+        return new PixelEditCommand(document, layer, buffer, grid, beforeTiles, afterTiles, versionBefore, description);
     }
 
     public int TileCount => _before.Count;
 
     public PixelRect Bounds => _before.Keys.Aggregate(PixelRect.Empty, (r, i) => r.Union(_grid.TileRect(i)));
 
-    public void Execute() => Apply(_after);
+    public void Execute() => Apply(_after, _versionAfter);
 
-    public void Undo() => Apply(_before);
+    public void Undo() => Apply(_before, _versionBefore);
 
-    private void Apply(Dictionary<int, byte[]> tiles)
+    private void Apply(Dictionary<int, byte[]> tiles, long version)
     {
         foreach (var (index, data) in tiles)
         {
             PixelCopy.Write(_buffer, _grid.TileRect(index), data);
         }
 
-        _document.NotifyPixelsChanged(_layer, Bounds);
+        _document.NotifyPixelsChanged(_layer, Bounds, version);
     }
 }
 
@@ -96,12 +100,14 @@ public sealed class PixelEditRecorder
     private readonly PixelBuffer _buffer;
     private readonly TileGrid _grid;
     private readonly Dictionary<int, byte[]> _before = [];
+    private readonly long _versionBefore;
 
     public PixelEditRecorder(RasterDocument document, RasterLayer layer)
     {
         _document = document;
         _layer = layer;
         _buffer = layer.Pixels;
+        _versionBefore = _buffer.Version;
         _grid = new TileGrid(_buffer.Width, _buffer.Height);
     }
 
@@ -160,7 +166,7 @@ public sealed class PixelEditRecorder
             PixelCopy.Write(_buffer, _grid.TileRect(index), data);
         }
 
-        _document.NotifyPixelsChanged(_layer, Touched);
+        _document.NotifyPixelsChanged(_layer, Touched, _versionBefore);
         _before.Clear();
         Touched = PixelRect.Empty;
     }
@@ -174,6 +180,6 @@ public sealed class PixelEditRecorder
         }
 
         var after = _before.Keys.ToDictionary(i => i, i => PixelCopy.Read(_buffer, _grid.TileRect(i)));
-        return new PixelEditCommand(_document, _layer, _buffer, _grid, new Dictionary<int, byte[]>(_before), after, description);
+        return new PixelEditCommand(_document, _layer, _buffer, _grid, new Dictionary<int, byte[]>(_before), after, _versionBefore, description);
     }
 }

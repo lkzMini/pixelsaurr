@@ -32,6 +32,12 @@ if (args is ["--vector", ..])
     return;
 }
 
+if (args is ["--opacity"])
+{
+    OpacityBench.Run();
+    return;
+}
+
 if (args is ["--three-layers", var output, ..])
 {
     var photo = ImageImporter.Import(args.Length > 2 ? args[2] : CreateSample()).ToDocument("three layers", "Background");

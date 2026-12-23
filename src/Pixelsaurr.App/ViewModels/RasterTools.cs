@@ -601,7 +601,7 @@ public sealed class HideTool(RasterDocumentViewModel host) : RasterTool(host)
         var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
         if (!rect.IsEmpty)
         {
-            Document.NotifyPixelsChanged(_layer!, rect);
+            Document.NotifyMaskChanged(_layer!, rect);
         }
     }
 }
@@ -715,7 +715,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
         (_dx, _dy) = ((int)Math.Round(input.X - start.X), (int)Math.Round(input.Y - start.Y));
         if (Document.Selection is null)
         {
-            Host.Display.SetPreviewOffset(_items, _dx, _dy);
+            Host.Display.SetPreview(_items, SKMatrix.CreateTranslation(_dx, _dy));
         }
 
         Host.RedrawOverlay();
@@ -729,9 +729,21 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
         }
 
         _start = null;
-        Host.Display.SetPreviewOffset([], 0, 0);
-        _ = Host.MoveContentAsync(_items, _dx, _dy);
+        _ = DropAsync(_dx, _dy);
         (_dx, _dy) = (0, 0);
+    }
+
+    /// <summary>What was dragged is seen where it was left until it is really there.</summary>
+    private async Task DropAsync(int dx, int dy)
+    {
+        try
+        {
+            await Host.MoveContentAsync(_items, dx, dy);
+        }
+        finally
+        {
+            Host.Display.SetPreview([], SKMatrix.Identity);
+        }
     }
 
     public override bool Key(Key key, KeyModifiers modifiers)
@@ -765,7 +777,7 @@ public sealed class MoveTool(RasterDocumentViewModel host) : RasterTool(host)
     public override void Deactivate()
     {
         _start = null;
-        Host.Display.SetPreviewOffset([], 0, 0);
+        Host.Display.SetPreview([], SKMatrix.Identity);
     }
 }
 

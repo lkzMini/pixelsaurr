@@ -22,6 +22,7 @@ public sealed class CompositeTileCache : IDisposable
     private SKImage?[] _tiles;
     private bool[] _dirty;
     private bool[] _shared;
+    private bool[] _rendering;
     private IReadOnlyList<LayerState> _layers = [];
     private PixelRect _visible;
     private int _inFlight;
@@ -33,6 +34,7 @@ public sealed class CompositeTileCache : IDisposable
         _tiles = new SKImage?[1];
         _dirty = new bool[1];
         _shared = new bool[1];
+        _rendering = new bool[1];
         _worker = Task.Factory.StartNew(Work, TaskCreationOptions.LongRunning).Unwrap();
     }
 
@@ -77,6 +79,18 @@ public sealed class CompositeTileCache : IDisposable
         }
     }
 
+    /// <summary>The tiles on the screen show what the image is now.</summary>
+    public bool IsVisibleReady
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return !_grid.TilesIn(_visible).Any(i => _dirty[i] || _rendering[i]);
+            }
+        }
+    }
+
     /// <summary>New layer stack (structure, visibility, opacity, mode or size changed): everything is recomposited.</summary>
     public void SetLayers(IReadOnlyList<LayerState> layers, int width, int height)
     {
@@ -95,6 +109,7 @@ public sealed class CompositeTileCache : IDisposable
                 _tiles = new SKImage?[grid.Count];
                 _dirty = new bool[grid.Count];
                 _shared = new bool[grid.Count];
+                _rendering = new bool[grid.Count];
             }
 
             Array.Fill(_dirty, true);
@@ -197,6 +212,11 @@ public sealed class CompositeTileCache : IDisposable
                     _inFlight -= batch.Count;
                     for (var i = 0; i < batch.Count; i++)
                     {
+                        if (batch[i].Grid == _grid)
+                        {
+                            _rendering[batch[i].Index] = false;
+                        }
+
                         if (results[i] is null)
                         {
                             continue;
@@ -235,6 +255,7 @@ public sealed class CompositeTileCache : IDisposable
                 if (_dirty[index])
                 {
                     _dirty[index] = false;
+                    _rendering[index] = true;
                     batch.Add((index, _grid.TileRect(index), _grid, _layers));
                     if (batch.Count == BatchSize)
                     {

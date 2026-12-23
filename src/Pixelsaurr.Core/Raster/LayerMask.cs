@@ -28,6 +28,12 @@ public sealed class LayerMask
 
     public byte[] Coverage { get; }
 
+    /// <summary>What it says of anything beyond its edges, when a folder moves: 255 is shown.</summary>
+    public byte Around { get; init; } = 255;
+
+    /// <summary>Identifies what the mask is now; see <see cref="ContentVersion"/>.</summary>
+    public long Version { get; internal set; } = ContentVersion.Next();
+
     public static LayerMask Filled(int width, int height, byte value)
     {
         var coverage = new byte[width * height];
@@ -45,10 +51,10 @@ public sealed class LayerMask
             coverage[i] = (byte)((((mask?.Coverage[i] ?? 255) * (255 - selection.Mask[i])) + 127) / 255);
         }
 
-        return new LayerMask(selection.Width, selection.Height, coverage);
+        return new LayerMask(selection.Width, selection.Height, coverage) { Around = mask?.Around ?? 255 };
     }
 
-    public LayerMask Clone() => new(Width, Height, (byte[])Coverage.Clone());
+    public LayerMask Clone() => new(Width, Height, (byte[])Coverage.Clone()) { Around = Around, Version = Version };
 
     /// <summary>The mask as an opaque grey picture, to save it or to resize and turn it like any other.</summary>
     public PixelBuffer ToPixels()
@@ -91,17 +97,19 @@ public sealed class SetMaskCommand(RasterItem layer, LayerMask? after, string de
 }
 
 /// <summary>Undo step for a stroke on the mask, already done, given what was inside <paramref name="rect"/> before it.</summary>
-public sealed class MaskEditCommand(RasterDocument document, RasterItem layer, LayerMask mask, PixelRect rect, byte[] before, string description) : IUndoableCommand
+/// <param name="version">The <see cref="LayerMask.Version"/> from before the stroke.</param>
+public sealed class MaskEditCommand(RasterDocument document, RasterItem layer, LayerMask mask, PixelRect rect, byte[] before, long version, string description) : IUndoableCommand
 {
     private readonly byte[] _after = Read(mask, rect);
+    private readonly long _versionAfter = mask.Version;
 
     public string Description => description;
 
     public long EstimatedBytes => before.LongLength + _after.LongLength;
 
-    public void Execute() => Write(_after);
+    public void Execute() => Write(_after, _versionAfter);
 
-    public void Undo() => Write(before);
+    public void Undo() => Write(before, version);
 
     public static byte[] Read(LayerMask mask, PixelRect rect)
     {
@@ -114,13 +122,13 @@ public sealed class MaskEditCommand(RasterDocument document, RasterItem layer, L
         return data;
     }
 
-    private void Write(byte[] data)
+    private void Write(byte[] data, long contentVersion)
     {
         for (var y = 0; y < rect.Height; y++)
         {
             data.AsSpan(y * rect.Width, rect.Width).CopyTo(mask.Coverage.AsSpan(((rect.Y + y) * mask.Width) + rect.X));
         }
 
-        document.NotifyPixelsChanged(layer, rect);
+        document.NotifyMaskChanged(layer, rect, contentVersion);
     }
 }

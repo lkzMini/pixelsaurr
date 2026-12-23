@@ -1,21 +1,36 @@
 using System.ComponentModel;
 using Avalonia.Threading;
 using Pixelsaurr.Core.Documents;
+using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Imaging;
 using SkiaSharp;
 
 namespace Pixelsaurr.App.Services;
 
 /// <summary>
-/// Keeps a document's <see cref="CompositeTileCache"/> in sync with its layers. Owned by the document's
+/// Keeps what the screen shows of a document in sync with its layers: the tiles of the image and, while something
+/// changes in all of it, the live view, which takes their place until they are ready. Owned by the document's
 /// view model, so the cache survives tab switches and is released when the tab closes.
 /// </summary>
 public sealed class RasterDisplay : IDisposable
 {
+    /// <summary>The tiles are made again when the changes stop for this long.</summary>
+    private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(150);
+
+    /// <summary>What the live view keeps to be quick is freed this long after it was last used.</summary>
+    private static readonly TimeSpan ForgetDelay = TimeSpan.FromSeconds(5);
+
+    /// <summary>A change of this many pixels takes several batches of tiles.</summary>
+    private const long LargeChange = 1_000_000;
+
     private readonly List<RasterItem> _watched = [];
+    private IDisposable? _settling;
+    private IDisposable? _forgetting;
+    private PixelRect _visible;
+    private double _zoom;
     private bool _redrawPosted;
     private IReadOnlyCollection<RasterItem> _preview = [];
-    private (int X, int Y) _previewOffset;
+    private SKMatrix _previewMatrix = SKMatrix.Identity;
     private bool _refreshPosted;
 
     public RasterDisplay(RasterDocument document)
@@ -26,12 +41,16 @@ public sealed class RasterDisplay : IDisposable
         document.PropertyChanged += OnDocumentPropertyChanged;
         Cache.Failed += (_, ex) => Log.Error("Compositing the image", ex);
         Cache.TilesReady += (_, _) => PostRedraw();
+        Live.Ready += (_, _) => PostRedraw();
+        Live.Failed += (_, ex) => Log.Error("Compositing the live view", ex);
         Refresh();
     }
 
     public RasterDocument Document { get; }
 
     public CompositeTileCache Cache { get; } = new();
+
+    public LiveView Live { get; } = new();
 
     /// <summary>Size of the canvas control showing this document (for "fit to screen").</summary>
     public (double Width, double Height) ViewSize { get; set; }
@@ -58,7 +77,18 @@ public sealed class RasterDisplay : IDisposable
         }
     }
 
-    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e) => Cache.Invalidate((e.Item as RasterLayer)?.Effects is { } effects ? e.Rect.Inflate(effects.Reach()) : e.Rect);
+    private void OnPixelsChanged(object? sender, PixelsChangedEventArgs e)
+    {
+        var rect = (e.Item as RasterLayer)?.Effects is { } effects ? e.Rect.Inflate(effects.Reach()) : e.Rect;
+        if (rect.Intersect(_visible).Area >= LargeChange || Live.IsActive)
+        {
+            PostRefresh();
+        }
+        else
+        {
+            Cache.Invalidate(rect);
+        }
+    }
 
     /// <summary>Coalesces the changes of one operation (size, arrangement, properties).</summary>
     private void PostRefresh()
@@ -72,27 +102,72 @@ public sealed class RasterDisplay : IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             _refreshPosted = false;
-            Refresh();
+            if (_visible.IsEmpty)
+            {
+                Refresh();
+                return;
+            }
+
+            Watch();
+            ShowLive();
+            Settle();
         }, DispatcherPriority.Render);
+    }
+
+    private void ShowLive()
+    {
+        _forgetting?.Dispose();
+        Live.Show(States(Document.Tree, false), Document.Width, Document.Height, _visible, _zoom);
+    }
+
+    /// <summary>Makes the tiles once nothing changes for a moment. A preview has none.</summary>
+    private void Settle()
+    {
+        _settling?.Dispose();
+        _settling = _preview.Count > 0 ? null : DispatcherTimer.RunOnce(() =>
+        {
+            _settling = null;
+            Cache.SetLayers(LayerState.Of(Document.Tree), Document.Width, Document.Height);
+        }, SettleDelay, DispatcherPriority.Background);
+    }
+
+    /// <summary>What part of the image is on the screen, and how large.</summary>
+    public void SetView(PixelRect visible, double zoom)
+    {
+        if (visible == _visible && zoom == _zoom)
+        {
+            return;
+        }
+
+        (_visible, _zoom) = (visible, zoom);
+        Cache.SetVisible(visible);
+        if (Live.IsActive)
+        {
+            ShowLive();
+        }
     }
 
     /// <summary>Re-reads the layer stack now (tests call it directly).</summary>
     public void Refresh()
     {
-        foreach (var layer in _watched)
+        Watch();
+        Cache.SetLayers(LayerState.Of(Document.Tree), Document.Width, Document.Height);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Watch()
+    {
+        foreach (var item in _watched)
         {
-            layer.PropertyChanged -= OnLayerPropertyChanged;
+            item.PropertyChanged -= OnLayerPropertyChanged;
         }
 
         _watched.Clear();
         _watched.AddRange(Document.Tree.All().Select(n => n.Item));
-        foreach (var layer in _watched)
+        foreach (var item in _watched)
         {
-            layer.PropertyChanged += OnLayerPropertyChanged;
+            item.PropertyChanged += OnLayerPropertyChanged;
         }
-
-        Cache.SetLayers(States(Document.Tree, false), Document.Width, Document.Height);
-        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private LayerState[] States(IReadOnlyList<LayerNode> tree, bool isMoving) =>
@@ -100,26 +175,25 @@ public sealed class RasterDisplay : IDisposable
         .. tree.SelectMany<LayerNode, LayerState>(node =>
         {
             var moves = isMoving || _preview.Contains(node.Item);
-            var (dx, dy) = moves ? _previewOffset : (0, 0);
+            SKMatrix? transform = moves ? _previewMatrix : null;
             return node.Item switch
             {
-                RasterFolder folder => [new FolderState(folder, States(node.Children, moves)) { OffsetX = dx, OffsetY = dy }],
-                RasterLayer layer => moves ? LayerPieces.States(layer, dx, dy) : [LayerState.Of(layer)],
+                RasterFolder folder => [new FolderState(folder, States(node.Children, moves)) { Transform = transform }],
+                RasterLayer layer => moves ? LayerPieces.States(layer).Select(s => s with { Transform = transform }) : [LayerState.Of(layer)],
                 _ => [],
             };
         }),
     ];
 
-    /// <summary>Shows layers and folders shifted while the move tool drags them (none ends the preview).</summary>
-    public void SetPreviewOffset(IReadOnlyCollection<RasterItem> items, int dx, int dy)
+    /// <summary>Shows layers and folders in another place while they are dragged (none ends the preview).</summary>
+    public void SetPreview(IReadOnlyCollection<RasterItem> items, SKMatrix matrix)
     {
-        if (items.SequenceEqual(_preview) && (dx, dy) == _previewOffset)
+        if (items.SequenceEqual(_preview) && matrix == _previewMatrix)
         {
             return;
         }
 
-        _preview = items;
-        _previewOffset = (dx, dy);
+        (_preview, _previewMatrix) = (items, matrix);
         PostRefresh();
     }
 
@@ -161,6 +235,12 @@ public sealed class RasterDisplay : IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             _redrawPosted = false;
+            if (Live.IsActive && _settling is null && _preview.Count == 0 && !_refreshPosted && Cache.IsVisibleReady)
+            {
+                Live.Hide();
+                _forgetting = DispatcherTimer.RunOnce(Live.Forget, ForgetDelay);
+            }
+
             Changed?.Invoke(this, EventArgs.Empty);
         }, DispatcherPriority.Render);
     }
@@ -175,6 +255,9 @@ public sealed class RasterDisplay : IDisposable
             layer.PropertyChanged -= OnLayerPropertyChanged;
         }
 
+        _settling?.Dispose();
+        _forgetting?.Dispose();
+        Live.Dispose();
         Cache.Dispose();
     }
 }

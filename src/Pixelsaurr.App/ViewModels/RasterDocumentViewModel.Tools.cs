@@ -595,6 +595,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     {
         var rect = selection?.Bounds ?? new PixelRect(0, 0, _document.Width, _document.Height);
         var source = new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(layer.Pixels, rect));
+        var version = layer.Pixels.Version;
         var measured = Adjustments.Measure(kind, source);
         var preview = new AdjustmentPreview(_document, layer, kind, source, rect, selection);
         double[]? values = [];
@@ -630,7 +631,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             var steps = new List<IUndoableCommand>();
             if (!PixelCopy.Read(layer.Pixels, rect).AsSpan().SequenceEqual(source.Pixels))
             {
-                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, description));
+                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, version, description));
             }
 
             if (selection is null && await Task.Run(() => AdjustOutside(layer.Outside, kind, values)) is { } outside)
@@ -769,6 +770,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 /// </summary>
 internal sealed class AdjustmentPreview(RasterDocument document, RasterLayer layer, AdjustmentKind kind, PixelBuffer source, PixelRect rect, RasterSelection? selection)
 {
+    private readonly long _version = layer.Pixels.Version;
     private double[]? _latest;
     private double[]? _applied;
     private CancellationTokenSource? _cancel;
@@ -798,7 +800,7 @@ internal sealed class AdjustmentPreview(RasterDocument document, RasterLayer lay
         await SettleAsync();
         PixelCopy.Write(layer.Pixels, rect, source.Pixels);
         _applied = null;
-        document.NotifyPixelsChanged(layer, rect);
+        document.NotifyPixelsChanged(layer, rect, _version);
     }
 
     private async Task SettleAsync()

@@ -54,6 +54,9 @@ public sealed class PixelBuffer
     /// </summary>
     public PixelRect Painted { get; private set; }
 
+    /// <summary>Identifies what the pixels are now; see <see cref="ContentVersion"/>.</summary>
+    public long Version { get; internal set; } = ContentVersion.Next();
+
     /// <summary>A transparent buffer that knows it is empty. Whoever writes on it has to say where, with <see cref="MarkPainted"/>.</summary>
     public static PixelBuffer Empty(int width, int height) => new(width, height) { Painted = PixelRect.Empty };
 
@@ -61,7 +64,7 @@ public sealed class PixelBuffer
 
     public PixelBuffer Clone()
     {
-        var copy = new PixelBuffer(Width, Height) { Painted = Painted };
+        var copy = new PixelBuffer(Width, Height) { Painted = Painted, Version = Version };
         if (!Painted.IsEmpty)
         {
             PixelCopy.Copy(this, Painted, copy, Painted.X, Painted.Y);
@@ -97,5 +100,6 @@ public sealed class PixelBuffer
         }
 
         MarkPainted(new PixelRect(0, 0, Width, Height));
+        Version = ContentVersion.Next();
     }
 }
