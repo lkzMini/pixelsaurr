@@ -160,10 +160,13 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 5
         run: |
+          set -o pipefail
           mkdir "$RUNNER_TEMP/tar"
           tar -xf dist/*.tar.gz -C "$RUNNER_TEMP/tar" --strip-components=1
           docker run --rm -v "$RUNNER_TEMP/tar:/package:ro" ubuntu:24.04 bash -c '
-            apt-get update -q > /dev/null && apt-get install -yq --no-install-recommends libicu74 libfontconfig1 > /dev/null 2>&1 && /package/app/pixelsaurr --check'
+            apt-get update -q > /dev/null && apt-get install -yq --no-install-recommends libicu74 libfontconfig1 > /dev/null 2>&1 && /package/app/pixelsaurr --check' 2>&1 | tee check.log
+          # Without certificates, as here, ONNX Runtime complains when it is about to send something (D-065).
+          if grep -i telemetry check.log; then echo "ONNX Runtime has its telemetry on."; exit 1; fi
           window="$(timeout 60 xvfb-run -a "$RUNNER_TEMP/tar/app/pixelsaurr" --render-info)"
           echo "$window"
           [[ -n "$window" ]] || { echo "The window did not open."; exit 1; }

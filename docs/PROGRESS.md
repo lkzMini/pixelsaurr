@@ -206,7 +206,7 @@ Memory: 1.7 GB with the 20 layers (they are not compressed), 2.2 GB while one is
 
 ### Release 0.1.0 (2026-12-23, D-063 and D-064)
 - GitHub Actions builds and tests on Windows and Ubuntu, and a tag `v*` leaves a draft release with the installer, the zip and the `tar.gz`, tried and with their SHA-256.
-- First build on Linux since the port: no errors or warnings, and 945 of 946 tests at once. The one that failed was a real error, the sound of a WebM a few milliseconds late with ffmpeg 6.1: fixed. The next run found two more, of both systems: the tooltip of a slider covered the picture during a drag, and tiles changed in batches when the live picture was slow to start.
+- First build on Linux since the port: no errors or warnings, and 945 of 946 tests at once. The one that failed was a real error, the sound of a WebM a few milliseconds late with ffmpeg 6.1: fixed. The next run found two more, of both systems: the tooltip of a slider covered the picture during a drag, and tiles changed in batches when the live picture was slow to start. The first Linux package had two more: the license notices were not found, and ONNX Runtime could report its start to Microsoft (D-065).
 - `install.sh` no longer deletes the folder of the program, where there could be a project.
 
 ## Exact next step

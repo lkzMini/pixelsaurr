@@ -1,5 +1,6 @@
 using Avalonia;
 using Pixelsaurr.App.Services;
+using Pixelsaurr.Imaging;
 
 namespace Pixelsaurr.App;
 
@@ -8,6 +9,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        OnnxTelemetry.TurnOff();
         if (args.Contains(SelfCheck.Argument))
         {
             return SelfCheck.RunAsync(Console.Out).GetAwaiter().GetResult();

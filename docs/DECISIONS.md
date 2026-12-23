@@ -715,3 +715,11 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **File types** `.pixelsaurr` and `.lienzo`: optional on Windows, and taken away only if they still belong to Pixelsaurr.
 - **Tested by a machine at each release** (`test-installer.ps1` and `test-installer.sh`): install, update over an older version, remove, and look for what the user had.
 - **Not signed:** a certificate is paid every year. The README explains the warning.
+
+## D-065 — ONNX Runtime does not report anything, on Linux either
+
+- **Date:** 2026-12-23
+- **What happened:** since D-058 the app turned the telemetry off with the function ONNX Runtime has for it. Its `Privacy.md` says that this comes too late on Linux: when it is loaded, it already makes a number that identifies the computer and may send that it was started. Never the photo. It was seen in the log of the first package tried in Actions. The library for Windows has no such sender: it only writes events for Windows itself, which the function turns off.
+- **Now** `ORT_DISABLE_TELEMETRY=1` is set when the program starts, with `setenv` of the system, because the variables that .NET changes on Linux are a copy that libraries do not see. If it cannot be set, the model is not used and the background is marked by its color.
+- **Checked:** a test looks for the sender in the library of each system, so that an update of the package cannot bring it to Windows unnoticed, and the release fails if the package mentions telemetry when it is tried.
+- **Discarded:** building ONNX Runtime without it (hours for each version), and staying in an older version (without the deformable convolution that D-058 needs).

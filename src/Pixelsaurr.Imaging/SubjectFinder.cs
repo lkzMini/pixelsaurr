@@ -128,6 +128,11 @@ public sealed class SubjectFinder(string model, Func<long>? availableMemory = nu
     {
         var loading = Task.Run(() =>
         {
+            if (!OnnxTelemetry.TurnOff())
+            {
+                throw new SubjectException(SubjectProblem.Failed);
+            }
+
             OrtEnv.Instance().DisableTelemetryEvents();
             using var options = new SessionOptions
             {
