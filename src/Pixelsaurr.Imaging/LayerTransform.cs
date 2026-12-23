@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
 using Pixelsaurr.Core.Vector;
@@ -38,9 +39,18 @@ public static class LayerTransform
     {
         ArgumentNullException.ThrowIfNull(layer);
         var mask = layer.IsMaskOn ? layer.Mask : null;
-        if (turned && layer.Source is { } source && !IsUpright(source.Place))
+        if (layer.Source is { } source)
         {
-            return new LayerBox(Rect(source.Bounds), source.Place);
+            // From the original it is exact, so that its size does not drift by going up and down.
+            if (turned && !IsUpright(source.Place))
+            {
+                return new LayerBox(Rect(source.Bounds), source.Place);
+            }
+
+            if (mask is null)
+            {
+                return new LayerBox(source.Place.TransformBounds(Rect(source.Bounds)), Matrix2D.Identity);
+            }
         }
 
         var shown = layer.Outside.Aggregate(Shown(layer.Pixels, mask), (area, p) => Shown(p.Pixels, mask is null ? null : p.Mask) is { IsEmpty: false } part
@@ -60,8 +70,15 @@ public static class LayerTransform
             var row = pixels.Pixels.AsSpan(y * pixels.Stride, pixels.Stride);
             var hides = mask is null ? default : mask.Coverage.AsSpan(y * mask.Width, mask.Width);
 
+            var used = MemoryMarshal.Cast<byte, uint>(row)[area.X..area.Right];
+            var start = used.IndexOfAnyExcept(0u);
+            if (start < 0)
+            {
+                continue;
+            }
+
             // Only what could make it larger is looked at, so a full photo takes no time.
-            var first = area.X;
+            var first = area.X + start;
             while (first < area.Right && !IsShown(row, hides, first))
             {
                 first++;

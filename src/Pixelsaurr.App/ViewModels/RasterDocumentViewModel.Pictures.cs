@@ -147,7 +147,7 @@ public sealed partial class RasterDocumentViewModel
             return;
         }
 
-        var change = Matrix2D.Translation(-from.X, -from.Y) * Matrix2D.Scale((double)request.Width / from.Width, (double)request.Height / from.Height)
+        var change = Matrix2D.Translation(-bounds.X, -bounds.Y) * Matrix2D.Scale(request.Width / bounds.Width, request.Height / bounds.Height)
             * Matrix2D.Translation(from.X + ((from.Width - request.Width) / 2), from.Y + ((from.Height - request.Height) / 2));
         await TransformItemsAsync(items, change, "Doc_ResizeLayer", request.Method != ResampleMethod.Nearest);
     }

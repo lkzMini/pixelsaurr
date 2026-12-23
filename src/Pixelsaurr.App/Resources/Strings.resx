@@ -755,7 +755,7 @@ Detail: {1}</value></data>
   <data name="Tip_DialogDontSave" xml:space="preserve"><value>Close and lose the changes made since the last save.</value></data>
   <data name="Tip_DialogKeep" xml:space="preserve"><value>Do not close; go back to your work.</value></data>
   <data name="Track_PictureKind" xml:space="preserve"><value>Pictures</value></data>
-  <data name="ToolHelp_Move" xml:space="preserve"><value>Drag to move the selected layer or selection.</value></data>
+  <data name="ToolHelp_Move" xml:space="preserve"><value>Click a layer to select it, and drag to move it. The corners make it larger or smaller; the round handle turns it.</value></data>
   <data name="ToolHelp_RectangleSelect" xml:space="preserve"><value>Drag to mark a rectangle; changes then affect only inside it.</value></data>
   <data name="ToolHelp_EllipseSelect" xml:space="preserve"><value>Drag to mark an oval; changes then affect only inside it.</value></data>
   <data name="ToolHelp_Lasso" xml:space="preserve"><value>Draw around an area freehand to select it.</value></data>
@@ -1052,8 +1052,8 @@ Detail: {1}</value></data>
   <data name="Status_FlattenHidden" xml:space="preserve"><value>Hidden layers are not part of the result. Ctrl+Z brings them back.</value></data>
   <data name="Status_OutsideSelection" xml:space="preserve"><value>You are outside the selected area, so nothing changes there. Ctrl+D removes the selection.</value></data>
   <data name="Status_TextAdded" xml:space="preserve"><value>The text has its own layer. To place it, press V and drag.</value></data>
-  <data name="Status_PictureAdded" xml:space="preserve"><value>The picture was added as a new layer. The one you were working on is still selected; click the new one in the list to work on it.</value></data>
-  <data name="Status_PictureShrunk" xml:space="preserve"><value>The picture was added as a new layer, made smaller to fit (it keeps its full quality). Click it in the list to work on it.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>The picture was added as a new layer. Drag it to place it; its corners change its size. The layer you were working on is still selected.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>The picture was added as a new layer, made smaller to fit (it keeps its full quality). Drag it to place it. The layer you were working on is still selected.</value></data>
   <data name="Status_NothingToCopy" xml:space="preserve"><value>There is nothing painted there on the selected layer.</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copied. Ctrl+V pastes it.</value></data>
   <data name="Status_NothingToPaste" xml:space="preserve"><value>There is no picture on the clipboard. Copy one first.</value></data>
@@ -1320,4 +1320,6 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Next_CropLayerMarked" xml:space="preserve"><value>What is outside the frame will be hidden, not erased. Press Enter (or “Crop”) to crop, or Esc to start over.</value></data>
   <data name="Next_TurnedLayer" xml:space="preserve"><value>This is how the layer will look. Drag again or use ← → to correct it. Enter applies and Esc cancels.</value></data>
   <data name="Tip_Resize" xml:space="preserve"><value>Make what you are editing larger or smaller: the layer or the whole image, as chosen on the right.</value></data>
+  <data name="Next_MoveLayer" xml:space="preserve"><value>Shift frees the proportions or turns in steps, Alt scales from the center and Ctrl ignores the guides.</value></data>
+  <data name="Status_NoLayerThere" xml:space="preserve"><value>There is no layer there. Click on something that is painted.</value></data>
 </root>

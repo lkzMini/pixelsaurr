@@ -1,5 +1,6 @@
 using Pixelsaurr.App.Controls;
 using Pixelsaurr.Core.Raster;
+using Pixelsaurr.Core.Vector;
 using SkiaSharp;
 
 namespace Pixelsaurr.App.ViewModels;
@@ -191,6 +192,66 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
             canvas.DrawLine(from, to, light);
         });
     }
+
+    private static readonly SKColor HandleColor = new(0x3D, 0x8B, 0xFD);
+
+    /// <summary>The box around what is chosen: its corners in order and, when it can be changed, the handles and the one to turn it.</summary>
+    public void TransformBox(IReadOnlyList<Point2> corners, IReadOnlyList<Point2> handles, Point2? turn)
+    {
+        var frame = new SKPath();
+        frame.AddPoly([.. corners.Select(ToScreen)]);
+        SKPoint[] grips = [.. handles.Select(ToScreen)];
+        SKPoint? knob = turn is { } t ? ToScreen(t) : null;
+        var angle = (float)(Math.Atan2(corners[1].Y - corners[0].Y, corners[1].X - corners[0].X) * 180 / Math.PI);
+        var top = ToScreen(Point2.Lerp(corners[0], corners[1], 0.5));
+        _parts.Add(canvas =>
+        {
+            using var dark = new SKPaint { Color = new SKColor(0, 0, 0, 110), Style = SKPaintStyle.Stroke, StrokeWidth = 3, IsAntialias = true };
+            using var line = new SKPaint { Color = HandleColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f, IsAntialias = true };
+            using var fill = new SKPaint { Color = SKColors.White, IsAntialias = true };
+            canvas.DrawPath(frame, dark);
+            canvas.DrawPath(frame, line);
+            if (knob is { } end)
+            {
+                canvas.DrawLine(top, end, line);
+                canvas.DrawCircle(end, 6, fill);
+                canvas.DrawCircle(end, 6, line);
+            }
+
+            foreach (var grip in grips)
+            {
+                canvas.Save();
+                canvas.RotateDegrees(angle, grip.X, grip.Y);
+                var square = SKRect.Create(grip.X - 5, grip.Y - 5, 10, 10);
+                canvas.DrawRect(square, fill);
+                canvas.DrawRect(square, line);
+                canvas.Restore();
+            }
+        });
+    }
+
+    /// <summary>Lines that say what something is being lined up with, all over the view.</summary>
+    public void Guides(IEnumerable<double> columns, IEnumerable<double> rows)
+    {
+        float[] xs = [.. columns.Select(x => ToScreen(new Point2(x, 0)).X)];
+        float[] ys = [.. rows.Select(y => ToScreen(new Point2(0, y)).Y)];
+        _parts.Add(canvas =>
+        {
+            using var line = new SKPaint { Color = new SKColor(0xFF, 0x3D, 0xA5), Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
+            var area = canvas.LocalClipBounds;
+            foreach (var x in xs)
+            {
+                canvas.DrawLine(x, area.Top, x, area.Bottom, line);
+            }
+
+            foreach (var y in ys)
+            {
+                canvas.DrawLine(area.Left, y, area.Right, y, line);
+            }
+        });
+    }
+
+    private SKPoint ToScreen(Point2 p) => _toScreen.MapPoint((float)p.X, (float)p.Y);
 
     /// <summary>Crop frame: darkens outside the kept area and draws rule-of-thirds guides.</summary>
     /// <param name="whole">What there was to crop.</param>

@@ -112,6 +112,32 @@ public sealed partial class RasterDocumentViewModel
         return bounds is { } rect ? new LayerBox(rect, Matrix2D.Identity) : null;
     }
 
+    /// <summary>The layer on top at a point, and what is near enough for thin letters to be easy to hit; null when there is none.</summary>
+    public RasterLayer? LayerAt(double x, double y, bool alsoLocked)
+    {
+        const double Near = 4;
+        var reach = Near / Viewport.Zoom;
+        var tree = _document.Tree;
+        return tree.Layers().Reverse().Where(l => l.Opacity > 0 && tree.IsShown(l) && (alsoLocked || tree.LockOn(l) is null))
+            .FirstOrDefault(l => Shows(l, x, y) || new (double X, double Y)[] { (-reach, 0), (reach, 0), (0, -reach), (0, reach) }.Any(d => Shows(l, x + d.X, y + d.Y)));
+    }
+
+    private bool Shows(RasterLayer layer, double x, double y)
+    {
+        const int Seen = 16;
+        var (px, py) = ((int)Math.Floor(x), (int)Math.Floor(y));
+        static bool Has(PixelBuffer pixels, LayerMask? mask, int x, int y) => x >= 0 && y >= 0 && x < pixels.Width && y < pixels.Height
+            && pixels.Pixels[(y * pixels.Stride) + (x * 4) + 3] * (mask?.Coverage[(y * pixels.Width) + x] ?? 255) >= Seen * 255;
+        if (!Has(layer.Pixels, layer.IsMaskOn ? layer.Mask : null, px, py)
+            && !layer.Outside.Any(p => Has(p.Pixels, layer.IsMaskOn ? p.Mask : null, px - p.X, py - p.Y)))
+        {
+            return false;
+        }
+
+        return !_document.Grid.Bounds.Contains(px, py)
+            || _document.Tree.FoldersOf(layer).All(f => !f.IsMaskOn || f.Mask is not { } mask || mask.Coverage[(py * mask.Width) + px] >= Seen);
+    }
+
     /// <summary>What crop starts from: the canvas, or what is seen of what is chosen.</summary>
     public PixelRect CropArea()
     {

@@ -39,6 +39,11 @@ public sealed partial class RasterDocumentViewModel
                 return Loc[!HasCropFrame ? "Next_CropWhole" : EditsWholeImage ? "Next_CropMarked" : "Next_CropLayerMarked"];
             }
 
+            if (tool.Kind == RasterToolKind.Move && !HasSelection)
+            {
+                return tool.Help + " " + Loc["Next_MoveLayer"];
+            }
+
             return HasSelection ? tool.Help + " " + Loc["Next_PixelSelection"] : tool.Help + " " + Loc["Next_Undo"];
         }
     }

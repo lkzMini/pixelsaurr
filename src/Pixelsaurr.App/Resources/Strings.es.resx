@@ -755,7 +755,7 @@ Detalle: {1}</value></data>
   <data name="Tip_DialogDontSave" xml:space="preserve"><value>Cerrá y perdé los cambios hechos desde la última vez que guardaste.</value></data>
   <data name="Tip_DialogKeep" xml:space="preserve"><value>No cierres; volvé a tu trabajo.</value></data>
   <data name="Track_PictureKind" xml:space="preserve"><value>Imagen</value></data>
-  <data name="ToolHelp_Move" xml:space="preserve"><value>Arrastrá para mover la capa o la selección.</value></data>
+  <data name="ToolHelp_Move" xml:space="preserve"><value>Hacé clic en una capa para elegirla y arrastrá para moverla. Las esquinas la agrandan o achican; el punto redondo la gira.</value></data>
   <data name="ToolHelp_RectangleSelect" xml:space="preserve"><value>Arrastrá para marcar un rectángulo; los cambios afectan solo lo de adentro.</value></data>
   <data name="ToolHelp_EllipseSelect" xml:space="preserve"><value>Arrastrá para marcar un óvalo; los cambios afectan solo lo de adentro.</value></data>
   <data name="ToolHelp_Lasso" xml:space="preserve"><value>Rodeá una zona a mano alzada para seleccionarla.</value></data>
@@ -1052,8 +1052,8 @@ Detalle: {1}</value></data>
   <data name="Status_FlattenHidden" xml:space="preserve"><value>Las capas ocultas no quedaron en el resultado. Ctrl+Z las recupera.</value></data>
   <data name="Status_OutsideSelection" xml:space="preserve"><value>Estás fuera de la zona seleccionada, así que ahí no cambia nada. Ctrl+D quita la selección.</value></data>
   <data name="Status_TextAdded" xml:space="preserve"><value>El texto tiene su propia capa. Para ubicarlo, apretá V y arrastrá.</value></data>
-  <data name="Status_PictureAdded" xml:space="preserve"><value>La imagen se agregó como una capa nueva. Sigue elegida la capa en la que estabas; hacé clic en la nueva en la lista para trabajar en ella.</value></data>
-  <data name="Status_PictureShrunk" xml:space="preserve"><value>La imagen se agregó como una capa nueva, achicada para que entre (conserva toda su calidad). Hacé clic en ella en la lista para trabajar en ella.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>La imagen se agregó como una capa nueva. Arrastrala para ubicarla; sus esquinas cambian el tamaño. Sigue elegida la capa en la que estabas.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>La imagen se agregó como una capa nueva, achicada para que entre (conserva toda su calidad). Arrastrala para ubicarla. Sigue elegida la capa en la que estabas.</value></data>
   <data name="Status_NothingToCopy" xml:space="preserve"><value>En la capa elegida no hay nada pintado ahí.</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copiado. Ctrl+V lo pega.</value></data>
   <data name="Status_NothingToPaste" xml:space="preserve"><value>No hay ninguna imagen en el portapapeles. Copiá una primero.</value></data>
@@ -1320,4 +1320,6 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Next_CropLayerMarked" xml:space="preserve"><value>Lo que está fuera del marco se va a ocultar, no a borrar. Apretá Enter (o «Recortar») para recortar, o Esc para empezar de nuevo.</value></data>
   <data name="Next_TurnedLayer" xml:space="preserve"><value>Así va a quedar la capa. Arrastrá de nuevo o usá ← → para corregir. Enter aplica y Esc cancela.</value></data>
   <data name="Tip_Resize" xml:space="preserve"><value>Agrandá o achicá lo que estás editando: la capa o toda la imagen, según lo elegido a la derecha.</value></data>
+  <data name="Next_MoveLayer" xml:space="preserve"><value>Mayús libera la proporción o gira de a pasos, Alt agranda desde el centro y Ctrl ignora las guías.</value></data>
+  <data name="Status_NoLayerThere" xml:space="preserve"><value>Ahí no hay ninguna capa. Hacé clic sobre algo pintado.</value></data>
 </root>
