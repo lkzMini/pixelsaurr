@@ -211,6 +211,14 @@ public static class Selections
         return bounds.IsEmpty ? null : new RasterSelection(width, height, mask, bounds, path.ToSvgPathData()) { IsShape = true };
     }
 
+    /// <summary>What a round brush covers along a path.</summary>
+    public static RasterSelection? FromStroke(SKPath path, double diameter, int width, int height)
+    {
+        using var brush = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = (float)diameter, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round };
+        using var covered = new SKPath();
+        return brush.GetFillPath(path, covered) ? FromPath(covered, width, height) : null;
+    }
+
     private static SKRect Normalize(double x0, double y0, double x1, double y1) =>
         new((float)Math.Min(x0, x1), (float)Math.Min(y0, y1), (float)Math.Max(x0, x1), (float)Math.Max(y0, y1));
 }

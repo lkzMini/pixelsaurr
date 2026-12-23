@@ -2,12 +2,23 @@ using Pixelsaurr.Core.Raster;
 
 namespace Pixelsaurr.Imaging;
 
+/// <summary>What decides which part is background.</summary>
+public enum BackgroundMethod
+{
+    /// <summary>The model that knows what things look like.</summary>
+    Subject,
+
+    /// <summary>The colours of the edges of the picture.</summary>
+    Color,
+}
+
 /// <summary>How the background is marked.</summary>
+/// <param name="Method">Tolerance and connected area only count for the colours.</param>
 /// <param name="Tolerance">How far a colour can be from those of the background.</param>
 /// <param name="ConnectedOnly">Only what is reached from the edges of the picture.</param>
 /// <param name="Trim">Pixels taken from the edge of what stays.</param>
 /// <param name="Softness">Pixels that the edge takes to fade out.</param>
-public sealed record BackgroundMarkSettings(int Tolerance, bool ConnectedOnly, int Trim, double Softness);
+public sealed record BackgroundMarkSettings(BackgroundMethod Method, int Tolerance, bool ConnectedOnly, int Trim, double Softness);
 
 /// <summary>
 /// What was added and taken away by hand, to be put over any automatic mark. All of it is kept as the least and the most
@@ -49,7 +60,7 @@ public sealed class BackgroundCorrections
     internal byte Apply(int i, byte marked) => Math.Clamp(marked, _least[i], _most[i]);
 }
 
-/// <summary>Turns the map of the background and the corrections by hand into a selection.</summary>
+/// <summary>Turns what is known of the background and the corrections by hand into a selection.</summary>
 public static class BackgroundMark
 {
     /// <summary>A mark of this size at most is made in a few milliseconds, to follow a slider.</summary>
@@ -62,12 +73,23 @@ public static class BackgroundMark
     /// The selection, or null when nothing is marked. With a <paramref name="step"/> above 1 it is that many times smaller
     /// than the picture.
     /// </summary>
-    public static RasterSelection? Build(int width, int height, BackgroundMap? map, BackgroundCorrections? corrections, BackgroundMarkSettings settings, int step = 1)
+    /// <param name="subject">How much of each pixel belongs to the subject.</param>
+    public static RasterSelection? Build(int width, int height, BackgroundMap? map, byte[]? subject, BackgroundCorrections? corrections, BackgroundMarkSettings settings, int step = 1)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var (columns, rows) = (Math.Max(1, width / step), Math.Max(1, height / step));
         var mask = new byte[columns * rows];
-        if (map is not null)
+        if (settings.Method == BackgroundMethod.Subject && subject is not null)
+        {
+            Parallel.For(0, rows, y =>
+            {
+                for (var x = 0; x < columns; x++)
+                {
+                    mask[(y * columns) + x] = (byte)(255 - subject[At(x, y)]);
+                }
+            });
+        }
+        else if (settings.Method == BackgroundMethod.Color && map is not null)
         {
             var levels = settings.ConnectedOnly ? map.Connected : map.Anywhere;
             Parallel.For(0, rows, y =>

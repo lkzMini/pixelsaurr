@@ -1123,8 +1123,8 @@ También con Alt apretado.</value></data>
   <data name="SelectMode_Intersect" xml:space="preserve"><value>Dejar solo la parte que ya estaba seleccionada y que volvés a marcar.
 También con Shift + Alt apretados.</value></data>
   <data name="Goal_RemoveBackground" xml:space="preserve"><value>Quitar el fondo</value></data>
-  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Deja solo a la persona o cosa, sin lo que hay detrás.
-Marca el fondo sola y vos lo corregís antes de quitarlo. Anda mejor con fondos parejos: una pared, el cielo, una mesa.</value></data>
+  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Deja solos a la persona, el animal o la cosa, sin lo que hay detrás.
+Lo encuentra sola, en esta computadora y sin internet, y vos lo corregís antes de quitar nada.</value></data>
   <data name="Opt_RemoveBackground" xml:space="preserve"><value>Quitar lo marcado</value></data>
   <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Oculta todo lo que está dentro de la línea punteada. No se pierde nada: lo que se haya ido de más se recupera con «Ocultar sin borrar».</value></data>
   <data name="Opt_Trim" xml:space="preserve"><value>Recortar el borde</value></data>
@@ -1238,4 +1238,43 @@ Se pueden cambiar o sacar después, y siguen a la capa cuando se mueve.</value><
   <data name="Why_NoBefore" xml:space="preserve"><value>Esta imagen empezó vacía, así que no hay un antes.</value></data>
   <data name="Tip_BackgroundTolerance" xml:space="preserve"><value>Cuánto se toma como fondo. Subila si queda parte de la pared o del cielo; bajala si el rojo se mete en lo que tiene que quedar. Lo que sumaste o quitaste con clics no cambia.</value></data>
   <data name="Tip_BackgroundConnected" xml:space="preserve"><value>Activado: solo el fondo al que se llega desde los bordes de la foto. Desactivado: también lo que se ve por un hueco, como un asa, y cualquier otra cosa de ese color.</value></data>
+  <data name="Cmd_RemoveBackgroundByColor" xml:space="preserve"><value>Quitar el fondo por su color</value></data>
+  <data name="Tip_RemoveBackgroundByColor" xml:space="preserve"><value>Toma como fondo lo que tiene el color de los bordes de la foto. Es más rápido, y anda con fondos parejos: una pared, el cielo, una mesa.</value></data>
+  <data name="Goal_Subject" xml:space="preserve"><value>Fondo y protagonista</value></data>
+  <data name="Tip_Subject" xml:space="preserve"><value>Cambia solo el fondo, o solo a quien está delante.</value></data>
+  <data name="Adjust_BlurBackground" xml:space="preserve"><value>Desenfocar el fondo…</value></data>
+  <data name="Tip_BlurBackground" xml:space="preserve"><value>El fondo queda fuera de foco, como con una buena cámara, y el protagonista sigue nítido.</value></data>
+  <data name="Intro_BlurBackground" xml:space="preserve"><value>Solo se desenfoca el fondo. Si el borde no quedó bien, cancelá y corregilo con «Quitar el fondo».</value></data>
+  <data name="Adjust_GrayBackground" xml:space="preserve"><value>Fondo en blanco y negro</value></data>
+  <data name="Tip_GrayBackground" xml:space="preserve"><value>Le saca el color al fondo; el protagonista lo conserva.</value></data>
+  <data name="Adjust_BrightenSubject" xml:space="preserve"><value>Aclarar solo al protagonista…</value></data>
+  <data name="Tip_BrightenSubject" xml:space="preserve"><value>Para alguien que salió oscuro a contraluz. El fondo queda igual.</value></data>
+  <data name="Intro_BrightenSubject" xml:space="preserve"><value>Se aclara solo la persona o cosa que está delante. Con poco suele alcanzar.</value></data>
+  <data name="Doc_SubjectLayer" xml:space="preserve"><value>Pasar el objeto a una capa nueva</value></data>
+  <data name="Doc_SubjectLayerName" xml:space="preserve"><value>Objeto</value></data>
+  <data name="Tip_SubjectLayer" xml:space="preserve"><value>La persona o cosa queda en su propia capa, para moverla o cambiar lo que hay detrás. No se borra nada.</value></data>
+  <data name="Opt_FindBackground" xml:space="preserve"><value>Buscarlo</value></data>
+  <data name="Method_Subject" xml:space="preserve"><value>Automático</value></data>
+  <data name="Method_Color" xml:space="preserve"><value>Por su color</value></data>
+  <data name="Tip_BackgroundMethod" xml:space="preserve"><value>Automático: reconoce personas, animales y cosas, incluso con pelo o un fondo cargado; tarda unos segundos.
+Por su color: al instante, para fondos parejos.
+Lo que corregiste a mano se conserva al cambiar.</value></data>
+  <data name="Opt_CorrectWith" xml:space="preserve"><value>Corregir con</value></data>
+  <data name="Correct_Click" xml:space="preserve"><value>Clics: cada uno agrega toda una zona de color parecido. Alt + clic la deja afuera.</value></data>
+  <data name="Correct_Brush" xml:space="preserve"><value>Pincel: pintá lo que falta. Mantené Alt, o elegí «Restar», para pintar lo que tiene que quedar.</value></data>
+  <data name="Opt_InsteadOfRemoving" xml:space="preserve"><value>En vez de quitarlo…</value></data>
+  <data name="Tip_InsteadOfRemoving" xml:space="preserve"><value>Usa esta misma marca para otra cosa: desenfocar el fondo, sacarle el color, aclarar al protagonista o pasarlo a una capa.</value></data>
+  <data name="Next_SubjectMarked" xml:space="preserve"><value>Lo teñido de rojo se va a quitar. Un clic agrega una zona; Alt + clic la deja afuera; con el pincel la pintás. Después, «Quitar lo marcado».</value></data>
+  <data name="Next_BackgroundBrush" xml:space="preserve"><value>Pintá lo que también hay que quitar. Mantené Alt para pintar lo que tiene que quedar. [ y ] cambian el tamaño.</value></data>
+  <data name="Busy_Subject" xml:space="preserve"><value>Buscando al protagonista de la foto, en esta computadora. Tarda unos segundos…</value></data>
+  <data name="Status_SubjectMissing" xml:space="preserve"><value>A esta copia de la app le falta la parte que encuentra al protagonista, así que el fondo se marcó por su color.</value></data>
+  <data name="Status_SubjectLittleMemory" xml:space="preserve"><value>No hay memoria libre suficiente para encontrar al protagonista (unos 2 GB), así que el fondo se marcó por su color. Cerrá otros programas y probá de nuevo.</value></data>
+  <data name="Status_SubjectNotFound" xml:space="preserve"><value>En esta foto nada se distingue del fondo, así que se marcó por su color.</value></data>
+  <data name="Status_SubjectFailed" xml:space="preserve"><value>No se pudo encontrar al protagonista, así que el fondo se marcó por su color.</value></data>
+  <data name="Status_CheckMark" xml:space="preserve"><value>No se pudo encontrar al protagonista, así que el fondo se marcó por su color. Corregí la marca y usá «En vez de quitarlo…».</value></data>
+  <data name="Status_NoSubject" xml:space="preserve"><value>En esta foto nada se distingue del fondo. Marcalo a mano con «Quitar el fondo».</value></data>
+  <data name="Status_BlurBackground" xml:space="preserve"><value>El fondo quedó desenfocado. Ctrl + Z para deshacer.</value></data>
+  <data name="Status_GrayBackground" xml:space="preserve"><value>El fondo quedó en blanco y negro. Ctrl + Z para deshacer.</value></data>
+  <data name="Status_BrightenSubject" xml:space="preserve"><value>Se aclaró solo al protagonista. Ctrl + Z para deshacer.</value></data>
+  <data name="Status_NewLayer" xml:space="preserve"><value>El objeto ya tiene su propia capa: arrastralo para moverlo, o cambiá la de abajo.</value></data>
 </root>

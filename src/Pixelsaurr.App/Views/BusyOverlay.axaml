@@ -10,7 +10,7 @@
             Background="{DynamicResource Lz.Raised}" BorderBrush="{DynamicResource Lz.Border}" BorderThickness="1">
       <StackPanel Spacing="12">
         <TextBlock Text="{Binding $parent[v:BusyOverlay].Text}" TextWrapping="Wrap" MaxWidth="420" />
-        <ProgressBar IsIndeterminate="True" />
+        <ProgressBar Minimum="0" Maximum="1" Value="{Binding $parent[v:BusyOverlay].Progress, TargetNullValue=0}" IsIndeterminate="{Binding $parent[v:BusyOverlay].Progress, Converter={x:Static ObjectConverters.IsNull}}" />
         <Button HorizontalAlignment="Right" MinWidth="96" HorizontalContentAlignment="Center" Content="{l:Tr Common_Cancel}"
                 Command="{Binding $parent[v:BusyOverlay].CancelCommand}" c:Hint.Tip="{l:Tr Tip_BusyCancel}" />
       </StackPanel>

@@ -168,7 +168,7 @@ public sealed class RasterToolTests : IDisposable
         _viewModel.Foreground = Colors.Red;
         Drag(60, 30, 140, 100);
 
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
         Assert.True(_viewModel.IsRemovingBackground);
         Assert.StartsWith("What is tinted red will be removed", _viewModel.NextStep, StringComparison.Ordinal);
         Assert.Equal((255, 0), (_document.Selection!.At(5, 5), _document.Selection.At(100, 60)));
@@ -194,7 +194,7 @@ public sealed class RasterToolTests : IDisposable
         Drag(0, 80, 200, 100);
         _viewModel.Foreground = Colors.Red;
         Drag(60, 30, 140, 60);
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
         _viewModel.BackgroundTolerance = 10;
         await Settled();
     }
@@ -251,7 +251,7 @@ public sealed class RasterToolTests : IDisposable
         Use(RasterToolKind.Shape);
         _viewModel.Foreground = Colors.White;
         Drag(90, 38, 110, 52);
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
         Assert.Equal(0, _document.Selection!.At(100, 45));
         _viewModel.BackgroundConnected = false;
         await Settled();
@@ -298,7 +298,7 @@ public sealed class RasterToolTests : IDisposable
     [Fact]
     public async Task A_mark_with_nothing_in_it_can_still_be_adjusted()
     {
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
         await _viewModel.SelectColorAsync(5, 5, SelectionMode.Subtract);
         Assert.Null(_document.Selection);
         Assert.True(_viewModel.IsRemovingBackground);
@@ -312,7 +312,7 @@ public sealed class RasterToolTests : IDisposable
     public async Task What_changes_the_photo_does_not_stay_on_an_empty_layer()
     {
         _viewModel.AddLayerCommand.Execute(null);
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(null);
+        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
         Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
 
         _viewModel.SelectedLayer = _document.Layers[1];

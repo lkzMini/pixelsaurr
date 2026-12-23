@@ -220,16 +220,46 @@ void Capture(AppTheme theme, string language, string folder)
     raster.ShowGoals = false;
     Shot("image-goals-folded");
     raster.ShowGoals = true;
-    Wait(raster.StartRemoveBackgroundCommand.ExecuteAsync(null));
+    raster.SubjectFinder = new SubjectFinder(SubjectFinder.BundledModel, () => long.MaxValue);
+    var finding = raster.StartRemoveBackgroundCommand.ExecuteAsync(null);
+    Settle(60);
+    Shot("image-background-finding");
+    Wait(finding);
     Shot("image-background-marked");
-    var suggested = raster.BackgroundTolerance;
-    raster.BackgroundTolerance = 45;
+    raster.SelectedCorrection = raster.Corrections[1];
+    raster.BrushSize = Math.Round(raster.Raster.Width / 12.0);
+    var pointer = (ICanvasInputHandler)raster;
+    pointer.PointerPressed(new CanvasPointer(raster.Raster.Width * 0.4, raster.Raster.Height * 0.4, false, KeyModifiers.None, 1));
+    pointer.PointerMoved(new CanvasPointer(raster.Raster.Width * 0.6, raster.Raster.Height * 0.5, false, KeyModifiers.None, 0), true);
+    Shot("image-background-brush");
+    pointer.PointerReleased(new CanvasPointer(raster.Raster.Width * 0.6, raster.Raster.Height * 0.5, false, KeyModifiers.None, 0));
     Settle(40);
-    Shot("image-background-higher");
-    raster.BackgroundTolerance = suggested;
+    raster.SelectedCorrection = raster.Corrections[0];
+    raster.SelectedBackgroundMethod = raster.BackgroundMethods[1];
     Settle(40);
+    Shot("image-background-by-color");
+    raster.Undo();
+    Wait(raster.StartRemoveBackgroundCommand.ExecuteAsync(null));
     Wait(raster.RemoveSelectedCommand.ExecuteAsync(null));
     Shot("image-background-removed");
+    raster.Undo();
+    raster.Undo();
+    foreach (var effect in Enum.GetValues<SubjectEffect>())
+    {
+        var applying = raster.ApplyToSubjectCommand.ExecuteAsync(effect);
+        Settle(80);
+        foreach (var adjustment in window.OwnedWindows.Select(w => w.DataContext).OfType<AdjustmentViewModel>().ToList())
+        {
+            adjustment.AcceptCommand.Execute(null);
+        }
+
+        Wait(applying);
+        Shot("image-subject-" + effect.ToString().ToLowerInvariant());
+        raster.Undo();
+    }
+
+    Wait(raster.StartRemoveBackgroundCommand.ExecuteAsync(null));
+    Wait(raster.RemoveSelectedCommand.ExecuteAsync(null));
     raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Hide);
     Shot("image-hide");
     raster.Undo();
@@ -591,7 +621,7 @@ static void Settle(int rounds = 25)
 
 static void Wait(Task task)
 {
-    var deadline = Environment.TickCount64 + 30_000;
+    var deadline = Environment.TickCount64 + 60_000;
     while (!task.IsCompleted)
     {
         Dispatcher.UIThread.RunJobs();

@@ -18,6 +18,10 @@ public enum AdjustmentKind
     Invert,
     GaussianBlur,
     Sharpen,
+
+    /// <summary>Needs what is background as its selection.</summary>
+    BlurBackground,
+    BrightenSubject,
 }
 
 /// <summary>One slider of an adjustment; <see cref="Key"/> is the localization key of its label.</summary>
@@ -50,6 +54,8 @@ public static class Adjustments
         ],
         AdjustmentKind.GaussianBlur => [new("Adjust_Radius", 0.5, 100, 4, 0.5)],
         AdjustmentKind.Sharpen => [new("Adjust_Amount", 0, 300, 100), new("Adjust_Radius", 0.5, 20, 1.5, 0.1)],
+        AdjustmentKind.BlurBackground => [new("Adjust_Strength", 0, 100, 35)],
+        AdjustmentKind.BrightenSubject => [new("Adjust_Strength", 0, 100, 35)],
         _ => [],
     };
 
@@ -76,6 +82,9 @@ public static class Adjustments
         using var targetPinned = new PinnedPixels(target);
         var bands = (rect.Height + BandHeight - 1) / BandHeight;
         var areas = kind == AdjustmentKind.ShadowsHighlights ? new ShadowsHighlights(source, values[0] / 100, values[1] / 100) : null;
+        using var blur = kind == AdjustmentKind.BlurBackground
+            ? new BackgroundBlur(source, sourceImage, rect, Math.Max(target.Width, target.Height), selection ?? throw new ArgumentNullException(nameof(selection)), values[0] / 100)
+            : null;
         var options = new ParallelOptions { CancellationToken = cancellationToken };
         Parallel.For(0, bands, options, band =>
         {
@@ -96,7 +105,15 @@ public static class Adjustments
                 using var surface = SKSurface.Create(info, address, target.Stride);
                 var canvas = surface.Canvas;
                 canvas.Translate(0, -y0);
-                Render(kind, values, sourceImage, canvas);
+                if (blur is null)
+                {
+                    Render(kind, values, sourceImage, canvas);
+                }
+                else
+                {
+                    blur.Render(canvas, target, y0, rows);
+                }
+
                 surface.Flush();
             }
 
@@ -163,6 +180,9 @@ public static class Adjustments
                 AdjustmentKind.BrightnessContrast => Contrast(x + (v[0] / 200), v[1] / 100),
                 AdjustmentKind.Exposure => Math.Pow(ToSrgb(ToLinear(x) * Math.Pow(2, v[0])), 1 / v[1]),
                 AdjustmentKind.Levels => Levels(i, v),
+
+                // Black stays black and what is already light does not burn out.
+                AdjustmentKind.BrightenSubject => 1 - Math.Pow(1 - x, 1 + (1.2 * v[0] / 100)),
                 _ => x,
             };
             table[i] = (byte)Math.Round(Math.Clamp(y, 0, 1) * 255);

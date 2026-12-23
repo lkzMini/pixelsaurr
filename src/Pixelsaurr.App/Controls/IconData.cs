@@ -23,6 +23,7 @@ public static class IconData
         ["RectangleSelect"] = new(Box, Dashed: true),
         ["EllipseSelect"] = new(Circle, Dashed: true),
         ["Lasso"] = new("M12,4 C17,4 21,6.5 21,9.5 C21,12.5 17,15 12,15 C7,15 3,12.5 3,9.5 C3,6.5 7,4 12,4 Z M7,14.5 C5,16 5,18 7,18 C9,18 9,16 7,16 M7,18 C7,20 6,21 4,21"),
+        ["Subject"] = new("M12,5 A3.5,3.5 0 1 1 11.99,5 M5,20 C5,13.5 19,13.5 19,20 Z M2,2 H22 V22 H2 Z"),
         ["CutOut"] = new("M12,5 A3.5,3.5 0 1 1 11.99,5 M5,20 C5,13.5 19,13.5 19,20 M2,3 H4 M8,3 H10 M14,3 H16 M20,3 H22 M2,8 H4 M20,8 H22 M2,13 H3 M21,13 H22"),
         ["SelectReplace"] = new(Box, Dashed: true),
         ["SelectAdd"] = new("M3,3 H14 V8 M3,3 V14 H8 M16,10 V22 M10,16 H22"),

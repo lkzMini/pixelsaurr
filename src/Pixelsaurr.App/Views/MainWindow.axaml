@@ -150,6 +150,16 @@
         <MenuItem Header="{l:Tr Cmd_FlipHorizontal}" Command="{Binding ActiveRaster.FlipHorizontalCommand}" c:Hint.Tip="{l:Tr Tip_FlipHorizontal}" />
         <MenuItem Header="{l:Tr Cmd_FlipVertical}" Command="{Binding ActiveRaster.FlipVerticalCommand}" c:Hint.Tip="{l:Tr Tip_FlipVertical}" />
         <Separator />
+        <MenuItem Header="{l:Tr Goal_Subject}" c:Hint.Tip="{l:Tr Tip_Subject}">
+          <MenuItem.Icon><c:Icon Kind="Subject" /></MenuItem.Icon>
+          <MenuItem Header="{l:Tr Goal_RemoveBackground}" Command="{Binding ActiveRaster.StartRemoveBackgroundCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackground}" />
+          <MenuItem Header="{l:Tr Cmd_RemoveBackgroundByColor}" Command="{Binding ActiveRaster.StartRemoveBackgroundCommand}" CommandParameter="{x:Static img:BackgroundMethod.Color}" c:Hint.Tip="{l:Tr Tip_RemoveBackgroundByColor}" />
+          <Separator />
+          <MenuItem Header="{l:Tr Adjust_BlurBackground}" Command="{Binding ActiveRaster.ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BlurBackground}" c:Hint.Tip="{l:Tr Tip_BlurBackground}" />
+          <MenuItem Header="{l:Tr Adjust_GrayBackground}" Command="{Binding ActiveRaster.ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.GrayBackground}" c:Hint.Tip="{l:Tr Tip_GrayBackground}" />
+          <MenuItem Header="{l:Tr Adjust_BrightenSubject}" Command="{Binding ActiveRaster.ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BrightenSubject}" c:Hint.Tip="{l:Tr Tip_BrightenSubject}" />
+          <MenuItem Header="{l:Tr Doc_SubjectLayer}" Command="{Binding ActiveRaster.ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.NewLayer}" c:Hint.Tip="{l:Tr Tip_SubjectLayer}" />
+        </MenuItem>
         <MenuItem Header="{l:Tr Menu_Adjustments}" c:Hint.Tip="{l:Tr Tip_Adjustments}">
           <MenuItem.Icon><c:Icon Kind="Adjust" /></MenuItem.Icon>
           <MenuItem Header="{l:Tr Adjust_Improve}" Command="{Binding ActiveRaster.AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Improve}" c:Hint.Tip="{l:Tr Tip_Improve}" />

@@ -56,8 +56,10 @@ public sealed class SubjectFinder(string model, Func<long>? availableMemory = nu
     private static TimeSpan _loading = TimeSpan.FromSeconds(4);
     private static TimeSpan _running = TimeSpan.FromSeconds(9);
 
-    /// <summary>The one that ships with the app.</summary>
-    public static SubjectFinder Bundled { get; } = new(Path.Combine(AppContext.BaseDirectory, "models", "birefnet-lite.onnx"));
+    /// <summary>The model that ships with the app.</summary>
+    public static string BundledModel { get; } = Path.Combine(AppContext.BaseDirectory, "models", "birefnet-lite.onnx");
+
+    public static SubjectFinder Bundled { get; } = new(BundledModel);
 
     public byte[] Find(PixelBuffer picture, IProgress<double>? progress, CancellationToken cancellationToken)
     {

@@ -236,7 +236,8 @@ public sealed partial class AdjustmentViewModel : DialogViewModel<double[]>
 
     public string Title { get; }
 
-    public string Intro => Loc[Kind is AdjustmentKind.Improve or AdjustmentKind.Temperature or AdjustmentKind.ShadowsHighlights or AdjustmentKind.Vignette ? "Intro_" + Kind : "Intro_Adjust"];
+    public string Intro => Loc[Kind is AdjustmentKind.Improve or AdjustmentKind.Temperature or AdjustmentKind.ShadowsHighlights or AdjustmentKind.Vignette
+        or AdjustmentKind.BlurBackground or AdjustmentKind.BrightenSubject ? "Intro_" + Kind : "Intro_Adjust"];
 
     public IReadOnlyList<AdjustmentParameterViewModel> Parameters { get; }
 

@@ -161,9 +161,20 @@ var map = BackgroundMap.Of(document.Layers[0].Pixels);
 var byHand = BackgroundCorrections.With(null, chosen, SelectionMode.Subtract);
 var step = BackgroundMark.PreviewStep(document.Width, document.Height);
 Measure("mark the background, a click", 3, () => _ = BackgroundMap.Around(document.Layers[0].Pixels, 3000, 2000, 30));
-Measure("mark the background, while a slider moves", 9, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 0), step));
-Measure("mark the background, slider let go", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 0)));
-Measure("mark the background, let go, soft edge", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, byHand, new BackgroundMarkSettings(30, true, 1, 12)));
+Measure("mark the background, while a slider moves", 9, () => _ = BackgroundMark.Build(document.Width, document.Height, map, null, byHand, new BackgroundMarkSettings(BackgroundMethod.Color, 30, true, 1, 0), step));
+Measure("mark the background, slider let go", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, null, byHand, new BackgroundMarkSettings(BackgroundMethod.Color, 30, true, 1, 0)));
+Measure("mark the background, let go, soft edge", 3, () => _ = BackgroundMark.Build(document.Width, document.Height, map, null, byHand, new BackgroundMarkSettings(BackgroundMethod.Color, 30, true, 1, 12)));
+byte[] subject = [];
+Measure("find the subject with the model", 1, () => subject = new SubjectFinder(SubjectFinder.BundledModel, () => long.MaxValue).Find(document.Layers[0].Pixels, null, CancellationToken.None));
+if (subject.Length > 0 && BackgroundMark.Build(document.Width, document.Height, null, subject, null, new BackgroundMarkSettings(BackgroundMethod.Subject, 0, true, 0, 0)) is { } behind)
+{
+    var (original, changed) = (document.Layers[0].Pixels, document.Layers[0].Pixels.Clone());
+    foreach (var kind in new[] { AdjustmentKind.BlurBackground, AdjustmentKind.BrightenSubject })
+    {
+        Measure("subject: " + kind, 5, () => Adjustments.Apply(kind, [35], original, changed, new PixelRect(0, 0, original.Width, original.Height), behind));
+    }
+}
+
 Measure("soften a selection, 20 px", 3, () => _ = Selections.Soften(chosen, 20));
 Measure("invert a selection", 3, () => _ = Selections.Invert(chosen, document.Width, document.Height));
 

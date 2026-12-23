@@ -1123,8 +1123,8 @@ Also with Alt held down.</value></data>
   <data name="SelectMode_Intersect" xml:space="preserve"><value>Keep only the part that was already selected and that you mark again.
 Also with Shift + Alt held down.</value></data>
   <data name="Goal_RemoveBackground" xml:space="preserve"><value>Remove the background</value></data>
-  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Leaves the person or thing alone, without what is behind.
-It marks the background by itself and you correct it before removing it. It works best with a plain background: a wall, the sky, a table.</value></data>
+  <data name="Tip_RemoveBackground" xml:space="preserve"><value>Leaves the person, the animal or the thing alone, without what is behind.
+It finds it by itself, on this computer and without the internet, and you correct it before anything is removed.</value></data>
   <data name="Opt_RemoveBackground" xml:space="preserve"><value>Remove what is marked</value></data>
   <data name="Tip_RemoveBackgroundNow" xml:space="preserve"><value>Hides everything inside the dashed line. Nothing is lost: you can bring back what was too much with “Hide without erasing”.</value></data>
   <data name="Opt_Trim" xml:space="preserve"><value>Trim the edge</value></data>
@@ -1238,4 +1238,43 @@ They can be changed or removed later, and they follow the layer when it moves.</
   <data name="Why_NoBefore" xml:space="preserve"><value>This image started empty, so there is no before.</value></data>
   <data name="Tip_BackgroundTolerance" xml:space="preserve"><value>How much is taken as background. Raise it if some of the wall or the sky is left; lower it if the red goes into what should stay. What you added or took away by clicking does not change.</value></data>
   <data name="Tip_BackgroundConnected" xml:space="preserve"><value>On: only the background that is reached from the edges of the photo. Off: also what is seen through a gap, like a handle, and anything else of that color.</value></data>
+  <data name="Cmd_RemoveBackgroundByColor" xml:space="preserve"><value>Remove the background by its color</value></data>
+  <data name="Tip_RemoveBackgroundByColor" xml:space="preserve"><value>Takes as background what has the color of the edges of the photo. It is quicker, and works with a plain background: a wall, the sky, a table.</value></data>
+  <data name="Goal_Subject" xml:space="preserve"><value>Background and subject</value></data>
+  <data name="Tip_Subject" xml:space="preserve"><value>Changes only the background, or only who is in front of it.</value></data>
+  <data name="Adjust_BlurBackground" xml:space="preserve"><value>Blur the background…</value></data>
+  <data name="Tip_BlurBackground" xml:space="preserve"><value>The background goes out of focus, as with a good camera, and the subject stays sharp.</value></data>
+  <data name="Intro_BlurBackground" xml:space="preserve"><value>Only the background goes out of focus. If the edge is not right, cancel and correct it with “Remove the background”.</value></data>
+  <data name="Adjust_GrayBackground" xml:space="preserve"><value>Background in black and white</value></data>
+  <data name="Tip_GrayBackground" xml:space="preserve"><value>Takes the color away from the background; the subject keeps it.</value></data>
+  <data name="Adjust_BrightenSubject" xml:space="preserve"><value>Brighten only the subject…</value></data>
+  <data name="Tip_BrightenSubject" xml:space="preserve"><value>For someone who came out dark against the light. The background stays the same.</value></data>
+  <data name="Intro_BrightenSubject" xml:space="preserve"><value>Only the person or thing in front gets lighter. A little is usually enough.</value></data>
+  <data name="Doc_SubjectLayer" xml:space="preserve"><value>Move the subject to a new layer</value></data>
+  <data name="Doc_SubjectLayerName" xml:space="preserve"><value>Subject</value></data>
+  <data name="Tip_SubjectLayer" xml:space="preserve"><value>The person or thing goes to its own layer, to move it or change what is behind. Nothing is erased.</value></data>
+  <data name="Opt_FindBackground" xml:space="preserve"><value>Find it</value></data>
+  <data name="Method_Subject" xml:space="preserve"><value>By itself</value></data>
+  <data name="Method_Color" xml:space="preserve"><value>By its color</value></data>
+  <data name="Tip_BackgroundMethod" xml:space="preserve"><value>By itself: knows people, animals and things, even with hair or a busy background; it takes a few seconds.
+By its color: at once, for plain backgrounds.
+What you corrected by hand is kept when you change.</value></data>
+  <data name="Opt_CorrectWith" xml:space="preserve"><value>Correct with</value></data>
+  <data name="Correct_Click" xml:space="preserve"><value>Clicks: each one adds a whole area of similar color. Alt + click leaves it out.</value></data>
+  <data name="Correct_Brush" xml:space="preserve"><value>Brush: paint over what is missing. Hold Alt, or choose “Subtract”, to paint what should stay.</value></data>
+  <data name="Opt_InsteadOfRemoving" xml:space="preserve"><value>Instead of removing it…</value></data>
+  <data name="Tip_InsteadOfRemoving" xml:space="preserve"><value>Uses this same mark for something else: blur the background, take its color away, brighten the subject or move it to a layer.</value></data>
+  <data name="Next_SubjectMarked" xml:space="preserve"><value>What is tinted red will be removed. Click adds an area; Alt + click leaves it out; with the brush you paint it. Then, “Remove what is marked”.</value></data>
+  <data name="Next_BackgroundBrush" xml:space="preserve"><value>Paint over what should also be removed. Hold Alt to paint what should stay. [ and ] change the size.</value></data>
+  <data name="Busy_Subject" xml:space="preserve"><value>Looking for the subject of the photo, on this computer. It takes some seconds…</value></data>
+  <data name="Status_SubjectMissing" xml:space="preserve"><value>The part that finds the subject is missing from this copy of the app, so the background was marked by its color.</value></data>
+  <data name="Status_SubjectLittleMemory" xml:space="preserve"><value>There is not enough free memory to find the subject (about 2 GB), so the background was marked by its color. Close other programs and try again.</value></data>
+  <data name="Status_SubjectNotFound" xml:space="preserve"><value>Nothing stands out from the background in this photo, so it was marked by its color.</value></data>
+  <data name="Status_SubjectFailed" xml:space="preserve"><value>The subject could not be found, so the background was marked by its color.</value></data>
+  <data name="Status_CheckMark" xml:space="preserve"><value>The subject could not be found by itself, so the background was marked by its color. Correct the mark and use “Instead of removing it…”.</value></data>
+  <data name="Status_NoSubject" xml:space="preserve"><value>Nothing stands out from the background in this photo. Mark it by hand with “Remove the background”.</value></data>
+  <data name="Status_BlurBackground" xml:space="preserve"><value>The background is out of focus. Ctrl + Z to undo.</value></data>
+  <data name="Status_GrayBackground" xml:space="preserve"><value>The background is in black and white. Ctrl + Z to undo.</value></data>
+  <data name="Status_BrightenSubject" xml:space="preserve"><value>Only the subject is lighter. Ctrl + Z to undo.</value></data>
+  <data name="Status_NewLayer" xml:space="preserve"><value>The subject has its own layer: drag it to move it, or change the one below.</value></data>
 </root>

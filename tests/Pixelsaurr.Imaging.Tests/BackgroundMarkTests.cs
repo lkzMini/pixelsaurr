@@ -43,7 +43,7 @@ public class BackgroundMarkTests
     }
 
     private static RasterSelection? Mark(BackgroundMap map, int tolerance, BackgroundCorrections? corrections = null, int step = 1) =>
-        BackgroundMark.Build(map.Width, map.Height, map, corrections, new BackgroundMarkSettings(tolerance, true, 0, 0), step);
+        BackgroundMark.Build(map.Width, map.Height, map, null, corrections, new BackgroundMarkSettings(BackgroundMethod.Color, tolerance, true, 0, 0), step);
 
     [Theory]
     [InlineData(1)]
@@ -126,8 +126,8 @@ public class BackgroundMarkTests
     [Fact]
     public void Without_a_map_there_are_only_corrections()
     {
-        Assert.Null(BackgroundMark.Build(10, 10, null, null, new BackgroundMarkSettings(20, true, 1, 0)));
+        Assert.Null(BackgroundMark.Build(10, 10, null, null, null, new BackgroundMarkSettings(BackgroundMethod.Color, 20, true, 1, 0)));
         var all = Selections.All(10, 10);
-        Assert.Equal(255, BackgroundMark.Build(10, 10, null, BackgroundCorrections.With(null, all, SelectionMode.Add), new BackgroundMarkSettings(20, true, 0, 0))!.At(5, 5));
+        Assert.Equal(255, BackgroundMark.Build(10, 10, null, null, BackgroundCorrections.With(null, all, SelectionMode.Add), new BackgroundMarkSettings(BackgroundMethod.Color, 20, true, 0, 0))!.At(5, 5));
     }
 }

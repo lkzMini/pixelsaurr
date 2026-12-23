@@ -8,6 +8,9 @@ public class SubjectFinderTests
 {
     private static readonly string Model = Path.Combine(AppContext.BaseDirectory, "models", "birefnet-lite.onnx");
 
+    /// <summary>What this computer has free at the moment is not what is being tested.</summary>
+    private static long Plenty() => 8L << 30;
+
     /// <summary>A red ball with some light on it over a wall and a floor, or only transparent around it.</summary>
     private static PixelBuffer Ball(bool isCutOut = false)
     {
@@ -34,7 +37,7 @@ public class SubjectFinderTests
     public void The_model_tells_the_subject_from_the_background(bool isCutOut)
     {
         var progress = new Steps();
-        var subject = new SubjectFinder(Model).Find(Ball(isCutOut), progress, TestContext.Current.CancellationToken);
+        var subject = new SubjectFinder(Model, Plenty).Find(Ball(isCutOut), progress, TestContext.Current.CancellationToken);
         Assert.Equal(600 * 400, subject.Length);
         foreach (var (x, y) in new[] { (300, 200), (300, 110), (210, 200), (390, 200) })
         {
@@ -58,7 +61,7 @@ public class SubjectFinderTests
         using var cancel = new CancellationTokenSource(milliseconds);
         try
         {
-            new SubjectFinder(Model).Find(Ball(), null, cancel.Token);
+            new SubjectFinder(Model, Plenty).Find(Ball(), null, cancel.Token);
         }
         catch (OperationCanceledException)
         {
@@ -82,7 +85,7 @@ public class SubjectFinderTests
         try
         {
             File.WriteAllText(damaged, "not a model");
-            var failed = Assert.Throws<SubjectException>(() => new SubjectFinder(damaged, () => 8L << 30).Find(Ball(), null, token));
+            var failed = Assert.Throws<SubjectException>(() => new SubjectFinder(damaged, Plenty).Find(Ball(), null, token));
             Assert.Equal(SubjectProblem.Failed, failed.Problem);
         }
         finally

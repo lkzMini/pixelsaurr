@@ -99,7 +99,7 @@
       <v:CanvasHint DockPanel.Dock="Bottom" />
       <c:VectorCanvas x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Display.Viewport}" InputHandler="{Binding}" />
     </DockPanel>
-    <v:BusyOverlay Grid.Row="1" Grid.Column="1" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
+    <v:BusyOverlay Grid.Row="1" Grid.Column="1" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" Progress="{Binding BusyProgress}" CancelCommand="{Binding CancelBusyCommand}" />
 
     <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 

@@ -4,6 +4,9 @@ using SkiaSharp;
 
 namespace Pixelsaurr.App.ViewModels;
 
+/// <summary>The brush over the mark of the background, in pixels of the picture.</summary>
+public sealed record MarkStroke(SKPath Path, double Width, bool Adds);
+
 /// <summary>
 /// One frame of tool feedback drawn over the image (selection outline, brush outline, crop frame, shape preview).
 /// Built on the UI thread from immutable data and drawn on the render thread, possibly more than once,
@@ -40,14 +43,50 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
         });
     }
 
-    /// <summary>A colour over what an image marks by its opacity, stretched to the size of the picture.</summary>
-    public void Tint(SKImage mask, int width, int height)
+    /// <summary>
+    /// A colour over what an image marks by its opacity, stretched to the size of the picture, and over what is being
+    /// painted. The strokes that take away show the picture again.
+    /// </summary>
+    public void Tint(SKImage? mask, int width, int height, IReadOnlyList<MarkStroke> strokes)
     {
         var place = _toScreen.MapRect(SKRect.Create(width, height));
         _parts.Add(canvas =>
         {
             using var paint = new SKPaint { Color = MarkColor };
-            canvas.DrawImage(mask, place, new SKSamplingOptions(SKFilterMode.Linear), paint);
+            if (strokes.Count == 0)
+            {
+                Mark();
+                return;
+            }
+
+            canvas.SaveLayer();
+            Mark();
+            canvas.ClipRect(place);
+            canvas.Concat(_toScreen);
+            foreach (var stroke in strokes)
+            {
+                using var brush = new SKPaint
+                {
+                    Color = MarkColor,
+                    BlendMode = stroke.Adds ? SKBlendMode.Src : SKBlendMode.Clear,
+                    Style = SKPaintStyle.Stroke,
+                    StrokeWidth = (float)stroke.Width,
+                    StrokeCap = SKStrokeCap.Round,
+                    StrokeJoin = SKStrokeJoin.Round,
+                    IsAntialias = true,
+                };
+                canvas.DrawPath(stroke.Path, brush);
+            }
+
+            canvas.Restore();
+
+            void Mark()
+            {
+                if (mask is not null)
+                {
+                    canvas.DrawImage(mask, place, new SKSamplingOptions(SKFilterMode.Linear), paint);
+                }
+            }
         });
     }
 

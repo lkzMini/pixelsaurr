@@ -30,6 +30,9 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     private readonly LayerMover _mover = new();
     private bool _working;
 
+    /// <summary>An effect is being tried on the picture, which has to be seen without the mark.</summary>
+    private bool _hidesMark;
+
     public IReadOnlyList<ToolChoice> Tools { get; private set; } = [];
 
     public IReadOnlyList<Choice<string>> CropRatios { get; private set; } = [];
@@ -45,13 +48,14 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     private RasterTool Tool => _tools[ActiveTool];
 
-    public bool ShowBrushOptions => ShowHardness || ActiveTool == RasterToolKind.Spot;
+    public bool ShowBrushOptions => ShowHardness || ActiveTool == RasterToolKind.Spot || CorrectsWithBrush;
 
     public bool ShowHardness => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Hide;
 
     public bool ShowOpacity => ShowHardness || ActiveTool is RasterToolKind.Fill or RasterToolKind.Shape;
 
-    public bool ShowColorOptions => ActiveTool is RasterToolKind.Fill or RasterToolKind.Wand && !IsRemovingBackground;
+    public bool ShowColorOptions => ActiveTool == RasterToolKind.Fill
+        || (ActiveTool == RasterToolKind.Wand && (!IsRemovingBackground || (!MarksByColor && !CorrectsWithBrush)));
 
     public bool ShowCropOptions => ActiveTool == RasterToolKind.Crop;
 
@@ -175,12 +179,14 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         SelectedShape = ShapeKinds[0];
         SelectedSelectionMode = SelectionModes[0];
         SelectedHideMode = HideModes[0];
+        SelectedCorrection = Corrections[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
         _document.PixelsChanged += (_, e) =>
         {
             _mover.Forget(e.Layer.Pixels);
             _marking?.ForgetPicture();
+            ForgetSeparation(e.Layer);
         };
     }
 
@@ -541,7 +547,13 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             return;
         }
 
-        var selection = _document.Selection;
+        await AdjustAsync(layer, kind, _document.Selection, "Adjust_" + kind, leavesMark: false);
+    }
+
+    /// <summary>Adjusts what is inside <paramref name="selection"/>; false when the user left it as it was.</summary>
+    /// <param name="leavesMark">The mark of the background was there for this, and goes away in the same step.</param>
+    private async Task<bool> AdjustAsync(RasterLayer layer, AdjustmentKind kind, RasterSelection? selection, string description, bool leavesMark)
+    {
         var rect = selection?.Bounds ?? new PixelRect(0, 0, _document.Width, _document.Height);
         var source = new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(layer.Pixels, rect));
         var measured = Adjustments.Measure(kind, source);
@@ -568,7 +580,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         if (values is null)
         {
             await preview.RestoreAsync();
-            return;
+            return false;
         }
 
         IsBusy = true;
@@ -579,19 +591,28 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             var steps = new List<IUndoableCommand>();
             if (!PixelCopy.Read(layer.Pixels, rect).AsSpan().SequenceEqual(source.Pixels))
             {
-                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, "Adjust_" + kind));
+                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, description));
             }
 
             if (selection is null && await Task.Run(() => AdjustOutside(layer.Outside, kind, values)) is { } outside)
             {
-                steps.Add(new SetOutsideCommand(layer, layer.Outside, outside, "Adjust_" + kind));
+                steps.Add(new SetOutsideCommand(layer, layer.Outside, outside, description));
                 layer.Outside = outside;
+            }
+
+            if (leavesMark)
+            {
+                var leave = new SetSelectionCommand(_document, null, description);
+                leave.Execute();
+                steps.Add(leave);
             }
 
             if (steps.Count > 0)
             {
-                Record(steps.Count == 1 ? steps[0] : new CompositeCommand("Adjust_" + kind, steps));
+                Record(steps.Count == 1 ? steps[0] : new CompositeCommand(description, steps));
             }
+
+            return true;
         }
         finally
         {
@@ -688,12 +709,12 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     ICanvasOverlay? ICanvasInputHandler.CreateOverlay(Viewport viewport)
     {
         var overlay = new RasterOverlay(viewport);
-        if (IsRemovingBackground && MarkedArea() is { } marked)
+        if (IsRemovingBackground && !_hidesMark)
         {
-            overlay.Tint(marked, _document.Width, _document.Height);
+            overlay.Tint(MarkedArea(), _document.Width, _document.Height, [.. MarkStrokes()]);
         }
 
-        if ((_markPreview?.Path ?? SelectionPath) is { } path && !(ActiveTool == RasterToolKind.Move && Display.HasPreview))
+        if (!_hidesMark && (_markPreview?.Path ?? SelectionPath) is { } path && !(ActiveTool == RasterToolKind.Move && Display.HasPreview))
         {
             overlay.Outline(path);
         }

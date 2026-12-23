@@ -195,8 +195,81 @@ public sealed class SelectionTool(RasterDocumentViewModel host, RasterToolKind k
 /// <summary>Magic wand: a click selects what has a similar colour in the picture as it looks.</summary>
 public sealed class WandTool(RasterDocumentViewModel host) : RasterTool(host)
 {
-    public override void Pressed(CanvasPointer input) =>
-        _ = Host.SelectColorAsync((int)Math.Floor(input.X), (int)Math.Floor(input.Y), Host.SelectionModeFor(input.Modifiers));
+    private readonly List<SKPoint> _points = [];
+    private SelectionMode _mode;
+    private (double X, double Y)? _pointer;
+
+    /// <summary>What is being painted over the mark of the background, as it is now.</summary>
+    public MarkStroke? Stroke => _points.Count == 0 ? null : new MarkStroke(PathOf(_points), Host.BrushSize, _mode == SelectionMode.Add);
+
+    public override void Pressed(CanvasPointer input)
+    {
+        var mode = Host.SelectionModeFor(input.Modifiers);
+        if (!Host.CorrectsWithBrush || mode is not (SelectionMode.Add or SelectionMode.Subtract))
+        {
+            _ = Host.SelectColorAsync((int)Math.Floor(input.X), (int)Math.Floor(input.Y), mode);
+            return;
+        }
+
+        Finish();
+        _mode = mode;
+        _points.Add(new SKPoint((float)input.X, (float)input.Y));
+        Paint(input);
+    }
+
+    public override void Moved(CanvasPointer input, bool isPressed)
+    {
+        _pointer = (input.X, input.Y);
+        if (_points.Count > 0 && isPressed)
+        {
+            Paint(input);
+        }
+        else if (Host.CorrectsWithBrush)
+        {
+            Host.RedrawOverlay();
+        }
+    }
+
+    public override void Released(CanvasPointer input) => Finish();
+
+    public override void Finish()
+    {
+        if (Stroke is { } stroke)
+        {
+            _points.Clear();
+            _ = Host.BrushBackgroundAsync(stroke);
+        }
+    }
+
+    public override void DrawOverlay(RasterOverlay overlay)
+    {
+        if (Host.CorrectsWithBrush && _pointer is { } p)
+        {
+            overlay.BrushOutline(p.X, p.Y, Host.BrushSize);
+        }
+    }
+
+    public override void PointerLeft() => _pointer = null;
+
+    public override void Deactivate()
+    {
+        _points.Clear();
+        _pointer = null;
+    }
+
+    // A click without moving also leaves a dot, which takes a line with some length.
+    private void Paint(CanvasPointer input)
+    {
+        _points.Add(new SKPoint((float)input.X + 0.01f, (float)input.Y));
+        Host.RedrawOverlay();
+    }
+
+    private static SKPath PathOf(List<SKPoint> points)
+    {
+        var path = new SKPath();
+        path.AddPoly([.. points], close: false);
+        return path;
+    }
 }
 
 /// <summary>Brush and eraser: dabs along the pointer path into one undo step per stroke. Shift+click draws a straight line.</summary>

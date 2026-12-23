@@ -152,16 +152,22 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
 
     public override void FinishGesture() => Tool.Finish();
 
-    public override void Undo() => StepHistory(_document.History.Undo);
+    public override void Undo() => StepHistory(_document.History.Undo, _document.History.UndoDescription);
 
-    public override void Redo() => StepHistory(_document.History.Redo);
+    public override void Redo() => StepHistory(_document.History.Redo, _document.History.RedoDescription);
 
-    private void StepHistory(Action step)
+    private void StepHistory(Action step, string? description)
     {
         if (CanEdit)
         {
             Tool.Interrupt();
+            _keepsSeparation = description?.StartsWith("Adjust_", StringComparison.Ordinal) == true;
             step();
+            _keepsSeparation = false;
+            if (description == "Doc_MarkBackground")
+            {
+                _corrected = null;
+            }
         }
     }
 

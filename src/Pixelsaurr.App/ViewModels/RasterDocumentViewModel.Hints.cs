@@ -21,7 +21,7 @@ public sealed partial class RasterDocumentViewModel
 
             if (IsRemovingBackground)
             {
-                return Loc[HasSelection ? "Next_BackgroundMarked" : "Next_BackgroundEmpty"];
+                return Loc[CorrectsWithBrush ? "Next_BackgroundBrush" : HasSelection ? (MarksByColor ? "Next_BackgroundMarked" : "Next_SubjectMarked") : "Next_BackgroundEmpty"];
             }
 
             if (_tools[RasterToolKind.Clone] is CloneTool { HasSource: true } && tool.Kind == RasterToolKind.Clone)
@@ -58,7 +58,7 @@ public sealed partial class RasterDocumentViewModel
                 StatusMessage = string.Empty;
             }
 
-            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame) or nameof(IsRemovingBackground) or nameof(IsTurned))
+            if (e.PropertyName is nameof(SelectedTool) or nameof(HasSelection) or nameof(HasCropFrame) or nameof(IsRemovingBackground) or nameof(MarksByColor) or nameof(CorrectsWithBrush) or nameof(IsTurned))
             {
                 OnPropertyChanged(nameof(NextStep));
             }

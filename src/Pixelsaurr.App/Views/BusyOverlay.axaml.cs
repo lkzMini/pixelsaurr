@@ -11,12 +11,21 @@ public partial class BusyOverlay : UserControl
 
     public static readonly StyledProperty<ICommand?> CancelCommandProperty = AvaloniaProperty.Register<BusyOverlay, ICommand?>(nameof(CancelCommand));
 
+    /// <summary>0–1; null when it is not known.</summary>
+    public static readonly StyledProperty<double?> ProgressProperty = AvaloniaProperty.Register<BusyOverlay, double?>(nameof(Progress));
+
     public BusyOverlay() => InitializeComponent();
 
     public string? Text
     {
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
+    }
+
+    public double? Progress
+    {
+        get => GetValue(ProgressProperty);
+        set => SetValue(ProgressProperty, value);
     }
 
     public ICommand? CancelCommand

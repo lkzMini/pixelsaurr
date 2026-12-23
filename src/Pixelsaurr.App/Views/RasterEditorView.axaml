@@ -67,10 +67,24 @@
           <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0 '%'" Value="{Binding BrushOpacity}" c:Hint.Tip="{l:Tr Tip_Opacity}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRemovingBackground}">
+          <TextBlock Text="{l:Tr Opt_FindBackground}" />
+          <ComboBox Width="150" ItemsSource="{Binding BackgroundMethods}" SelectedItem="{Binding SelectedBackgroundMethod}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_BackgroundMethod}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding MarksByColor}">
           <TextBlock Text="{l:Tr Opt_Tolerance}" />
           <c:ValueSlider Width="160" Margin="0,-12" VerticalAlignment="Center" Normal="{Binding SuggestedTolerance}" Minimum="0" Maximum="100" Value="{Binding BackgroundTolerance}" c:Hint.Tip="{l:Tr Tip_BackgroundTolerance}" />
           <NumericUpDown Minimum="0" Maximum="100" Increment="1" FormatString="0" Value="{Binding BackgroundTolerance}" c:Hint.Tip="{l:Tr Tip_BackgroundTolerance}" />
           <CheckBox IsChecked="{Binding BackgroundConnected}" Content="{l:Tr Opt_Contiguous}" c:Hint.Tip="{l:Tr Tip_BackgroundConnected}" />
+        </StackPanel>
+        <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRemovingBackground}">
+          <TextBlock Text="{l:Tr Opt_CorrectWith}" />
+          <ListBox Classes="modes" ItemsSource="{Binding Corrections}" SelectedItem="{Binding SelectedCorrection}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:CorrectionChoice">
+                <Panel Background="Transparent" Width="28" Height="26" c:Hint.Tip="{Binding Help}"><c:Icon Kind="{Binding Icon}" /></Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowSelectionOptions}">
           <ListBox Classes="modes" ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectedSelectionMode}">
@@ -93,6 +107,16 @@
           <TextBlock Text="{l:Tr Opt_Trim}" IsVisible="{Binding IsRemovingBackground}" />
           <NumericUpDown Minimum="0" Maximum="10" Increment="1" FormatString="0 'px'" Value="{Binding BackgroundTrim}" IsVisible="{Binding IsRemovingBackground}" c:Hint.Tip="{l:Tr Tip_Trim}" />
           <Button Classes="accent" IsVisible="{Binding IsRemovingBackground}" Content="{l:Tr Opt_RemoveBackground}" Command="{Binding RemoveSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackgroundNow}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
+          <Button IsVisible="{Binding IsRemovingBackground}" IsEnabled="{Binding HasSelection}" Content="{l:Tr Opt_InsteadOfRemoving}" c:Hint.Tip="{l:Tr Tip_InsteadOfRemoving}" c:Hint.Why="{l:Tr Why_NothingSelected}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="{l:Tr Adjust_BlurBackground}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BlurBackground}" c:Hint.Tip="{l:Tr Tip_BlurBackground}" />
+                <MenuItem Header="{l:Tr Adjust_GrayBackground}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.GrayBackground}" c:Hint.Tip="{l:Tr Tip_GrayBackground}" />
+                <MenuItem Header="{l:Tr Adjust_BrightenSubject}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BrightenSubject}" c:Hint.Tip="{l:Tr Tip_BrightenSubject}" />
+                <MenuItem Header="{l:Tr Doc_SubjectLayer}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.NewLayer}" c:Hint.Tip="{l:Tr Tip_SubjectLayer}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button IsVisible="{Binding !IsRemovingBackground}" Content="{l:Tr Opt_RemoveSelected}" Command="{Binding RemoveSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RemoveSelected}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
           <Button IsVisible="{Binding !IsRemovingBackground}" Content="{l:Tr Opt_KeepSelected}" Command="{Binding KeepSelectedCommand}" c:Hint.Tip="{l:Tr Tip_KeepSelected}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
         </StackPanel>
@@ -144,7 +168,7 @@
       <c:Ruler Grid.Row="1" Grid.Column="0" Width="20" Orientation="Vertical" Viewport="{Binding Viewport}" IsVisible="{Binding ShowRulers}" />
       <c:RasterCanvas Grid.Row="1" Grid.Column="1" x:Name="Canvas" Display="{Binding Display}" Viewport="{Binding Viewport}" InputHandler="{Binding}" />
       <v:CanvasHint Grid.Row="2" Grid.ColumnSpan="2" />
-      <v:BusyOverlay Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
+      <v:BusyOverlay Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" Progress="{Binding BusyProgress}" CancelCommand="{Binding CancelBusyCommand}" />
     </Grid>
 
     <GridSplitter Grid.Row="1" Grid.Column="2" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
@@ -188,6 +212,19 @@
               </Button>
               <Button Classes="goal" Command="{Binding StartRemoveBackgroundCommand}" c:Hint.Tip="{l:Tr Tip_RemoveBackground}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="CutOut" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_RemoveBackground}" /></Grid>
+              </Button>
+              <Button Classes="goal" c:Hint.Tip="{l:Tr Tip_Subject}">
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{l:Tr Adjust_BlurBackground}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BlurBackground}" c:Hint.Tip="{l:Tr Tip_BlurBackground}" />
+                  <MenuItem Header="{l:Tr Adjust_GrayBackground}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.GrayBackground}" c:Hint.Tip="{l:Tr Tip_GrayBackground}" />
+                  <MenuItem Header="{l:Tr Adjust_BrightenSubject}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.BrightenSubject}" c:Hint.Tip="{l:Tr Tip_BrightenSubject}" />
+                  <MenuItem Header="{l:Tr Doc_SubjectLayer}" Command="{Binding ApplyToSubjectCommand}" CommandParameter="{x:Static vm:SubjectEffect.NewLayer}" c:Hint.Tip="{l:Tr Tip_SubjectLayer}" />
+                  <Separator />
+                  <MenuItem Header="{l:Tr Cmd_RemoveBackgroundByColor}" Command="{Binding StartRemoveBackgroundCommand}" CommandParameter="{x:Static img:BackgroundMethod.Color}" c:Hint.Tip="{l:Tr Tip_RemoveBackgroundByColor}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Subject" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Subject}" /></Grid>
               </Button>
               <Button Classes="goal" Command="{Binding StartToolCommand}" CommandParameter="{x:Static vm:RasterToolKind.Spot}" c:Hint.Tip="{l:Tr Tip_Spot}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Spot" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Spot}" /></Grid>

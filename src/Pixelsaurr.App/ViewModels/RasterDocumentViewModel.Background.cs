@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Commands;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
@@ -9,15 +10,18 @@ using SkiaSharp;
 namespace Pixelsaurr.App.ViewModels;
 
 /// <summary>
-/// Removing the background: the app marks what looks like it, and until it is removed the mark follows its settings and
-/// the clicks of the wand (docs/DECISIONS.md D-057). All of it is a single undo step.
+/// Removing the background: the app marks what looks like it, with a model or by its colours, and until it is removed the
+/// mark follows its settings and what is corrected by hand (docs/DECISIONS.md D-057 and D-058). It is a single undo step.
 /// </summary>
 public sealed partial class RasterDocumentViewModel
 {
     /// <summary>With a large photo, the exact mark is made when the settings have been still for this long.</summary>
     private static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(120);
 
-    private readonly Queue<BackgroundClick> _backgroundClicks = new();
+    private readonly Queue<BackgroundCorrection> _backgroundCorrections = new();
+
+    /// <summary>Already painted, but not in the mark yet.</summary>
+    private readonly List<MarkStroke> _pendingStrokes = [];
     private BackgroundMarking? _marking;
     private Task _markingWork = Task.CompletedTask;
     private bool _markingIsStale;
@@ -26,8 +30,8 @@ public sealed partial class RasterDocumentViewModel
     private (SKPath Path, SKImage Area)? _markPreview;
     private (RasterSelection Selection, SKImage Area)? _markedArea;
 
-    /// <summary>A click of the wand, with the settings it was made with.</summary>
-    private sealed record BackgroundClick(int X, int Y, SelectionMode Mode, int Tolerance, bool ConnectedOnly);
+    /// <summary>Something added to the mark or taken away from it by hand, to be looked for in the picture.</summary>
+    private sealed record BackgroundCorrection(SelectionMode Mode, Func<PixelBuffer, RasterSelection?> Find);
 
     /// <summary>A background that was marked. It is kept after removing it, in case that is undone.</summary>
     private sealed class BackgroundMarking(BackgroundMarkSettings settings)
@@ -36,7 +40,10 @@ public sealed partial class RasterDocumentViewModel
 
         public BackgroundMarkSettings Settings { get; set; } = settings;
 
-        public int Suggested { get; } = settings.Tolerance;
+        public int Suggested { get; set; } = settings.Tolerance;
+
+        /// <summary>What the model said, once it was asked.</summary>
+        public byte[]? Subject { get; set; }
 
         public BackgroundMap? Map { get; private set; }
 
@@ -56,9 +63,30 @@ public sealed partial class RasterDocumentViewModel
         private static LayerState Comparable(LayerState layer) => layer with { Outside = null };
     }
 
+    public IReadOnlyList<Choice<BackgroundMethod>> BackgroundMethods { get; } =
+        [.. Enum.GetValues<BackgroundMethod>().Select(m => new Choice<BackgroundMethod>(m, Localizer.Instance["Method_" + m]))];
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowColorOptions))]
+    [NotifyPropertyChangedFor(nameof(MarksByColor), nameof(ShowColorOptions))]
+    public partial Choice<BackgroundMethod>? SelectedBackgroundMethod { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MarksByColor), nameof(CorrectsWithBrush), nameof(ShowBrushOptions), nameof(ShowColorOptions))]
     public partial bool IsRemovingBackground { get; set; }
+
+    /// <summary>The mark comes from the colours, with their own tolerance.</summary>
+    public bool MarksByColor => IsRemovingBackground && Method == BackgroundMethod.Color;
+
+    public IReadOnlyList<CorrectionChoice> Corrections { get; } = [new(false, "Wand"), new(true, "Brush")];
+
+    /// <summary>The mark is corrected by painting over it, instead of by clicking on areas.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CorrectsWithBrush), nameof(ShowBrushOptions), nameof(ShowColorOptions))]
+    public partial CorrectionChoice? SelectedCorrection { get; set; }
+
+    public bool CorrectsWithBrush => IsRemovingBackground && SelectedCorrection?.WithBrush == true;
+
+    private BackgroundMethod Method => SelectedBackgroundMethod?.Value ?? BackgroundMethod.Subject;
 
     /// <summary>How far a colour can be from those of the background.</summary>
     [ObservableProperty]
@@ -78,35 +106,56 @@ public sealed partial class RasterDocumentViewModel
     /// <summary>The mark has not caught up with its settings yet.</summary>
     internal bool IsMarkingBackground => !_markingWork.IsCompleted;
 
-    private BackgroundMarkSettings BackgroundSettings => new((int)BackgroundTolerance, BackgroundConnected, (int)BackgroundTrim, SelectionSoftness);
+    private BackgroundMarkSettings BackgroundSettings => new(Method, (int)BackgroundTolerance, BackgroundConnected, (int)BackgroundTrim, SelectionSoftness);
 
     [RelayCommand]
-    private async Task StartRemoveBackground()
+    private async Task StartRemoveBackground(BackgroundMethod? method)
     {
         LeaveEmptyLayer();
-        if (!CanEdit || PaintableLayer() is null)
+        if (!CanEdit || PaintableLayer() is not { } layer)
         {
             return;
         }
 
         FinishGesture();
+        var byColor = method == BackgroundMethod.Color;
+        var found = byColor ? new Separation(null, null) : await SeparateAsync(layer);
+        if (found is not null)
+        {
+            await MarkBackgroundAsync(found.Subject);
+            SayWhyByColor(found);
+        }
+    }
+
+    /// <summary>Marks what is not <paramref name="subject"/>; without one, what has the colours of the edges.</summary>
+    private async Task MarkBackgroundAsync(byte[]? subject)
+    {
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Wand);
         _marking = null;
         IsRemovingBackground = false;
         await _markingWork;
         var (states, picture, width, height) = (SeenLayers(), Picture(), _document.Width, _document.Height);
-        var settings = BackgroundSettings with { ConnectedOnly = true };
+        var method = subject is null ? BackgroundMethod.Color : BackgroundMethod.Subject;
+        var settings = new BackgroundMarkSettings(method, BackgroundMap.WhenUnsure, ConnectedOnly: true, UsualTrim(method), Softness: 0);
+        BackgroundMap? map = null;
         _working = true;
         try
         {
-            var (map, marked) = await Task.Run(() =>
+            var marked = await Task.Run(() =>
             {
-                var found = BackgroundMap.Of(picture());
-                settings = settings with { Tolerance = found?.SuggestedTolerance ?? BackgroundMap.WhenUnsure };
-                return (found, BackgroundMark.Build(width, height, found, null, settings));
+                if (subject is null)
+                {
+                    map = BackgroundMap.Of(picture());
+                    settings = settings with { Tolerance = map?.SuggestedTolerance ?? BackgroundMap.WhenUnsure };
+                }
+
+                return BackgroundMark.Build(width, height, map, subject, null, settings);
             });
-            _marking = new BackgroundMarking(settings) { Result = marked };
-            _marking.Learn(states, map);
+            _marking = new BackgroundMarking(settings) { Result = marked, Subject = subject };
+            if (subject is null)
+            {
+                _marking.Learn(states, map);
+            }
         }
         finally
         {
@@ -114,6 +163,52 @@ public sealed partial class RasterDocumentViewModel
         }
 
         CommitMark(_marking);
+    }
+
+    /// <summary>By its colours, the edge of the subject keeps some of the background; the model already leaves it transparent.</summary>
+    private static int UsualTrim(BackgroundMethod method) => method == BackgroundMethod.Color ? 1 : 0;
+
+    partial void OnSelectedBackgroundMethodChanged(Choice<BackgroundMethod>? value)
+    {
+        if (IsRemovingBackground && !_syncingBackground && value is not null)
+        {
+            _ = ChangeMethodAsync(value.Value);
+        }
+    }
+
+    /// <summary>The same mark made in the other way, with what was corrected by hand.</summary>
+    private async Task ChangeMethodAsync(BackgroundMethod method)
+    {
+        if (_marking is not { } marking)
+        {
+            return;
+        }
+
+        if (method == BackgroundMethod.Subject && marking.Subject is null)
+        {
+            await _markingWork;
+            var found = CanEdit && PaintableLayer() is { } layer ? await SeparateAsync(layer) : null;
+            if (!IsCurrent(marking))
+            {
+                return;
+            }
+
+            if (found?.Subject is null)
+            {
+                _syncingBackground = true;
+                SelectedBackgroundMethod = BackgroundMethods.First(m => m.Value == BackgroundMethod.Color);
+                _syncingBackground = false;
+                SayWhyByColor(found);
+                return;
+            }
+
+            marking.Subject = found.Subject;
+        }
+
+        _syncingBackground = true;
+        BackgroundTrim = UsualTrim(method);
+        _syncingBackground = false;
+        await UpdateMarkAsync();
     }
 
     partial void OnBackgroundToleranceChanged(double value) => AdjustBackground();
@@ -132,9 +227,30 @@ public sealed partial class RasterDocumentViewModel
 
     private Task CorrectBackgroundAsync(int x, int y, SelectionMode mode)
     {
-        _backgroundClicks.Enqueue(new BackgroundClick(x, y, mode, (int)BackgroundTolerance, BackgroundConnected));
+        var (tolerance, connected) = MarksByColor ? ((int)BackgroundTolerance, BackgroundConnected) : ((int)FillTolerance, FillContiguous);
+        _backgroundCorrections.Enqueue(new BackgroundCorrection(mode, picture => connected
+            ? BackgroundMap.Around(picture, x, y, tolerance)
+            : ColorSelection.Similar(picture, x, y, tolerance, contiguous: false)));
         return UpdateMarkAsync();
     }
+
+    /// <summary>Adds what was painted to the mark, or takes it away.</summary>
+    public async Task BrushBackgroundAsync(MarkStroke stroke)
+    {
+        if (!IsRemovingBackground)
+        {
+            return;
+        }
+
+        _pendingStrokes.Add(stroke);
+        _backgroundCorrections.Enqueue(new BackgroundCorrection(stroke.Adds ? SelectionMode.Add : SelectionMode.Subtract,
+            picture => Selections.FromStroke(stroke.Path, stroke.Width, picture.Width, picture.Height)));
+        await UpdateMarkAsync();
+        _pendingStrokes.Remove(stroke);
+        RedrawOverlay();
+    }
+
+    private IEnumerable<MarkStroke> MarkStrokes() => Tool is WandTool { Stroke: { } stroke } ? _pendingStrokes.Append(stroke) : _pendingStrokes;
 
     /// <summary>Ends when the mark has everything that was asked for.</summary>
     private Task UpdateMarkAsync()
@@ -158,22 +274,31 @@ public sealed partial class RasterDocumentViewModel
             while (_markingIsStale && IsCurrent(marking))
             {
                 _markingIsStale = false;
-                var (states, picture, clicks, settings) = (SeenLayers(), Picture(), _backgroundClicks.ToArray(), BackgroundSettings);
-                _backgroundClicks.Clear();
-                if (!marking.Knows(states))
+                var (states, picture, corrections, settings) = (SeenLayers(), Picture(), _backgroundCorrections.ToArray(), BackgroundSettings);
+                _backgroundCorrections.Clear();
+                if (settings.Method == BackgroundMethod.Color && !marking.Knows(states))
                 {
+                    var isFirst = marking.Map is null && marking.Settings.Method != BackgroundMethod.Color && marking.Suggested == marking.Settings.Tolerance;
                     marking.Learn(states, await Task.Run(() => BackgroundMap.Of(picture())));
+                    if (isFirst && marking.Map is { } first)
+                    {
+                        marking.Suggested = first.SuggestedTolerance;
+                        settings = settings with { Tolerance = first.SuggestedTolerance };
+                        _syncingBackground = true;
+                        (SuggestedTolerance, BackgroundTolerance) = (first.SuggestedTolerance, first.SuggestedTolerance);
+                        _syncingBackground = false;
+                    }
                 }
 
-                var map = marking.Map;
-                if (clicks.Length > 0)
+                var (map, subject) = (marking.Map, marking.Subject);
+                if (corrections.Length > 0)
                 {
-                    marking.Corrections = await Task.Run(() => Correct(marking.Corrections, picture(), clicks));
+                    marking.Corrections = await Task.Run(() => Correct(marking.Corrections, picture(), corrections));
                 }
 
                 if (step > 1)
                 {
-                    var preview = await Task.Run(() => PreviewOf(BackgroundMark.Build(width, height, map, marking.Corrections, settings, step), step));
+                    var preview = await Task.Run(() => PreviewOf(BackgroundMark.Build(width, height, map, subject, marking.Corrections, settings, step), step));
                     if (!IsCurrent(marking))
                     {
                         return;
@@ -192,7 +317,7 @@ public sealed partial class RasterDocumentViewModel
                     }
                 }
 
-                var marked = await Task.Run(() => BackgroundMark.Build(width, height, map, marking.Corrections, settings));
+                var marked = await Task.Run(() => BackgroundMark.Build(width, height, map, subject, marking.Corrections, settings));
                 while (!CanEdit)
                 {
                     await Task.Delay(SettleTime);
@@ -208,21 +333,18 @@ public sealed partial class RasterDocumentViewModel
         finally
         {
             _markPreview = null;
-            _backgroundClicks.Clear();
+            _backgroundCorrections.Clear();
             RedrawOverlay();
         }
     }
 
-    private static BackgroundCorrections? Correct(BackgroundCorrections? corrections, PixelBuffer picture, BackgroundClick[] clicks)
+    private static BackgroundCorrections? Correct(BackgroundCorrections? corrections, PixelBuffer picture, BackgroundCorrection[] added)
     {
-        foreach (var click in clicks)
+        foreach (var correction in added)
         {
-            var found = click.ConnectedOnly
-                ? BackgroundMap.Around(picture, click.X, click.Y, click.Tolerance)
-                : ColorSelection.Similar(picture, click.X, click.Y, click.Tolerance, contiguous: false);
-            if (found is { } area)
+            if (correction.Find(picture) is { } area)
             {
-                corrections = BackgroundCorrections.With(corrections, area, click.Mode);
+                corrections = BackgroundCorrections.With(corrections, area, correction.Mode);
             }
         }
 
@@ -278,6 +400,7 @@ public sealed partial class RasterDocumentViewModel
         }
 
         _syncingBackground = true;
+        SelectedBackgroundMethod = BackgroundMethods.First(m => m.Value == marking.Settings.Method);
         (SuggestedTolerance, BackgroundTolerance) = (marking.Suggested, marking.Settings.Tolerance);
         (BackgroundConnected, BackgroundTrim, SelectionSoftness) = (marking.Settings.ConnectedOnly, marking.Settings.Trim, marking.Settings.Softness);
         _syncingBackground = false;
@@ -311,6 +434,7 @@ public sealed partial class RasterDocumentViewModel
         {
             await _markingWork;
             description = "Doc_RemoveBackground";
+            KeepSeparation();
         }
 
         await RemoveAsync(selection => selection, description);

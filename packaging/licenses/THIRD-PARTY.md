@@ -19,6 +19,7 @@ are in this folder; the subfolders hold the notices that each package brings.
 | ImageMagick and the libraries inside Magick.Native | see `Magick.NET-Q8-AnyCPU/Notice.txt` | ImageMagick; several, some LGPL |
 | MicroCom.Runtime | 2021 Nikita Tsukanov | MIT |
 | ONNX Runtime (Microsoft.ML.OnnxRuntime, Microsoft.ML.OnnxRuntime.Managed) | Microsoft Corporation | MIT; what is inside it, in `Microsoft.ML.OnnxRuntime/ThirdPartyNotices.txt` |
+| System.Numerics.Tensors | .NET Foundation and Contributors | MIT |
 | OpenAL Soft 1.23.1 (Silk.NET.OpenAL.Soft.Native) | the OpenAL Soft authors | LGPL-2.0-or-later |
 | Silk.NET (Silk.NET.Core, Silk.NET.OpenAL) | .NET Foundation and Contributors | MIT |
 | SkiaSharp (SkiaSharp.NativeAssets.Linux, SkiaSharp.NativeAssets.Win32) and Skia | Microsoft Corporation; Google LLC | MIT; BSD-3-Clause |

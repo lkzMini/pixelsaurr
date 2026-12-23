@@ -24,7 +24,7 @@ public class ColorSelectionTests
     private static RasterSelection? Background(PixelBuffer pixels)
     {
         var map = BackgroundMap.Of(pixels)!;
-        return BackgroundMark.Build(pixels.Width, pixels.Height, map, null, new BackgroundMarkSettings(map.SuggestedTolerance, true, 0, 0));
+        return BackgroundMark.Build(pixels.Width, pixels.Height, map, null, null, new BackgroundMarkSettings(BackgroundMethod.Color, map.SuggestedTolerance, true, 0, 0));
     }
 
     [Fact]

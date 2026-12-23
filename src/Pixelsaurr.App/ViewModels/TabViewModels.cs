@@ -60,6 +60,13 @@ public abstract partial class DocumentViewModel : TabViewModel
     [ObservableProperty]
     public partial string BusyText { get; set; } = string.Empty;
 
+    /// <summary>How much of the operation is done, 0–1; null when it is not known.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBusyProgress))]
+    public partial double? BusyProgress { get; set; }
+
+    public bool HasBusyProgress => BusyProgress is not null;
+
     /// <summary>Last finished action shown in the status bar (e.g. "Exported to …").</summary>
     [ObservableProperty]
     public partial string StatusMessage { get; set; } = string.Empty;
@@ -82,6 +89,7 @@ public abstract partial class DocumentViewModel : TabViewModel
         using var cancellation = new CancellationTokenSource();
         _busy = cancellation;
         BusyText = text;
+        BusyProgress = null;
         IsBusy = true;
         try
         {
