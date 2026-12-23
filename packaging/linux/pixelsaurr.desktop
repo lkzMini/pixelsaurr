@@ -9,5 +9,5 @@ Exec=pixelsaurr %F
 Icon=pixelsaurr
 Terminal=false
 Categories=Graphics;AudioVideo;
-MimeType=image/jpeg;image/png;image/webp;image/bmp;image/tiff;image/svg+xml;video/mp4;video/x-matroska;video/webm;video/quicktime;audio/mpeg;audio/x-wav;audio/flac;
+MimeType=application/x-pixelsaurr;image/jpeg;image/png;image/webp;image/bmp;image/tiff;image/svg+xml;video/mp4;video/x-matroska;video/webm;video/quicktime;audio/mpeg;audio/x-wav;audio/flac;
 StartupWMClass=pixelsaurr

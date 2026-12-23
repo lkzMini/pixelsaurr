@@ -1,8 +1,9 @@
 # Windows counterpart of build.sh.
-# Usage: .\build.ps1 [build|test|run|publish|package|clean] [Debug|Release] [-Platform win-x64|linux-x64]
-# "package" makes the file to install on another computer, in dist\. The Linux one can be made here too.
+# Usage: .\build.ps1 [build|test|run|publish|package|installer|clean] [Debug|Release] [-Platform win-x64|linux-x64]
+# "package" makes the file to use on another computer, in dist\. The Linux one can be made here too.
+# "installer" puts the last Windows package in a setup.exe: it needs Inno Setup 6, which GitHub Actions has.
 param(
-    [ValidateSet('build', 'test', 'run', 'publish', 'package', 'clean')]
+    [ValidateSet('build', 'test', 'run', 'publish', 'package', 'installer', 'clean')]
     [string]$Command = 'build',
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Debug',
@@ -36,6 +37,23 @@ function Copy-VisualCRuntime([string]$Destination) {
     foreach ($file in 'msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $folder.FullName $file) $Destination }
 }
 
+# What a package brings, so that updating and removing touch nothing else.
+function Write-FileList([string]$Folder, [string]$List, [string[]]$Except = @(), [string]$Separator = '\') {
+    $root = (Resolve-Path $Folder).Path
+    $names = @(Get-ChildItem $Folder -Recurse -File | ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', $Separator) } | Where-Object { $Except -notcontains $_ })
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot $List), (($names + 'files.txt') -join "`n") + "`n")
+}
+
+function New-WindowsInstaller([string]$Version) {
+    if (-not (Test-Path 'dist/win-x64/Pixelsaurr/pixelsaurr.exe')) { throw 'Make the package first: .\build.ps1 package' }
+    $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+    if (-not (Test-Path $compiler)) { throw 'Inno Setup 6 is not installed (see docs/SETUP.md).' }
+    Write-FileList 'dist/win-x64/Pixelsaurr' 'dist/win-x64/files.txt' -Except 'README.txt'
+    & $compiler /Qp "/DVersion=$Version" 'packaging/windows/installer.iss'
+    if ($LASTEXITCODE -ne 0) { throw 'Could not make the installer.' }
+    "dist/Pixelsaurr-$Version-win-x64-setup.exe"
+}
+
 function New-WindowsPackage([string]$Name) {
     $folder = 'dist/win-x64/Pixelsaurr'
     Publish-App $folder
@@ -49,7 +67,8 @@ function New-WindowsPackage([string]$Name) {
 function New-LinuxPackage([string]$Name) {
     $folder = "dist/linux-x64/$Name"
     Publish-App "$folder/app"
-    Get-ChildItem 'packaging/linux' -File | Copy-Item -Destination $folder
+    Get-ChildItem 'packaging/linux' -File | Where-Object Name -NotLike 'test-*' | Copy-Item -Destination $folder
+    Write-FileList "$folder/app" "$folder/app/files.txt" -Separator '/'
 
     # Windows does not keep which files are programs, so the archive is made from a list that says it.
     $programs = "$Name/install.sh", "$Name/app/pixelsaurr", "$Name/app/ffmpeg/ffmpeg", "$Name/app/createdump"
@@ -81,19 +100,20 @@ try {
         Write-Warning $missing
     }
 
+    $version = ([xml](Get-Content 'Directory.Build.props' -Raw)).SelectSingleNode('//Version').InnerText
     switch ($Command) {
         'build'   { dotnet build $solution -c $Configuration }
         'test'    { dotnet test --solution $solution -c $Configuration }
         'run'     { dotnet run --project $app -c $Configuration }
         'publish' { Publish-App "publish/$Platform" }
         'package' {
-            $version = ([xml](Get-Content 'Directory.Build.props' -Raw)).SelectSingleNode('//Version').InnerText
             $name = "Pixelsaurr-$version-$Platform"
             $file = if ($Platform -eq 'win-x64') { New-WindowsPackage $name } else { New-LinuxPackage $name }
             $file | Select-Object -SkipLast 1
             $file = $file | Select-Object -Last 1
             Write-Host ("Package ready: {0} ({1:0} MB)" -f $file, ((Get-Item $file).Length / 1MB))
         }
+        'installer' { Write-Host "Installer ready: $(New-WindowsInstaller $version | Select-Object -Last 1)" }
         'clean'   { dotnet clean $solution -c $Configuration }
     }
 }

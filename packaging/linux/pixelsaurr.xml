@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-pixelsaurr">
+    <comment>Pixelsaurr project</comment>
+    <comment xml:lang="es">Proyecto de Pixelsaurr</comment>
+    <icon name="pixelsaurr"/>
+    <glob pattern="*.pixelsaurr" weight="80"/>
+    <glob pattern="*.lienzo" weight="80"/>
+  </mime-type>
+</mime-info>

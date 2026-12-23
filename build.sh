@@ -30,8 +30,10 @@ package() {
   name="Pixelsaurr-$version-linux-x64"
   folder="dist/linux-x64/$name"
   publish_to "$folder/app"
-  cp packaging/linux/{install.sh,README.txt,pixelsaurr.desktop,pixelsaurr.svg,pixelsaurr.png} "$folder/"
+  cp packaging/linux/{install.sh,README.txt,pixelsaurr.desktop,pixelsaurr.xml,pixelsaurr.svg,pixelsaurr.png} "$folder/"
   chmod +x "$folder/install.sh" "$folder/app/pixelsaurr" "$folder/app/ffmpeg/ffmpeg"
+  # What the package brings, so that updating and removing touch nothing else.
+  (cd "$folder/app" && find . -type f ! -name files.txt -printf '%P\n' | LC_ALL=C sort > files.txt && echo files.txt >> files.txt)
   tar -czf "dist/$name.tar.gz" -C dist/linux-x64 --owner=0 --group=0 "$name"
   echo "Package ready: dist/$name.tar.gz"
 
