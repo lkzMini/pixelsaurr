@@ -32,6 +32,12 @@ if (args is ["--vector", ..])
     return;
 }
 
+if (args is ["--layers"])
+{
+    LayersBench.Run();
+    return;
+}
+
 if (args is ["--opacity"])
 {
     OpacityBench.Run();
