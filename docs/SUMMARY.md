@@ -28,7 +28,7 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 - Finding the subject of a photo needs 2 GB of free memory and several seconds, on the processor. With less memory it goes by color, and hair has to be corrected by hand (D-058).
 - An older version of the app opens a project with hidden parts or effects without them (D-053).
 - The Windows program is not signed, so Windows warns the first time.
-- The Windows package weighs PKGSIZE MB, mostly FFmpeg and the model.
+- The Windows package weighs 225 MB, mostly FFmpeg and the model.
 
 ## 5. What remains unverified
 
