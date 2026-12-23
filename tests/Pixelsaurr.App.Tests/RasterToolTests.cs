@@ -309,19 +309,27 @@ public sealed class RasterToolTests : IDisposable
     }
 
     [Fact]
-    public async Task What_changes_the_photo_does_not_stay_on_an_empty_layer()
+    public async Task What_changes_a_photo_says_that_the_layer_is_empty_instead_of_choosing_another()
     {
         _viewModel.AddLayerCommand.Execute(null);
-        await _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color);
-        Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
+        var steps = _document.History.UndoCount;
+        foreach (var start in (Func<Task>[])[
+            () => _viewModel.StartRemoveBackgroundCommand.ExecuteAsync(BackgroundMethod.Color), () => _viewModel.AdjustCommand.ExecuteAsync(AdjustmentKind.Invert),
+            () => _viewModel.ApplyToSubjectCommand.ExecuteAsync(SubjectEffect.GrayBackground), () => StartAsync(RasterToolKind.Spot)])
+        {
+            _viewModel.StatusMessage = string.Empty;
+            await start();
+            Assert.StartsWith("There is nothing to change on this layer", _viewModel.StatusMessage, StringComparison.Ordinal);
+            Assert.Same(_document.Layers[1], _viewModel.SelectedLayer);
+        }
 
-        _viewModel.SelectedLayer = _document.Layers[1];
-        _viewModel.StartToolCommand.Execute(RasterToolKind.Spot);
-        Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
+        Assert.Equal(steps, _document.History.UndoCount);
 
-        _viewModel.SelectedLayer = _document.Layers[1];
-        _viewModel.StartToolCommand.Execute(RasterToolKind.Text);
-        Assert.Same(_document.Layers[1], _viewModel.SelectedLayer);
+        Task StartAsync(RasterToolKind kind)
+        {
+            _viewModel.StartToolCommand.Execute(kind);
+            return Task.CompletedTask;
+        }
     }
 
     [Fact]
@@ -639,6 +647,7 @@ public sealed class RasterToolTests : IDisposable
     public async Task Undo_and_layer_edits_wait_for_an_operation_that_is_running()
     {
         _viewModel.AddLayerCommand.Execute(null);
+        _viewModel.ScopeIndex = 1;
         var working = _viewModel.RotateClockwiseCommand.ExecuteAsync(null);
 
         _viewModel.Undo();
@@ -764,6 +773,8 @@ public sealed class RasterToolTests : IDisposable
         var placed = RasterOps.Extract(_document.Layers[1].Pixels, null)!.Value;
         Assert.Equal((0, 25, 200, 50), (placed.X, placed.Y, placed.Pixels.Width, placed.Pixels.Height));
 
+        Assert.Same(_document.Layers[0], _viewModel.SelectedLayer);
+        _viewModel.SelectedLayer = _document.Layers[1];
         _dialogs.DialogAnswers[typeof(ResizeViewModel)] = _ => new ResizeRequest(100, 26, ResampleMethod.Nearest);
         await _viewModel.ResizeLayerCommand.ExecuteAsync(null);
         placed = RasterOps.Extract(_document.Layers[1].Pixels, null)!.Value;

@@ -38,7 +38,7 @@
           <c:HoldButton Classes="command" IsHeld="{Binding SeesBefore}" IsEnabled="{Binding HasBefore}" c:Hint.Tip="{l:Tr Tip_Before}" c:Hint.Why="{l:Tr Why_NoBefore}">
             <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Before" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Before}" /></StackPanel>
           </c:HoldButton>
-          <Button Classes="command" Command="{Binding ResizeImageCommand}" c:Hint.Tip="{l:Tr Tip_ResizeImage}">
+          <Button Classes="command" Command="{Binding ResizeCommand}" c:Hint.Tip="{l:Tr Tip_Resize}">
             <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Resize" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Action_Resize}" /></StackPanel>
           </Button>
           <Button Classes="icon" Command="{Binding RotateCounterClockwiseCommand}" c:Hint.Tip="{l:Tr Tip_RotateCcw}"><c:Icon Kind="RotateLeft" /></Button>
@@ -120,12 +120,14 @@
           <Button IsVisible="{Binding !IsRemovingBackground}" Content="{l:Tr Opt_KeepSelected}" Command="{Binding KeepSelectedCommand}" c:Hint.Tip="{l:Tr Tip_KeepSelected}" c:Hint.Why="{l:Tr Why_NothingSelected}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowCropOptions}">
+          <v:ScopeSelector VerticalAlignment="Center" />
           <TextBlock Text="{l:Tr Opt_Ratio}" />
           <ComboBox Width="130" ItemsSource="{Binding CropRatios}" SelectedItem="{Binding CropRatio}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_CropRatio}" />
           <Button Classes="accent" Content="{l:Tr Opt_CropApply}" Command="{Binding ApplyCropCommand}" c:Hint.Tip="{l:Tr Tip_CropApply}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
           <Button Content="{l:Tr Common_Cancel}" Command="{Binding CancelCropCommand}" c:Hint.Tip="{l:Tr Tip_CropCancel}" c:Hint.Why="{l:Tr Why_NoCropFrame}" />
         </StackPanel>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowStraightenOptions}">
+          <v:ScopeSelector VerticalAlignment="Center" />
           <TextBlock Text="{l:Tr Opt_Angle}" />
           <c:ValueSlider Width="200" Margin="0,-12" VerticalAlignment="Center" Normal="0" Step="0.1" Unit="°" Minimum="-45" Maximum="45" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
           <NumericUpDown Minimum="-45" Maximum="45" Increment="0.1" FormatString="0.0 '°'" Value="{Binding StraightenAngle}" c:Hint.Tip="{l:Tr Tip_Angle}" />
@@ -174,6 +176,22 @@
 
     <Border Grid.Row="1" Grid.Column="3" Classes="panel" Padding="12,8" IsEnabled="{Binding !IsBusy}">
       <DockPanel>
+        <StackPanel x:Name="EditedCard" DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Panel>
+              <Border BorderBrush="{DynamicResource Lz.Border}" BorderThickness="1" IsVisible="{Binding IsLayerRow}">
+                <c:LayerThumbnail Width="44" Height="32" Picture="{Binding SelectedRow.Thumbnail}" />
+              </Border>
+              <c:Icon Kind="Folder" Size="28" Margin="8,2" IsVisible="{Binding IsFolderRow}" />
+            </Panel>
+            <Panel Grid.Column="1" VerticalAlignment="Center">
+              <TextBox x:Name="LayerName" IsVisible="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_LayerName}" />
+              <TextBlock Margin="0,6" FontWeight="SemiBold" Text="{Binding SelectedCount}" IsVisible="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Panel>
+            <c:Icon Grid.Column="2" Kind="Lock" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsSelectionLocked}" c:Hint.Tip="{l:Tr Tip_EditedLocked}" />
+          </Grid>
+          <v:ScopeSelector />
+        </StackPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
           <ToggleButton Classes="section" IsChecked="{Binding ShowGoals}" c:Hint.Tip="{l:Tr Tip_Goals}">
             <Grid ColumnDefinitions="*,Auto">
@@ -184,7 +202,8 @@
               </Panel>
             </Grid>
           </ToggleButton>
-          <UniformGrid Columns="2" ColumnSpacing="4" RowSpacing="4" Margin="0,4,0,0" IsVisible="{Binding ShowGoals}">
+          <ScrollViewer x:Name="Goals" Margin="0,4,0,0" IsVisible="{Binding ShowGoals}">
+          <UniformGrid Columns="2" ColumnSpacing="4" RowSpacing="4">
               <Button Classes="goal" Command="{Binding AdjustCommand}" CommandParameter="{x:Static img:AdjustmentKind.Improve}" c:Hint.Tip="{l:Tr Tip_Improve}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Improve" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Improve}" /></Grid>
               </Button>
@@ -247,6 +266,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7"><c:Icon Kind="Effects" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Goal_Effects}" /></Grid>
               </Button>
           </UniformGrid>
+          </ScrollViewer>
         </StackPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2" Margin="0,0,0,6">
           <TextBlock Classes="title" Text="{l:Tr Doc_Layers}" />
@@ -255,7 +275,6 @@
           <Button Classes="icon" Command="{Binding AddLayerCommand}" Grid.Column="3" c:Hint.Tip="{l:Tr Tip_NewLayer}"><c:Icon Kind="Add" /></Button>
         </Grid>
         <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0" IsEnabled="{Binding HasSelectedItem}">
-          <TextBox x:Name="LayerName" IsEnabled="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding SelectedName, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_LayerName}" c:Hint.Why="{l:Tr Why_NoLayer}" />
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsEnabled="{Binding CanChangeLook}">
             <TextBlock Classes="label" Text="{l:Tr Layer_Opacity}" />
             <c:ValueSlider x:Name="OpacitySlider" Grid.Column="1" Normal="100" Unit=" %" Minimum="0" Maximum="100" Value="{Binding SelectedOpacity}" c:Hint.Tip="{l:Tr Tip_LayerOpacity}" c:Hint.Why="{l:Tr Why_LookLocked}" />

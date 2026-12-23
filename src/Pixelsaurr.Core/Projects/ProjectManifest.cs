@@ -32,12 +32,18 @@ internal sealed record RasterContent(int Width, int Height, List<RasterLayerEntr
 internal sealed record RasterNodeEntry(Guid Id, RasterFolderEntry? Folder = null, List<RasterNodeEntry>? Children = null);
 
 internal sealed record RasterFolderEntry(string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, bool Collapsed = false,
-    string? Mask = null, bool MaskOff = false);
+    string? Mask = null, bool MaskOff = false, bool HidesAround = false, MaskSourceEntry? MaskSource = null);
 
+/// <param name="Source">What the layer was before being scaled or turned. Older versions of the app ignore it, and go on from what is seen.</param>
 /// <param name="Mask">What the layer hides, as a grey picture. Older versions of the app ignore it and show everything.</param>
 internal sealed record RasterLayerEntry(Guid Id, string Name, bool Visible, bool Locked, double Opacity, BlendMode BlendMode, string Image,
     List<LayerPieceEntry>? Outside = null, string? Mask = null, bool MaskOff = false,
-    LayerEffects? Effects = null);
+    LayerEffects? Effects = null, LayerSourceEntry? Source = null, MaskSourceEntry? MaskSource = null);
+
+/// <param name="Place">Takes a point of the picture to the canvas.</param>
+internal sealed record LayerSourceEntry(string Image, PixelRect Bounds, Matrix2D Place);
+
+internal sealed record MaskSourceEntry(string Mask, Matrix2D Place, bool HidesAround = false);
 
 /// <summary>What a layer has beyond the canvas. Projects from before 2026-12-22 do not have it, and older versions of the app ignore it.</summary>
 internal sealed record LayerPieceEntry(string Image, int X, int Y, string? Mask = null);

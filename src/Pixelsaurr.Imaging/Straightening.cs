@@ -31,6 +31,13 @@ public static class Straightening
         return (Math.Round(angle / 90) * 90) - angle;
     }
 
+    /// <summary>Where each point of the image goes.</summary>
+    public static SKMatrix Matrix(int width, int height, double degrees)
+    {
+        var frame = Frame(width, height, degrees);
+        return SKMatrix.CreateRotationDegrees((float)degrees, width / 2f, height / 2f).PostConcat(SKMatrix.CreateTranslation(-frame.Left, -frame.Top));
+    }
+
     public static RasterLayer Apply(RasterLayer layer, double degrees, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(layer);
@@ -38,8 +45,7 @@ public static class Straightening
         var canvas = new LayerPiece(layer.Pixels, 0, 0, layer.Mask);
         var content = layer.Outside.Count == 0 ? canvas : LayerPieces.Content(layer) ?? canvas;
         var turn = SKMatrix.CreateTranslation(content.X, content.Y)
-            .PostConcat(SKMatrix.CreateRotationDegrees((float)degrees, layer.Pixels.Width / 2f, layer.Pixels.Height / 2f))
-            .PostConcat(SKMatrix.CreateTranslation(-frame.Left, -frame.Top));
+            .PostConcat(Matrix(layer.Pixels.Width, layer.Pixels.Height, degrees));
         PixelBuffer Turn(PixelBuffer pixels) => Draw(pixels, turn, (int)frame.Width, (int)frame.Height, cancellationToken);
         return layer.WithPixels(Turn(content.Pixels), [], content.Mask is null ? null : LayerMask.FromPixels(Turn(content.Mask.ToPixels())));
     }

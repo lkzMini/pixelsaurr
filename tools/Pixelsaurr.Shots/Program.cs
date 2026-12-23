@@ -4,6 +4,7 @@ using Avalonia.Input;
 // Renders every screen of the app without a display, to review the visual design:
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image] [photo to edit]
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> opacity     a layer at five opacities, measured
+//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> dark-es layers     only the screens with several layers
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
 // Needs ffmpeg in PATH (sample media) and never opens an audio device.
 using System.Diagnostics;
@@ -29,7 +30,8 @@ using SkiaSharp;
 
 var output = Path.GetFullPath(args.Length > 0 ? args[0] : "shots");
 var only = args.Length > 1 ? args[1] : null;
-var justImage = args.Length > 2 && args[2] == "image";
+var justImage = args.Length > 2 && (args[2] is "image" or "layers");
+var justLayers = args.Length > 2 && args[2] == "layers";
 var work = Path.Combine(Path.GetTempPath(), "pixelsaurr-shots");
 if (Directory.Exists(work))
 {
@@ -193,6 +195,48 @@ void Capture(AppTheme theme, string language, string folder)
 
     void Open(string path) => Wait(main.OpenPathAsync(path));
 
+    void LayerScreens(RasterDocumentViewModel raster)
+    {
+        var title = new RasterLayer("Lake", new PixelBuffer(raster.Raster.Width, raster.Raster.Height));
+        using (var pinned = new PinnedPixels(title.Pixels))
+        using (var surface = pinned.CreateSurface())
+        using (var font = new SKFont(SKTypeface.Default, 260))
+        using (var paint = new SKPaint { Color = SKColors.White, IsAntialias = true })
+        {
+            surface.Canvas.DrawText("LAKE", 480, 420, font, paint);
+            surface.Flush();
+        }
+
+        title.Effects = new LayerEffectsViewModel(null, 1000, false) { HasOutline = true, OutlineColor = Avalonia.Media.Colors.DarkSlateBlue }.Effects;
+        raster.Raster.Add(title);
+        raster.SelectedLayer = title;
+        Shot("image-effects");
+        raster.SeesBefore = true;
+        Settle(40);
+        Shot("image-before");
+        raster.SeesBefore = false;
+        var birds = new RasterLayer("Birds", PixelBuffer.Empty(raster.Raster.Width, raster.Raster.Height));
+        raster.Raster.Add(birds);
+        raster.Select(title, birds);
+        raster.GroupCommand.Execute(null);
+        raster.AddLayerCommand.Execute(null);
+        raster.Select(title, birds);
+        Wait(raster.DrawThumbnailsAsync());
+        Shot("image-folders");
+        raster.ToggleLockedCommand.Execute(raster.Rows[^1]);
+        raster.SelectedLayer = title;
+        raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Crop);
+        Settle(20);
+        Shot("image-layer-crop");
+        raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Straighten);
+        raster.StraightenAngle = 12;
+        Settle(40);
+        Shot("image-layer-straighten");
+        raster.StraightenAngle = 0;
+        raster.ToggleLockedCommand.Execute(raster.Rows[^1]);
+        raster.Raster.Arrange(raster.Raster.Tree.Without([raster.Raster.Tree[^1].Item]), raster.Raster.Width, raster.Raster.Height);
+    }
+
     Shot("start-guide");
     main.Guide.NextCommand.Execute(null);
     main.Guide.NextCommand.Execute(null);
@@ -207,6 +251,14 @@ void Capture(AppTheme theme, string language, string folder)
     Open(photoToEdit);
     var raster = (RasterDocumentViewModel)main.ActiveDocument!;
     Shot("image-photo-open");
+    if (justLayers)
+    {
+        LayerScreens(raster);
+        window.DataContext = null;
+        window.Hide();
+        return;
+    }
+
     raster.AddLayerCommand.Execute(null);
     raster.ToggleLockedCommand.Execute(raster.Rows[0]);
     raster.ClearSelectionCommand.Execute(null);
@@ -254,10 +306,14 @@ void Capture(AppTheme theme, string language, string folder)
     foreach (var effect in Enum.GetValues<SubjectEffect>())
     {
         var applying = raster.ApplyToSubjectCommand.ExecuteAsync(effect);
-        Settle(80);
-        foreach (var adjustment in window.OwnedWindows.Select(w => w.DataContext).OfType<AdjustmentViewModel>().ToList())
+        while (!applying.IsCompleted)
         {
-            adjustment.AcceptCommand.Execute(null);
+            Settle(5);
+            foreach (var adjustment in window.OwnedWindows.Select(w => w.DataContext).OfType<AdjustmentViewModel>().ToList())
+            {
+                Settle(20);
+                adjustment.AcceptCommand.Execute(null);
+            }
         }
 
         Wait(applying);
@@ -274,34 +330,8 @@ void Capture(AppTheme theme, string language, string folder)
     raster.SelectedTool = raster.Tools.First(t => t.Kind == RasterToolKind.Straighten);
     raster.StraightenAngle = 6;
     Shot("image-straighten");
-    var title = new RasterLayer("Lake", new PixelBuffer(raster.Raster.Width, raster.Raster.Height));
-    using (var pinned = new PinnedPixels(title.Pixels))
-    using (var surface = pinned.CreateSurface())
-    using (var font = new SKFont(SKTypeface.Default, 260))
-    using (var paint = new SKPaint { Color = SKColors.White, IsAntialias = true })
-    {
-        surface.Canvas.DrawText("LAKE", 480, 420, font, paint);
-        surface.Flush();
-    }
-
-    title.Effects = new LayerEffectsViewModel(null, 1000, false) { HasOutline = true, OutlineColor = Avalonia.Media.Colors.DarkSlateBlue }.Effects;
-    raster.Raster.Add(title);
-    raster.SelectedLayer = title;
-    Shot("image-effects");
-    raster.SeesBefore = true;
-    Settle(40);
-    Shot("image-before");
-    raster.SeesBefore = false;
-    var birds = new RasterLayer("Birds", PixelBuffer.Empty(raster.Raster.Width, raster.Raster.Height));
-    raster.Raster.Add(birds);
-    raster.Select(title, birds);
-    raster.GroupCommand.Execute(null);
-    raster.AddLayerCommand.Execute(null);
-    raster.Select(title, birds);
-    Wait(raster.DrawThumbnailsAsync());
-    Shot("image-folders");
-    raster.Raster.Arrange(raster.Raster.Tree.Without([raster.Raster.Tree[^1].Item]), raster.Raster.Width, raster.Raster.Height);
-        foreach (var tool in new[] { RasterToolKind.Wand, RasterToolKind.Spot, RasterToolKind.Clone, RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
+    LayerScreens(raster);
+    foreach (var tool in new[] { RasterToolKind.Wand, RasterToolKind.Spot, RasterToolKind.Clone, RasterToolKind.Fill, RasterToolKind.Crop, RasterToolKind.Shape, RasterToolKind.RectangleSelect })
     {
         raster.SelectedTool = raster.Tools.First(t => t.Kind == tool);
         Shot("image-tool-" + tool.ToString().ToLowerInvariant());

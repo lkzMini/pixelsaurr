@@ -28,6 +28,9 @@ public sealed class UndoHistory
     {
         public IUndoableCommand Command => command;
 
+        /// <summary>What it was counted as: the estimate of a command can change with what the document has.</summary>
+        public long Bytes { get; set; } = command.EstimatedBytes;
+
         public object State { get; set; } = new();
 
         public bool IsClosed { get; set; }
@@ -96,6 +99,7 @@ public sealed class UndoHistory
         {
             // A save may have captured the state before the merge.
             last.State = new object();
+            last.Bytes = top.EstimatedBytes;
             if (top.ChangesNothing)
             {
                 _undo.RemoveLast();
@@ -105,8 +109,9 @@ public sealed class UndoHistory
         }
         else
         {
-            _undo.AddLast(new Entry(command));
-            _bytes += command.EstimatedBytes;
+            var entry = new Entry(command);
+            _undo.AddLast(entry);
+            _bytes += entry.Bytes;
         }
 
         Trim();
@@ -183,7 +188,7 @@ public sealed class UndoHistory
     {
         while (_redo.TryPop(out var entry))
         {
-            _bytes -= entry.Command.EstimatedBytes;
+            _bytes -= entry.Bytes;
             (entry.Command as IDisposable)?.Dispose();
         }
     }
@@ -197,7 +202,7 @@ public sealed class UndoHistory
             var oldest = _undo.First!.Value;
             _undo.RemoveFirst();
             _baseState = oldest.State;
-            _bytes -= oldest.Command.EstimatedBytes;
+            _bytes -= oldest.Bytes;
             (oldest.Command as IDisposable)?.Dispose();
             trimmed = true;
         }
@@ -211,7 +216,7 @@ public sealed class UndoHistory
         return trimmed;
     }
 
-    private void RecountBytes() => _bytes = _undo.Sum(e => e.Command.EstimatedBytes) + _redo.Sum(e => e.Command.EstimatedBytes);
+    private void RecountBytes() => _bytes = _undo.Sum(e => e.Bytes) + _redo.Sum(e => e.Bytes);
 
     private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
 }

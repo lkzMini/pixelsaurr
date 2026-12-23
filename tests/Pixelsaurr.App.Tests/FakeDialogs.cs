@@ -74,6 +74,16 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(StopsExport);
     }
 
+    public bool Confirms { get; set; } = true;
+
+    public List<string> Confirmations { get; } = [];
+
+    public Task<bool> ConfirmAsync(string title, string message, string action, string actionTip)
+    {
+        Confirmations.Add(message);
+        return Task.FromResult(Confirms);
+    }
+
     public List<string> Opened { get; } = [];
 
     public Task<bool> OpenWithSystemAsync(string path)

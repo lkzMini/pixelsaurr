@@ -65,7 +65,7 @@ public static class LayerPieces
     }
 
     private static LayerMask? Turn(LayerMask? mask, Func<PixelBuffer, PixelBuffer> transform) =>
-        mask is null ? null : LayerMask.FromPixels(transform(mask.ToPixels()));
+        mask is null ? null : LayerMask.FromPixels(transform(mask.ToPixels()), mask.Around);
 
     /// <summary>What <paramref name="content"/> has outside a canvas, only inside <paramref name="keep"/>.</summary>
     public static IReadOnlyList<LayerPiece> Outside(IReadOnlyList<LayerState> content, int width, int height, PixelRect? keep = null)
@@ -120,7 +120,7 @@ public static class LayerPieces
     public static RasterLayer Crop(RasterLayer layer, PixelRect rect)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        return layer.WithPixels(RasterTransforms.Reframe(layer.Pixels, rect.Width, rect.Height, -rect.X, -rect.Y), [], JoinMasks([Plain(layer.Pixels, 0, 0, layer.Mask)], rect));
+        return layer.WithPixels(RasterTransforms.Reframe(layer.Pixels, rect.Width, rect.Height, -rect.X, -rect.Y), [], JoinMasks([Plain(layer.Pixels, 0, 0, layer.Mask)], rect, layer.Mask?.Around ?? 255) is { } kept ? new LayerMask(kept.Width, kept.Height, kept.Coverage) { Around = layer.Mask!.Around } : null);
     }
 
     /// <summary>

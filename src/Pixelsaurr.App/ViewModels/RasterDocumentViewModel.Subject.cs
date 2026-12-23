@@ -104,12 +104,7 @@ public sealed partial class RasterDocumentViewModel
     {
         var isMarked = IsRemovingBackground;
         await _markingWork;
-        if (!isMarked)
-        {
-            LeaveEmptyLayer();
-        }
-
-        if (!CanEdit || PaintableLayer() is not { } layer)
+        if (!CanEdit || (isMarked ? PaintableLayer() : PictureLayer()) is not { } layer)
         {
             return;
         }
@@ -133,10 +128,10 @@ public sealed partial class RasterDocumentViewModel
         {
             var done = effect switch
             {
-                SubjectEffect.BlurBackground => await AdjustAsync(layer, AdjustmentKind.BlurBackground, background, "Adjust_BlurBackground", isMarked),
-                SubjectEffect.GrayBackground => await AdjustAsync(layer, AdjustmentKind.Grayscale, background, "Adjust_GrayBackground", isMarked),
+                SubjectEffect.BlurBackground => await AdjustAsync([layer], AdjustmentKind.BlurBackground, background, "Adjust_BlurBackground", isMarked),
+                SubjectEffect.GrayBackground => await AdjustAsync([layer], AdjustmentKind.Grayscale, background, "Adjust_GrayBackground", isMarked),
                 SubjectEffect.BrightenSubject => await Task.Run(() => Selections.Invert(background, background.Width, background.Height)) is { } subject
-                    && await AdjustAsync(layer, AdjustmentKind.BrightenSubject, subject, "Adjust_BrightenSubject", isMarked),
+                    && await AdjustAsync([layer], AdjustmentKind.BrightenSubject, subject, "Adjust_BrightenSubject", isMarked),
                 _ => await SubjectToLayerAsync(layer, background, isMarked),
             };
             if (done)

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,7 +17,13 @@ public partial class RasterEditorView : UserControl
     /// <summary>Below this height the list of goals would leave no room for the layers.</summary>
     private const double ShortBelow = 600;
 
+    /// <summary>What the rest of the view takes of its height, with room for a few layers.</summary>
+    private const double BesideGoals = 530;
+
+    private const double LeastGoals = 84;
+
     private readonly LayerListInput _layers;
+    private RasterDocumentViewModel? _image;
 
     public RasterEditorView()
     {
@@ -39,14 +46,31 @@ public partial class RasterEditorView : UserControl
             {
                 image.ShowGoals = e.NewSize.Height >= ShortBelow;
             }
+
+            FitGoals();
         };
     }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        _layers.Attach(DataContext as RasterDocumentViewModel);
+        _image?.PropertyChanged -= OnImageChanged;
+        _image = DataContext as RasterDocumentViewModel;
+        _image?.PropertyChanged += OnImageChanged;
+        _layers.Attach(_image);
+        FitGoals();
     }
+
+    private void OnImageChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RasterDocumentViewModel.HasScope))
+        {
+            FitGoals();
+        }
+    }
+
+    /// <summary>With several layers their list matters more: the goals scroll when there is not room for both.</summary>
+    private void FitGoals() => Goals.MaxHeight = _image is { HasScope: true } ? Math.Max(LeastGoals, Bounds.Height - BesideGoals) : double.PositiveInfinity;
 
     private void OnRename(object? sender, RoutedEventArgs e) => Rename();
 

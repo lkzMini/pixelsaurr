@@ -30,25 +30,26 @@ public sealed partial class RasterDocumentViewModel
     [RelayCommand]
     private void StartTool(RasterToolKind kind)
     {
-        if (kind is RasterToolKind.Spot or RasterToolKind.Clone or RasterToolKind.Hide)
-        {
-            LeaveEmptyLayer();
-        }
-
         SelectedTool = Tools.First(t => t.Kind == kind);
-    }
-
-    /// <summary>What changes a picture does nothing on an empty layer: goes to the first one below that has something.</summary>
-    private void LeaveEmptyLayer()
-    {
-        if (CanEdit && SelectedLayer is { } selected && IsEmpty(selected)
-            && Layers.TakeWhile(l => l != selected).LastOrDefault(l => l.IsVisible && !IsEmpty(l)) is { } below)
+        if (kind is RasterToolKind.Spot or RasterToolKind.Clone or RasterToolKind.Hide && SelectedLayer is { } layer && IsEmpty(layer) && HasScope)
         {
-            SelectedLayer = below;
+            Say("Status_ChooseFull");
         }
     }
 
-    private static bool IsEmpty(RasterLayer layer) => !layer.Pixels.Pixels.AsSpan().ContainsAnyExcept((byte)0);
+    /// <summary>What changes a picture does nothing on an empty layer: the status bar says so, and which one to use is for the user to choose.</summary>
+    private RasterLayer? PictureLayer()
+    {
+        if (PaintableLayer() is not { } layer || !IsEmpty(layer))
+        {
+            return PaintableLayer();
+        }
+
+        Say(HasScope ? "Status_ChooseFull" : "Status_LayerEmpty");
+        return null;
+    }
+
+    private static bool IsEmpty(RasterLayer layer) => layer.Pixels.Painted.IsEmpty || !layer.Pixels.Pixels.AsSpan().ContainsAnyExcept((byte)0);
 
     private void InitializeBefore()
     {

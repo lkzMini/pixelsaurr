@@ -193,10 +193,11 @@ public sealed class RasterOverlay(Viewport viewport) : ICanvasOverlay
     }
 
     /// <summary>Crop frame: darkens outside the kept area and draws rule-of-thirds guides.</summary>
-    public void CropFrame(SKRect imageRect, int imageWidth, int imageHeight)
+    /// <param name="whole">What there was to crop.</param>
+    public void CropFrame(SKRect imageRect, SKRect whole)
     {
         var rect = _toScreen.MapRect(imageRect);
-        var image = _toScreen.MapRect(SKRect.Create(0, 0, imageWidth, imageHeight));
+        var image = _toScreen.MapRect(whole);
         _parts.Add(canvas =>
         {
             using var shade = new SKPaint { Color = new SKColor(0, 0, 0, 140) };

@@ -31,12 +31,12 @@ public sealed partial class RasterDocumentViewModel
 
             if (tool.Kind == RasterToolKind.Straighten && IsTurned)
             {
-                return Loc["Next_Turned"];
+                return Loc[EditsWholeImage ? "Next_Turned" : "Next_TurnedLayer"];
             }
 
             if (tool.Kind == RasterToolKind.Crop)
             {
-                return Loc[HasCropFrame ? "Next_CropMarked" : "Next_CropWhole"];
+                return Loc[!HasCropFrame ? "Next_CropWhole" : EditsWholeImage ? "Next_CropMarked" : "Next_CropLayerMarked"];
             }
 
             return HasSelection ? tool.Help + " " + Loc["Next_PixelSelection"] : tool.Help + " " + Loc["Next_Undo"];

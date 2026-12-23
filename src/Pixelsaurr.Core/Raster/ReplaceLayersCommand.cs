@@ -66,7 +66,10 @@ public sealed class ReplaceLayersCommand : IMergeableCommand
     }
 
     private static HashSet<object> Held(IReadOnlyList<LayerNode> tree) =>
-        [.. tree.Layers().SelectMany(l => l.Buffers), .. tree.All().Select(n => n.Item.Mask).OfType<LayerMask>()];
+        [
+            .. tree.Layers().SelectMany(l => l.Buffers), .. tree.Layers().Select(l => l.Source?.Pixels).OfType<PixelBuffer>(),
+            .. tree.All().SelectMany(n => new[] { n.Item.Mask, n.Item.MaskSource?.Mask }).OfType<LayerMask>(),
+        ];
 
     private static long Size(object held) => held is PixelBuffer buffer ? buffer.Painted.Area * PixelBuffer.BytesPerPixel : ((LayerMask)held).Coverage.LongLength;
 

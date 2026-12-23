@@ -54,6 +54,28 @@ public sealed class LayerMask
         return new LayerMask(selection.Width, selection.Height, coverage) { Around = mask?.Around ?? 255 };
     }
 
+    /// <summary>The same, but hiding also everything outside <paramref name="rect"/>.</summary>
+    /// <param name="around">What it says from then on of what is beyond its edges.</param>
+    public static LayerMask Keeping(LayerMask? mask, int width, int height, PixelRect rect, byte around)
+    {
+        var coverage = new byte[width * height];
+        var kept = rect.Intersect(new PixelRect(0, 0, width, height));
+        for (var y = kept.Y; y < kept.Bottom; y++)
+        {
+            var row = coverage.AsSpan((y * width) + kept.X, kept.Width);
+            if (mask is null)
+            {
+                row.Fill(255);
+            }
+            else
+            {
+                mask.Coverage.AsSpan((y * width) + kept.X, kept.Width).CopyTo(row);
+            }
+        }
+
+        return new LayerMask(width, height, coverage) { Around = around };
+    }
+
     public LayerMask Clone() => new(Width, Height, (byte[])Coverage.Clone()) { Around = Around, Version = Version };
 
     /// <summary>The mask as an opaque grey picture, to save it or to resize and turn it like any other.</summary>
@@ -69,7 +91,7 @@ public sealed class LayerMask
         return pixels;
     }
 
-    public static LayerMask FromPixels(PixelBuffer pixels)
+    public static LayerMask FromPixels(PixelBuffer pixels, byte around = 255)
     {
         ArgumentNullException.ThrowIfNull(pixels);
         var coverage = new byte[pixels.Width * pixels.Height];
@@ -78,7 +100,7 @@ public sealed class LayerMask
             coverage[i] = pixels.Pixels[i * 4];
         }
 
-        return new LayerMask(pixels.Width, pixels.Height, coverage);
+        return new LayerMask(pixels.Width, pixels.Height, coverage) { Around = around };
     }
 }
 

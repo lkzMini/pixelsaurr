@@ -6,6 +6,7 @@ using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Commands;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
+using Pixelsaurr.Core.Vector;
 using Pixelsaurr.Imaging;
 
 namespace Pixelsaurr.App.ViewModels;
@@ -57,7 +58,7 @@ public sealed partial class RasterDocumentViewModel
     public partial string SelectedName { get; set; } = string.Empty;
 
     /// <summary>None of what is chosen is locked, so its opacity and blend mode can change.</summary>
-    public bool CanChangeLook => HasSelectedItem && !_selectedItems.Any(i => _document.Tree.LockOn(i) is not null);
+    public bool CanChangeLook => HasSelectedItem && !IsSelectionLocked;
 
     /// <summary>The chosen items, without those that go with a folder that is chosen too.</summary>
     private IReadOnlyList<LayerNode> Chosen => _document.Tree.Outermost(_selectedItems);
@@ -94,7 +95,22 @@ public sealed partial class RasterDocumentViewModel
 
         SyncSelectedItem();
         NotifyLayerCommands();
+        FollowScope();
         SelectedItemsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>What is being cropped or turned is another thing now.</summary>
+    private void FollowScope()
+    {
+        if (!EditsWholeImage && !_working && !IsBusy)
+        {
+            StraightenAngle = 0;
+        }
+
+        if (ActiveTool == RasterToolKind.Crop)
+        {
+            Crop?.Reset();
+        }
     }
 
     private void NotifyLayerCommands()
@@ -117,6 +133,7 @@ public sealed partial class RasterDocumentViewModel
         SelectedName = SelectedItem?.Name ?? string.Empty;
         _syncingLayer = false;
         OnPropertyChanged(nameof(CanChangeLook));
+        NotifyScope();
         SyncHidden();
     }
 
@@ -414,9 +431,12 @@ public sealed partial class RasterDocumentViewModel
         Select(copies);
     }
 
-    private static LayerNode Copy(LayerNode node, string name) => new(
-        node.Item is RasterLayer layer ? layer.Another(name, layer.Pixels.Clone(), layer.Outside, layer.Mask?.Clone()) : ((RasterFolder)node.Item).Another(name),
-        [.. node.Children.Select(c => Copy(c, c.Item.Name))]);
+    private static LayerNode Copy(LayerNode node, string name)
+    {
+        RasterItem copy = node.Item is RasterLayer layer ? layer.Another(name, layer.Pixels.Clone(), layer.Outside, layer.Mask?.Clone()) : ((RasterFolder)node.Item).Another(name);
+        LayerTransform.Follow(node.Item, copy, Matrix2D.Identity);
+        return new LayerNode(copy, [.. node.Children.Select(c => Copy(c, c.Item.Name))]);
+    }
 
     /// <summary>An image has at least one layer.</summary>
     private bool CanDeleteLayer() => HasSelectedItem && _document.Tree.Without(_selectedItems).Layers().Any();
@@ -556,7 +576,7 @@ public sealed partial class RasterDocumentViewModel
     [RelayCommand(CanExecute = nameof(CanFlatten))]
     private async Task Flatten()
     {
-        if (!CanEdit)
+        if (!CanEdit || !await CanChangeWholeAsync())
         {
             return;
         }

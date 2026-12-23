@@ -579,11 +579,11 @@ Detail: {1}</value></data>
   <data name="Tip_ThemeLight" xml:space="preserve"><value>Light colors for the app.</value></data>
   <data name="Tip_ResizeImage" xml:space="preserve"><value>Make the whole picture larger or smaller, in pixels.</value></data>
   <data name="Tip_CanvasSize" xml:space="preserve"><value>Add empty space around the picture, or trim its edges, without stretching it.</value></data>
-  <data name="Tip_RotateCw" xml:space="preserve"><value>Turn the picture a quarter turn to the right.</value></data>
-  <data name="Tip_RotateCcw" xml:space="preserve"><value>Turn the picture a quarter turn to the left.</value></data>
-  <data name="Tip_Rotate180" xml:space="preserve"><value>Turn the picture upside down.</value></data>
-  <data name="Tip_FlipHorizontal" xml:space="preserve"><value>Mirror the picture from left to right.</value></data>
-  <data name="Tip_FlipVertical" xml:space="preserve"><value>Mirror the picture from top to bottom.</value></data>
+  <data name="Tip_RotateCw" xml:space="preserve"><value>Turn the layer or the whole image, as chosen on the right, a quarter turn to the right.</value></data>
+  <data name="Tip_RotateCcw" xml:space="preserve"><value>Turn the layer or the whole image, as chosen on the right, a quarter turn to the left.</value></data>
+  <data name="Tip_Rotate180" xml:space="preserve"><value>Turn the layer or the whole image, as chosen on the right, upside down.</value></data>
+  <data name="Tip_FlipHorizontal" xml:space="preserve"><value>Mirror the layer or the whole image, as chosen on the right, from left to right.</value></data>
+  <data name="Tip_FlipVertical" xml:space="preserve"><value>Mirror the layer or the whole image, as chosen on the right, from top to bottom.</value></data>
   <data name="Tip_Adjustments" xml:space="preserve"><value>Change light and color, or blur and sharpen, with a live preview.</value></data>
   <data name="Tip_BrightnessContrast" xml:space="preserve"><value>Make it lighter or darker, and more or less contrasted.</value></data>
   <data name="Tip_HueSaturation" xml:space="preserve"><value>Change the colors and how intense they are.</value></data>
@@ -1052,8 +1052,8 @@ Detail: {1}</value></data>
   <data name="Status_FlattenHidden" xml:space="preserve"><value>Hidden layers are not part of the result. Ctrl+Z brings them back.</value></data>
   <data name="Status_OutsideSelection" xml:space="preserve"><value>You are outside the selected area, so nothing changes there. Ctrl+D removes the selection.</value></data>
   <data name="Status_TextAdded" xml:space="preserve"><value>The text has its own layer. To place it, press V and drag.</value></data>
-  <data name="Status_PictureAdded" xml:space="preserve"><value>The picture has its own layer. Drag to place it.</value></data>
-  <data name="Status_PictureShrunk" xml:space="preserve"><value>The picture was bigger than the image, so it was made to fit. Drag to place it.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>The picture was added as a new layer. The one you were working on is still selected; click the new one in the list to work on it.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>The picture was added as a new layer, made smaller to fit (it keeps its full quality). Click it in the list to work on it.</value></data>
   <data name="Status_NothingToCopy" xml:space="preserve"><value>There is nothing painted there on the selected layer.</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copied. Ctrl+V pastes it.</value></data>
   <data name="Status_NothingToPaste" xml:space="preserve"><value>There is no picture on the clipboard. Copy one first.</value></data>
@@ -1079,7 +1079,7 @@ Detail: {1}</value></data>
   <data name="Tip_Copy" xml:space="preserve"><value>Copy what is selected, or the whole layer of an image (Ctrl+C). It can also be pasted in other programs.</value></data>
   <data name="Tip_Paste" xml:space="preserve"><value>Paste what you copied, here or in another program (Ctrl+V).</value></data>
   <data name="Tip_StartCrop" xml:space="preserve"><value>Leave out the edges you do not want (C).</value></data>
-  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Make only this layer bigger or smaller.</value></data>
+  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Make only what is selected bigger or smaller. It keeps its full quality.</value></data>
   <data name="Tip_DeleteObjects" xml:space="preserve"><value>Delete what is selected (Delete).</value></data>
   <data name="Tip_ExportImage" xml:space="preserve"><value>Make a finished picture (PNG, JPG…) to share or print (Ctrl+Shift+E).</value></data>
   <data name="Tip_ExportIllustration" xml:space="preserve"><value>Make a finished file (PNG, PDF, SVG) to share or print (Ctrl+Shift+E).</value></data>
@@ -1191,7 +1191,7 @@ Bring back: what was hidden is seen again where you paint.</value></data>
   <data name="Opt_Angle" xml:space="preserve"><value>Angle</value></data>
   <data name="Tip_Angle" xml:space="preserve"><value>How much to turn the image, in degrees. To the right, clockwise.</value></data>
   <data name="Opt_StraightenApply" xml:space="preserve"><value>Straighten</value></data>
-  <data name="Tip_StraightenApply" xml:space="preserve"><value>Turns the image and leaves out the empty corners (Enter).</value></data>
+  <data name="Tip_StraightenApply" xml:space="preserve"><value>Turns it for good (Enter). The whole image leaves out its empty corners.</value></data>
   <data name="Tip_StraightenCancel" xml:space="preserve"><value>Leaves the image as it was (Esc).</value></data>
   <data name="Why_NotTurned" xml:space="preserve"><value>The angle is 0: drag along the horizon first.</value></data>
   <data name="Doc_Straighten" xml:space="preserve"><value>Straighten</value></data>
@@ -1298,4 +1298,26 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Why_LookLocked" xml:space="preserve"><value>Disabled: nothing is selected, or it is locked. Click its padlock to unlock it.</value></data>
   <data name="Doc_Group" xml:space="preserve"><value>Group in a folder</value></data>
   <data name="Doc_Ungroup" xml:space="preserve"><value>Take out of the folder</value></data>
+  <data name="Scope_Layer" xml:space="preserve"><value>This layer</value></data>
+  <data name="Scope_Layers" xml:space="preserve"><value>These layers</value></data>
+  <data name="Scope_Folder" xml:space="preserve"><value>This folder</value></data>
+  <data name="Scope_Image" xml:space="preserve"><value>Whole image</value></data>
+  <data name="Tip_ScopeLayer" xml:space="preserve"><value>Crop, straighten, turn, resize and light and color change only what is selected in the layers list.</value></data>
+  <data name="Tip_ScopeImage" xml:space="preserve"><value>Crop, straighten, turn, resize and light and color change every layer. If one is locked, you are asked first.</value></data>
+  <data name="Tip_EditedLocked" xml:space="preserve"><value>This is locked, so it does not change. Click its padlock in the layers list to unlock it.</value></data>
+  <data name="Doc_NothingChosen" xml:space="preserve"><value>Nothing selected</value></data>
+  <data name="Doc_SeveralChosen" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="Doc_CropLayer" xml:space="preserve"><value>Crop layer</value></data>
+  <data name="Doc_RotateLayer" xml:space="preserve"><value>Rotate layer</value></data>
+  <data name="Doc_FlipLayer" xml:space="preserve"><value>Flip layer</value></data>
+  <data name="Doc_StraightenLayer" xml:space="preserve"><value>Straighten layer</value></data>
+  <data name="Status_LayerCropped" xml:space="preserve"><value>The rest of the layer is hidden, not erased. “Bring it all back” returns it.</value></data>
+  <data name="Status_ChooseFull" xml:space="preserve"><value>There is nothing to change on this layer. Click the layer with the picture in the list on the right.</value></data>
+  <data name="Locked_Title" xml:space="preserve"><value>Something is locked</value></data>
+  <data name="Locked_Message" xml:space="preserve"><value>This changes the whole image, also what is locked: {0}.</value></data>
+  <data name="Locked_Change" xml:space="preserve"><value>Change it anyway</value></data>
+  <data name="Tip_LockedChange" xml:space="preserve"><value>Changes every layer, also the locked ones. Ctrl+Z undoes it.</value></data>
+  <data name="Next_CropLayerMarked" xml:space="preserve"><value>What is outside the frame will be hidden, not erased. Press Enter (or “Crop”) to crop, or Esc to start over.</value></data>
+  <data name="Next_TurnedLayer" xml:space="preserve"><value>This is how the layer will look. Drag again or use ← → to correct it. Enter applies and Esc cancels.</value></data>
+  <data name="Tip_Resize" xml:space="preserve"><value>Make what you are editing larger or smaller: the layer or the whole image, as chosen on the right.</value></data>
 </root>

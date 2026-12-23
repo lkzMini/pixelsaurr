@@ -579,11 +579,11 @@ Detalle: {1}</value></data>
   <data name="Tip_ThemeLight" xml:space="preserve"><value>Colores claros para la aplicación.</value></data>
   <data name="Tip_ResizeImage" xml:space="preserve"><value>Agrandá o achicá toda la imagen, en píxeles.</value></data>
   <data name="Tip_CanvasSize" xml:space="preserve"><value>Sumá espacio vacío alrededor de la imagen, o recortá sus bordes, sin estirarla.</value></data>
-  <data name="Tip_RotateCw" xml:space="preserve"><value>Girá la imagen un cuarto de vuelta a la derecha.</value></data>
-  <data name="Tip_RotateCcw" xml:space="preserve"><value>Girá la imagen un cuarto de vuelta a la izquierda.</value></data>
-  <data name="Tip_Rotate180" xml:space="preserve"><value>Girá la imagen media vuelta.</value></data>
-  <data name="Tip_FlipHorizontal" xml:space="preserve"><value>Espejá la imagen de izquierda a derecha.</value></data>
-  <data name="Tip_FlipVertical" xml:space="preserve"><value>Espejá la imagen de arriba abajo.</value></data>
+  <data name="Tip_RotateCw" xml:space="preserve"><value>Girá la capa o toda la imagen, según lo elegido a la derecha, un cuarto de vuelta a la derecha.</value></data>
+  <data name="Tip_RotateCcw" xml:space="preserve"><value>Girá la capa o toda la imagen, según lo elegido a la derecha, un cuarto de vuelta a la izquierda.</value></data>
+  <data name="Tip_Rotate180" xml:space="preserve"><value>Girá media vuelta la capa o toda la imagen, según lo elegido a la derecha.</value></data>
+  <data name="Tip_FlipHorizontal" xml:space="preserve"><value>Espejá la capa o toda la imagen, según lo elegido a la derecha, de izquierda a derecha.</value></data>
+  <data name="Tip_FlipVertical" xml:space="preserve"><value>Espejá la capa o toda la imagen, según lo elegido a la derecha, de arriba abajo.</value></data>
   <data name="Tip_Adjustments" xml:space="preserve"><value>Cambiá luz y color, o desenfocá y enfocá, viendo el resultado al instante.</value></data>
   <data name="Tip_BrightnessContrast" xml:space="preserve"><value>Aclará u oscurecé, con más o menos contraste.</value></data>
   <data name="Tip_HueSaturation" xml:space="preserve"><value>Cambiá los colores y su intensidad.</value></data>
@@ -1052,8 +1052,8 @@ Detalle: {1}</value></data>
   <data name="Status_FlattenHidden" xml:space="preserve"><value>Las capas ocultas no quedaron en el resultado. Ctrl+Z las recupera.</value></data>
   <data name="Status_OutsideSelection" xml:space="preserve"><value>Estás fuera de la zona seleccionada, así que ahí no cambia nada. Ctrl+D quita la selección.</value></data>
   <data name="Status_TextAdded" xml:space="preserve"><value>El texto tiene su propia capa. Para ubicarlo, apretá V y arrastrá.</value></data>
-  <data name="Status_PictureAdded" xml:space="preserve"><value>La imagen tiene su propia capa. Arrastrá para ubicarla.</value></data>
-  <data name="Status_PictureShrunk" xml:space="preserve"><value>La imagen era más grande que el lienzo y se achicó para que entre. Arrastrá para ubicarla.</value></data>
+  <data name="Status_PictureAdded" xml:space="preserve"><value>La imagen se agregó como una capa nueva. Sigue elegida la capa en la que estabas; hacé clic en la nueva en la lista para trabajar en ella.</value></data>
+  <data name="Status_PictureShrunk" xml:space="preserve"><value>La imagen se agregó como una capa nueva, achicada para que entre (conserva toda su calidad). Hacé clic en ella en la lista para trabajar en ella.</value></data>
   <data name="Status_NothingToCopy" xml:space="preserve"><value>En la capa elegida no hay nada pintado ahí.</value></data>
   <data name="Status_Copied" xml:space="preserve"><value>Copiado. Ctrl+V lo pega.</value></data>
   <data name="Status_NothingToPaste" xml:space="preserve"><value>No hay ninguna imagen en el portapapeles. Copiá una primero.</value></data>
@@ -1079,7 +1079,7 @@ Detalle: {1}</value></data>
   <data name="Tip_Copy" xml:space="preserve"><value>Copiá lo que está seleccionado, o toda la capa de una imagen (Ctrl+C). También se puede pegar en otros programas.</value></data>
   <data name="Tip_Paste" xml:space="preserve"><value>Pegá lo que copiaste, acá o en otro programa (Ctrl+V).</value></data>
   <data name="Tip_StartCrop" xml:space="preserve"><value>Sacá los bordes que no querés (C).</value></data>
-  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Agrandá o achicá solamente esta capa.</value></data>
+  <data name="Tip_ResizeLayer" xml:space="preserve"><value>Agrandá o achicá solamente lo elegido. Conserva toda su calidad.</value></data>
   <data name="Tip_DeleteObjects" xml:space="preserve"><value>Borrá lo que está seleccionado (Supr).</value></data>
   <data name="Tip_ExportImage" xml:space="preserve"><value>Hacé la imagen terminada (PNG, JPG…) para compartir o imprimir (Ctrl+Mayús+E).</value></data>
   <data name="Tip_ExportIllustration" xml:space="preserve"><value>Hacé el archivo terminado (PNG, PDF, SVG) para compartir o imprimir (Ctrl+Mayús+E).</value></data>
@@ -1191,7 +1191,7 @@ Recuperar: lo oculto vuelve a verse donde pintás.</value></data>
   <data name="Opt_Angle" xml:space="preserve"><value>Ángulo</value></data>
   <data name="Tip_Angle" xml:space="preserve"><value>Cuánto girar la imagen, en grados. A la derecha, en el sentido del reloj.</value></data>
   <data name="Opt_StraightenApply" xml:space="preserve"><value>Enderezar</value></data>
-  <data name="Tip_StraightenApply" xml:space="preserve"><value>Gira la imagen y deja afuera las esquinas vacías (Enter).</value></data>
+  <data name="Tip_StraightenApply" xml:space="preserve"><value>Deja el giro aplicado (Enter). Con toda la imagen, las esquinas vacías quedan afuera.</value></data>
   <data name="Tip_StraightenCancel" xml:space="preserve"><value>Deja la imagen como estaba (Esc).</value></data>
   <data name="Why_NotTurned" xml:space="preserve"><value>El ángulo es 0: arrastrá primero a lo largo del horizonte.</value></data>
   <data name="Doc_Straighten" xml:space="preserve"><value>Enderezar</value></data>
@@ -1298,4 +1298,26 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Why_LookLocked" xml:space="preserve"><value>Desactivado: no hay nada elegido, o está bloqueado. Hacé clic en su candado para desbloquearlo.</value></data>
   <data name="Doc_Group" xml:space="preserve"><value>Agrupar en una carpeta</value></data>
   <data name="Doc_Ungroup" xml:space="preserve"><value>Sacar de la carpeta</value></data>
+  <data name="Scope_Layer" xml:space="preserve"><value>Esta capa</value></data>
+  <data name="Scope_Layers" xml:space="preserve"><value>Estas capas</value></data>
+  <data name="Scope_Folder" xml:space="preserve"><value>Esta carpeta</value></data>
+  <data name="Scope_Image" xml:space="preserve"><value>Toda la imagen</value></data>
+  <data name="Tip_ScopeLayer" xml:space="preserve"><value>Recortar, enderezar, girar, cambiar el tamaño y la luz y el color cambian solo lo elegido en la lista de capas.</value></data>
+  <data name="Tip_ScopeImage" xml:space="preserve"><value>Recortar, enderezar, girar, cambiar el tamaño y la luz y el color cambian todas las capas. Si hay una bloqueada, se pregunta antes.</value></data>
+  <data name="Tip_EditedLocked" xml:space="preserve"><value>Está bloqueada, así que no cambia. Hacé clic en su candado en la lista de capas para desbloquearla.</value></data>
+  <data name="Doc_NothingChosen" xml:space="preserve"><value>Nada elegido</value></data>
+  <data name="Doc_SeveralChosen" xml:space="preserve"><value>{0} elegidas</value></data>
+  <data name="Doc_CropLayer" xml:space="preserve"><value>Recortar capa</value></data>
+  <data name="Doc_RotateLayer" xml:space="preserve"><value>Rotar capa</value></data>
+  <data name="Doc_FlipLayer" xml:space="preserve"><value>Voltear capa</value></data>
+  <data name="Doc_StraightenLayer" xml:space="preserve"><value>Enderezar capa</value></data>
+  <data name="Status_LayerCropped" xml:space="preserve"><value>El resto de la capa quedó oculto, no se borró. «Recuperar todo» lo devuelve.</value></data>
+  <data name="Status_ChooseFull" xml:space="preserve"><value>En esta capa no hay nada para cambiar. Hacé clic en la capa que tiene la imagen, en la lista de la derecha.</value></data>
+  <data name="Locked_Title" xml:space="preserve"><value>Hay algo bloqueado</value></data>
+  <data name="Locked_Message" xml:space="preserve"><value>Esto cambia toda la imagen, también lo que está bloqueado: {0}.</value></data>
+  <data name="Locked_Change" xml:space="preserve"><value>Cambiar igual</value></data>
+  <data name="Tip_LockedChange" xml:space="preserve"><value>Cambia todas las capas, también las bloqueadas. Ctrl+Z lo deshace.</value></data>
+  <data name="Next_CropLayerMarked" xml:space="preserve"><value>Lo que está fuera del marco se va a ocultar, no a borrar. Apretá Enter (o «Recortar») para recortar, o Esc para empezar de nuevo.</value></data>
+  <data name="Next_TurnedLayer" xml:space="preserve"><value>Así va a quedar la capa. Arrastrá de nuevo o usá ← → para corregir. Enter aplica y Esc cancela.</value></data>
+  <data name="Tip_Resize" xml:space="preserve"><value>Agrandá o achicá lo que estás editando: la capa o toda la imagen, según lo elegido a la derecha.</value></data>
 </root>

@@ -50,6 +50,13 @@ public abstract partial class RasterItem : ObservableObject
     /// <summary>False to see everything for a moment, without losing the mask.</summary>
     [ObservableProperty]
     public partial bool IsMaskOn { get; set; } = true;
+
+    /// <summary>What <see cref="Mask"/> was before being transformed; null when it is as it was made.</summary>
+    public MaskSource? MaskSource
+    {
+        get => field?.IsOf(Mask) == true ? field : null;
+        set;
+    }
 }
 
 public sealed partial class RasterLayer : RasterItem
@@ -69,6 +76,13 @@ public sealed partial class RasterLayer : RasterItem
     /// <summary>Shadow and outline; null when it has neither.</summary>
     [ObservableProperty]
     public partial LayerEffects? Effects { get; set; }
+
+    /// <summary>What it was before being transformed; null when it is as it was made or painted.</summary>
+    public LayerSource? Source
+    {
+        get => field?.IsOf(this) == true ? field : null;
+        set;
+    }
 
     public IEnumerable<PixelBuffer> Buffers => Outside.Select(p => p.Pixels).Prepend(Pixels);
 

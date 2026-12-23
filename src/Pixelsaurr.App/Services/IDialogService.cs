@@ -43,6 +43,9 @@ public interface IDialogService
     /// <summary>Opens a file with its usual program, or a folder in the file manager. False if it is not there or nothing opens it.</summary>
     Task<bool> OpenWithSystemAsync(string path);
 
+    /// <summary>Asks before doing something; false when the user prefers not to.</summary>
+    Task<bool> ConfirmAsync(string title, string message, string action, string actionTip);
+
     Task ShowMessageAsync(string title, string message);
 
     Task<Document?> AskNewDocumentAsync(DocumentKind kind);

@@ -93,12 +93,14 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
     public void Say(string key) => StatusMessage = Loc[key];
 
     /// <summary>
-    /// Applies the same change to every layer as one undo step. <paramref name="selection"/> takes the
-    /// selected area to its new place; without it, nothing stays selected.
+    /// Applies the same change to every layer as one undo step. The selected area goes along with it
+    /// or, without <paramref name="keepsSelection"/>, nothing stays selected.
     /// </summary>
-    private async Task TransformAllAsync(string description, Func<RasterLayer, int, CancellationToken, RasterLayer> transform, SKMatrix? selection = null)
+    /// <param name="place">Where each point goes.</param>
+    /// <param name="trims">What ends up beyond the canvas is lost.</param>
+    private async Task TransformAllAsync(string description, Func<RasterLayer, int, CancellationToken, RasterLayer> transform, SKMatrix place, bool keepsSelection = true, bool trims = false)
     {
-        if (!CanEdit)
+        if (!CanEdit || !await CanChangeWholeAsync())
         {
             return;
         }
@@ -106,15 +108,26 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         var (width, height) = (_document.Width, _document.Height);
         var items = _document.Tree.All().Select(n => n.Item).ToList();
         var layers = Layers.ToList();
+        var change = LayerTransform.FromSkia(place);
         var result = await RunBusyAsync(Loc["Busy_Working"], token => items.ToDictionary(i => i, item =>
         {
             token.ThrowIfCancellationRequested();
-            return item switch
+            var result = item switch
             {
                 RasterLayer layer => transform(layer, layers.IndexOf(layer), token),
                 RasterFolder { Mask: { } mask } folder => folder.WithMask(transform(new RasterLayer(string.Empty, PixelBuffer.Empty(width, height)) { Mask = mask }, -1, token).Mask),
                 _ => item,
             };
+            if (result is RasterLayer { Pixels: var pixels } && trims)
+            {
+                LayerTransform.FollowTrimmed(item, result, change, pixels.Width, pixels.Height);
+            }
+            else if (result != item)
+            {
+                LayerTransform.Follow(item, result, change);
+            }
+
+            return result;
         }));
         if (result is null || result.Values.OfType<RasterLayer>().FirstOrDefault() is not { } first)
         {
@@ -124,7 +137,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         (width, height) = (first.Pixels.Width, first.Pixels.Height);
         Execute(new ReplaceLayersCommand(_document, _document.Tree.Replace(i => result[i]), width, height, description)
         {
-            SelectionAfter = selection is { } matrix ? Selections.Transform(_document.Selection, matrix, width, height) : null,
+            SelectionAfter = keepsSelection ? Selections.Transform(_document.Selection, place, width, height) : null,
         });
         FitToScreen();
     }
@@ -133,29 +146,33 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         TransformAllAsync(description, (layer, _, _) => LayerPieces.Transform(layer, turn, matrix), matrix);
 
     [RelayCommand]
-    private Task RotateClockwise() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Clockwise90),
+    private Task RotateClockwise() => !EditsWholeImage ? TurnItemsAsync("Doc_RotateLayer", 1) : TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Clockwise90),
         new SKMatrix(0, -1, _document.Height, 1, 0, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task RotateCounterClockwise() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90),
+    private Task RotateCounterClockwise() => !EditsWholeImage ? TurnItemsAsync("Doc_RotateLayer", -1) : TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.CounterClockwise90),
         new SKMatrix(0, 1, 0, -1, 0, _document.Width, 0, 0, 1));
 
     [RelayCommand]
-    private Task Rotate180() => TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Half),
+    private Task Rotate180() => !EditsWholeImage ? TurnItemsAsync("Doc_RotateLayer", 2) : TurnAsync("Doc_Rotate", b => RasterTransforms.Rotate(b, RotateAngle.Half),
         new SKMatrix(-1, 0, _document.Width, 0, -1, _document.Height, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipHorizontal() => TurnAsync("Doc_Flip", RasterTransforms.FlipHorizontal,
+    private Task FlipHorizontal() => !EditsWholeImage ? TurnItemsAsync("Doc_FlipLayer", 0, flipsX: true) : TurnAsync("Doc_Flip", RasterTransforms.FlipHorizontal,
         new SKMatrix(-1, 0, _document.Width, 0, 1, 0, 0, 0, 1));
 
     [RelayCommand]
-    private Task FlipVertical() => TurnAsync("Doc_Flip", RasterTransforms.FlipVertical,
+    private Task FlipVertical() => !EditsWholeImage ? TurnItemsAsync("Doc_FlipLayer", 0, flipsY: true) : TurnAsync("Doc_Flip", RasterTransforms.FlipVertical,
         new SKMatrix(1, 0, 0, 0, -1, _document.Height, 0, 0, 1));
+
+    /// <summary>The button of the bar: of what is being edited.</summary>
+    [RelayCommand]
+    private Task Resize() => EditsWholeImage ? ResizeImage() : ResizeLayer();
 
     [RelayCommand]
     private async Task ResizeImage()
     {
-        var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Resize_Title"], _document.Width, _document.Height, showMethod: true));
+        var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Resize_Title"], _document.Width, _document.Height));
         if (request is null || (request.Width == _document.Width && request.Height == _document.Height))
         {
             return;
@@ -184,7 +201,7 @@ public sealed partial class RasterDocumentViewModel : DocumentViewModel, ICanvas
         };
         await TransformAllAsync("Doc_CanvasSize", (layer, index, _) =>
             LayerPieces.Reframe(layer, request.Width, request.Height, offsetX, offsetY, index == 0 ? fill : null),
-            SKMatrix.CreateTranslation(offsetX, offsetY));
+            SKMatrix.CreateTranslation(offsetX, offsetY), trims: true);
     }
 
     [RelayCommand]

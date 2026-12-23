@@ -148,6 +148,14 @@ public sealed class DialogService(Window owner) : IDialogService
         Directory.Exists(path) ? await owner.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path))
             : File.Exists(path) && await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));
 
+    public async Task<bool> ConfirmAsync(string title, string message, string action, string actionTip)
+    {
+        var loc = Localizer.Instance;
+        var confirmed = await MessageWindow.ShowAsync(owner, title, message, [(loc["Common_Cancel"], loc["Tip_Cancel"], false, true), (action, actionTip, true, false)], false);
+        FocusCanvas();
+        return confirmed;
+    }
+
     public async Task ShowMessageAsync(string title, string message)
     {
         await MessageWindow.ShowAsync(owner, title, message);

@@ -614,7 +614,7 @@ public sealed class StraightenTool(RasterDocumentViewModel host) : RasterTool(ho
 
     public override void Pressed(CanvasPointer input)
     {
-        if (input.ClickCount == 1)
+        if (input.ClickCount == 1 && Host.CanChangeScope())
         {
             _from = _to = (input.X, input.Y);
         }
@@ -665,7 +665,7 @@ public sealed class StraightenTool(RasterDocumentViewModel host) : RasterTool(ho
 
     public override void DrawOverlay(RasterOverlay overlay)
     {
-        overlay.StraightenFrame(Straightening.Frame(Document.Width, Document.Height, Host.StraightenAngle), Document.Width, Document.Height);
+        overlay.StraightenFrame(Straightening.Frame(Document.Width, Document.Height, Host.EditsWholeImage ? Host.StraightenAngle : 0), Document.Width, Document.Height);
         if (_from is { } from)
         {
             overlay.Level(from.X, from.Y, _to.X, _to.Y);
@@ -846,12 +846,28 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
     /// <summary>The frame leaves something out, so there is something to apply.</summary>
     public bool HasFrame => _frame is { } frame && frame != Whole;
 
-    private SKRect Whole => SKRect.Create(0, 0, Document.Width, Document.Height);
+    /// <summary>What it starts from: the image, or what is seen of a layer.</summary>
+    private SKRect Whole { get; set; }
 
-    public override void Activate() => Show(Fitted(Whole));
+    public override void Activate()
+    {
+        Measure();
+        Show(Fitted(Whole));
+    }
+
+    private void Measure()
+    {
+        var area = Host.CropArea();
+        Whole = SKRect.Create(area.X, area.Y, area.Width, area.Height);
+    }
 
     public override void Pressed(CanvasPointer input)
     {
+        if (!Host.CanChangeScope())
+        {
+            return;
+        }
+
         if (input.ClickCount == 2 && HasFrame)
         {
             Apply();
@@ -862,7 +878,7 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
         _from = (_frame ?? Whole, input.X, input.Y);
         if (_grip == Grip.New)
         {
-            _anchor = (Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height));
+            _anchor = (Math.Clamp(input.X, Whole.Left, Whole.Right), Math.Clamp(input.Y, Whole.Top, Whole.Bottom));
         }
         else if (IsCorner(_grip))
         {
@@ -878,7 +894,7 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
             return;
         }
 
-        var (x, y) = (Math.Clamp(input.X, 0, Document.Width), Math.Clamp(input.Y, 0, Document.Height));
+        var (x, y) = (Math.Clamp(input.X, Whole.Left, Whole.Right), Math.Clamp(input.Y, Whole.Top, Whole.Bottom));
         SKRect? next = _grip switch
         {
             Grip.Inside => Shifted(input.X - _from.X, input.Y - _from.Y),
@@ -924,6 +940,7 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
     public void Reset()
     {
         _grip = Grip.None;
+        Measure();
         Show(Whole);
     }
 
@@ -938,9 +955,9 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
 
     public override void DrawOverlay(RasterOverlay overlay)
     {
-        if (_frame is { } frame)
+        if (_frame is { IsEmpty: false } frame)
         {
-            overlay.CropFrame(frame, Document.Width, Document.Height);
+            overlay.CropFrame(frame, Whole);
         }
     }
 
@@ -999,8 +1016,8 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
     private SKRect Shifted(double dx, double dy)
     {
         var frame = _from.Frame;
-        var x = Math.Round(Math.Clamp(frame.Left + dx, 0, Document.Width - frame.Width));
-        var y = Math.Round(Math.Clamp(frame.Top + dy, 0, Document.Height - frame.Height));
+        var x = Math.Round(Math.Clamp(frame.Left + dx, Whole.Left, Whole.Right - frame.Width));
+        var y = Math.Round(Math.Clamp(frame.Top + dy, Whole.Top, Whole.Bottom - frame.Height));
         return SKRect.Create((float)x, (float)y, frame.Width, frame.Height);
     }
 
@@ -1012,8 +1029,8 @@ public sealed class CropTool(RasterDocumentViewModel host) : RasterTool(host)
         if (Host.CropRatioValue(h > w) is { } ratio)
         {
             w = Math.Max(w, h * ratio);
-            var roomX = dx < 0 ? anchor.X : Document.Width - anchor.X;
-            var roomY = dy < 0 ? anchor.Y : Document.Height - anchor.Y;
+            var roomX = dx < 0 ? anchor.X - Whole.Left : Whole.Right - anchor.X;
+            var roomY = dy < 0 ? anchor.Y - Whole.Top : Whole.Bottom - anchor.Y;
             w = Math.Min(w, Math.Min(roomX, roomY * ratio));
             h = w / ratio;
         }

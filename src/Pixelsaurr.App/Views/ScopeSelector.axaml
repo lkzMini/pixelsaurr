@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pixelsaurr.App.ViewModels"
+             xmlns:c="using:Pixelsaurr.App.Controls"
+             xmlns:l="using:Pixelsaurr.App.Services"
+             x:Class="Pixelsaurr.App.Views.ScopeSelector"
+             x:DataType="vm:RasterDocumentViewModel">
+  <ListBox Classes="modes" SelectedIndex="{Binding ScopeIndex}" IsVisible="{Binding HasScope}">
+    <ListBoxItem c:Hint.Tip="{l:Tr Tip_ScopeLayer}"><TextBlock Margin="10,5" FontSize="12" Text="{Binding ScopeLabel}" /></ListBoxItem>
+    <ListBoxItem c:Hint.Tip="{l:Tr Tip_ScopeImage}"><TextBlock Margin="10,5" FontSize="12" Text="{l:Tr Scope_Image}" /></ListBoxItem>
+  </ListBox>
+</UserControl>

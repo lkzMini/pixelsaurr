@@ -60,6 +60,9 @@ public static class Adjustments
     };
 
     /// <summary>What the adjustment needs to know about the picture, to add after the values of its sliders.</summary>
+    public static bool OnlyColors(AdjustmentKind kind) => kind is AdjustmentKind.Improve or AdjustmentKind.Temperature or AdjustmentKind.BrightnessContrast
+        or AdjustmentKind.HueSaturation or AdjustmentKind.Exposure or AdjustmentKind.Levels or AdjustmentKind.Grayscale or AdjustmentKind.Invert;
+
     public static double[] Measure(AdjustmentKind kind, PixelBuffer source) => kind == AdjustmentKind.Improve ? PhotoMeasure.Of(source).ToValues() : [];
 
     /// <summary>

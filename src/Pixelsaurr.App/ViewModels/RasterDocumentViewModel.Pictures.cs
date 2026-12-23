@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
+using Pixelsaurr.Core.Vector;
 using Pixelsaurr.Imaging;
 
 namespace Pixelsaurr.App.ViewModels;
@@ -42,20 +43,20 @@ public sealed partial class RasterDocumentViewModel
         var fit = Math.Min(1, Math.Min((double)width / picture.Width, (double)height / picture.Height));
         var layer = await RunBusyAsync(Loc["Busy_Working"], token =>
         {
-            var pixels = fit < 1
-                ? RasterTransforms.Resize(picture, Math.Max(1, (int)(picture.Width * fit)), Math.Max(1, (int)(picture.Height * fit)), ResampleMethod.Lanczos, token)
-                : picture;
-            var (x, y) = fit == 1 && position is { } p && Shows(p, picture)
-                ? p
-                : ((width - pixels.Width) / 2, (height - pixels.Height) / 2);
-            return LayerPieces.Place(new RasterLayer(name, pixels), [LayerPieces.Plain(pixels, x, y)], width, height);
+            var shown = fit == 1 && position is { } p && Shows(p, picture) ? p : ((width - (int)(picture.Width * fit)) / 2, (height - (int)(picture.Height * fit)) / 2);
+            var (sizeX, sizeY) = (Math.Max(1, (int)(picture.Width * fit)), Math.Max(1, (int)(picture.Height * fit)));
+
+            // It keeps all its pixels, in case it is made larger later.
+            return fit < 1
+                ? LayerTransform.Place(name, picture, Matrix2D.Scale((double)sizeX / picture.Width, (double)sizeY / picture.Height) * Matrix2D.Translation(shown.Item1, shown.Item2), width, height, token)
+                : LayerPieces.Place(new RasterLayer(name, picture), [LayerPieces.Plain(picture, shown.Item1, shown.Item2)], width, height);
         });
         if (layer is null)
         {
             return;
         }
 
-        InsertAboveSelected(layer, description, select: true);
+        InsertAboveSelected(layer, description, select: false);
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Move);
         Say(fit < 1 ? "Status_PictureShrunk" : "Status_PictureAdded");
     }
@@ -124,39 +125,30 @@ public sealed partial class RasterDocumentViewModel
         await AddPictureAsync(picture, NewLayerName(), content.Position, "Doc_Paste");
     }
 
-    /// <summary>Makes what is on the selected layer bigger or smaller, around its centre.</summary>
-    [RelayCommand(CanExecute = nameof(HasSelectedLayer))]
+    /// <summary>Makes what is chosen bigger or smaller, around its centre.</summary>
+    [RelayCommand(CanExecute = nameof(HasSelectedItem))]
     private async Task ResizeLayer()
     {
-        if (!CanEdit || PaintableLayer() is not { } layer)
+        if (!CanEdit || ChangeableItems() is not { Count: > 0 } items)
         {
             return;
         }
 
-        if (LayerPieces.Content(layer) is not { } content)
+        if (BoxOf(items) is not { Bounds: var bounds })
         {
             Say("Status_LayerEmpty");
             return;
         }
 
-        var (from, x, y, hidden) = content;
-        var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Cmd_ResizeLayer"].TrimEnd('…'), from.Width, from.Height, showMethod: true));
+        var from = PixelRect.Enclosing(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+        var request = await Dialogs.ShowDialogAsync(new ResizeViewModel(Loc["Cmd_ResizeLayer"].TrimEnd('…'), from.Width, from.Height, isLayer: true));
         if (request is null || (request.Width == from.Width && request.Height == from.Height))
         {
             return;
         }
 
-        var resized = await RunBusyAsync(Loc["Busy_Working"], token =>
-        {
-            PixelBuffer Scale(PixelBuffer pixels) => RasterTransforms.Resize(pixels, request.Width, request.Height, request.Method, token);
-            return LayerPieces.Place(layer, [LayerPieces.Plain(Scale(from), x + ((from.Width - request.Width) / 2), y + ((from.Height - request.Height) / 2),
-                hidden is null ? null : LayerMask.FromPixels(Scale(hidden.ToPixels())))], _document.Width, _document.Height);
-        });
-        if (resized is null)
-        {
-            return;
-        }
-
-        Rearrange(_document.Tree.Replace(layer, resized), "Doc_ResizeLayer");
+        var change = Matrix2D.Translation(-from.X, -from.Y) * Matrix2D.Scale((double)request.Width / from.Width, (double)request.Height / from.Height)
+            * Matrix2D.Translation(from.X + ((from.Width - request.Width) / 2), from.Y + ((from.Height - request.Height) / 2));
+        await TransformItemsAsync(items, change, "Doc_ResizeLayer", request.Method != ResampleMethod.Nearest);
     }
 }

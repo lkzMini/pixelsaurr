@@ -45,7 +45,8 @@ public sealed partial class ResizeViewModel : DialogViewModel<ResizeRequest>
     private readonly double _aspect;
     private bool _syncing;
 
-    public ResizeViewModel(string title, int width, int height, bool showMethod)
+    /// <param name="isLayer">Layers keep their original, so there is only the choice of smooth or with hard edges.</param>
+    public ResizeViewModel(string title, int width, int height, bool showMethod = true, bool isLayer = false)
     {
         Title = title;
         ShowMethod = showMethod;
@@ -60,6 +61,11 @@ public sealed partial class ResizeViewModel : DialogViewModel<ResizeRequest>
             new(ResampleMethod.Bilinear, Loc["Resample_Bilinear"]),
             new(ResampleMethod.Nearest, Loc["Resample_Nearest"]),
         ];
+        if (isLayer)
+        {
+            Methods = [Methods[1], Methods[3]];
+        }
+
         Method = Methods[0];
     }
 

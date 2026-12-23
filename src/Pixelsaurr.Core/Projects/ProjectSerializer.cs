@@ -50,7 +50,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     return new LayerPieceEntry(name, piece.X, piece.Y, Mask(piece.Mask, $"{layer.Id:N}-outside{i + 1}"));
                 }).ToList();
                 return new RasterLayerEntry(layer.Id, layer.Name, layer.IsVisible, layer.IsLocked, layer.Opacity, layer.BlendMode, entry, outside.Count > 0 ? outside : null,
-                    Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn, layer.Effects);
+                    Mask(layer.Mask, $"{layer.Id:N}"), !layer.IsMaskOn, layer.Effects, Source(layer), MaskSource(layer));
             }).ToList();
             var arrangement = raster.Tree.Any(n => n.IsFolder) ? raster.Tree.Select(Node).ToList() : null;
             var content = new RasterContent(raster.Width, raster.Height, layers, raster.Metadata?.Exif, raster.Metadata?.Xmp, arrangement);
@@ -58,9 +58,25 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
             RasterNodeEntry Node(LayerNode node) => node.Item is RasterFolder folder
                 ? new RasterNodeEntry(folder.Id,
-                    new RasterFolderEntry(folder.Name, folder.IsVisible, folder.IsLocked, folder.Opacity, folder.BlendMode, folder.IsCollapsed, Mask(folder.Mask, $"{folder.Id:N}"), !folder.IsMaskOn),
+                    new RasterFolderEntry(folder.Name, folder.IsVisible, folder.IsLocked, folder.Opacity, folder.BlendMode, folder.IsCollapsed, Mask(folder.Mask, $"{folder.Id:N}"), !folder.IsMaskOn,
+                        folder.Mask is { Around: 0 }, MaskSource(folder)),
                     node.Children.Select(Node).ToList())
                 : new RasterNodeEntry(node.Item.Id);
+
+            LayerSourceEntry? Source(RasterLayer layer)
+            {
+                if (layer.Source is not { } source)
+                {
+                    return null;
+                }
+
+                var name = $"{ProjectFormat.LayersFolder}{layer.Id:N}-source.png";
+                images[name] = source.Pixels.Clone();
+                return new LayerSourceEntry(name, source.Bounds, source.Place);
+            }
+
+            MaskSourceEntry? MaskSource(RasterItem item) =>
+                item.MaskSource is { } source ? new MaskSourceEntry(Mask(source.Mask, $"{item.Id:N}-source")!, source.Place, source.Mask.Around == 0) : null;
 
             string? Mask(LayerMask? mask, string name)
             {
@@ -274,7 +290,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         var layers = content.Layers.Select(entry =>
         {
             var pixels = DecodeLayer(zip, entry.Image);
-            return new RasterLayer(entry.Name, pixels)
+            var layer = new RasterLayer(entry.Name, pixels)
             {
                 Id = entry.Id,
                 IsVisible = entry.Visible,
@@ -286,6 +302,15 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsMaskOn = !entry.MaskOff,
                 Effects = entry.Effects?.Scale(1),
             };
+            if (entry.Source is { } source)
+            {
+                var original = DecodeLayer(zip, source.Image);
+                var whole = new PixelRect(0, 0, original.Width, original.Height);
+                layer.Source = new LayerSource(original, source.Bounds.Intersect(whole) is { IsEmpty: false } part ? part : whole, source.Place).At(source.Place, layer);
+            }
+
+            layer.MaskSource = LoadMaskSource(zip, entry.MaskSource, layer.Mask);
+            return layer;
         }).ToList();
 
         // Each layer goes once: where the arrangement says or, if it is not there, on top.
@@ -316,14 +341,21 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 Opacity = Math.Clamp(node.Folder.Opacity, 0, 1),
                 BlendMode = node.Folder.BlendMode,
                 IsCollapsed = node.Folder.Collapsed,
-                Mask = DecodeMask(zip, node.Folder.Mask, content.Width, content.Height),
+                Mask = DecodeMask(zip, node.Folder.Mask, content.Width, content.Height, node.Folder.HidesAround),
                 IsMaskOn = !node.Folder.MaskOff,
             };
+            folder.MaskSource = LoadMaskSource(zip, node.Folder.MaskSource, folder.Mask);
             return new LayerNode(folder, Arrange(node.Children ?? []));
         }).OfType<LayerNode>()];
     }
 
-    private LayerMask? DecodeMask(ZipArchive zip, string? entryName, int width, int height)
+    private MaskSource? LoadMaskSource(ZipArchive zip, MaskSourceEntry? entry, LayerMask? shown) => entry is null || shown is null
+        ? null
+        : new MaskSource(LayerMask.FromPixels(DecodeLayer(zip, entry.Mask), HideAround(entry.HidesAround)), entry.Place).At(entry.Place, shown);
+
+    private static byte HideAround(bool hides) => hides ? (byte)0 : (byte)255;
+
+    private LayerMask? DecodeMask(ZipArchive zip, string? entryName, int width, int height, bool hidesAround = false)
     {
         if (entryName is null)
         {
@@ -332,7 +364,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
         var pixels = DecodeLayer(zip, entryName);
         return (pixels.Width, pixels.Height) == (width, height)
-            ? LayerMask.FromPixels(pixels)
+            ? LayerMask.FromPixels(pixels, HideAround(hidesAround))
             : throw new ProjectFormatException(ProjectError.CorruptResource, entryName);
     }
 

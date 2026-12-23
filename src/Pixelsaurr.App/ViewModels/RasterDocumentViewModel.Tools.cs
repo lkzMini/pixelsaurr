@@ -8,6 +8,7 @@ using Pixelsaurr.App.Services;
 using Pixelsaurr.Core.Commands;
 using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Raster;
+using Pixelsaurr.Core.Vector;
 using Pixelsaurr.Imaging;
 using SkiaSharp;
 
@@ -390,13 +391,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             return PaintableLayer() is { } layer ? [layer] : [];
         }
 
-        if (!HasSelectedItem)
-        {
-            Say("Status_NoLayer");
-            return [];
-        }
-
-        return CanChange(_selectedItems) ? _selectedItems : [];
+        return ChangeableItems();
     }
 
     /// <summary>Moves layers and folders, or the selected pixels of a layer with the selection, as one undo step.</summary>
@@ -424,12 +419,18 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
                     {
                         var content = _mover.Move(layer.Pixels, layer.Outside, selection, dx, dy, layer.Mask);
                         result[item] = layer.WithPixels(content.Pixels, content.Outside, content.Mask);
+                        if (selection is null)
+                        {
+                            LayerTransform.Follow(layer, result[item], Matrix2D.Translation(dx, dy));
+                        }
+
                         follows = content.Selection;
                         from.Add(content.Origin);
                     }
                     else if (item is RasterFolder { Mask: { } mask } folder)
                     {
                         result[item] = folder.WithMask(LayerPieces.Shift(mask, dx, dy));
+                        LayerTransform.Follow(folder, result[item], Matrix2D.Translation(dx, dy));
                     }
                 }
 
@@ -520,7 +521,7 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     {
         double? ratio = CropRatio?.Value switch
         {
-            "original" => (double)_document.Width / _document.Height,
+            "original" when CropArea() is { IsEmpty: false } area => (double)area.Width / area.Height,
             "1:1" => 1,
             "4:3" => 4.0 / 3,
             "3:2" => 3.0 / 2,
@@ -539,9 +540,15 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     public Task CropAsync(PixelRect rect)
     {
         rect = rect.Intersect(new PixelRect(0, 0, _document.Width, _document.Height));
+        if (!EditsWholeImage && !rect.IsEmpty)
+        {
+            CropItems(rect);
+            return Task.CompletedTask;
+        }
+
         return rect.IsEmpty || (rect.Width == _document.Width && rect.Height == _document.Height)
             ? Task.CompletedTask
-            : TransformAllAsync("Doc_Crop", (layer, _, _) => LayerPieces.Crop(layer, rect));
+            : TransformAllAsync("Doc_Crop", (layer, _, _) => LayerPieces.Crop(layer, rect), SKMatrix.CreateTranslation(-rect.X, -rect.Y), keepsSelection: false, trims: true);
     }
 
     /// <summary>Degrees, clockwise.</summary>
@@ -563,14 +570,29 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             return;
         }
 
-        Display.PreviewAngle = angle;
+        if (angle != 0 && !CanChangeScope())
+        {
+            StraightenAngle = 0;
+            return;
+        }
+
+        PreviewTilt(angle);
     }
 
     [RelayCommand(CanExecute = nameof(IsTurned))]
     private async Task ApplyStraighten()
     {
         var angle = StraightenAngle;
-        await TransformAllAsync("Doc_Straighten", (layer, _, token) => Straightening.Apply(layer, angle, token));
+        if (EditsWholeImage)
+        {
+            await TransformAllAsync("Doc_Straighten", (layer, _, token) => Straightening.Apply(layer, angle, token),
+                Straightening.Matrix(_document.Width, _document.Height, angle), keepsSelection: false, trims: true);
+        }
+        else if (CanChangeScope() && TiltOf(_selectedItems, angle) is { } tilt)
+        {
+            await TransformItemsAsync(_selectedItems, tilt, "Doc_StraightenLayer");
+        }
+
         StraightenAngle = 0;
     }
 
@@ -580,24 +602,26 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     [RelayCommand]
     private async Task Adjust(AdjustmentKind kind)
     {
-        LeaveEmptyLayer();
-        if (!CanEdit || PaintableLayer() is not { } layer)
+        if (!CanEdit || await LayersToAdjustAsync() is not { Count: > 0 } layers)
         {
             return;
         }
 
-        await AdjustAsync(layer, kind, _document.Selection, "Adjust_" + kind, leavesMark: false);
+        await AdjustAsync(layers, kind, _document.Selection, "Adjust_" + kind, leavesMark: false);
     }
 
-    /// <summary>Adjusts what is inside <paramref name="selection"/>; false when the user left it as it was.</summary>
+    /// <summary>Adjusts what is inside <paramref name="selection"/> of each layer; false when the user left it as it was.</summary>
     /// <param name="leavesMark">The mark of the background was there for this, and goes away in the same step.</param>
-    private async Task<bool> AdjustAsync(RasterLayer layer, AdjustmentKind kind, RasterSelection? selection, string description, bool leavesMark)
+    private async Task<bool> AdjustAsync(IReadOnlyList<RasterLayer> layers, AdjustmentKind kind, RasterSelection? selection, string description, bool leavesMark)
     {
         var rect = selection?.Bounds ?? new PixelRect(0, 0, _document.Width, _document.Height);
-        var source = new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(layer.Pixels, rect));
-        var version = layer.Pixels.Version;
-        var measured = Adjustments.Measure(kind, source);
-        var preview = new AdjustmentPreview(_document, layer, kind, source, rect, selection);
+        var measured = MeasureTogether(layers, kind, rect);
+        List<AdjustedLayer> parts = [.. layers.Select(l => (Layer: l, Rect: Adjustments.OnlyColors(kind) ? rect.Intersect(l.Pixels.Painted) : rect)).Where(p => !p.Rect.IsEmpty)
+            .Select(p => new AdjustedLayer(p.Layer, new PixelBuffer(p.Rect.Width, p.Rect.Height, PixelCopy.Read(p.Layer.Pixels, p.Rect)), p.Rect, p.Layer.Pixels.Version))];
+
+        // Asked before the preview, which makes them old.
+        var sources = layers.ToDictionary(l => l, l => selection is null && Adjustments.OnlyColors(kind) ? l.Source : null);
+        var preview = new AdjustmentPreview(_document, parts, kind, selection);
         double[]? values = [];
         if (Adjustments.Parameters(kind).Count > 0)
         {
@@ -629,15 +653,26 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         {
             await preview.FinishAsync(values);
             var steps = new List<IUndoableCommand>();
-            if (!PixelCopy.Read(layer.Pixels, rect).AsSpan().SequenceEqual(source.Pixels))
+            foreach (var layer in layers)
             {
-                steps.Add(PixelEditCommand.FromRegion(_document, layer, rect, source, version, description));
-            }
+                if (parts.Find(p => p.Layer == layer) is { } part && !PixelCopy.Read(layer.Pixels, part.Rect).AsSpan().SequenceEqual(part.Source.Pixels))
+                {
+                    steps.Add(PixelEditCommand.FromRegion(_document, layer, part.Rect, part.Source, part.Version, description));
+                }
 
-            if (selection is null && await Task.Run(() => AdjustOutside(layer.Outside, kind, values)) is { } outside)
-            {
-                steps.Add(new SetOutsideCommand(layer, layer.Outside, outside, description));
-                layer.Outside = outside;
+                if (selection is null && await Task.Run(() => AdjustOutside(layer.Outside, kind, values)) is { } outside)
+                {
+                    steps.Add(new SetOutsideCommand(layer, layer.Outside, outside, description));
+                    layer.Outside = outside;
+                }
+
+                if (sources[layer] is { } source && steps.Count > 0)
+                {
+                    var original = new PixelBuffer(source.Pixels.Width, source.Pixels.Height);
+                    await Task.Run(() => Adjustments.Apply(kind, values, source.Pixels, original, new PixelRect(0, 0, original.Width, original.Height), null));
+                    layer.Source = (source with { Pixels = original }).At(source.Place, layer);
+                    steps.Add(new SetSourceCommand(layer, source, layer.Source, description));
+                }
             }
 
             if (leavesMark)
@@ -659,6 +694,13 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
             IsBusy = false;
         }
     }
+
+    /// <summary>What an adjustment looks at to choose its values: the layers as they are seen together, so that all change the same.</summary>
+    private static double[] MeasureTogether(IReadOnlyList<RasterLayer> layers, AdjustmentKind kind, PixelRect rect) => kind != AdjustmentKind.Improve
+        ? []
+        : Adjustments.Measure(kind, layers is [var only]
+            ? new PixelBuffer(rect.Width, rect.Height, PixelCopy.Read(only.Pixels, rect))
+            : Compositor.Flatten([.. layers.Select(LayerState.Of)], rect));
 
     /// <summary>An adjustment of the whole layer also reaches what is outside the canvas; null when it changes nothing there.</summary>
     private static List<LayerPiece>? AdjustOutside(IReadOnlyList<LayerPiece> outside, AdjustmentKind kind, double[] values)
@@ -764,13 +806,15 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
     }
 }
 
+/// <summary>A layer being adjusted, with what it had in <paramref name="Rect"/> before.</summary>
+internal sealed record AdjustedLayer(RasterLayer Layer, PixelBuffer Source, PixelRect Rect, long Version);
+
 /// <summary>
-/// Live preview of an adjustment on the layer: recomputes in the background, cancelling a run that is overtaken
+/// Live preview of an adjustment on some layers: recomputes in the background, cancelling a run that is overtaken
 /// by newer slider values, and restores the original pixels on cancel.
 /// </summary>
-internal sealed class AdjustmentPreview(RasterDocument document, RasterLayer layer, AdjustmentKind kind, PixelBuffer source, PixelRect rect, RasterSelection? selection)
+internal sealed class AdjustmentPreview(RasterDocument document, IReadOnlyList<AdjustedLayer> parts, AdjustmentKind kind, RasterSelection? selection)
 {
-    private readonly long _version = layer.Pixels.Version;
     private double[]? _latest;
     private double[]? _applied;
     private CancellationTokenSource? _cancel;
@@ -798,9 +842,12 @@ internal sealed class AdjustmentPreview(RasterDocument document, RasterLayer lay
         _latest = null;
         _cancel?.Cancel();
         await SettleAsync();
-        PixelCopy.Write(layer.Pixels, rect, source.Pixels);
         _applied = null;
-        document.NotifyPixelsChanged(layer, rect, _version);
+        foreach (var part in parts)
+        {
+            PixelCopy.Write(part.Layer.Pixels, part.Rect, part.Source.Pixels);
+            document.NotifyPixelsChanged(part.Layer, part.Rect, part.Version);
+        }
     }
 
     private async Task SettleAsync()
@@ -820,9 +867,18 @@ internal sealed class AdjustmentPreview(RasterDocument document, RasterLayer lay
             _cancel = cancel;
             try
             {
-                await Task.Run(() => Adjustments.Apply(kind, values, source, layer.Pixels, rect, selection, cancel.Token), cancel.Token);
+                await Task.Run(() =>
+                {
+                    foreach (var part in parts)
+                    {
+                        Adjustments.Apply(kind, values, part.Source, part.Layer.Pixels, part.Rect, selection, cancel.Token);
+                    }
+                }, cancel.Token);
                 _applied = values;
-                document.NotifyPixelsChanged(layer, rect);
+                foreach (var part in parts)
+                {
+                    document.NotifyPixelsChanged(part.Layer, part.Rect);
+                }
             }
             catch (OperationCanceledException)
             {
