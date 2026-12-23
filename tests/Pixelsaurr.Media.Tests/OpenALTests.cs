@@ -1,10 +1,11 @@
+using System.Runtime.InteropServices;
 using Pixelsaurr.Media.Audio;
 using Pixelsaurr.Media.Playback;
 using Silk.NET.OpenAL;
 
 namespace Pixelsaurr.Media.Tests;
 
-public class OpenALTests
+public partial class OpenALTests
 {
     [Fact]
     public unsafe void Default_playback_device_opens()
@@ -34,7 +35,7 @@ public class OpenALTests
 
         Assert.True(AudioDevices.IsAvailable);
         Assert.NotEmpty(outputs.Devices);
-        Assert.NotEmpty(inputs.Devices);
+        Assert.Equal(SystemHasMicrophone(), inputs.Devices.Count > 0);
         Assert.Contains(outputs.DefaultDevice, outputs.Devices);
     }
 
@@ -89,6 +90,13 @@ public class OpenALTests
         Assert.True(first.IsConnected);
         Assert.True(first.IsPlaying);
     }
+
+    /// <summary>A Windows without microphones is a normal one (the computers of GitHub Actions), and the list has to agree with it.</summary>
+    private static bool SystemHasMicrophone() => !OperatingSystem.IsWindows() || WaveInGetNumDevs() > 0;
+
+    [LibraryImport("winmm.dll", EntryPoint = "waveInGetNumDevs")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial uint WaveInGetNumDevs();
 
     /// <summary>
     /// Fails before any device is opened if alsoft.ini (or ALSOFT_DRIVERS) did not select the silent backend.

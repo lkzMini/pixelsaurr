@@ -91,6 +91,12 @@ public sealed class VideoExporter(IMediaBackend backend, IStillImageLoader? stil
         void Report(ExportStage stage, double fraction) => progress?.Report(new ExportProgress(stage, Math.Clamp(fraction, 0, 1)));
     }
 
+    /// <summary>
+    /// The sound of a WebM starts a few milliseconds before zero, with what Opus needs to begin. FFmpeg 6.1, the one of
+    /// Ubuntu 24.04 and Mint 22, would move all of it to zero when joining it with the picture, and it would be heard late.
+    /// </summary>
+    private static readonly string[] KeepTimes = ["-copyts"];
+
     private static string SoundEncoder(ExportFormat format) => format switch
     {
         ExportFormat.Mp4 => "aac",
@@ -177,7 +183,7 @@ public sealed class VideoExporter(IMediaBackend backend, IStillImageLoader? stil
             [
                 "-y", .. encoder.Setup, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-video_size", $"{Text(settings.Width)}x{Text(settings.Height)}",
                 "-framerate", $"{Text(settings.Rate.Numerator)}/{Text(settings.Rate.Denominator)}", "-i", "pipe:0",
-                .. sound is null ? (string[])["-map", "0:v"] : ["-i", sound, "-map", "0:v", "-map", "1:a", "-c:a", "copy"],
+                .. sound is null ? (string[])["-map", "0:v"] : [.. KeepTimes, "-i", sound, "-map", "0:v", "-map", "1:a", "-c:a", "copy"],
                 .. VideoEncoders.Arguments(encoder, settings), .. mp4,
                 "-progress", "pipe:1", "-stats_period", "0.25", "-f", settings.Format == ExportFormat.Mp4 ? "mp4" : "webm", output,
             ],
