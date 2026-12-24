@@ -25,6 +25,7 @@ Pixelsaurr used to be called **Lienzo**. Projects saved as `.lienzo` open as alw
 ## Download
 
 Everything is in [**Releases**](https://github.com/lkzMini/pixelsaurr/releases).
+
 | Your computer | File | What it is |
 |---|---|---|
 | **Windows** | `Pixelsaurr-0.1.0-win-x64-setup.exe` | The installer. **If in doubt, this one** |
