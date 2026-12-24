@@ -211,7 +211,7 @@ Memory: 1.7 GB with the 20 layers (they are not compressed), 2.2 GB while one is
 
 ## Exact next step
 
-Mini looks at the draft of v0.1.0 in GitHub, tries it (`docs/TESTING.md`, "The release") and publishes it, or says what to fix. Before making the repository public, choose a license.
+Mini looks at the draft of v0.1.0 in GitHub, tries it (`docs/TESTING.md`, "The release") and publishes it, or says what to fix. Pixelsaurr is licensed under the MIT License (`LICENSE`).
 
 Then Mini tries the program by hand (`docs/TESTING.md`, "Working layer by layer", "The image editor by goals" and "New name") and decides about the AI model (D-051) and the ideas from Kdenlive and then, on Mint: `git pull`, `tools/fetch-ffmpeg.sh`, `./build.sh test`, `./build.sh package`, and the Linux part of phase 7 in `docs/TESTING.md`. Fix what comes up there and close "Re-check on Linux".
 
@@ -239,7 +239,7 @@ Then Mini tries the program by hand (`docs/TESTING.md`, "Working layer by layer"
 
 ## Pending
 
-- **License of Pixelsaurr:** there is none in the repository. Mini has to choose one before publishing it.
+- **License of Pixelsaurr:** MIT, in `LICENSE`.
 - **Goals on the reference hardware** (startup, memory, smoothness) with the phase 7 package: not measured, the laptop is needed.
 - Trim the FFmpeg libraries (~180 MB unpacked) with an own build. The packages weigh about 140 MB.
 - Compositing several raster layers on the GPU, to save the copy of the image (D-017).

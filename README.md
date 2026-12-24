@@ -202,6 +202,8 @@ GitHub builds and tests every change on both systems. A tag `v*` also makes the 
 
 It is written in C# with [Avalonia](https://avaloniaui.net), SkiaSharp, Magick.NET, FFmpeg, ONNX Runtime with BiRefNet lite, and OpenAL Soft. [docs/DECISIONS.md](docs/DECISIONS.md) explains why things are the way they are, and [docs/PROGRESS.md](docs/PROGRESS.md) what is done and what is pending.
 
-## Licenses
+## License
 
-The programs and libraries inside Pixelsaurr keep their own licenses, listed in [packaging/licenses/THIRD-PARTY.md](packaging/licenses/THIRD-PARTY.md) and included in every package. FFmpeg is an LGPL build, shipped as separate files that can be replaced. Pixelsaurr itself does not have a license yet, so nobody else may copy, change or share it.
+Pixelsaurr is licensed under the [MIT License](LICENSE).
+
+Third-party components retain their own licenses, listed in [packaging/licenses/THIRD-PARTY.md](packaging/licenses/THIRD-PARTY.md) and included in every package. FFmpeg is an LGPL build, shipped as separate files that can be replaced.

@@ -57,6 +57,6 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 1. Decide what to take from Kdenlive (`VIDEO_FEATURES.md`).
 2. Try the Windows package on another computer.
 3. On Mint: install the package of the release, use it, and measure.
-4. Choose a license for Pixelsaurr before publishing it.
+4. Publish the repository under the MIT license (`LICENSE`).
 5. Go through the pending checklists in `TESTING.md` for phases 5, 6 and 7.
 6. A smaller FFmpeg build, and signing the Windows program.
