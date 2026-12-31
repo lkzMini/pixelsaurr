@@ -752,3 +752,33 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
   expected to take two to three times as long.
 - **Discarded:** cloud services (paid and send the voice away); Vosk (weaker punctuation and no timing as good); running a
   `whisper` executable (nothing gained over the library).
+
+## D-068 — Pauses are found by the loudness of the voice row, and cut the same way for "Cut silences" and "Summary"
+
+- The loudness is the RMS of the speech band (roughly 100-4000 Hz) every 10 ms, of the chosen voice row only, so music on
+  another row does not cover the pauses. The threshold follows the sensitivity between the floor and the level of the voice,
+  and 0.15 s are kept around the speech.
+- A cut chops video, its linked sound and the voice. Titles, stills and unlinked sound (music) are not chopped: their start
+  and end move with the picture.
+- The summary is a copy of the project with those cuts, a 0.2 s dissolve at the video joins and 0.08 s fades elsewhere,
+  saved as "name - summary.pixelsaurr" (or "resumen"), numbered if it exists.
+- Discarded: a neural voice detector (another model and library for what loudness does well enough on a narration).
+
+## D-069 — Lowering music, speed, color, stills and markers
+
+- **Ducking** is a property of a music row. The times when there is a voice come from the same loudness measurement, and the
+  gain is a pure function of time, so preview and export are identical.
+- **Speed** stretches the sound with WSOLA (written here, about a hundred lines) that starts again every 50 pieces, so that
+  seeking gives the same samples as playing through. Discarded: ffmpeg's `atempo` (the preview does not go through ffmpeg)
+  and SoundTouch (another native library).
+- **Color** is a lookup table applied to the decoded frame, in the one path preview and export share.
+- **A still** is a clip with `Frozen`: it shows one moment of its file for as long as it lasts.
+- **Format 5** is written only when a project uses one of these, markers or subtitles; otherwise 4 or 3 as before, so that
+  earlier versions still open what they can.
+
+## D-070 — Brushes are kinds of the same stroke
+
+- Each brush is how one dab covers pixels; color, opacity, selection, undo and the eraser stay in `PaintStroke`. Smudge is a
+  stroke of its own, since it moves paint. Grain and spray use a fixed seed: the same gesture gives the same picture.
+- The samples in the list are painted by the engine itself, so they cannot differ from it.
+- Tablet pressure comes from Avalonia's pen pointer; a mouse paints at full pressure, and ink then thins with speed.

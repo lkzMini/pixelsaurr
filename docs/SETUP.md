@@ -19,6 +19,12 @@ Checked on 2026-12-19 on the development machine, which is the reference hardwar
 | X11 libraries used by Avalonia | `ls /usr/lib/x86_64-linux-gnu/ \| grep -E '^lib(X11\|ICE\|SM\|fontconfig)'` | ✅ libX11.so.6, libICE.so.6, libSM.so.6, libfontconfig.so.1, libXrandr, libXi, libXcursor |
 | System ImageMagick | `which magick` | Not installed, and **not needed**: Magick.NET ships its own native ImageMagick |
 
+### Speech library (subtitles)
+
+whisper.cpp comes with the NuGet packages; it needs `libgomp1` (GNU OpenMP), which Mint and Ubuntu already have. The speech
+models are downloaded by the app, after asking, to `~/.local/share/pixelsaurr/models` (`%LOCALAPPDATA%\Pixelsaurr\models` on
+Windows).
+
 ### Commands for what is missing
 
 **Nothing required is missing.** Everything phase 0 asks for is already installed.

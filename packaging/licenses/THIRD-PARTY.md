@@ -29,7 +29,7 @@ are in this folder; the subfolders hold the notices that each package brings.
 | Tmds.DBus.Protocol | Tom Deseyn | MIT |
 | Whisper.net (Whisper.net, Whisper.net.Runtime, Whisper.net.Runtime.Metal) | Sandro Hanea | MIT |
 | whisper.cpp and ggml, inside Whisper.net.Runtime | the ggml authors | MIT |
-| Visual C++ runtime (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`; Windows only) | Microsoft Corporation | Microsoft Visual Studio license, distributable code |
+| Visual C++ runtime (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `vcomp140.dll`; Windows only) | Microsoft Corporation | Microsoft Visual Studio license, distributable code |
 
 ## BiRefNet lite
 

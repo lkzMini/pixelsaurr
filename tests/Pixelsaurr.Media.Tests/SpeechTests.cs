@@ -38,6 +38,9 @@ public sealed class SpeechTests
     }
 
     [Fact]
+    public void The_speech_library_loads() => Assert.NotEmpty(WhisperSpeechToText.LoadLibrary());
+
+    [Fact]
     public void A_long_line_is_broken_near_its_middle()
     {
         Assert.Equal("short", SpeechAudio.Wrap("short"));

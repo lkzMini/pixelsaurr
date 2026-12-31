@@ -6,13 +6,14 @@ using Pixelsaurr.Imaging;
 using Pixelsaurr.Media.Audio;
 using Pixelsaurr.Media.Export;
 using Pixelsaurr.Media.FFmpeg;
+using Pixelsaurr.Media.Speech;
 using Pixelsaurr.Vector;
 using SkiaSharp;
 
 namespace Pixelsaurr.App.Services;
 
 /// <summary>
-/// "pixelsaurr --check": uses everything that has to travel inside the package (image codecs, the model that finds the subject, FFmpeg, OpenAL) and says
+/// "pixelsaurr --check": uses everything that has to travel inside the package (image codecs, the model that finds the subject, the speech library, FFmpeg, OpenAL) and says
 /// what works, without a window. It tells whether a package is complete on a computer with nothing installed.
 /// </summary>
 internal static class SelfCheck
@@ -47,6 +48,7 @@ internal static class SelfCheck
             var sound = Path.Combine(folder, "sound.wav");
             await Check("Images", () => Task.FromResult(Images(folder, photo)));
             await Check("Subject of a photo", () => Task.FromResult(Subject()));
+            await Check("Subtitles", () => Task.FromResult(WhisperSpeechToText.LoadLibrary().Trim()));
             await Check("Illustrations", () => Task.FromResult(Illustrations(folder)));
             await Check("FFmpeg libraries", () => Task.FromResult(FFmpegLibraries.EnsureLoaded().VersionString));
             await Check("ffmpeg program", async () =>

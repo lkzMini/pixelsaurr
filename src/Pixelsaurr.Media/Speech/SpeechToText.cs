@@ -21,6 +21,9 @@ public interface ISpeechToText
 /// <summary>Speech to text with whisper.cpp, on this computer: nothing is sent anywhere.</summary>
 public sealed class WhisperSpeechToText(Func<string> modelsDirectory) : ISpeechToText
 {
+    /// <summary>Loads the library, which says what it can use of this computer. Throws when it does not load.</summary>
+    public static string LoadLibrary() => WhisperFactory.GetRuntimeInfo() ?? throw new DllNotFoundException("whisper");
+
     public bool HasModel(SpeechModel model)
     {
         ArgumentNullException.ThrowIfNull(model);

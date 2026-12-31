@@ -24,7 +24,7 @@ function Publish-App([string]$Destination) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# OpenAL Soft and ONNX Runtime need the Visual C++ runtime, which a clean Windows does not have.
+# OpenAL Soft, ONNX Runtime and whisper.cpp need the Visual C++ runtime, which a clean Windows does not have.
 # Microsoft allows shipping these files next to the program, taken from the Redist folder of Visual Studio (D-044).
 function Copy-VisualCRuntime([string]$Destination) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -35,6 +35,10 @@ function Copy-VisualCRuntime([string]$Destination) {
     }
     if (-not $folder) { throw 'The Visual C++ runtime to ship was not found: it comes with Visual Studio or its Build Tools (see docs/SETUP.md).' }
     foreach ($file in 'msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $folder.FullName $file) $Destination }
+    # The speech library is built with OpenMP, whose runtime is in a folder of its own next to the other one.
+    $openMp = Get-ChildItem $folder.Parent.FullName -Directory -Filter 'Microsoft.VC*.OpenMP' | Select-Object -First 1
+    if (-not $openMp) { throw 'The OpenMP runtime to ship (vcomp140.dll) was not found next to the Visual C++ runtime.' }
+    Copy-Item (Join-Path $openMp.FullName 'vcomp140.dll') $Destination
 }
 
 # What a package brings, so that updating and removing touch nothing else.

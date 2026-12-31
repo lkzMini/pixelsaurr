@@ -1,6 +1,6 @@
 # Video editor: what is worth taking from Kdenlive
 
-Compared on 2026-12-22 with the public manual of **Kdenlive** (26.12, `docs.kdenlive.org/en/`), only to know which functions exist. Kdenlive is free software under the GPL: its ideas can be used, but not its code, icons or texts. It is a list to choose from; titles, the first of it, were built on 2026-12-31.
+Compared on 2026-12-22 with the public manual of **Kdenlive** (26.12, `docs.kdenlive.org/en/`), only to know which functions exist. Kdenlive is free software under the GPL: its ideas can be used, but not its code, icons or texts. It is a list to choose from; titles, speed, color, ducking, silences, subtitles, markers and freeze frame were built on 2026-12-31 (D-066 to D-069). Left of the table: grouping clips, proxies and collecting the project.
 
 ## Worth it, in this order
 

@@ -2,6 +2,23 @@
 
 What changes in each version, for the people who use it. The newest goes first.
 
+## [Unreleased]
+
+### Videos
+
+- Cut silences: finds the pauses of the voice, shows them on the timeline before cutting, and takes them out in one step that can be undone. Music on another row does not hide them.
+- Summary: a new project without the pauses, with short transitions at the cuts, saved next to yours and opened in another tab. Yours is not changed.
+- Music that goes down when there is a voice.
+- Speed of a clip, from a quarter to four times, without changing the pitch of the voice.
+- Brightness, contrast, saturation and warmth of a clip.
+- Markers, and freezing a frame.
+- Subtitles written from the voice, in Spanish or English, on your computer, that you can correct. The first time, a speech model of about 150 or 190 MB is downloaded, after asking.
+- A project that uses any of this does not open in 0.2.0, which says it comes from a newer version.
+
+### Images
+
+- Eleven brushes (hard round, soft round, pencil, ink, airbrush, marker, charcoal, watercolor, oil, spray and smudge), each with a sample of its stroke. With a tablet pen, pressure changes the stroke.
+
 ## [0.2.0] - 2026-12-31
 
 ### Videos

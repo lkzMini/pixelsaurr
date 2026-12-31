@@ -11,6 +11,8 @@ State on 2026-12-22, at the end of phase 7 and with the new name (the app was ca
 - **Video:** import, library, several tracks, cut, trim, ripple delete, transitions, titles, mixing, waveforms of what will be heard, voice-over recording with a meter, noise reduction, tone and level. Exports MP4, WebM, MP3 and WAV exactly as previewed.
 - **Packages:** Windows installer and zip, and Linux `tar.gz` with installer, all with `ffmpeg` and their licenses; `pixelsaurr --check` tests them. GitHub Actions builds and tests every change on both systems, and makes each release as a draft (D-063, D-064).
 
+Added on 2026-12-31: cut silences and summaries, music that goes down under a voice, clip speed and color, markers and freeze frame, subtitles written on the computer, and eleven brushes (CHANGELOG.md, D-067 to D-070). Unverified: everything by hand, the reference laptop, a tablet, and the package with the speech library on a clean computer.
+
 ## 2. How to build and run it
 
 `README.md` has the commands and `SETUP.md` the details. In short, on Windows `tools\fetch-ffmpeg.ps1` and `tools\fetch-model.ps1`, then `.\build.ps1 run`, `test` or `package`; on Linux `tools/fetch-ffmpeg.sh` and `tools/fetch-model.sh`, then the same with `./build.sh`.

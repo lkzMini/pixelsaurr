@@ -14,9 +14,9 @@ For Windows and Linux, in English and Spanish.
 
 ## What it does
 
-- **Images:** open photos, improve them with one slider, remove the background in one click (or blur it, or take its color away) with a model that runs on your computer, remove spots, crop, straighten, resize, change light and color, paint, write with shadow and outline, and hide parts without erasing them. Work layer by layer or on the whole image, with folders, and move, scale and turn each layer with the mouse.
+- **Images:** open photos, improve them with one slider, remove the background in one click (or blur it, or take its color away) with a model that runs on your computer, remove spots, crop, straighten, resize, change light and color, paint with eleven brushes, write with shadow and outline, and hide parts without erasing them. Work layer by layer or on the whole image, with folders, and move, scale and turn each layer with the mouse.
 - **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes.
-- **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, and voice improvement.
+- **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, voice improvement, cutting the silences, summaries, music that lowers under the voice, speed and color of clips, and subtitles written on your computer.
 
 Work is saved in `.pixelsaurr` files, and a copy is kept every few moments in case the computer shuts down.
 

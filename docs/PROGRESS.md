@@ -14,6 +14,8 @@
 
 **Video titles (2026-12-31, D-066):** finished and tested without a window on Windows (970 tests, no warnings); GitHub Actions runs them on Windows and Ubuntu. Nobody has used them by hand. Exact next step: Mini tries "Video titles" in `docs/TESTING.md`.
 
+**Eight features of 2026-12-31 (D-067 to D-070):** cut silences, summary, music under the voice, clip speed, clip color, markers and freeze frame, subtitles (whisper.cpp), eleven brushes. Built and tested without a window on Windows, one commit each on `testing`. Nobody has used them by hand. Not verified: speed of subtitles and brushes on the reference laptop, a tablet, and the Windows package on a clean computer (`vcomp140.dll` was added to `build.ps1`; the package is only made and tried by CI on a tag). On Linux only CI. Linux needs `libgomp1` (part of Mint). Exact next step: Mini tries the last two sections of `docs/TESTING.md`.
+
 ## Done
 
 ### Adjustments before phase 2 (requested by Mini)

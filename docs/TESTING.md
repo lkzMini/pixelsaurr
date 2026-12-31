@@ -594,3 +594,28 @@ Windows and Linux Mint:
 - [ ] Save, close and open: the title is the same. A project saved before this opens as it was.
 - [ ] Open a project with a title made on the other system: it shows with a similar font.
 - [ ] The properties panel in a small window: it scrolls down to the fades. Both languages.
+
+## Silences, summary, music, speed, color, markers, subtitles (D-067 to D-069)
+
+Windows and Linux Mint. Use a real recording of your voice with pauses, and a song.
+
+- [ ] "Cut silences": red areas over the pauses; move sensitivity and minimum length and they follow. Nothing of a word is inside them. "Cut", then Ctrl+Z.
+- [ ] With the song on another row, the pauses are the same as without it.
+- [ ] "Summary": a new tab, a file "… - summary" next to yours. Play the joins: no click and no jump of sound. Titles show at the right words. Yours is unchanged. Press it again: "summary 2".
+- [ ] "Music under voice": the song goes down when you speak and comes back, without pumping between words. Export and compare.
+- [ ] Speed 0.5, 1.5 and 2 on a clip with voice: same pitch, no metallic sound, picture in step. The clips after it move along. Play on the laptop.
+- [ ] Brightness, contrast, saturation and warmth: viewer and exported file look the same. "As filmed" resets.
+- [ ] M puts a marker; "," and "." jump; rename two in a row from the list without clicking elsewhere; save and open.
+- [ ] "Freeze frame": 2 s still, the rest moves, music keeps playing. Stretch the still.
+- [ ] "Subtitles", Spanish, "Fast": it states the size, downloads with a progress bar, writes. Check words and times. Time it on the laptop. Try "Better", and an English recording. Cancel in the middle once. Without internet, the second time works.
+- [ ] Correct two lines one after the other; change the look of one and "Use this look for all subtitles"; export and compare.
+- [ ] A project saved with 0.2.0 opens as it was.
+- [ ] At the size of the laptop screen, the video toolbar (two rows) and the timeline are comfortable.
+- [ ] Windows, on a computer without Visual Studio: `.\pixelsaurr.exe --check | Out-Host` says "ok Subtitles".
+
+## Brushes (D-070)
+
+- [ ] Each of the eleven looks like its sample and is different from the others. Sizes 4, 40 and 400 px have no lag on the laptop (charcoal, watercolor, oil and smudge are the heaviest).
+- [ ] Smudge over two colors; undo. With a selection, nothing changes outside it.
+- [ ] Shift+click draws a straight line. The eraser is as before.
+- [ ] With a tablet pen, if there is one: pressing harder changes the stroke (Windows and Mint).
