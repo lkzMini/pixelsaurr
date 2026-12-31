@@ -28,9 +28,9 @@ Everything is in [**Releases**](https://github.com/lkzMini/pixelsaurr/releases).
 
 | Your computer | File | What it is |
 |---|---|---|
-| **Windows** | `Pixelsaurr-0.1.0-win-x64-setup.exe` | The installer. **If in doubt, this one** |
-| Windows, without installing | `Pixelsaurr-0.1.0-win-x64.zip` | A folder that works from anywhere, a USB drive too |
-| **Linux Mint, Ubuntu** | `Pixelsaurr-0.1.0-linux-x64.tar.gz` | The program with its own installer |
+| **Windows** | `Pixelsaurr-0.2.0-win-x64-setup.exe` | The installer. **If in doubt, this one** |
+| Windows, without installing | `Pixelsaurr-0.2.0-win-x64.zip` | A folder that works from anywhere, a USB drive too |
+| **Linux Mint, Ubuntu** | `Pixelsaurr-0.2.0-linux-x64.tar.gz` | The program with its own installer |
 
 ### What your computer needs
 
@@ -50,7 +50,7 @@ Your **projects, voice recordings and settings are never deleted**, neither when
 
 **Install**
 
-1. Download `Pixelsaurr-0.1.0-win-x64-setup.exe` and open it (it is in your *Downloads* folder).
+1. Download `Pixelsaurr-0.2.0-win-x64-setup.exe` and open it (it is in your *Downloads* folder).
 2. Windows will probably show a blue window that says **"Windows protected your PC"**. It appears because the program is not signed, which costs money every year; it does not mean that something is wrong. Press **More info** and then **Run anyway**. To be sure that the file is the right one, [check it](#check-a-download).
 3. Choose whether Pixelsaurr projects open with a double click, and press **Next** and **Install**. It does not ask for an administrator password: it is installed only for you.
 4. Pixelsaurr is now in the **Start menu**.
@@ -61,7 +61,7 @@ Your **projects, voice recordings and settings are never deleted**, neither when
 
 **Without installing (the zip)**
 
-1. Right-click `Pixelsaurr-0.1.0-win-x64.zip`, choose **Extract All…** and pick a folder.
+1. Right-click `Pixelsaurr-0.2.0-win-x64.zip`, choose **Extract All…** and pick a folder.
 2. Open the `Pixelsaurr` folder and then `pixelsaurr.exe`. Keep all the files of the folder together. The blue window of Windows may appear here too.
 
 To update, extract the new zip in another folder and delete the old one. To remove it, delete the folder. If you saved a project inside it, move it out first.
@@ -70,7 +70,7 @@ To update, extract the new zip in another folder and delete the old one. To remo
 
 **Install**
 
-1. Download `Pixelsaurr-0.1.0-linux-x64.tar.gz`.
+1. Download `Pixelsaurr-0.2.0-linux-x64.tar.gz`.
 2. In the file manager, right-click it and choose **Extract Here**. A folder with the same name appears.
 3. Open that folder, right-click an empty place and choose **Open in Terminal**.
 4. Type this and press Enter:
@@ -106,13 +106,13 @@ They stay after removing the program. To erase them too, delete those folders by
 Each release has a file `SHA256SUMS.txt` with a long number for each package. If the one of your file is the same, it arrived whole and nobody changed it. On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash "$HOME\Downloads\Pixelsaurr-0.1.0-win-x64-setup.exe"
+Get-FileHash "$HOME\Downloads\Pixelsaurr-0.2.0-win-x64-setup.exe"
 ```
 
 On Linux:
 
 ```bash
-sha256sum ~/Downloads/Pixelsaurr-0.1.0-linux-x64.tar.gz
+sha256sum ~/Downloads/Pixelsaurr-0.2.0-linux-x64.tar.gz
 ```
 
 ### If something does not work

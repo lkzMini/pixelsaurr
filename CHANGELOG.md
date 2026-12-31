@@ -2,7 +2,7 @@
 
 What changes in each version, for the people who use it. The newest goes first.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-31
 
 ### Videos
 
