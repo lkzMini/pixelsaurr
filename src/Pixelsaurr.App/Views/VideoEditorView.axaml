@@ -360,6 +360,7 @@
               <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Enhance_Voice}" /></StackPanel>
             </Button>
             <ToggleButton Classes="command" IsChecked="{Binding ShowsSilences}" c:Hint.Tip="{l:Tr Tip_CutSilences}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Silence" Size="16" /><TextBlock Text="{l:Tr Silence_Button}" /></StackPanel></ToggleButton>
+            <Button Classes="command" Command="{Binding CreateSummaryCommand}" c:Hint.Tip="{l:Tr Tip_Summary}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Summary" Size="16" /><TextBlock Text="{l:Tr Summary_Button}" /></StackPanel></Button>
             <Border Classes="vsep" />
             <!-- Editing -->
             <Button Classes="command" Command="{Binding AddTitleCommand}" c:Hint.Tip="{l:Tr Tip_AddTitle}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Title" Size="16" /><TextBlock Text="{l:Tr Cmd_AddTitle}" /></StackPanel></Button>

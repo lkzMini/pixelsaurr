@@ -71,6 +71,26 @@ public sealed partial class VideoDocumentViewModel
 
     partial void OnSilenceMinimumSecondsChanged(decimal? value) => FindSilences();
 
+    /// <summary>Set by the window: saves a copy without the pauses next to the project and opens it.</summary>
+    public Func<Task>? SummaryRequested { get; set; }
+
+    [RelayCommand]
+    private Task CreateSummary() => IsRecordingBusy || SummaryRequested is null ? Task.CompletedTask : SummaryRequested();
+
+    /// <summary>The pauses with the current settings, once the voice has been listened to.</summary>
+    public async Task<IReadOnlyList<TimeRange>> PausesAsync()
+    {
+        IReadOnlyList<TimeRange>? pauses;
+        while ((pauses = PausesNow()) is null)
+        {
+            StatusMessage = Loc["Silence_Listening"];
+            await EnvelopesReady.WaitAsync(_whileOpen);
+        }
+
+        StatusMessage = string.Empty;
+        return pauses;
+    }
+
     [RelayCommand]
     private void CloseSilences() => ShowsSilences = false;
 
@@ -191,11 +211,14 @@ public sealed partial class VideoDocumentViewModel
             envelope = new LoudnessEnvelope([]);
         }
 
+        var shown = new TaskCompletionSource();
         PostToUi(() =>
         {
             _envelopes[path] = envelope;
             OnLoudnessMeasured();
+            shown.SetResult();
         });
+        await shown.Task.WaitAsync(_whileOpen);
     }
 
     private void OnLoudnessMeasured() => RefreshSilences();

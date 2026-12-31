@@ -1372,4 +1372,10 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_CutNow" xml:space="preserve"><value>Removes the red stretches and joins the rest. It is a single step of undo.</value></data>
   <data name="Tip_CloseSilences" xml:space="preserve"><value>Close without cutting.</value></data>
   <data name="Why_NoPauses" xml:space="preserve"><value>There are no pauses to cut.</value></data>
+  <data name="Summary_Button" xml:space="preserve"><value>Summary</value></data>
+  <data name="Summary_Title" xml:space="preserve"><value>Summary</value></data>
+  <data name="Summary_Suffix" xml:space="preserve"><value>summary</value></data>
+  <data name="Summary_NoPauses" xml:space="preserve"><value>No pauses were found in the voice, so there is nothing to shorten. "Cut silences" lets you change the sensitivity.</value></data>
+  <data name="Summary_Done" xml:space="preserve"><value>Summary saved as {0}. The original project was not changed.</value></data>
+  <data name="Tip_Summary" xml:space="preserve"><value>Make a new project without the pauses, with soft joins, saved next to this one. This project is not changed.</value></data>
 </root>

@@ -7,6 +7,7 @@ using Pixelsaurr.Core.Documents;
 using Pixelsaurr.Core.Files;
 using Pixelsaurr.Core.Migration;
 using Pixelsaurr.Core.Projects;
+using Pixelsaurr.Core.Timeline;
 using Pixelsaurr.Core.Settings;
 
 namespace Pixelsaurr.App.ViewModels;
@@ -87,6 +88,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var viewModel = DocumentViewModel.Create(document, embeddedMediaDirectory ?? _services.EmbeddedMediaDirectory(document.Id), _dialogs, _services);
         document.PropertyChanged += (_, _) => OnDocumentChanged(viewModel);
         document.History.Changed += (_, _) => OnDocumentChanged(viewModel);
+        if (viewModel is VideoDocumentViewModel video)
+        {
+            video.SummaryRequested = () => CreateSummaryAsync(video);
+        }
+
         Tabs.Add(viewModel);
         SelectedTab = viewModel;
         return viewModel;
@@ -177,6 +183,63 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             document.SaveTurn.Release();
         }
+    }
+
+    /// <summary>
+    /// A copy of a video project without the pauses of its voice, saved next to it under a free name and opened in
+    /// another tab. The project it is made from stays as it is.
+    /// </summary>
+    public async Task CreateSummaryAsync(VideoDocumentViewModel video)
+    {
+        ArgumentNullException.ThrowIfNull(video);
+        var loc = Localizer.Instance;
+        video.FinishGesture();
+        if (video.Document.FilePath is null && !await SaveDocumentAsync(video, saveAs: false))
+        {
+            return;
+        }
+
+        try
+        {
+            var pauses = await video.PausesAsync();
+            if (pauses.Count == 0 || video.SilenceTrack is not { } voice)
+            {
+                await _dialogs.ShowMessageAsync(loc["Summary_Title"], loc["Summary_NoPauses"]);
+                return;
+            }
+
+            var original = video.Document.FilePath!;
+            var path = FreeSummaryPath(original, loc["Summary_Suffix"]);
+            var summary = VideoSummary.Create(video.Project, pauses, [voice.Id], Path.GetFileNameWithoutExtension(path));
+            await _services.Serializer.SaveAsync(ProjectSerializer.CreateSnapshot(summary), path);
+            await OpenPathAsync(path);
+            if (ActiveDocument is VideoDocumentViewModel opened)
+            {
+                opened.StatusMessage = loc.Format("Summary_Done", Path.GetFileName(path));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The project was closed while its voice was being listened to.
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Log.Error($"Summary of {video.Document.FilePath}", ex);
+            await _dialogs.ShowMessageAsync(loc["Error_SaveTitle"], ErrorMessages.ForFile(ex, video.Document.FilePath!));
+        }
+    }
+
+    /// <summary>"name - summary.pixelsaurr" in the same folder, numbered when it is taken: nothing is overwritten.</summary>
+    private static string FreeSummaryPath(string original, string suffix)
+    {
+        var stem = Path.Combine(Path.GetDirectoryName(original)!, $"{Path.GetFileNameWithoutExtension(original)} - {suffix}");
+        var path = stem + ProjectFormat.Extension;
+        for (var number = 2; File.Exists(path); number++)
+        {
+            path = $"{stem} {number}{ProjectFormat.Extension}";
+        }
+
+        return path;
     }
 
     /// <summary>
