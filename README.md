@@ -1,6 +1,6 @@
 # Pixelsaurr
 
-A light desktop program to edit **images**, draw **illustrations** and put simple **videos** together. It is native, opens fast, works without an internet connection and explains itself: every button says what it does, and a bar at the bottom says what to do next.
+A light desktop program to edit **images**, draw **illustrations** and put simple **videos** together. It is native, opens fast, works without an internet connection and explains itself: every button says what it does, and the program tells you what to do next.
 
 For Windows and Linux, in English and Spanish.
 
@@ -16,7 +16,7 @@ For Windows and Linux, in English and Spanish.
 
 - **Images:** open photos, improve them with one slider, remove the background in one click (or blur it, or take its color away) with a model that runs on your computer, remove spots, crop, straighten, resize, change light and color, paint with eleven brushes, write with shadow and outline, and hide parts without erasing them. Work layer by layer or on the whole image, with folders, and move, scale and turn each layer with the mouse.
 - **Illustrations:** shapes, Bézier pen, pencil, text, gradients, groups, alignment and combining shapes.
-- **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, voice improvement, cutting the silences, summaries, music that lowers under the voice, speed and color of clips, and subtitles written on your computer.
+- **Videos:** cut, move and join clips, transitions, several video and audio tracks, volume and fades, waveforms, **voice-over recorded while the video plays**, voice improvement, cutting the silences, summaries, music that lowers under the voice, speed and color of clips, markers, freeze frame, and subtitles written on your computer.
 
 Work is saved in `.pixelsaurr` files, and a copy is kept every few moments in case the computer shuts down.
 
@@ -155,7 +155,8 @@ The start screen has three buttons: image, illustration and video. You can also 
 1. Drop your videos on the start screen.
 2. Move the playhead and press **S** to cut; select what is left over and press Delete.
 3. Press the record button to tell the story with your voice while the video plays.
-4. Press **Export** and choose what it is for.
+4. If you want, use **Cut silences**, **Summary** or **Subtitles**, under *Automatic* on the left.
+5. Press **Export** and choose what it is for.
 
 Made a mistake? **Ctrl+Z** undoes it, as many times as needed. **F1** shows every shortcut. The language is in *Edit → Settings*.
 
