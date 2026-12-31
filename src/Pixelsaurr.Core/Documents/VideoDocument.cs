@@ -131,11 +131,17 @@ public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime Sour
 
     public MediaTime End => Start + Duration;
 
-    public MediaTime SourceOut => SourceIn + Duration;
+    public const double MinSpeed = 0.25;
+    public const double MaxSpeed = 4;
+
+    /// <summary>How fast the file is played: 2 is twice as fast. <see cref="Duration"/> is what it lasts on the timeline.</summary>
+    public double Speed { get; init; } = 1;
+
+    public MediaTime SourceOut => SourceIn + Duration.Scaled(Speed);
 
     public bool Contains(MediaTime time) => time >= Start && time < End;
 
-    public MediaTime ToSourceTime(MediaTime timelineTime) => SourceIn + (timelineTime - Start);
+    public MediaTime ToSourceTime(MediaTime timelineTime) => SourceIn + (timelineTime - Start).Scaled(Speed);
 }
 
 public sealed partial class Track : ObservableObject

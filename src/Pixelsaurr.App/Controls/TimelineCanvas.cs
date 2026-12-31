@@ -582,7 +582,7 @@ public sealed class TimelineCanvas : Control
             var first = Math.Floor((visible.Left - rect.Left) / tileWidth);
             for (var x = rect.Left + first * tileWidth; x < visible.Right && x < rect.Right; x += tileWidth)
             {
-                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + tileWidth / 2 - rect.Left);
+                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + tileWidth / 2 - rect.Left).Scaled(clip.Speed);
                 var tile = strip.TileAt(sourceTime);
                 context.DrawImage(image, new Rect(tile * strip.TileWidth, 0, strip.TileWidth, strip.TileHeight),
                     new Rect(x, rect.Y + ThumbnailTop, tileWidth, tileHeight));

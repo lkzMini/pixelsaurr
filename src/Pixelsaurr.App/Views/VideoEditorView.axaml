@@ -3,6 +3,7 @@
              xmlns:vm="using:Pixelsaurr.App.ViewModels"
              xmlns:c="using:Pixelsaurr.App.Controls"
              xmlns:l="using:Pixelsaurr.App.Services"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:t="clr-namespace:Pixelsaurr.Core.Timeline;assembly=Pixelsaurr.Core"
              x:Class="Pixelsaurr.App.Views.VideoEditorView"
              x:DataType="vm:VideoDocumentViewModel"
@@ -235,6 +236,27 @@
           <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
             <StackPanel Spacing="8" Margin="0,0,14,0">
               <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
+              <StackPanel Spacing="6" IsVisible="{Binding ShowsSpeed}">
+                <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Speed}" />
+                <WrapPanel ItemSpacing="4" LineSpacing="4">
+                  <Button Classes="command" Content="0.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                    <Button.CommandParameter><sys:Double>0.5</sys:Double></Button.CommandParameter>
+                  </Button>
+                  <Button Classes="command" Content="1×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                    <Button.CommandParameter><sys:Double>1</sys:Double></Button.CommandParameter>
+                  </Button>
+                  <Button Classes="command" Content="1.25×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                    <Button.CommandParameter><sys:Double>1.25</sys:Double></Button.CommandParameter>
+                  </Button>
+                  <Button Classes="command" Content="1.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                    <Button.CommandParameter><sys:Double>1.5</sys:Double></Button.CommandParameter>
+                  </Button>
+                  <Button Classes="command" Content="2×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                    <Button.CommandParameter><sys:Double>2</sys:Double></Button.CommandParameter>
+                  </Button>
+                </WrapPanel>
+                <NumericUpDown Minimum="25" Maximum="400" Increment="5" FormatString="0" Value="{Binding ClipSpeedPercent}" c:Hint.Tip="{l:Tr Tip_Speed}" />
+              </StackPanel>
               <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
               <StackPanel Spacing="8" IsVisible="{Binding HasClipAudio}">
                 <TextBlock FontWeight="SemiBold" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />

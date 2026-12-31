@@ -17,6 +17,12 @@ public sealed record AudioClip(
 {
     /// <summary>The effects of the clip's track, or null to hear the file as it is.</summary>
     public AudioProcessing? Processing { get; init; }
+
+    /// <summary>How fast the file is played; the voice keeps its pitch.</summary>
+    public double Speed { get; init; } = 1;
+
+    /// <summary>The moment of the file that is heard at a moment of the timeline.</summary>
+    public MediaTime SourceAt(MediaTime time) => SourceIn + (time - Start).Scaled(Speed);
 }
 
 /// <summary>An audio track with its effective mute/solo state and volume.</summary>
@@ -53,8 +59,8 @@ public sealed class AudioTimeline
         return Tracks.Count == other.Tracks.Count
             && Tracks.Zip(other.Tracks).All(pair => pair.First.Clips.Select(Placement).SequenceEqual(pair.Second.Clips.Select(Placement)));
 
-        static (Guid, string, MediaTime, MediaTime, MediaTime) Placement(AudioClip clip) =>
-            (clip.Id, clip.Path, clip.Start, clip.SourceIn, clip.Duration);
+        static (Guid, string, MediaTime, MediaTime, MediaTime, double) Placement(AudioClip clip) =>
+            (clip.Id, clip.Path, clip.Start, clip.SourceIn, clip.Duration, clip.Speed);
     }
 
     /// <param name="profileOf">What was measured in a file; without it the effects that need it are not applied yet.</param>
@@ -90,12 +96,13 @@ public sealed class AudioTimeline
                     clip.Id,
                     media.Path,
                     clip.Start - fade.Lead,
-                    clip.SourceIn - fade.Lead,
+                    clip.SourceIn - fade.Lead.Scaled(clip.Speed),
                     clip.Duration + fade.Lead + fade.Tail,
                     clip.Volume,
                     MediaTime.Max(clip.FadeIn, fade.In),
                     MediaTime.Max(clip.FadeOut, fade.Out))
                 {
+                    Speed = clip.Speed,
                     Processing = track.Enhancement.IsActive && track.Id != originalTrack && profileOf?.Invoke(media.Path) is { } profile
                         ? new AudioProcessing(track.Enhancement, profile)
                         : null,
@@ -168,7 +175,7 @@ public sealed class AudioTimeline
                 var tail = MediaTime.Zero;
                 if (dissolve && document.FindMedia(sound.MediaId)?.SourceLength is { } length)
                 {
-                    tail = MediaTime.Clamp(length - sound.SourceOut, MediaTime.Zero, transition.End - transition.Cut);
+                    tail = MediaTime.Clamp((length - sound.SourceOut).Scaled(1 / sound.Speed), MediaTime.Zero, transition.End - transition.Cut);
                 }
 
                 var fade = fades.GetValueOrDefault(before);
@@ -178,7 +185,7 @@ public sealed class AudioTimeline
             if (transition.Incoming is { LinkedClipId: { } after } incoming
                 && document.FindClip(after)?.Clip is { } next && next.Start == incoming.Start)
             {
-                var lead = dissolve ? MediaTime.Clamp(next.SourceIn, MediaTime.Zero, transition.Cut - transition.Start) : MediaTime.Zero;
+                var lead = dissolve ? MediaTime.Clamp(next.SourceIn.Scaled(1 / next.Speed), MediaTime.Zero, transition.Cut - transition.Start) : MediaTime.Zero;
                 var fade = fades.GetValueOrDefault(after);
                 fades[after] = fade with { Lead = lead, In = transition.End - transition.Cut + lead };
             }

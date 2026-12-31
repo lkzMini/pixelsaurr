@@ -16,6 +16,8 @@ public readonly record struct MediaTime(long Ticks) : IComparable<MediaTime>
     public double TotalSeconds => (double)Ticks / TicksPerSecond;
 
     /// <summary>Converts a rounded value from outside the model (UI, probing). Not for edit arithmetic.</summary>
+    public MediaTime Scaled(double factor) => new((long)Math.Round(Ticks * factor));
+
     public static MediaTime FromSeconds(double seconds) => new((long)Math.Round(seconds * TicksPerSecond));
 
     /// <summary>Converts <paramref name="value"/> units of <c>numerator/denominator</c> seconds (a stream time base) to ticks, rounding to nearest.</summary>

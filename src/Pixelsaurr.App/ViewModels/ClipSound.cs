@@ -50,9 +50,9 @@ public sealed class ClipSound(
 
     private SoundPeak Peak(Waveform waveform, MediaTime from, MediaTime to, double gain)
     {
-        var source = levels.SourceIn + (from - levels.Start);
+        var source = levels.SourceAt(from);
         var first = waveform.BucketAt(source);
-        var last = Math.Max(first, waveform.BucketAt(source + (to - from)));
+        var last = Math.Max(first, waveform.BucketAt(source + (to - from).Scaled(levels.Speed)));
         var (low, high) = waveform.Range(first, last);
         var recorded = Loudest(original, first, last);
         low = (float)(low * gain);
@@ -86,7 +86,7 @@ public sealed class ClipSound(
 
         var heard = hearsOriginal ? original : improved ?? original;
         var first = heard.BucketAt(levels.SourceIn);
-        var last = heard.BucketAt(levels.SourceIn + levels.Duration);
+        var last = heard.BucketAt(levels.SourceAt(levels.Start + levels.Duration));
         var most = rowVolume * levels.Volume;
         var worst = Distortion.None;
         for (var block = first; block <= last && worst != Distortion.TooLoud; block += Waveform.BlockBuckets)
@@ -99,7 +99,7 @@ public sealed class ClipSound(
 
             for (var i = block; i <= end; i++)
             {
-                var time = levels.Start + new MediaTime((long)((Int128)i * heard.Duration.Ticks / heard.BucketCount)) - levels.SourceIn;
+                var time = levels.Start + (new MediaTime((long)((Int128)i * heard.Duration.Ticks / heard.BucketCount)) - levels.SourceIn).Scaled(1 / levels.Speed);
                 var gain = Gain(MediaTime.Max(time, levels.Start));
                 var found = DistortionOf((float)(Loudest(heard, i, i) * gain), Loudest(original, i, i), gain);
                 worst = found > worst ? found : worst;

@@ -120,10 +120,10 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
-                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title))).ToList(),
+                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title), c.Speed == 1 ? null : c.Speed)).ToList(),
                 t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement,
                 t.Ducks ? t.DuckDecibels : null)).ToList();
-            var usesNewer = video.Tracks.Any(t => t.Ducks);
+            var usesNewer = video.Tracks.Any(t => t.Ducks || t.Clips.Any(c => c.Speed != 1));
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -491,6 +491,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     FadeIn = new MediaTime(c.FadeInTicks),
                     FadeOut = new MediaTime(c.FadeOutTicks),
                     LinkedClipId = c.LinkedClipId,
+                    Speed = Math.Clamp(c.Speed ?? 1, Clip.MinSpeed, Clip.MaxSpeed),
                     TransitionIn = FromEntry(c.TransitionIn),
                     TransitionOut = FromEntry(c.TransitionOut),
                     Title = FromEntry(c.Title),

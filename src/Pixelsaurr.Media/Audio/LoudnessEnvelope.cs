@@ -88,7 +88,7 @@ public sealed class LoudnessEnvelope(float[] decibels)
             var last = Math.Min(levels.Length, (int)Math.Round((start + clip.Duration.TotalSeconds) * Silences.StepsPerSecond));
             for (var i = Math.Max(0, (int)Math.Round(start * Silences.StepsPerSecond)); i < last; i++)
             {
-                var source = clip.SourceIn.TotalSeconds + (i / (double)Silences.StepsPerSecond - start);
+                var source = clip.SourceIn.TotalSeconds + (i / (double)Silences.StepsPerSecond - start) * clip.Speed;
                 levels[i] = Math.Max(levels[i], Math.Max(Silences.Nothing, envelope.At(source) + gain));
             }
         }

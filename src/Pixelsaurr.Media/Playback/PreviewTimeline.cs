@@ -15,7 +15,12 @@ public sealed record PreviewClip(Guid ClipId, MediaTime Start, MediaTime SourceI
 
     public MediaTime FadeOut { get; init; }
 
+    public double Speed { get; init; } = 1;
+
     public MediaTime End => Start + Duration;
+
+    /// <summary>The moment of the file that is seen at a moment of the timeline.</summary>
+    public MediaTime SourceAt(MediaTime time) => SourceIn + (time - Start).Scaled(Speed);
 
     public bool Contains(MediaTime time) => time >= Start && time < End;
 }
@@ -121,6 +126,7 @@ public sealed class PreviewTimeline
             ? new PreviewClip(clip.Id, clip.Start, clip.SourceIn, clip.Duration, media.Path, media.Kind)
             {
                 SourceLength = media.SourceLength,
+                Speed = clip.Speed,
                 Title = clip.Title,
                 FadeIn = clip.FadeIn,
                 FadeOut = clip.FadeOut,

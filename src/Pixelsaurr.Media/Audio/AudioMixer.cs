@@ -121,7 +121,7 @@ public sealed class AudioMixer : IDisposable
                     try
                     {
                         decoder.Processing = null;
-                        decoder.ReadAt(clip.SourceIn, cancellationToken);
+                        decoder.Source.ReadAt(clip.SourceIn.Scaled(1 / clip.Speed), cancellationToken);
                     }
                     catch (MediaException)
                     {
@@ -189,7 +189,7 @@ public sealed class AudioMixer : IDisposable
     {
         foreach (var slot in _decoders.Values)
         {
-            slot.Decoder?.Dispose();
+            slot.Decoder?.Source.Dispose();
         }
 
         _decoders.Clear();
@@ -226,7 +226,7 @@ public sealed class AudioMixer : IDisposable
         var clipFrames = clipEnd - clipStart;
         var fadeIn = Math.Clamp(SampleAt(clip.FadeIn), 0, clipFrames);
         var fadeOut = Math.Clamp(SampleAt(clip.FadeOut), 0, clipFrames);
-        var sourceSample = SampleAt(clip.SourceIn) + (from - clipStart);
+        var sourceSample = SampleAt(clip.SourceIn.Scaled(1 / clip.Speed)) + (from - clipStart);
         var remaining = (int)(to - from);
         var outputFrame = (int)(from - rangeStart);
         var clipOffset = from - clipStart;
@@ -237,7 +237,7 @@ public sealed class AudioMixer : IDisposable
             try
             {
                 var sourceTime = MediaTime.FromRational(sourceSample, 1, AudioFormat.SampleRate);
-                block = decoder.ReadAt(sourceTime, cancellationToken);
+                block = decoder.Source.ReadAt(sourceTime, cancellationToken);
             }
             catch (MediaException)
             {
@@ -275,7 +275,7 @@ public sealed class AudioMixer : IDisposable
         }
     }
 
-    private ProcessedAudioDecoder? DecoderFor(AudioClip clip)
+    private OpenClip? DecoderFor(AudioClip clip)
     {
         if (_decoders.TryGetValue(clip.Id, out var existing))
         {
@@ -283,10 +283,10 @@ public sealed class AudioMixer : IDisposable
             return existing.Decoder;
         }
 
-        ProcessedAudioDecoder? decoder;
+        OpenClip? decoder;
         try
         {
-            decoder = new ProcessedAudioDecoder(_openDecoder(clip.Path));
+            decoder = OpenClip.From(_openDecoder(clip.Path), clip.Speed);
         }
         catch (Exception ex) when (ex is MediaException or IOException or UnauthorizedAccessException)
         {
@@ -303,7 +303,7 @@ public sealed class AudioMixer : IDisposable
     {
         if (_decoders.Remove(clipId, out var slot))
         {
-            slot.Decoder?.Dispose();
+            slot.Decoder?.Source.Dispose();
         }
     }
 
@@ -312,14 +312,29 @@ public sealed class AudioMixer : IDisposable
         while (_decoders.Count > _maxOpenDecoders)
         {
             var oldest = _decoders.MinBy(pair => pair.Value.LastUsed);
-            oldest.Value.Decoder?.Dispose();
+            oldest.Value.Decoder?.Source.Dispose();
             _decoders.Remove(oldest.Key);
         }
     }
 
-    private sealed class DecoderSlot(ProcessedAudioDecoder? decoder, long lastUsed)
+    /// <summary>The sound of a clip's file: with the track's effects, and then faster or slower.</summary>
+    private sealed record OpenClip(ProcessedAudioDecoder Effects, IAudioDecoder Source)
     {
-        public ProcessedAudioDecoder? Decoder { get; } = decoder;
+        public AudioProcessing? Processing
+        {
+            set => Effects.Processing = value;
+        }
+
+        public static OpenClip From(IAudioDecoder file, double speed)
+        {
+            var effects = new ProcessedAudioDecoder(file);
+            return new OpenClip(effects, speed == 1 ? effects : new StretchedAudioDecoder(effects, speed));
+        }
+    }
+
+    private sealed class DecoderSlot(OpenClip? decoder, long lastUsed)
+    {
+        public OpenClip? Decoder { get; } = decoder;
 
         public long LastUsed { get; set; } = lastUsed;
     }

@@ -1388,4 +1388,7 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_LowerMusic" xml:space="preserve"><value>The music goes down by itself while there is a voice, and comes back after it.</value></data>
   <data name="Tip_DuckTrack" xml:space="preserve"><value>This track is music: lower it while there is a voice on the other audio tracks.</value></data>
   <data name="Tip_DuckAmount" xml:space="preserve"><value>How far down the music goes while somebody speaks.</value></data>
+  <data name="Clip_Speed" xml:space="preserve"><value>Speed (%)</value></data>
+  <data name="Cmd_ClipSpeed" xml:space="preserve"><value>Clip speed</value></data>
+  <data name="Tip_Speed" xml:space="preserve"><value>Faster or slower without changing the pitch of the voice. The clips after it move along.</value></data>
 </root>

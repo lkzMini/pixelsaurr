@@ -122,7 +122,7 @@ public static partial class TimelineEditor
         {
             Id = index == 0 ? clip.Id : Guid.NewGuid(),
             Start = AfterCuts(range.Start, cuts),
-            SourceIn = clip.SourceIn + (range.Start - clip.Start),
+            SourceIn = clip.SourceIn + (range.Start - clip.Start).Scaled(clip.Speed),
             Duration = range.Length,
             FadeIn = range.Start == clip.Start ? clip.FadeIn : MediaTime.Zero,
             TransitionIn = range.Start == clip.Start ? clip.TransitionIn : null,

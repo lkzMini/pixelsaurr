@@ -77,7 +77,7 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
         ArgumentNullException.ThrowIfNull(clip);
         return timeline.TransitionAt(time, clip) is { } transition
             ? Compose(timeline, transition, time, width, height, token)
-            : LoadFrame(clip, clip.SourceIn + (time - clip.Start), width, height, null, token).Frame;
+            : LoadFrame(clip, clip.SourceAt(time), width, height, null, token).Frame;
     }
 
     public void Dispose()
@@ -110,7 +110,7 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
     /// <summary>Where to read the file: a dissolve reaches beyond the clip, and holds the first or last picture there is.</summary>
     private static MediaTime SourceTime(PreviewClip clip, MediaTime time, MediaTime frame)
     {
-        var source = MediaTime.Max(clip.SourceIn + (time - clip.Start), MediaTime.Zero);
+        var source = MediaTime.Max(clip.SourceAt(time), MediaTime.Zero);
         return clip.SourceLength is { } length ? MediaTime.Min(source, MediaTime.Max(length - frame, MediaTime.Zero)) : source;
     }
 

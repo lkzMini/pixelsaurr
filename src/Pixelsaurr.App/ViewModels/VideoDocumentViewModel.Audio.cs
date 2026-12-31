@@ -152,6 +152,8 @@ public sealed partial class VideoDocumentViewModel
     private void OnClipPropertiesChanged()
     {
         OnPropertyChanged(nameof(ShowsClipProperties));
+        OnPropertyChanged(nameof(ShowsSpeed));
+        OnPropertyChanged(nameof(ClipSpeedPercent));
         OnPropertyChanged(nameof(HasClipAudio));
         OnPropertyChanged(nameof(ClipAudioHint));
         OnPropertyChanged(nameof(ClipName));

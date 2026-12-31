@@ -31,7 +31,7 @@ public sealed partial class VideoDocumentViewModel
         var played = PlayedClips.GetValueOrDefault(clip.Id);
         var levels = played is not null && played.Start <= clip.Start && played.Start + played.Duration >= clip.End
             ? played
-            : new AudioClip(clip.Id, media.Path, clip.Start, clip.SourceIn, clip.Duration, clip.Volume, clip.FadeIn, clip.FadeOut);
+            : new AudioClip(clip.Id, media.Path, clip.Start, clip.SourceIn, clip.Duration, clip.Volume, clip.FadeIn, clip.FadeOut) { Speed = clip.Speed };
         // Mute and solo only: the other rows silenced while recording will be heard again.
         var isSilenced = track.IsMuted || (!track.IsSolo && Tracks.Any(t => t.Kind == TrackKind.Audio && t.IsSolo));
         return new ClipSound(
@@ -132,8 +132,8 @@ public sealed partial class VideoDocumentViewModel
         {
             if (clip.End > from && clip.Start < to && _document.FindMedia(clip.MediaId)?.Path == path)
             {
-                first = Math.Min(first, waveform.BucketAt(clip.SourceIn + MediaTime.Max(MediaTime.Zero, from - clip.Start)));
-                end = Math.Max(end, waveform.BucketAt(clip.SourceIn + MediaTime.Min(clip.Duration, to - clip.Start)) + 1);
+                first = Math.Min(first, waveform.BucketAt(clip.ToSourceTime(MediaTime.Max(clip.Start, from))));
+                end = Math.Max(end, waveform.BucketAt(clip.ToSourceTime(MediaTime.Min(clip.End, to))) + 1);
             }
         }
 

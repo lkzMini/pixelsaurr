@@ -87,7 +87,7 @@ internal sealed record TrackEntry(
 internal sealed record ClipEntry(
     Guid Id, Guid MediaId, long StartTicks, long SourceInTicks, long DurationTicks,
     double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId,
-    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null, TitleEntry? Title = null);
+    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null, TitleEntry? Title = null, double? Speed = null);
 
 /// <summary>Optional in format 3: older readers ignore it.</summary>
 internal sealed record TransitionEntry(TransitionKind Kind, long DurationTicks);

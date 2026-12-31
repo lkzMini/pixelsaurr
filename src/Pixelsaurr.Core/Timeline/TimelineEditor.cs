@@ -157,7 +157,7 @@ public static partial class TimelineEditor
                 {
                     Id = clip.Start < start ? Guid.NewGuid() : clip.Id,
                     Start = end,
-                    SourceIn = clip.SourceIn + cut,
+                    SourceIn = clip.SourceIn + cut.Scaled(clip.Speed),
                     Duration = clip.Duration - cut,
                     FadeIn = MediaTime.Zero,
                     LinkedClipId = null,
@@ -223,7 +223,7 @@ public static partial class TimelineEditor
                 {
                     Id = rightIds[clip.Id],
                     Start = at,
-                    SourceIn = clip.SourceIn + leftDuration,
+                    SourceIn = clip.SourceIn + leftDuration.Scaled(clip.Speed),
                     Duration = clip.Duration - leftDuration,
                     FadeIn = MediaTime.Zero,
                     TransitionIn = null,
@@ -331,7 +331,7 @@ public static partial class TimelineEditor
         var frames = document.Settings.FrameRate;
         var group = new List<(Track Track, Clip Clip)> { found };
         if (found.Clip.LinkedClipId is { } partnerId && document.FindClip(partnerId) is { } partner
-            && partner.Clip.Start == found.Clip.Start && partner.Clip.Duration == found.Clip.Duration && partner.Clip.SourceIn == found.Clip.SourceIn)
+            && partner.Clip.Start == found.Clip.Start && partner.Clip.Duration == found.Clip.Duration && partner.Clip.SourceIn == found.Clip.SourceIn && partner.Clip.Speed == found.Clip.Speed)
         {
             group.Add(partner);
         }
@@ -351,7 +351,7 @@ public static partial class TimelineEditor
                 lowDelta = MediaTime.Max(lowDelta, previousEnd - clip.Start);
                 if (source is not null)
                 {
-                    lowDelta = MediaTime.Max(lowDelta, -clip.SourceIn);
+                    lowDelta = MediaTime.Max(lowDelta, -frames.FloorToFrame(clip.SourceIn.Scaled(1 / clip.Speed)));
                 }
 
                 highDelta = MediaTime.Min(highDelta, clip.Duration - minimum);
@@ -366,7 +366,7 @@ public static partial class TimelineEditor
 
                 if (source is { } length)
                 {
-                    highDelta = MediaTime.Min(highDelta, frames.FloorToFrame(length) - clip.SourceOut);
+                    highDelta = MediaTime.Min(highDelta, frames.FloorToFrame((length - clip.SourceIn).Scaled(1 / clip.Speed)) - clip.Duration);
                 }
 
                 lowDelta = MediaTime.Max(lowDelta, minimum - clip.Duration);
@@ -386,7 +386,8 @@ public static partial class TimelineEditor
                 ? clip with
                 {
                     Start = clip.Start + delta,
-                    SourceIn = document.FindMedia(clip.MediaId)?.Kind is MediaKind.Image or MediaKind.Title ? MediaTime.Zero : clip.SourceIn + delta,
+                    SourceIn = document.FindMedia(clip.MediaId)?.Kind is MediaKind.Image or MediaKind.Title ? MediaTime.Zero
+                        : MediaTime.Max(clip.SourceIn + delta.Scaled(clip.Speed), MediaTime.Zero),
                     Duration = clip.Duration - delta,
                 }
                 : clip with { Duration = clip.Duration + delta };
@@ -394,6 +395,46 @@ public static partial class TimelineEditor
         }
 
         return new TimelineEdit(changes) { ResultingClipIds = [.. group.Select(g => g.Clip.Id)] };
+    }
+
+    /// <summary>
+    /// Plays a clip (and its linked sound) faster or slower. The same part of the file is used, so the clip gets shorter
+    /// or longer, and what comes after it on its rows moves along.
+    /// </summary>
+    public static TimelineEdit SetSpeed(VideoDocument document, Guid clipId, double speed)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        speed = Math.Clamp(speed, Clip.MinSpeed, Clip.MaxSpeed);
+        if (document.FindClip(clipId) is not { } found || found.Clip.Title is not null
+            || document.FindMedia(found.Clip.MediaId) is not { SourceLength: not null } media || found.Clip.Speed == speed)
+        {
+            return new TimelineEdit([]);
+        }
+
+        var frames = document.Settings.FrameRate;
+        var clip = found.Clip;
+        var duration = frames.SnapToFrame(clip.Duration.Scaled(clip.Speed / speed));
+        if (media.SourceLength is { } length)
+        {
+            duration = MediaTime.Min(duration, frames.FloorToFrame((length - clip.SourceIn).Scaled(1 / speed)));
+        }
+
+        duration = MediaTime.Max(duration, frames.FrameDuration);
+        var group = new HashSet<Guid> { clip.Id };
+        if (clip.LinkedClipId is { } partner && document.FindClip(partner) is { } other && other.Clip.Start == clip.Start && other.Clip.Duration == clip.Duration)
+        {
+            group.Add(partner);
+        }
+
+        var delta = duration - clip.Duration;
+        var changes = document.Tracks
+            .Where(t => t.Clips.Any(c => group.Contains(c.Id)))
+            .Select(t => new TrackChange(t, t.Clips, [.. t.Clips.Select(c =>
+                group.Contains(c.Id) ? c with { Speed = speed, Duration = duration }
+                : c.Start >= clip.End ? c with { Start = c.Start + delta }
+                : c)]))
+            .ToList();
+        return new TimelineEdit(changes) { ResultingClipIds = [.. group] };
     }
 
     /// <summary>

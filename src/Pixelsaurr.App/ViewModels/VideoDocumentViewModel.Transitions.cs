@@ -103,8 +103,8 @@ public sealed partial class VideoDocumentViewModel
         }
 
         var after = _document.FindMedia(from.MediaId)?.SourceLength;
-        var shortAfter = after is { } length && length - from.SourceOut < applied.End - applied.Cut;
-        var shortBefore = _document.FindMedia(to.MediaId)?.SourceLength is not null && to.SourceIn < applied.Cut - applied.Start;
+        var shortAfter = after is { } length && length - from.SourceOut < (applied.End - applied.Cut).Scaled(from.Speed);
+        var shortBefore = _document.FindMedia(to.MediaId)?.SourceLength is not null && to.SourceIn < (applied.Cut - applied.Start).Scaled(to.Speed);
         return shortAfter || shortBefore;
     }
 
