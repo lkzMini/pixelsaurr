@@ -35,6 +35,7 @@ public sealed class TimelineCanvas : Control
     private static readonly IBrush VideoClip = new SolidColorBrush(Color.FromRgb(58, 110, 170));
     private static readonly IBrush AudioClip = new SolidColorBrush(Color.FromRgb(52, 136, 96));
     private static readonly IBrush StillClip = new SolidColorBrush(Color.FromRgb(130, 92, 170));
+    private static readonly IBrush TitleClip = new SolidColorBrush(Color.FromRgb(176, 122, 52));
     private static readonly IBrush MissingClip = new SolidColorBrush(Color.FromRgb(150, 60, 60));
     private static readonly IBrush TextBrush = new SolidColorBrush(Color.FromRgb(225, 225, 230));
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(255, 214, 90)), 2);
@@ -350,7 +351,9 @@ public sealed class TimelineCanvas : Control
         var isThere = media is not null && viewModel.IsThere(media);
         var brush = media is null || !isThere
             ? MissingClip
-            : media.Kind == MediaKind.Image ? StillClip : row.Track.Kind == TrackKind.Audio ? AudioClip : VideoClip;
+            : media.Kind == MediaKind.Title ? TitleClip
+            : media.Kind == MediaKind.Image ? StillClip
+            : row.Track.Kind == TrackKind.Audio ? AudioClip : VideoClip;
         var rect = new Rect(x0, row.Top + 1, Math.Max(2, x1 - x0), row.Height - 2);
         var selected = viewModel.SelectedClips.Contains(clip.Id);
         var dragged = _plan is not null && _drag == Drag.Move && _plan.Value.Edit.ResultingClipIds.Contains(clip.Id);
@@ -378,7 +381,9 @@ public sealed class TimelineCanvas : Control
                 // What is special about the sound goes by the name, where it stays on screen and hides no drawing.
                 var note = sound is null ? null : sound.IsSilenced ? "Sound_Silenced" : sound.Compares ? "Sound_Comparing" : null;
                 var x = note is null ? rect.X : Math.Max(rect.X, HeaderWidth);
-                var name = media?.Name ?? "?";
+                var name = clip.Title is { } title
+                    ? (string.IsNullOrWhiteSpace(title.Text) ? Localizer.Instance["Title_DefaultText"] : title.Text.Replace('\r', ' ').Replace('\n', ' '))
+                    : media?.Name ?? "?";
                 var label = note is null ? name : $"{name} · {Localizer.Instance[note]}";
                 DrawText(context, label, new Point(x + 5, rect.Y + 3), 11.5, TextBrush, Math.Max(20, rect.Right - x - 8));
             }
@@ -405,7 +410,7 @@ public sealed class TimelineCanvas : Control
         for (var i = 1; i < clips.Length; i++)
         {
             var (before, after) = (clips[i - 1], clips[i]);
-            if (before.End == after.Start && after.TransitionIn is null
+            if (before.Title is null && after.Title is null && before.End == after.Start && after.TransitionIn is null
                 && viewModel.Viewport.ToX(before.End) - viewModel.Viewport.ToX(before.Start) > CutRadius * 3
                 && viewModel.Viewport.ToX(after.End) - viewModel.Viewport.ToX(after.Start) > CutRadius * 3)
             {

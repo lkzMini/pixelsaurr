@@ -74,6 +74,18 @@ public static class FrameBlend
     private static bool Fills(VideoFrame frame, int width, int height) =>
         frame.Width <= width && frame.Height <= height && (width - frame.Width < 2 || height - frame.Height < 2);
 
+    /// <summary>A new opaque black buffer of the given size.</summary>
+    internal static byte[] Black(int width, int height)
+    {
+        var pixels = new byte[width * height * 4];
+        for (var i = 3; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 255;
+        }
+
+        return pixels;
+    }
+
     /// <summary>A new opaque buffer with the frame centred, scaled to fit when it does not already (nearest pixel: it is a preview).</summary>
     internal static byte[] OnCanvas(VideoFrame frame, int width, int height)
     {

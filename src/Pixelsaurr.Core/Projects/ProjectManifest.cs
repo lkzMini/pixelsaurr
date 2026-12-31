@@ -87,10 +87,15 @@ internal sealed record TrackEntry(
 internal sealed record ClipEntry(
     Guid Id, Guid MediaId, long StartTicks, long SourceInTicks, long DurationTicks,
     double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId,
-    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null);
+    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null, TitleEntry? Title = null);
 
 /// <summary>Optional in format 3: older readers ignore it.</summary>
 internal sealed record TransitionEntry(TransitionKind Kind, long DurationTicks);
+
+/// <summary>Format 4: the text and look of a title clip.</summary>
+internal sealed record TitleEntry(
+    string Text, string FontFamily, double FontSize, RgbaColor Color,
+    bool Shadow, RgbaColor ShadowColor, bool Border, RgbaColor BorderColor, double BorderWidth, double X, double Y);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

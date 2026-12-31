@@ -35,7 +35,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         return new ProjectSnapshot(id, kind, title, document.History.Version, build, layerImages, embedded, raw);
 
         ProjectManifest Manifest(RasterContent? r = null, VectorContent? v = null, VideoContent? video = null) =>
-            new(ProjectFormat.FormatName, ProjectFormat.CurrentVersion, string.Empty, DateTimeOffset.UtcNow, kind, id, title, r, v, video);
+            new(ProjectFormat.FormatName, ProjectFormat.VersionWithoutTitles, string.Empty, DateTimeOffset.UtcNow, kind, id, title, r, v, video);
 
         Func<string?, ProjectManifest> CaptureRaster(RasterDocument raster, Dictionary<string, PixelBuffer> images)
         {
@@ -107,7 +107,10 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
         Func<string?, ProjectManifest> CaptureVideo(VideoDocument video, Dictionary<string, string> files)
         {
-            var media = video.Media.Select(m => (m.Id, m.Kind, m.Path, m.IsEmbedded, m.Properties)).ToList();
+            // A title whose clips were all deleted is left out: it would only keep earlier versions from opening the file.
+            var titled = video.Tracks.SelectMany(t => t.Clips).Where(c => c.Title is not null).Select(c => c.MediaId).ToHashSet();
+            var media = video.Media.Where(m => m.Kind != MediaKind.Title || titled.Contains(m.Id))
+                .Select(m => (m.Id, m.Kind, m.Path, m.IsEmbedded, m.Properties)).ToList();
             foreach (var item in media.Where(m => m.IsEmbedded))
             {
                 files[EmbeddedEntryName(item.Id, item.Path)] = item.Path;
@@ -117,7 +120,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
-                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut))).ToList(),
+                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title))).ToList(),
                 t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement)).ToList();
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
@@ -126,11 +129,16 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
             return projectFolder => Manifest(video: new VideoContent(
                 settingsEntry,
-                media.Select(m => m.IsEmbedded
-                    ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
-                    : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : PortableRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
+                media.Select(m => m.Kind == MediaKind.Title
+                    ? new MediaEntry(m.Id, m.Kind, null, null, null, null)
+                    : m.IsEmbedded
+                        ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
+                        : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : PortableRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
                 tracks,
-                voiceTrack));
+                voiceTrack)) with
+            {
+                FormatVersion = titled.Count > 0 ? ProjectFormat.CurrentVersion : ProjectFormat.VersionWithoutTitles,
+            };
         }
     }
 
@@ -139,6 +147,29 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
 
     private static Transition? FromEntry(TransitionEntry? entry) =>
         entry is { DurationTicks: > 0 } && Enum.IsDefined(entry.Kind) ? new Transition(entry.Kind, new MediaTime(entry.DurationTicks)) : null;
+
+    private static TitleEntry? ToEntry(TitleSettings? title) => title is null
+        ? null
+        : new TitleEntry(
+            title.Text, title.FontFamily, title.FontSize, title.Color,
+            title.Shadow, title.ShadowColor, title.Border, title.BorderColor, title.BorderWidth, title.X, title.Y);
+
+    private static TitleSettings? FromEntry(TitleEntry? entry) => entry is null
+        ? null
+        : new TitleSettings
+        {
+            Text = entry.Text,
+            FontFamily = entry.FontFamily,
+            FontSize = entry.FontSize,
+            Color = entry.Color,
+            Shadow = entry.Shadow,
+            ShadowColor = entry.ShadowColor,
+            Border = entry.Border,
+            BorderColor = entry.BorderColor,
+            BorderWidth = entry.BorderWidth,
+            X = entry.X,
+            Y = entry.Y,
+        };
 
     /// <summary>Writes atomically: a temporary file next to <paramref name="path"/> replaces it only when complete.</summary>
     public async Task SaveAsync(ProjectSnapshot snapshot, string path, CancellationToken cancellationToken = default)
@@ -429,9 +460,11 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
         foreach (var media in content.Media)
         {
             var properties = FromEntry(media.Properties);
-            document.Media.Add(media.Entry is { } entryName
-                ? new MediaReference(media.Kind, ExtractEmbedded(zip, entryName, embeddedMediaFolder), isEmbedded: true, properties) { Id = media.Id }
-                : new MediaReference(media.Kind, ResolveExternalPath(media, projectFolder), properties: properties) { Id = media.Id });
+            document.Media.Add(media.Kind == MediaKind.Title
+                ? new MediaReference(MediaKind.Title, string.Empty) { Id = media.Id }
+                : media.Entry is { } entryName
+                    ? new MediaReference(media.Kind, ExtractEmbedded(zip, entryName, embeddedMediaFolder), isEmbedded: true, properties) { Id = media.Id }
+                    : new MediaReference(media.Kind, ResolveExternalPath(media, projectFolder), properties: properties) { Id = media.Id });
         }
 
         foreach (var trackEntry in content.Tracks)
@@ -455,6 +488,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     LinkedClipId = c.LinkedClipId,
                     TransitionIn = FromEntry(c.TransitionIn),
                     TransitionOut = FromEntry(c.TransitionOut),
+                    Title = FromEntry(c.Title),
                 }),
             ];
 

@@ -10,6 +10,7 @@ public enum MediaKind
     Video,
     Audio,
     Image,
+    Title,
 }
 
 public enum TrackKind
@@ -64,14 +65,43 @@ public sealed partial class MediaReference : ObservableObject
     /// <summary>The file name, also when the project was made on the other system and the path is not one of this one.</summary>
     public string Name => System.IO.Path.IsPathFullyQualified(Path) ? System.IO.Path.GetFileName(Path) : Path[(Path.LastIndexOfAny(['/', '\\']) + 1)..];
 
-    public bool Exists => File.Exists(Path);
+    /// <summary>Titles have no file: they always exist.</summary>
+    public bool Exists => Kind == MediaKind.Title || File.Exists(Path);
 
     public bool HasVideo => Kind != MediaKind.Audio;
 
     public bool HasAudio => Kind == MediaKind.Video && Properties?.Audio is not null || Kind == MediaKind.Audio;
 
-    /// <summary>Length of the source; null for stills, which can be stretched freely.</summary>
-    public MediaTime? SourceLength => Kind == MediaKind.Image ? null : Properties?.Duration;
+    /// <summary>Length of the source; null for stills and titles, which can be stretched freely.</summary>
+    public MediaTime? SourceLength => Kind is MediaKind.Image or MediaKind.Title ? null : Properties?.Duration;
+}
+
+/// <summary>How a title clip is written and where: sizes and offsets are pixels of the project frame, the position is a fraction of it.</summary>
+public sealed record TitleSettings
+{
+    public string Text { get; init; } = string.Empty;
+
+    public string FontFamily { get; init; } = string.Empty;
+
+    public double FontSize { get; init; } = 72;
+
+    public RgbaColor Color { get; init; } = RgbaColor.White;
+
+    public bool Shadow { get; init; }
+
+    public RgbaColor ShadowColor { get; init; } = new(0, 0, 0, 200);
+
+    public bool Border { get; init; }
+
+    public RgbaColor BorderColor { get; init; } = RgbaColor.Black;
+
+    public double BorderWidth { get; init; } = 3;
+
+    /// <summary>Horizontal centre of the text, 0 = left edge, 1 = right edge.</summary>
+    public double X { get; init; } = 0.5;
+
+    /// <summary>Vertical centre of the text, 0 = top edge, 1 = bottom edge.</summary>
+    public double Y { get; init; } = 0.85;
 }
 
 /// <summary>
@@ -95,6 +125,9 @@ public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime Sour
 
     /// <summary>The audio clip linked to this video clip (or vice versa); null once the audio is separated.</summary>
     public Guid? LinkedClipId { get; init; }
+
+    /// <summary>What a title clip says and how it looks; null for every other clip.</summary>
+    public TitleSettings? Title { get; init; }
 
     public MediaTime End => Start + Duration;
 

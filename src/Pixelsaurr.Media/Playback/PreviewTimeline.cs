@@ -8,6 +8,13 @@ public sealed record PreviewClip(Guid ClipId, MediaTime Start, MediaTime SourceI
     /// <summary>Length of the file, so a transition never reads past it; null when it is a still or unknown.</summary>
     public MediaTime? SourceLength { get; init; }
 
+    /// <summary>What a title clip shows and how it fades in and out; null for every other clip.</summary>
+    public TitleSettings? Title { get; init; }
+
+    public MediaTime FadeIn { get; init; }
+
+    public MediaTime FadeOut { get; init; }
+
     public MediaTime End => Start + Duration;
 
     public bool Contains(MediaTime time) => time >= Start && time < End;
@@ -74,14 +81,14 @@ public sealed class PreviewTimeline
     public PreviewTransition? TransitionAt(MediaTime time, PreviewClip clip) =>
         Transitions.FirstOrDefault(t => time >= t.Start && time < t.End && (t.Outgoing == clip || t.Incoming == clip));
 
-    /// <summary>The topmost video clip showing at <paramref name="time"/>, or null (black).</summary>
+    /// <summary>The topmost video clip showing at <paramref name="time"/>, or null (black). Titles are overlays, not the base picture.</summary>
     public PreviewClip? ClipAt(MediaTime time)
     {
         for (var i = _videoTracksBottomToTop.Count - 1; i >= 0; i--)
         {
             foreach (var clip in _videoTracksBottomToTop[i])
             {
-                if (clip.Contains(time))
+                if (clip.Kind != MediaKind.Title && clip.Contains(time))
                 {
                     return clip;
                 }
@@ -91,8 +98,32 @@ public sealed class PreviewTimeline
         return null;
     }
 
+    /// <summary>The title clips showing at <paramref name="time"/>, from the bottom video track to the top one.</summary>
+    public IReadOnlyList<PreviewClip> TitlesAt(MediaTime time)
+    {
+        List<PreviewClip>? titles = null;
+        foreach (var track in _videoTracksBottomToTop)
+        {
+            foreach (var clip in track)
+            {
+                if (clip.Kind == MediaKind.Title && clip.Contains(time))
+                {
+                    (titles ??= []).Add(clip);
+                }
+            }
+        }
+
+        return titles ?? (IReadOnlyList<PreviewClip>)[];
+    }
+
     private static PreviewClip? ToPreview(VideoDocument document, Clip clip) =>
         document.FindMedia(clip.MediaId) is { } media
-            ? new PreviewClip(clip.Id, clip.Start, clip.SourceIn, clip.Duration, media.Path, media.Kind) { SourceLength = media.SourceLength }
+            ? new PreviewClip(clip.Id, clip.Start, clip.SourceIn, clip.Duration, media.Path, media.Kind)
+            {
+                SourceLength = media.SourceLength,
+                Title = clip.Title,
+                FadeIn = clip.FadeIn,
+                FadeOut = clip.FadeOut,
+            }
             : null;
 }

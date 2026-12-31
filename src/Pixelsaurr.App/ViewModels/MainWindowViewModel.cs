@@ -336,7 +336,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var document = await Task.Run(load);
         foreach (var media in (document as VideoDocument)?.Media ?? [])
         {
-            media.Path = LienzoData.Resolve(_services.Paths, media.Path);
+            if (media.Kind != MediaKind.Title)
+            {
+                media.Path = LienzoData.Resolve(_services.Paths, media.Path);
+            }
         }
 
         return document;

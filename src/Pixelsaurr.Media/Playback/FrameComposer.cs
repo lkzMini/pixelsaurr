@@ -16,6 +16,7 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
     private readonly IStillImageLoader? _stills = stills;
     private readonly FrameCache _cache = new(cacheBytes);
     private readonly List<OpenDecoder> _decoders = [];
+    private readonly TitleRenderer _titles = new();
     private bool _hardware;
 
     /// <summary>Some file was decoded by the graphics card.</summary>
@@ -31,6 +32,41 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
         _hardware = preferHardware;
         CloseDecoders();
         _cache.Clear();
+        _titles.Clear();
+    }
+
+    /// <summary>
+    /// The finished picture of the timeline at a moment: the clip that shows (or two in a transition) with the titles
+    /// over it. Null when there is nothing at all. This is the one path the viewer and the export both use.
+    /// </summary>
+    public VideoFrame? FrameAt(PreviewTimeline timeline, MediaTime time, int width, int height, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        var clip = timeline.ClipAt(time);
+        var titles = timeline.TitlesAt(time);
+        if (clip is null && titles.Count == 0)
+        {
+            return null;
+        }
+
+        if (clip is null)
+        {
+            var blank = FrameBlend.Black(width, height);
+            _titles.Draw(blank, width, height, timeline, titles, time);
+            return new VideoFrame(width, height, width * 4, blank, time);
+        }
+
+        var picture = FrameAt(timeline, clip, time, width, height, token);
+        if (titles.Count == 0)
+        {
+            return picture;
+        }
+
+        var pixels = picture.Width == width && picture.Height == height && picture.Stride == width * 4
+            ? picture.Pixels.AsSpan(0, width * height * 4).ToArray()
+            : FrameBlend.OnCanvas(FrameBlend.Fit(picture, width, height), width, height);
+        _titles.Draw(pixels, width, height, timeline, titles, time);
+        return new VideoFrame(width, height, width * 4, pixels, time);
     }
 
     /// <summary>What <paramref name="clip"/>, the one showing at <paramref name="time"/>, looks like then. It may be smaller than the box, with its own shape.</summary>
@@ -44,7 +80,11 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
             : LoadFrame(clip, clip.SourceIn + (time - clip.Start), width, height, null, token).Frame;
     }
 
-    public void Dispose() => CloseDecoders();
+    public void Dispose()
+    {
+        CloseDecoders();
+        _titles.Dispose();
+    }
 
     private VideoFrame Compose(PreviewTimeline timeline, PreviewTransition transition, MediaTime time, int width, int height, CancellationToken token)
     {

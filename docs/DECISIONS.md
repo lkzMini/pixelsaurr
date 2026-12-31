@@ -724,3 +724,14 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Now** `ORT_DISABLE_TELEMETRY=1` is set when the program starts, with `setenv` of the system, because the variables that .NET changes on Linux are a copy that libraries do not see. If it cannot be set, the model is not used and the background is marked by its color.
 - **Checked:** a test looks for the sender in the library of each system, so that an update of the package cannot bring it to Windows unnoticed, and the release fails if the package mentions telemetry when it is tried.
 - **Discarded:** building ONNX Runtime without it (hours for each version), and staying in an older version (without the deformable convolution that D-058 needs).
+
+## D-066 — Titles are clips without a file, drawn over the picture
+
+- **Date:** 2026-12-31
+- **What a title is:** a clip on a video track with its words and look (`TitleSettings`), pointing to a media entry of kind `Title` that has no file and is not shown in the library. So it is moved, trimmed, cut, deleted and undone by the code that does that for every clip.
+- **Where it is drawn:** `FrameComposer.FrameAt`, which the viewer and the export both use, draws the titles of that moment over the finished picture, whatever row they are on. Sizes are pixels of the project frame and the position a fraction of it, so a smaller preview and a larger export look the same. Nothing is drawn outside the project frame.
+- **A row above:** "Add title" never uses the first video row, because videos added from the library go after what is on it.
+- **No transitions on titles:** they have their own fade in and out, on the clip.
+- **Format 4 only when needed:** earlier versions do not know the kind `Title` and would say the file is damaged. A project with a title is written as format 4, which they reject as newer; any other is still written as 3.
+- **Fonts** are those of the computer. A project opened where its font is missing uses another one, and keeps the name.
+- **Discarded:** `ffmpeg`'s `drawtext` (the viewer would not match the file, D-041), rendering each title to an image file (a file to keep and to lose), and a separate title track kind (a second set of editing rules).

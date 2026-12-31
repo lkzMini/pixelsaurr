@@ -106,6 +106,24 @@ public static class TimelineEditor
     }
 
     /// <summary>
+    /// Adds a title clip on <paramref name="track"/> at <paramref name="at"/> (or at the end of the track when null),
+    /// lasting as long as a still unless it is trimmed later. The caller chooses a track that is free there.
+    /// </summary>
+    public static TimelineEdit AddTitle(VideoDocument document, Guid mediaId, TitleSettings title, Track track, MediaTime? at = null)
+    {
+        var frames = document.Settings.FrameRate;
+        var length = frames.FloorToFrame(StillDuration);
+        if (length < frames.FrameDuration)
+        {
+            length = frames.FrameDuration;
+        }
+
+        var start = at is { } time ? MediaTime.Max(frames.SnapToFrame(time), MediaTime.Zero) : track.End;
+        var clip = new Clip(Guid.NewGuid(), mediaId, start, MediaTime.Zero, length) { Title = title };
+        return new TimelineEdit([Insert(track, clip)]) { ResultingClipIds = [clip.Id] };
+    }
+
+    /// <summary>
     /// Places a recording on <paramref name="track"/>. It replaces only the stretch it overlaps: clips there are cut back,
     /// split or removed. A cut clip loses the link to its video, which is left as it was. No media file is touched.
     /// </summary>
@@ -368,7 +386,7 @@ public static class TimelineEditor
                 ? clip with
                 {
                     Start = clip.Start + delta,
-                    SourceIn = document.FindMedia(clip.MediaId)?.Kind == MediaKind.Image ? MediaTime.Zero : clip.SourceIn + delta,
+                    SourceIn = document.FindMedia(clip.MediaId)?.Kind is MediaKind.Image or MediaKind.Title ? MediaTime.Zero : clip.SourceIn + delta,
                     Duration = clip.Duration - delta,
                 }
                 : clip with { Duration = clip.Duration + delta };

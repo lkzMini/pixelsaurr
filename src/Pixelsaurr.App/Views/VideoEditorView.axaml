@@ -187,6 +187,51 @@
             <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
             <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
           </StackPanel>
+          <ScrollViewer IsVisible="{Binding ShowsTitleProperties}" AllowAutoHide="False">
+            <StackPanel Spacing="8" Margin="0,0,14,0">
+              <TextBlock Classes="label" Text="{l:Tr Title_Text}" />
+              <TextBox Text="{Binding TitleText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" c:Hint.Tip="{l:Tr Tip_TitleText}" />
+              <TextBlock Classes="label" Text="{l:Tr Title_Font}" />
+              <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding TitleFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="300" c:Hint.Tip="{l:Tr Tip_TitleFont}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="label" Text="{l:Tr Title_FontSize}" />
+                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleSizeSlider}" Text="{Binding TitleFontSize, StringFormat={}{0:0}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+              </Grid>
+              <c:ValueSlider x:Name="TitleSizeSlider" Normal="72" Unit=" px" Classes="compact" Minimum="8" Maximum="400" Step="1" Value="{Binding TitleFontSize}" c:Hint.Tip="{l:Tr Tip_TitleFontSize}" />
+              <TextBlock Classes="label" Text="{l:Tr Title_Color}" />
+              <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleColor}" c:Hint.Tip="{l:Tr Tip_TitleColor}" />
+              <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleShadow}" Content="{l:Tr Title_Shadow}" c:Hint.Tip="{l:Tr Tip_TitleShadow}" />
+              <StackPanel Spacing="4" IsVisible="{Binding TitleShadow}">
+                <TextBlock Classes="label" Text="{l:Tr Title_ShadowColor}" />
+                <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleShadowColor}" c:Hint.Tip="{l:Tr Tip_TitleShadowColor}" />
+              </StackPanel>
+              <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleBorder}" Content="{l:Tr Title_Border}" c:Hint.Tip="{l:Tr Tip_TitleBorder}" />
+              <StackPanel Spacing="4" IsVisible="{Binding TitleBorder}">
+                <TextBlock Classes="label" Text="{l:Tr Title_BorderColor}" />
+                <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleBorderColor}" c:Hint.Tip="{l:Tr Tip_TitleBorderColor}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="label" Text="{l:Tr Title_BorderWidth}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleBorderSlider}" Text="{Binding TitleBorderWidth, StringFormat={}{0:0.#}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="TitleBorderSlider" Normal="3" Unit=" px" Classes="compact" Minimum="0" Maximum="20" Step="0.5" Value="{Binding TitleBorderWidth}" c:Hint.Tip="{l:Tr Tip_TitleBorderWidth}" />
+              </StackPanel>
+              <TextBlock Classes="label" Margin="0,6,0,0" Text="{l:Tr Title_Position}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="label" Text="{l:Tr Title_X}" />
+                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleXSlider}" Text="{Binding TitleXText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+              </Grid>
+              <c:ValueSlider x:Name="TitleXSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleXPercent}" c:Hint.Tip="{l:Tr Tip_TitleX}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="label" Text="{l:Tr Title_Y}" />
+                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleYSlider}" Text="{Binding TitleYText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+              </Grid>
+              <c:ValueSlider x:Name="TitleYSlider" Normal="85" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleYPercent}" c:Hint.Tip="{l:Tr Tip_TitleY}" />
+              <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeIn}" />
+              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeIn}" />
+              <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeOut}" />
+              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeOut}" />
+            </StackPanel>
+          </ScrollViewer>
           <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
             <StackPanel Spacing="8" Margin="0,0,14,0">
               <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
@@ -316,6 +361,7 @@
             </Button>
             <Border Classes="vsep" />
             <!-- Editing -->
+            <Button Classes="command" Command="{Binding AddTitleCommand}" c:Hint.Tip="{l:Tr Tip_AddTitle}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Title" Size="16" /><TextBlock Text="{l:Tr Cmd_AddTitle}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_Delete}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Timeline_Delete}" /></StackPanel></Button>
             <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_RippleDelete}"><c:Icon Kind="RippleDelete" /></Button>

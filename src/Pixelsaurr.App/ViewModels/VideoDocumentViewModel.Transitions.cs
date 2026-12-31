@@ -23,7 +23,7 @@ public sealed partial class VideoDocumentViewModel
 
     public bool ShowsTransitionProperties => Applied is not null;
 
-    public bool ShowsNoProperties => !ShowsClipProperties && !ShowsTransitionProperties && !ShowsEnhancement;
+    public bool ShowsNoProperties => !ShowsClipProperties && !ShowsTitleProperties && !ShowsTransitionProperties && !ShowsEnhancement;
 
     private AppliedTransition? Applied => _selectedTransition is { } spot ? AppliedAt(spot) : null;
 

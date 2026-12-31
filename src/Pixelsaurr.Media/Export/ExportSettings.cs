@@ -76,9 +76,9 @@ public sealed record ExportSettings(
 /// <param name="Audio">The sound with its effects already measured (see <see cref="AudioTimeline.From"/>).</param>
 public sealed record ExportSource(PreviewTimeline Picture, AudioTimeline Audio, MediaTime Duration)
 {
-    /// <summary>Every file it reads.</summary>
+    /// <summary>Every file it reads. Titles have no file.</summary>
     public IReadOnlyCollection<string> Files { get; } =
-        [.. Picture.Clips.Select(c => c.Path).Concat(Audio.Tracks.SelectMany(t => t.Clips).Select(c => c.Path)).Distinct(StringComparer.Ordinal)];
+        [.. Picture.Clips.Where(c => c.Kind != MediaKind.Title).Select(c => c.Path).Concat(Audio.Tracks.SelectMany(t => t.Clips).Select(c => c.Path)).Distinct(StringComparer.Ordinal)];
 
     /// <summary>Some sound would be heard: a clip on a row that is neither muted nor left out by "solo".</summary>
     public bool IsAudible => Audio.Tracks.Any(t => t is { IsAudible: true, Volume: > 0 } && t.Clips.Any(c => c.Volume > 0));

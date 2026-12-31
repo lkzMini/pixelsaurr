@@ -65,8 +65,13 @@ public static class Transitions
         for (var i = 0; i < clips.Length; i++)
         {
             var clip = clips[i];
-            var previous = i > 0 && clips[i - 1].End == clip.Start ? clips[i - 1] : null;
-            var next = i + 1 < clips.Length && clips[i + 1].Start == clip.End ? clips[i + 1] : null;
+            if (clip.Title is not null)
+            {
+                continue;
+            }
+
+            var previous = i > 0 && clips[i - 1].Title is null && clips[i - 1].End == clip.Start ? clips[i - 1] : null;
+            var next = i + 1 < clips.Length && clips[i + 1].Title is null && clips[i + 1].Start == clip.End ? clips[i + 1] : null;
             if (clip.TransitionIn is { } into && Apply(clips, i, TransitionEdge.In, into, previous, rate) is { } start)
             {
                 result.Add(start);
@@ -87,12 +92,12 @@ public static class Transitions
     {
         ArgumentNullException.ThrowIfNull(track);
         var (clips, index, side) = Locate(track.Clips, clipId, edge);
-        if (index < 0)
+        if (index < 0 || clips[index].Title is not null)
         {
             return MediaTime.Zero;
         }
 
-        var previous = side == TransitionEdge.In && index > 0 && clips[index - 1].End == clips[index].Start ? clips[index - 1] : null;
+        var previous = side == TransitionEdge.In && index > 0 && clips[index - 1].Title is null && clips[index - 1].End == clips[index].Start ? clips[index - 1] : null;
         var probe = new Transition(kind, rate.FrameDuration);
         return Apply(clips, index, side, probe, previous, rate)?.MaxDuration ?? MediaTime.Zero;
     }
@@ -112,6 +117,11 @@ public static class Transitions
         var rate = document.Settings.FrameRate;
         var (clips, index, side) = Locate(track.Clips, clipId, edge);
         var target = clips[index];
+        if (target.Title is not null)
+        {
+            return new TimelineEdit([]);
+        }
+
         if (transition is not null)
         {
             var max = MaxDuration(track, target.Id, side, transition.Kind, rate);
@@ -148,7 +158,14 @@ public static class Transitions
     {
         for (var i = 0; i < clips.Length; i++)
         {
-            if (clips[i].TransitionIn is { Kind: TransitionKind.CrossDissolve } && (i == 0 || clips[i - 1].End != clips[i].Start))
+            if (clips[i].Title is not null)
+            {
+                if (clips[i].TransitionIn is not null || clips[i].TransitionOut is not null)
+                {
+                    clips = clips.SetItem(i, clips[i] with { TransitionIn = null, TransitionOut = null });
+                }
+            }
+            else if (clips[i].TransitionIn is { Kind: TransitionKind.CrossDissolve } && (i == 0 || clips[i - 1].Title is not null || clips[i - 1].End != clips[i].Start))
             {
                 clips = clips.SetItem(i, clips[i] with { TransitionIn = null });
             }
@@ -169,7 +186,7 @@ public static class Transitions
             }
         }
 
-        return index >= 0 && edge == TransitionEdge.Out && index + 1 < clips.Length && clips[index + 1].Start == clips[index].End
+        return index >= 0 && edge == TransitionEdge.Out && index + 1 < clips.Length && clips[index + 1].Title is null && clips[index + 1].Start == clips[index].End
             ? (clips, index + 1, TransitionEdge.In)
             : (clips, index, edge);
     }

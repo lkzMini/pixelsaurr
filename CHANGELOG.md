@@ -2,6 +2,13 @@
 
 What changes in each version, for the people who use it. The newest goes first.
 
+## [Unreleased]
+
+### Videos
+
+- Titles: words over the video, with their font, size, color, shadow, outline, position, and fading in and out. They are moved, trimmed, cut and deleted like any clip, and come out in the exported video as they are seen.
+- A project with titles does not open in 0.1.0, which says it comes from a newer version. Projects without titles open in both.
+
 ## [0.1.0] - 2026-12-23
 
 The first version.

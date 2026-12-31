@@ -18,21 +18,23 @@ public sealed partial class VideoDocumentViewModel
         _ when IsTimelineEmpty && !HasMedia => "Next_Import",
         _ when IsTimelineEmpty => "Next_AddClip",
         _ when ShowsTransitionProperties => "Next_Transition",
+        _ when ShowsTitleProperties => "Next_Title",
         _ when HasSelection => "Next_Clip",
         _ when ShowsEnhancement => IsImproved ? "Next_Compare" : "Next_Improve",
         _ when HasCut => "Next_Cut",
         _ => "Next_Play",
     }];
 
-    private bool HasCut => _document.Tracks.Any(t => t.Kind == TrackKind.Video && t.Clips.Zip(t.Clips.Skip(1)).Any(p => p.First.End == p.Second.Start && p.Second.TransitionIn is null));
+    private bool HasCut => _document.Tracks.Any(t => t.Kind == TrackKind.Video
+        && t.Clips.Zip(t.Clips.Skip(1)).Any(p => p.First.Title is null && p.Second.Title is null && p.First.End == p.Second.Start && p.Second.TransitionIn is null));
 
     private void InitializeHints()
     {
         _document.TimelineChanged += (_, _) => RaiseHints();
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(HasSelection) or nameof(ShowsTransitionProperties) or nameof(HasMedia) or nameof(RecordingState)
-                or nameof(ShowsEnhancement) or nameof(IsImproved))
+            if (e.PropertyName is nameof(HasSelection) or nameof(ShowsTitleProperties) or nameof(ShowsTransitionProperties)
+                or nameof(HasMedia) or nameof(RecordingState) or nameof(ShowsEnhancement) or nameof(IsImproved))
             {
                 RaiseHints();
             }

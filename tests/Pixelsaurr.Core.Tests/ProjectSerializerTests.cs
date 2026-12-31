@@ -212,6 +212,90 @@ public sealed class ProjectSerializerTests : IDisposable
     }
 
     [Fact]
+    public async Task Video_titles_round_trip_without_a_file()
+    {
+        var document = new VideoDocument("Titles", new VideoSettings(1280, 720, FrameRate.Fps30));
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        var title = new TitleSettings
+        {
+            Text = "Hello\nMini",
+            FontFamily = "Arial",
+            FontSize = 80,
+            Color = new RgbaColor(10, 20, 30),
+            Shadow = true,
+            ShadowColor = new RgbaColor(1, 2, 3, 180),
+            Border = true,
+            BorderColor = new RgbaColor(4, 5, 6),
+            BorderWidth = 4,
+            X = 0.25,
+            Y = 0.75,
+        };
+        var track = new Track(TrackKind.Video, "Titles") { Clips = [new Clip(Guid.NewGuid(), media.Id, MediaTime.FromSeconds(1), MediaTime.Zero, MediaTime.FromSeconds(5)) { Title = title, FadeIn = MediaTime.FromSeconds(0.5), FadeOut = MediaTime.FromSeconds(1) }] };
+        document.Tracks.Add(track);
+
+        var loaded = await RoundTrip(document);
+
+        Assert.Empty(loaded.MissingMedia);
+        var loadedMedia = Assert.Single(loaded.Media);
+        Assert.Equal(MediaKind.Title, loadedMedia.Kind);
+        Assert.Equal(string.Empty, loadedMedia.Path);
+        Assert.True(loadedMedia.Exists);
+        Assert.Null(loadedMedia.SourceLength);
+        var loadedClip = Assert.Single(loaded.Tracks[0].Clips);
+        Assert.Equal(title, loadedClip.Title);
+        Assert.Equal(MediaTime.FromSeconds(0.5), loadedClip.FadeIn);
+        Assert.Equal(MediaTime.FromSeconds(1), loadedClip.FadeOut);
+    }
+
+    [Fact]
+    public async Task Only_a_project_with_titles_asks_for_the_newer_format()
+    {
+        var document = new VideoDocument("Titles", new VideoSettings(1280, 720, FrameRate.Fps30));
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        var track = new Track(TrackKind.Video, "Titles") { Clips = [new Clip(Guid.NewGuid(), media.Id, MediaTime.Zero, MediaTime.Zero, MediaTime.FromSeconds(5)) { Title = new TitleSettings { Text = "Hi" } }] };
+        document.Tracks.Add(track);
+
+        Assert.Contains("\"formatVersion\": 4", await ManifestOf(document), StringComparison.Ordinal);
+
+        // With its last clip deleted, the title leaves no trace that would keep an earlier version from opening the file.
+        track.Clips = [];
+        var without = await ManifestOf(document);
+        Assert.Contains("\"formatVersion\": 3", without, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"Title\"", without, StringComparison.Ordinal);
+    }
+
+    private async Task<string> ManifestOf(VideoDocument document)
+    {
+        var path = _temp.File("manifest.pixelsaurr");
+        await _serializer.SaveAsync(ProjectSerializer.CreateSnapshot(document), path, TestContext.Current.CancellationToken);
+        using var zip = ZipFile.OpenRead(path);
+        using var reader = new StreamReader(zip.GetEntry(ProjectFormat.ManifestEntry)!.Open());
+        return await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public void A_video_project_saved_before_titles_opens_as_it_was()
+    {
+        var bytes = Zip(("manifest.json", """
+            {"format":"pixelsaurr","formatVersion":3,"appVersion":"0.1.0","savedAt":"2026-12-23T10:00:00+00:00","kind":"Video",
+             "documentId":"11111111-1111-1111-1111-111111111111","title":"Old",
+             "video":{"settings":{"width":1280,"height":720,"frameRate":{"numerator":30,"denominator":1},"sampleRate":48000},
+               "media":[{"id":"22222222-2222-2222-2222-222222222222","kind":"Image","path":"/photo.png"}],
+               "tracks":[{"id":"33333333-3333-3333-3333-333333333333","kind":"Video","name":"Video 1","isMuted":false,"isSolo":false,"volume":1,
+                 "clips":[{"id":"44444444-4444-4444-4444-444444444444","mediaId":"22222222-2222-2222-2222-222222222222",
+                   "startTicks":0,"sourceInTicks":0,"durationTicks":10000000,"volume":1,"fadeInTicks":0,"fadeOutTicks":0}]}]}}
+            """));
+
+        var loaded = Assert.IsType<VideoDocument>(_serializer.Load(new MemoryStream(bytes), null, _temp.Path));
+
+        var clip = Assert.Single(Assert.Single(loaded.Tracks).Clips);
+        Assert.Null(clip.Title);
+        Assert.Equal(MediaKind.Image, Assert.Single(loaded.Media).Kind);
+    }
+
+    [Fact]
     public async Task Video_format_2_files_still_open_and_old_clips_are_dropped()
     {
         var path = _temp.File("old.lienzo");
@@ -312,7 +396,7 @@ public sealed class ProjectSerializerTests : IDisposable
         var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
 
         Assert.Contains("\"format\": \"pixelsaurr\"", json, StringComparison.Ordinal);
-        Assert.Contains($"\"formatVersion\": {ProjectFormat.CurrentVersion}", json, StringComparison.Ordinal);
+        Assert.Contains($"\"formatVersion\": {ProjectFormat.VersionWithoutTitles}", json, StringComparison.Ordinal);
         Assert.Contains("\"kind\": \"Vector\"", json, StringComparison.Ordinal);
         Assert.Contains("\"appVersion\": \"test\"", json, StringComparison.Ordinal);
     }

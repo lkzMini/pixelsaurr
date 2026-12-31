@@ -12,6 +12,8 @@
 
 **English project and UI (2026-12-21, D-029):** code, test data, `CLAUDE.md` and `docs/` are in English; the UI starts in English and Spanish is chosen in Settings. 454 tests pass on Windows. Not checked by hand in the app, and not rebuilt on Linux. A `settings.json` from an earlier run keeps `"language": "es"`: pick English in Settings once.
 
+**Video titles (2026-12-31, D-066):** finished and tested without a window on Windows (970 tests, no warnings); GitHub Actions runs them on Windows and Ubuntu. Nobody has used them by hand. Exact next step: Mini tries "Video titles" in `docs/TESTING.md`.
+
 ## Done
 
 ### Adjustments before phase 2 (requested by Mini)

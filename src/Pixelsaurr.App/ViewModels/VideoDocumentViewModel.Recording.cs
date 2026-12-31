@@ -289,7 +289,8 @@ public sealed partial class VideoDocumentViewModel
     {
         var unsaved = Path.GetFullPath(_services.Paths.RecordingsDirectory) + Path.DirectorySeparatorChar;
         var takes = _document.Media.Concat(_takes).Distinct()
-            .Where(m => Path.GetFullPath(m.Path).StartsWith(unsaved, StringComparison.OrdinalIgnoreCase) && m.Exists)
+            .Where(m => m.Kind != MediaKind.Title && m.Exists
+                && Path.GetFullPath(m.Path).StartsWith(unsaved, StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (takes.Count == 0)
         {

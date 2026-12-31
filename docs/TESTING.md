@@ -579,3 +579,18 @@ Linux Mint:
 - [ ] Export a video with the system `ffmpeg`, and again after writing the path of the bundled one (`~/.local/opt/pixelsaurr/ffmpeg/ffmpeg`) in Settings.
 - [ ] `./install.sh --uninstall` removes it and leaves projects and settings.
 - [ ] `./build.sh package` makes the same package there.
+
+## Video titles (D-066)
+
+Windows and Linux Mint:
+
+- [ ] New video project, "Add title" first, then add a video from the library: the title is on "Video 2" and the video starts at 0, under it.
+- [ ] Type two lines with accents and "ñ". S and Delete inside the text box edit the text, not the timeline.
+- [ ] Change font, size, colors (also a half transparent shadow), shadow, outline and position: the viewer follows at once. Each change is one step of undo, and dragging a slider is one step.
+- [ ] Fade in and out of 1 s: play it, with preview quality 1, 1/2 and 1/4. It stays smooth on the laptop.
+- [ ] Move, trim both ends, cut with S, delete, undo. A transition button with a title selected only says there is no room.
+- [ ] Export MP4 1080p and 720p, and WebM: place, size and fades are those of the viewer.
+- [ ] Project of 1920 × 1080 exported at a custom square size: the title stays inside the picture, not on the black bars.
+- [ ] Save, close and open: the title is the same. A project saved before this opens as it was.
+- [ ] Open a project with a title made on the other system: it shows with a similar font.
+- [ ] The properties panel in a small window: it scrolls down to the fades. Both languages.

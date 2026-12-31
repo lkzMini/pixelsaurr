@@ -1322,4 +1322,36 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Tip_Resize" xml:space="preserve"><value>Agrandá o achicá lo que estás editando: la capa o toda la imagen, según lo elegido a la derecha.</value></data>
   <data name="Next_MoveLayer" xml:space="preserve"><value>Mayús libera la proporción o gira de a pasos, Alt agranda desde el centro y Ctrl ignora las guías.</value></data>
   <data name="Status_NoLayerThere" xml:space="preserve"><value>Ahí no hay ninguna capa. Hacé clic sobre algo pintado.</value></data>
+  <data name="Cmd_AddTitle" xml:space="preserve"><value>Agregar título</value></data>
+  <data name="Cmd_EditTitle" xml:space="preserve"><value>Editar título</value></data>
+  <data name="Tip_AddTitle" xml:space="preserve"><value>Pone un título sobre el video en la línea roja. Cambiá sus palabras y su aspecto a la derecha.</value></data>
+  <data name="Title_DefaultText" xml:space="preserve"><value>Título</value></data>
+  <data name="Next_Title" xml:space="preserve"><value>Escribí las palabras a la derecha y elegí cómo se ven. Arrastrá el clip para moverlo, o sus extremos para recortarlo; S lo corta y Supr lo quita.</value></data>
+  <data name="Title_Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="Title_Font" xml:space="preserve"><value>Tipografía</value></data>
+  <data name="Title_FontSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Title_Color" xml:space="preserve"><value>Color del texto</value></data>
+  <data name="Title_Shadow" xml:space="preserve"><value>Sombra</value></data>
+  <data name="Title_ShadowColor" xml:space="preserve"><value>Color de la sombra</value></data>
+  <data name="Title_Border" xml:space="preserve"><value>Contorno</value></data>
+  <data name="Title_BorderColor" xml:space="preserve"><value>Color del contorno</value></data>
+  <data name="Title_BorderWidth" xml:space="preserve"><value>Grosor del contorno</value></data>
+  <data name="Title_Position" xml:space="preserve"><value>Posición</value></data>
+  <data name="Title_X" xml:space="preserve"><value>Horizontal</value></data>
+  <data name="Title_Y" xml:space="preserve"><value>Vertical</value></data>
+  <data name="Title_FadeIn" xml:space="preserve"><value>Aparece de a poco (segundos)</value></data>
+  <data name="Title_FadeOut" xml:space="preserve"><value>Se va de a poco (segundos)</value></data>
+  <data name="Tip_TitleText" xml:space="preserve"><value>Las palabras que se ven en el video. Enter agrega otra línea.</value></data>
+  <data name="Tip_TitleFont" xml:space="preserve"><value>Tipografía del título.</value></data>
+  <data name="Tip_TitleFontSize" xml:space="preserve"><value>Tamaño de las letras en píxeles del proyecto.</value></data>
+  <data name="Tip_TitleColor" xml:space="preserve"><value>Color de las letras.</value></data>
+  <data name="Tip_TitleShadow" xml:space="preserve"><value>Dibuja una sombra suave detrás de las letras para que se destaquen sobre cualquier fondo.</value></data>
+  <data name="Tip_TitleShadowColor" xml:space="preserve"><value>Color y opacidad de la sombra.</value></data>
+  <data name="Tip_TitleBorder" xml:space="preserve"><value>Dibuja un contorno alrededor de las letras.</value></data>
+  <data name="Tip_TitleBorderColor" xml:space="preserve"><value>Color del contorno.</value></data>
+  <data name="Tip_TitleBorderWidth" xml:space="preserve"><value>Qué tan grueso es el contorno.</value></data>
+  <data name="Tip_TitleX" xml:space="preserve"><value>Dónde está el título de izquierda a derecha.</value></data>
+  <data name="Tip_TitleY" xml:space="preserve"><value>Dónde está el título de arriba abajo.</value></data>
+  <data name="Tip_TitleFadeIn" xml:space="preserve"><value>Segundos que tarda el título en aparecer al empezar su clip.</value></data>
+  <data name="Tip_TitleFadeOut" xml:space="preserve"><value>Segundos que tarda el título en desvanecerse al final de su clip.</value></data>
 </root>

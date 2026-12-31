@@ -1,12 +1,11 @@
 # Video editor: what is worth taking from Kdenlive
 
-Compared on 2026-12-22 with the public manual of **Kdenlive** (26.12, `docs.kdenlive.org/en/`), only to know which functions exist. Kdenlive is free software under the GPL: its ideas can be used, but not its code, icons or texts. Nothing here is being built yet; it is a list to choose from.
+Compared on 2026-12-22 with the public manual of **Kdenlive** (26.12, `docs.kdenlive.org/en/`), only to know which functions exist. Kdenlive is free software under the GPL: its ideas can be used, but not its code, icons or texts. It is a list to choose from; titles, the first of it, were built on 2026-12-31.
 
 ## Worth it, in this order
 
 | Function | In plain words | Why |
 |---|---|---|
-| Titles | Text over the video | What is missed most: a video with a voice almost always needs a title |
 | Speed | Faster, slower, keeping the voice natural | Common and easy to explain |
 | Adjust light and colour of a clip | Correct a dark clip | The adjustments of the image editor could be reused |
 | Music that goes down when there is a voice | "Lower the music while I speak" | Fits with recording and "Improve voice" |
@@ -20,7 +19,7 @@ Compared on 2026-12-22 with the public manual of **Kdenlive** (26.12, `docs.kden
 
 ## We already have it
 
-Several tracks, cut at the playhead, trim, delete and close the gap, snapping, detach audio, transitions, mute, solo and volume, fades, recording over the video with a countdown and a meter, waveforms, autosave and recovery, export to MP4, WebM, MP3 or WAV.
+Titles over the video (D-066), several tracks, cut at the playhead, trim, delete and close the gap, snapping, detach audio, transitions, mute, solo and volume, fades, recording over the video with a countdown and a meter, waveforms, autosave and recovery, export to MP4, WebM, MP3 or WAV.
 
 ## Not worth it here
 

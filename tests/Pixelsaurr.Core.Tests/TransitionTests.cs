@@ -118,4 +118,25 @@ public class TransitionTests
         Assert.Empty(Transitions.On(track, Rate));
         Assert.True(Transitions.Set(document, Guid.NewGuid(), TransitionEdge.In, null).IsEmpty);
     }
+
+    [Fact]
+    public void Titles_never_take_part_in_transitions()
+    {
+        var (document, _, _, _, _) = NewDocument();
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        var overlay = new Track(TrackKind.Video, "Titles");
+        document.Tracks.Insert(1, overlay);
+        var title = new TitleSettings { Text = "Hello" };
+
+        new TimelineEditCommand(document, TimelineEditor.AddTitle(document, media.Id, title, overlay, Frame * 10), "title").Execute();
+
+        var clip = Assert.Single(overlay.Clips);
+        Assert.Empty(Transitions.On(overlay, Rate));
+        Assert.True(Transitions.Set(document, clip.Id, TransitionEdge.In, new Transition(TransitionKind.FadeBlack, Frame * 10)).IsEmpty);
+        Assert.True(Transitions.Set(document, clip.Id, TransitionEdge.Out, new Transition(TransitionKind.FadeBlack, Frame * 10)).IsEmpty);
+        Assert.Equal(MediaTime.Zero, Transitions.MaxDuration(overlay, clip.Id, TransitionEdge.In, TransitionKind.FadeBlack, Rate));
+        Assert.Equal(MediaTime.Zero, Transitions.MaxDuration(overlay, clip.Id, TransitionEdge.Out, TransitionKind.FadeBlack, Rate));
+        Assert.Empty(Transitions.On(overlay, Rate));
+    }
 }

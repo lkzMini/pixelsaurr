@@ -287,6 +287,56 @@ public class TimelineEditorTests
     }
 
     [Fact]
+    public void A_title_is_a_still_with_words_that_splits_trims_and_deletes_like_any_clip()
+    {
+        var (document, _, _, _) = NewDocument();
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        var title = new TitleSettings
+        {
+            Text = "Hello",
+            FontFamily = "Arial",
+            FontSize = 64,
+            Color = new RgbaColor(10, 20, 30),
+            Shadow = true,
+            Border = true,
+            BorderWidth = 4,
+            X = 0.25,
+            Y = 0.75,
+        };
+        var track = document.Tracks[0];
+
+        Apply(document, TimelineEditor.AddTitle(document, media.Id, title, track, Frame * 10));
+
+        var clip = Assert.Single(track.Clips);
+        Assert.Equal((Frame * 10, MediaTime.Zero, title), (clip.Start, clip.SourceIn, clip.Title));
+        Assert.Equal(new MediaTime(5 * MediaTime.TicksPerSecond), clip.Duration);
+        Assert.True(media.Exists);
+        Assert.Null(media.SourceLength);
+        Assert.False(media.HasAudio);
+
+        Apply(document, TimelineEditor.Trim(document, clip.Id, TrimEdge.Start, Frame * 40));
+        clip = Assert.Single(track.Clips);
+        Assert.Equal((Frame * 40, MediaTime.Zero), (clip.Start, clip.SourceIn));
+
+        Apply(document, TimelineEditor.Trim(document, clip.Id, TrimEdge.End, Frame * 1000));
+        clip = Assert.Single(track.Clips);
+        Assert.Equal(Frame * 1000 - (Frame * 40), clip.Duration);
+        Assert.Equal(MediaTime.Zero, clip.SourceIn);
+
+        Apply(document, TimelineEditor.Split(document, Frame * 200));
+        Assert.Equal(2, track.Clips.Length);
+        Assert.All(track.Clips, c => Assert.Equal(title, c.Title));
+
+        Apply(document, TimelineEditor.Move(document, [track.Clips[1].Id], Frame * 30).Edit);
+        Assert.Equal(Frame * 230, track.Clips[1].Start);
+
+        Apply(document, TimelineEditor.Delete(document, [track.Clips[1].Id], ripple: false));
+        Assert.Single(track.Clips);
+        Assert.Equal(title, track.Clips[0].Title);
+    }
+
+    [Fact]
     public void Move_slides_until_it_meets_a_neighbor_and_never_goes_before_zero()
     {
         var (document, video, _, still) = NewDocument();

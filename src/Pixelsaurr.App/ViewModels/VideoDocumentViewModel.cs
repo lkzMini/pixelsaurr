@@ -49,7 +49,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         ResolutionIndex = Math.Max(0, Array.IndexOf(Divisors, services.Settings.PreviewResolutionDivisor));
         ApplyResolution();
 
-        foreach (var media in document.Media)
+        foreach (var media in document.Media.Where(m => m.Kind != MediaKind.Title))
         {
             media.PropertyChanged += OnMediaPropertyChanged;
             Library.Add(new MediaItemViewModel(media, Rate));
@@ -376,7 +376,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
             }
         }
 
-        foreach (var media in _document.Media.Where(m => Library.All(l => l.Media != m)))
+        foreach (var media in _document.Media.Where(m => m.Kind != MediaKind.Title && Library.All(l => l.Media != m)))
         {
             media.PropertyChanged += OnMediaPropertyChanged;
             Library.Add(new MediaItemViewModel(media, Rate));

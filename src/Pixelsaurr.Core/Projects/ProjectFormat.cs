@@ -15,8 +15,12 @@ public static class ProjectFormat
     /// <summary>
     /// 2: vector scene with per-object transforms, parametric geometry, gradients and placed images.
     /// 3: video timeline with exact integer ticks, rational frame rates and media properties (older video content is read, never written).
+    /// 4: title clips. Only a project that has one is written as 4, so the others still open in earlier versions.
     /// </summary>
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
+
+    /// <summary>What a project without titles is written as.</summary>
+    public const int VersionWithoutTitles = 3;
     public const string ManifestEntry = "manifest.json";
     public const string LayersFolder = "layers/";
     public const string MediaFolder = "media/";

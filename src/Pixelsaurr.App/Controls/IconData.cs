@@ -124,6 +124,7 @@ public static class IconData
         ["Import"] = new("M12,3 V15 M7,10 L12,15 L17,10 M4,17 V21 H20 V17"),
         ["Export"] = new("M12,15 V3 M7,8 L12,3 L17,8 M4,17 V21 H20 V17"),
         ["AddToTimeline"] = new("M3,15 H21 V20 H3 Z M12,3 V12 M8,8 L12,12 L16,8"),
+        ["Title"] = new("M5,5 H19 V8 M12,5 V19 M9,19 H15"),
 
         // Kinds of file and document.
         ["Image"] = new("M3,5 H21 V19 H3 Z M8,8 A1.8,1.8 0 1 1 7.99,8 M3,17 L9,12 L13,15.5 L16,13 L21,17"),

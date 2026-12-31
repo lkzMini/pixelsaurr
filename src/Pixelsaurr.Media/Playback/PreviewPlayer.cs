@@ -342,27 +342,20 @@ public sealed class PreviewPlayer : IDisposable
         PreviewFrame result;
         var clip = timeline.ClipAt(time);
         var started = Stopwatch.GetTimestamp();
-        if (clip is null)
+        try
         {
-            result = new PreviewFrame(time, null, timeline.Width, timeline.Height);
+            var frame = _composer.FrameAt(timeline, time, width, height, token);
+            result = new PreviewFrame(time, frame, timeline.Width, timeline.Height);
         }
-        else
+        catch (MediaException ex)
         {
-            try
-            {
-                var frame = _composer.FrameAt(timeline, clip, time, width, height, token);
-                result = new PreviewFrame(time, frame, timeline.Width, timeline.Height);
-            }
-            catch (MediaException ex)
-            {
-                result = new PreviewFrame(time, null, timeline.Width, timeline.Height, ex.Error, clip.Path);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // On this thread anything left uncaught would close the app with the user's work in it.
-                _log?.Invoke($"Preview of {clip.Path} at {time}: {ex}");
-                result = new PreviewFrame(time, null, timeline.Width, timeline.Height, MediaError.DecodeFailed, clip.Path);
-            }
+            result = new PreviewFrame(time, null, timeline.Width, timeline.Height, ex.Error, clip?.Path);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // On this thread anything left uncaught would close the app with the user's work in it.
+            _log?.Invoke($"Preview{(clip is null ? string.Empty : $" of {clip.Path}")} at {time}: {ex}");
+            result = new PreviewFrame(time, null, timeline.Width, timeline.Height, MediaError.DecodeFailed, clip?.Path);
         }
 
         token.ThrowIfCancellationRequested();

@@ -121,9 +121,7 @@ public sealed class VideoExporterTests : IClassFixture<VideoExporterTests.Export
         {
             var time = Frames(count);
             Assert.InRange(exported.Timestamp.TotalSeconds, time.TotalSeconds - 0.002, time.TotalSeconds + 0.002);
-            var shown = timeline.ClipAt(time) is { } clip
-                ? composer.FrameAt(timeline, clip, time, Width, Height, Token).Pixels
-                : new byte[Width * Height * 4];
+            var shown = composer.FrameAt(timeline, time, Width, Height, Token)?.Pixels ?? new byte[Width * Height * 4];
             var difference = Difference(shown, exported.Pixels);
             Assert.True(difference < tolerance, $"frame {count} is off by {difference:0.0}");
             count++;
@@ -382,6 +380,121 @@ public sealed class VideoExporterTests : IClassFixture<VideoExporterTests.Export
             Assert.InRange(frames[0].Pixels[at + 1], green - 4, green + 4);
             Assert.InRange(frames[0].Pixels[at + 2], red - 4, red + 4);
         }
+    }
+
+    [Fact]
+    public async Task A_title_only_project_exports_what_the_preview_shows()
+    {
+        var document = VideoDocument.CreateBlank("T", new VideoSettings(Width, Height, Rate), "V1", "A1");
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        document.Tracks[0].Clips =
+        [
+            new Clip(Guid.NewGuid(), media.Id, MediaTime.Zero, MediaTime.Zero, Frames(25))
+            {
+                Title = new TitleSettings
+                {
+                    Text = "TITLE",
+                    FontSize = 64,
+                    Color = RgbaColor.White,
+                    Shadow = true,
+                    Border = true,
+                    BorderColor = RgbaColor.Black,
+                    BorderWidth = 2,
+                    X = 0.5,
+                    Y = 0.5,
+                },
+                FadeIn = Frames(5),
+                FadeOut = Frames(5),
+            },
+        ];
+        document.RaiseTimelineChanged();
+        var source = ExportSource.From(document, AudioTimeline.Empty);
+
+        var result = await Export(source, Software(), "title.mp4");
+
+        Assert.Empty(source.Files);
+        Assert.Empty(result.UnreadableFiles);
+        using var composer = new FrameComposer(_backend, _stills, 0);
+        using var decoder = _backend.OpenVideo(Path.Combine(_output, "title.mp4"), new VideoDecodeOptions());
+        var count = 0;
+        var bright = 0;
+        while (decoder.ReadNextFrame(Token) is { } exported)
+        {
+            var time = Frames(count);
+            var shown = composer.FrameAt(source.Picture, time, Width, Height, Token)!.Pixels;
+            if (count == 12)
+            {
+                bright = shown.Count(b => b > 128);
+            }
+
+            var difference = Difference(shown, exported.Pixels);
+            Assert.True(difference < 6, $"frame {count} is off by {difference:0.0}");
+            count++;
+        }
+
+        Assert.Equal(25, count);
+        Assert.True(bright > 100, $"the title was missing from the exported frame ({bright})");
+        AssertNothingLeft("title.mp4");
+    }
+
+    [Fact]
+    public async Task A_title_over_a_picture_is_the_same_in_the_viewer_at_any_resolution_and_in_the_file()
+    {
+        var photo = new MediaReference(MediaKind.Image, "/photo.png");
+        var words = new MediaReference(MediaKind.Title, string.Empty);
+        var document = VideoDocument.CreateBlank("T", new VideoSettings(Width, Height, Rate), "V1", "A1");
+        document.Media.Add(photo);
+        document.Media.Add(words);
+        document.Tracks[0].Clips = [Clip(photo, 0, 0, 10)];
+        var title = new TitleSettings { Text = "Two lines\nof words", FontSize = 40, Shadow = true, Border = true, X = 0.3, Y = 0.7 };
+        document.Tracks.Insert(1, new Track(TrackKind.Video, "V2") { Clips = [new Clip(Guid.NewGuid(), words.Id, MediaTime.Zero, MediaTime.Zero, Frames(10)) { Title = title }] });
+        document.RaiseTimelineChanged();
+        var source = ExportSource.From(document, AudioTimeline.Empty);
+
+        await Export(source, Software(), "over.mp4");
+
+        using var composer = new FrameComposer(_backend, _stills, 0);
+        using var decoder = _backend.OpenVideo(Path.Combine(_output, "over.mp4"), new VideoDecodeOptions());
+        var count = 0;
+        while (decoder.ReadNextFrame(Token) is { } exported)
+        {
+            var shown = composer.FrameAt(source.Picture, Frames(count), Width, Height, Token)!.Pixels;
+            var difference = Difference(shown, exported.Pixels);
+            Assert.True(difference < 4, $"frame {count} is off by {difference:0.0}");
+            count++;
+        }
+
+        Assert.Equal(10, count);
+        var full = InkBox(composer.FrameAt(source.Picture, Frames(5), Width, Height, Token)!);
+        foreach (var divisor in new[] { 2, 4 })
+        {
+            var small = InkBox(composer.FrameAt(source.Picture, Frames(5), Width / divisor, Height / divisor, Token)!);
+            Assert.InRange(small.Left * divisor, full.Left - 6, full.Left + 6);
+            Assert.InRange(small.Top * divisor, full.Top - 6, full.Top + 6);
+            Assert.InRange(small.Right * divisor, full.Right - 6, full.Right + 6);
+            Assert.InRange(small.Bottom * divisor, full.Bottom - 6, full.Bottom + 6);
+        }
+    }
+
+    /// <summary>Where the title is: everything that is not the colour of the picture behind it (see <see cref="Photo"/>).</summary>
+    private static (int Left, int Top, int Right, int Bottom) InkBox(VideoFrame frame)
+    {
+        var (left, top, right, bottom) = (int.MaxValue, int.MaxValue, -1, -1);
+        for (var y = 0; y < frame.Height; y++)
+        {
+            for (var x = 0; x < frame.Width; x++)
+            {
+                var at = (y * frame.Stride) + (x * 4);
+                if (Math.Abs(frame.Pixels[at] - 0x40) + Math.Abs(frame.Pixels[at + 1] - 0x90) + Math.Abs(frame.Pixels[at + 2] - 0xD0) > 90)
+                {
+                    (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x + 1), Math.Max(bottom, y + 1));
+                }
+            }
+        }
+
+        Assert.True(right > left, "no title");
+        return (left, top, right, bottom);
     }
 
     [Fact]

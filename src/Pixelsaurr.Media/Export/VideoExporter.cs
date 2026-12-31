@@ -264,21 +264,22 @@ public sealed class VideoExporter(IMediaBackend backend, IStillImageLoader? stil
     private byte[] Picture(
         FrameComposer composer, PreviewTimeline timeline, MediaTime time, ExportSettings settings, byte[] black, HashSet<string> unreadable, CancellationToken cancellationToken)
     {
-        if (timeline.ClipAt(time) is not { } clip)
-        {
-            return black;
-        }
-
+        var clip = timeline.ClipAt(time);
         try
         {
-            var frame = composer.FrameAt(timeline, clip, time, settings.Width, settings.Height, cancellationToken);
+            var frame = composer.FrameAt(timeline, time, settings.Width, settings.Height, cancellationToken);
+            if (frame is null)
+            {
+                return black;
+            }
+
             return frame.Width == settings.Width && frame.Height == settings.Height && frame.Stride == settings.Width * 4
                 ? frame.Pixels
                 : FrameBlend.OnCanvas(FrameBlend.Fit(frame, settings.Width, settings.Height), settings.Width, settings.Height);
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            if (unreadable.Add(clip.Path))
+            if (clip is not null && unreadable.Add(clip.Path))
             {
                 log?.Invoke($"Export: {clip.Path} at {time}: {ex}");
             }
