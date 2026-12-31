@@ -2,7 +2,7 @@
 
 What changes in each version, for the people who use it. The newest goes first.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-31
 
 ### Videos
 
@@ -13,6 +13,7 @@ What changes in each version, for the people who use it. The newest goes first.
 - Brightness, contrast, saturation and warmth of a clip.
 - Markers, and freezing a frame.
 - Subtitles written from the voice, in Spanish or English, on your computer, that you can correct. The first time, a speech model of about 150 or 190 MB is downloaded, after asking.
+- The video tools are in the left column, grouped, so the picture is larger. The open tab is easy to see, and a notice says when a new one opens.
 - A project that uses any of this does not open in 0.2.0, which says it comes from a newer version.
 
 ### Images
