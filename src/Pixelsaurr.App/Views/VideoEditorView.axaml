@@ -252,6 +252,15 @@
               <StackPanel Spacing="4" IsVisible="{Binding ShowsEnhancement}">
                 <Border Height="1" Margin="0,8" Background="{DynamicResource Lz.Border}" IsVisible="{Binding ShowsClipProperties}" />
                 <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding EnhanceTitle}" />
+                <CheckBox FontWeight="SemiBold" IsChecked="{Binding DucksUnderVoice}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Duck_Check}" /></CheckBox>
+                <StackPanel Spacing="4" IsVisible="{Binding DucksUnderVoice}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Duck_Amount}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #DuckSlider}" Text="{Binding DuckText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="DuckSlider" Normal="12" Unit=" dB" Classes="compact" Minimum="3" Maximum="30" Value="{Binding DuckDecibels}" c:Hint.Tip="{l:Tr Tip_DuckAmount}" />
+                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding DuckNote}" IsVisible="{Binding DuckNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
                 <Button Classes="command accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ImproveVoiceCommand}" c:Hint.Tip="{l:Tr Tip_ImproveVoice}">
                   <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
                 </Button>
@@ -360,6 +369,7 @@
               <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Enhance_Voice}" /></StackPanel>
             </Button>
             <ToggleButton Classes="command" IsChecked="{Binding ShowsSilences}" c:Hint.Tip="{l:Tr Tip_CutSilences}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Silence" Size="16" /><TextBlock Text="{l:Tr Silence_Button}" /></StackPanel></ToggleButton>
+            <Button Classes="command" Command="{Binding LowerMusicCommand}" c:Hint.Tip="{l:Tr Tip_LowerMusic}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Duck" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Duck_Button}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding CreateSummaryCommand}" c:Hint.Tip="{l:Tr Tip_Summary}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Summary" Size="16" /><TextBlock Text="{l:Tr Summary_Button}" /></StackPanel></Button>
             <Border Classes="vsep" />
             <!-- Editing -->
@@ -528,13 +538,14 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:TrackHeaderViewModel">
                   <Panel Height="{Binding Height}">
-                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Bottom" Margin="6,0,4,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
+                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Bottom" Margin="6,0,4,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
                       <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
                       <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
                       <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
-                      <c:ValueSlider x:Name="VolumeSlider" Normal="100" Unit=" %" Grid.Column="3" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
-                      <c:ValueText Grid.Column="4" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" TextElement.FontSize="10" Slider="{Binding #VolumeSlider}" Text="{Binding VolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                      <Button Grid.Column="5" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
+                      <ToggleButton Grid.Column="3" Classes="track solo" IsChecked="{Binding IsDucking}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><c:Icon Kind="Duck" Size="15" /></ToggleButton>
+                      <c:ValueSlider x:Name="VolumeSlider" Normal="100" Unit=" %" Grid.Column="4" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
+                      <c:ValueText Grid.Column="5" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" TextElement.FontSize="10" Slider="{Binding #VolumeSlider}" Text="{Binding VolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                      <Button Grid.Column="6" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
                         <c:Icon Kind="More" Size="15" />
                         <Button.Flyout>
                           <MenuFlyout>

@@ -16,8 +16,13 @@ public static class ProjectFormat
     /// 2: vector scene with per-object transforms, parametric geometry, gradients and placed images.
     /// 3: video timeline with exact integer ticks, rational frame rates and media properties (older video content is read, never written).
     /// 4: title clips. Only a project that has one is written as 4, so the others still open in earlier versions.
+    /// 5: music that goes down under the voice, clips with another speed, color or a frozen frame, and markers. Earlier
+    /// versions would play such a project differently, so they are told it is newer.
     /// </summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
+
+    /// <summary>What a project with titles and nothing newer is written as.</summary>
+    public const int VersionWithTitles = 4;
 
     /// <summary>What a project without titles is written as.</summary>
     public const int VersionWithoutTitles = 3;

@@ -121,7 +121,9 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
                     ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title))).ToList(),
-                t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement)).ToList();
+                t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement,
+                t.Ducks ? t.DuckDecibels : null)).ToList();
+            var usesNewer = video.Tracks.Any(t => t.Ducks);
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -137,7 +139,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 tracks,
                 voiceTrack)) with
             {
-                FormatVersion = titled.Count > 0 ? ProjectFormat.CurrentVersion : ProjectFormat.VersionWithoutTitles,
+                FormatVersion = usesNewer ? ProjectFormat.CurrentVersion
+                    : titled.Count > 0 ? ProjectFormat.VersionWithTitles : ProjectFormat.VersionWithoutTitles,
             };
         }
     }
@@ -476,6 +479,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 IsSolo = trackEntry.Solo,
                 Volume = trackEntry.Volume,
                 Enhancement = trackEntry.Enhancement?.Clamped() ?? AudioEnhancement.Off,
+                Ducks = trackEntry.DuckDecibels is not null,
+                DuckDecibels = Math.Clamp(trackEntry.DuckDecibels ?? Track.DefaultDuckDecibels, Track.MinDuckDecibels, Track.MaxDuckDecibels),
             };
             track.Clips =
             [

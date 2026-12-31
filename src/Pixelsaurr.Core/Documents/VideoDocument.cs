@@ -162,6 +162,18 @@ public sealed partial class Track : ObservableObject
     [ObservableProperty]
     public partial double Volume { get; set; } = 1;
 
+    /// <summary>Audio tracks: this row (music) goes down while there is a voice on the other audio rows.</summary>
+    [ObservableProperty]
+    public partial bool Ducks { get; set; }
+
+    /// <summary>How far down it goes, in decibels.</summary>
+    [ObservableProperty]
+    public partial double DuckDecibels { get; set; } = DefaultDuckDecibels;
+
+    public const double DefaultDuckDecibels = 12;
+    public const double MinDuckDecibels = 3;
+    public const double MaxDuckDecibels = 30;
+
     /// <summary>Audio tracks: the sound improvements, heard while playing without touching the files.</summary>
     [ObservableProperty]
     public partial AudioEnhancement Enhancement { get; set; } = AudioEnhancement.Off;

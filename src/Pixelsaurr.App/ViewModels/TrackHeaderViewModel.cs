@@ -39,6 +39,12 @@ public sealed class TrackHeaderViewModel : ObservableObject, IDisposable
         set => _owner.SetTrackSolo(Track, value);
     }
 
+    public bool IsDucking
+    {
+        get => Track.Ducks;
+        set => _owner.SetTrackDucking(Track, value);
+    }
+
     public bool IsArmed
     {
         get => _owner.ArmedTrack == Track;

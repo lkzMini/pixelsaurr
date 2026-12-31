@@ -174,7 +174,8 @@ public sealed partial class VideoDocumentViewModel
     }
 
     /// <summary>Everything that is heard, with its effects: neither "hear it without changes" nor muting while recording belong in the file.</summary>
-    private AudioTimeline FinalSound() => AudioTimeline.From(_document, profileOf: path => _profiles.GetValueOrDefault(path));
+    private AudioTimeline FinalSound() => AudioTimeline.From(
+        _document, profileOf: path => _profiles.GetValueOrDefault(path), loudnessOf: path => _envelopes.GetValueOrDefault(path));
 
     /// <summary>Improved rows are heard without their effects until their files are measured; an export cannot leave that out.</summary>
     private async Task SoundMeasuredAsync(CancellationToken cancellationToken)
@@ -186,6 +187,9 @@ public sealed partial class VideoDocumentViewModel
             await ready.WaitAsync(cancellationToken);
         }
         while (ready != ProfilesReady);
+
+        MeasureVoices();
+        await EnvelopesReady.WaitAsync(cancellationToken);
     }
 
     private List<string> MissingFiles() =>

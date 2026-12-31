@@ -78,6 +78,7 @@ public sealed class AudioMixer : IDisposable
                 continue;
             }
 
+            var lowered = track.LowerDuring.Count > 0 ? Lowering(track, startSample, frameCount) : null;
             foreach (var clip in track.Clips)
             {
                 var clipStart = SampleAt(clip.Start);
@@ -87,7 +88,7 @@ public sealed class AudioMixer : IDisposable
                     continue;
                 }
 
-                MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, destination, cancellationToken);
+                MixClip(track.Volume, clip, clipStart, clipEnd, Math.Max(startSample, clipStart), Math.Min(rangeEnd, clipEnd), startSample, lowered, destination, cancellationToken);
             }
         }
 
@@ -153,6 +154,37 @@ public sealed class AudioMixer : IDisposable
         return gain;
     }
 
+    /// <summary>Seconds the music takes to go down before the voice, and to come back after it.</summary>
+    public const double LowerSeconds = 0.25;
+    public const double RaiseSeconds = 0.6;
+
+    /// <summary>The gain of a lowered row at every sample of a block: a function of the time alone, so seeking changes nothing.</summary>
+    private static float[] Lowering(AudioTrack track, long startSample, int frameCount)
+    {
+        var gains = new float[frameCount];
+        Array.Fill(gains, 1f);
+        var low = track.LoweredGain;
+        var down = (long)(LowerSeconds * AudioFormat.SampleRate);
+        var up = (long)(RaiseSeconds * AudioFormat.SampleRate);
+        foreach (var range in track.LowerDuring)
+        {
+            var from = SampleAt(range.Start);
+            var to = SampleAt(range.End);
+            var first = Math.Max(startSample, from - down);
+            var last = Math.Min(startSample + frameCount, to + up);
+            for (var sample = first; sample < last; sample++)
+            {
+                var amount = sample < from ? (sample - (from - down)) / (double)down
+                    : sample > to ? 1 - (sample - to) / (double)up
+                    : 1;
+                var gain = (float)(1 - (1 - low) * amount);
+                gains[sample - startSample] = Math.Min(gains[sample - startSample], gain);
+            }
+        }
+
+        return gains;
+    }
+
     public void Dispose()
     {
         foreach (var slot in _decoders.Values)
@@ -173,6 +205,7 @@ public sealed class AudioMixer : IDisposable
         long from,
         long to,
         long rangeStart,
+        float[]? lowered,
         float[] output,
         CancellationToken cancellationToken)
     {
@@ -226,6 +259,11 @@ public sealed class AudioMixer : IDisposable
                 var target = (outputFrame + i) * AudioFormat.Channels;
                 var source = i * AudioFormat.Channels;
                 var factor = (float)envelope;
+                if (lowered is not null)
+                {
+                    factor *= lowered[outputFrame + i];
+                }
+
                 output[target] += samples[source] * factor;
                 output[target + 1] += samples[source + 1] * factor;
             }

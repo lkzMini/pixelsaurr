@@ -279,7 +279,7 @@ public sealed partial class VideoDocumentViewModel
             nameof(Compresses), nameof(CompressionPercent), nameof(Normalizes), nameof(TargetDecibels), nameof(EnhanceStatus),
             nameof(ShowsNoProperties), nameof(ShowsSoundPanels), nameof(NoiseValueText), nameof(BassText), nameof(MidText),
             nameof(TrebleText), nameof(CompressionValueText), nameof(TargetText), nameof(NoiseNote), nameof(ToneNote),
-            nameof(CompressionNote), nameof(LoudnessNote),
+            nameof(CompressionNote), nameof(LoudnessNote), nameof(DucksUnderVoice), nameof(DuckDecibels), nameof(DuckText), nameof(DuckNote),
         })
         {
             OnPropertyChanged(name);

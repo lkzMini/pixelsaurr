@@ -20,7 +20,13 @@ public sealed record AudioClip(
 }
 
 /// <summary>An audio track with its effective mute/solo state and volume.</summary>
-public sealed record AudioTrack(bool IsAudible, double Volume, IReadOnlyList<AudioClip> Clips);
+public sealed record AudioTrack(bool IsAudible, double Volume, IReadOnlyList<AudioClip> Clips)
+{
+    /// <summary>A music row that goes down under a voice: when the voice is heard, and the gain it then has.</summary>
+    public IReadOnlyList<TimeRange> LowerDuring { get; init; } = [];
+
+    public double LoweredGain { get; init; } = 1;
+}
 
 /// <summary>
 /// An immutable copy of the audio part of the timeline, built on the UI thread so the mixer never reads collections that
@@ -53,8 +59,10 @@ public sealed class AudioTimeline
 
     /// <param name="profileOf">What was measured in a file; without it the effects that need it are not applied yet.</param>
     /// <param name="originalTrack">A track to hear without its effects, to compare.</param>
+    /// <param name="loudnessOf">What was measured in a file; without it music does not go down under the voice yet.</param>
     public static AudioTimeline From(
-        VideoDocument document, Guid? onlyTrack = null, Func<string, AudioProfile?>? profileOf = null, Guid? originalTrack = null)
+        VideoDocument document, Guid? onlyTrack = null, Func<string, AudioProfile?>? profileOf = null, Guid? originalTrack = null,
+        Func<string, LoudnessEnvelope?>? loudnessOf = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         var audioTracks = document.Tracks.Where(t => t.Kind == TrackKind.Audio).ToList();
@@ -98,7 +106,47 @@ public sealed class AudioTimeline
             tracks.Add(new AudioTrack(audible, Math.Max(0, track.Volume), clips));
         }
 
+        if (loudnessOf is not null && audioTracks.Any(t => t.Ducks))
+        {
+            var spoken = SpokenOn(tracks.Where((_, i) => !audioTracks[i].Ducks && tracks[i].IsAudible && tracks[i].Volume > 0), loudnessOf, document.Duration);
+            for (var i = 0; i < tracks.Count; i++)
+            {
+                if (audioTracks[i].Ducks)
+                {
+                    tracks[i] = tracks[i] with { LowerDuring = spoken, LoweredGain = Math.Pow(10, -audioTracks[i].DuckDecibels / 20) };
+                }
+            }
+        }
+
         return new AudioTimeline(tracks);
+    }
+
+    /// <summary>When somebody speaks on any of the rows.</summary>
+    private static List<TimeRange> SpokenOn(IEnumerable<AudioTrack> voices, Func<string, LoudnessEnvelope?> loudnessOf, MediaTime duration)
+    {
+        var spoken = new List<TimeRange>();
+        foreach (var voice in voices)
+        {
+            if (LoudnessEnvelope.Along(voice.Clips, loudnessOf, duration) is { } levels)
+            {
+                spoken.AddRange(Silences.Speech(levels).Select(s => new TimeRange(MediaTime.FromSeconds(s.Start), MediaTime.FromSeconds(s.End))));
+            }
+        }
+
+        var merged = new List<TimeRange>();
+        foreach (var range in spoken.OrderBy(r => r.Start))
+        {
+            if (merged.Count > 0 && range.Start <= merged[^1].End)
+            {
+                merged[^1] = merged[^1] with { End = MediaTime.Max(merged[^1].End, range.End) };
+            }
+            else
+            {
+                merged.Add(range);
+            }
+        }
+
+        return merged;
     }
 
     private readonly record struct Fade(MediaTime Lead, MediaTime Tail, MediaTime In, MediaTime Out);

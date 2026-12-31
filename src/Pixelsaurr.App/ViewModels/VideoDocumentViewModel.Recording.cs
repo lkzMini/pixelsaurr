@@ -692,11 +692,13 @@ public sealed partial class VideoDocumentViewModel
     private void UpdateAudioTimeline()
     {
         MeasureImprovedFiles();
+        MeasureVoices();
         _audioClock.SetTimeline(AudioTimeline.From(
             _document,
             RecordingState == RecordingState.Recording && MuteOtherTracks ? ArmedTrack?.Id : null,
             path => _profiles.GetValueOrDefault(path),
-            HearOriginal ? EnhanceTrack?.Id : null));
+            HearOriginal ? EnhanceTrack?.Id : null,
+            path => _envelopes.GetValueOrDefault(path)));
         RaiseHints();
     }
 

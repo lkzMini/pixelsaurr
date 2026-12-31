@@ -1378,4 +1378,14 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Summary_NoPauses" xml:space="preserve"><value>No pauses were found in the voice, so there is nothing to shorten. "Cut silences" lets you change the sensitivity.</value></data>
   <data name="Summary_Done" xml:space="preserve"><value>Summary saved as {0}. The original project was not changed.</value></data>
   <data name="Tip_Summary" xml:space="preserve"><value>Make a new project without the pauses, with soft joins, saved next to this one. This project is not changed.</value></data>
+  <data name="Duck_Button" xml:space="preserve"><value>Music under voice</value></data>
+  <data name="Duck_Check" xml:space="preserve"><value>Lower this track when there is a voice</value></data>
+  <data name="Duck_Amount" xml:space="preserve"><value>How much</value></data>
+  <data name="Duck_Value" xml:space="preserve"><value>−{0} dB</value></data>
+  <data name="Duck_NoVoice" xml:space="preserve"><value>There is no other track with sound, so there is no voice to make room for.</value></data>
+  <data name="Duck_NoMusic" xml:space="preserve"><value>Put the music on its own audio track first.</value></data>
+  <data name="Cmd_DuckMusic" xml:space="preserve"><value>Lower music under voice</value></data>
+  <data name="Tip_LowerMusic" xml:space="preserve"><value>The music goes down by itself while there is a voice, and comes back after it.</value></data>
+  <data name="Tip_DuckTrack" xml:space="preserve"><value>This track is music: lower it while there is a voice on the other audio tracks.</value></data>
+  <data name="Tip_DuckAmount" xml:space="preserve"><value>How far down the music goes while somebody speaks.</value></data>
 </root>

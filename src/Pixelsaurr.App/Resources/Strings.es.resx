@@ -1378,4 +1378,14 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Summary_NoPauses" xml:space="preserve"><value>No se encontraron pausas en la voz, así que no hay nada que acortar. En "Cortar silencios" se puede cambiar la sensibilidad.</value></data>
   <data name="Summary_Done" xml:space="preserve"><value>Resumen guardado como {0}. El proyecto original no cambió.</value></data>
   <data name="Tip_Summary" xml:space="preserve"><value>Crea un proyecto nuevo sin las pausas, con uniones suaves, guardado junto a este. Este proyecto no cambia.</value></data>
+  <data name="Duck_Button" xml:space="preserve"><value>Música bajo la voz</value></data>
+  <data name="Duck_Check" xml:space="preserve"><value>Bajar esta pista cuando hay voz</value></data>
+  <data name="Duck_Amount" xml:space="preserve"><value>Cuánto</value></data>
+  <data name="Duck_Value" xml:space="preserve"><value>−{0} dB</value></data>
+  <data name="Duck_NoVoice" xml:space="preserve"><value>No hay otra pista con sonido, así que no hay voz a la que hacerle lugar.</value></data>
+  <data name="Duck_NoMusic" xml:space="preserve"><value>Primero poné la música en su propia pista de audio.</value></data>
+  <data name="Cmd_DuckMusic" xml:space="preserve"><value>Bajar música con la voz</value></data>
+  <data name="Tip_LowerMusic" xml:space="preserve"><value>La música baja sola mientras hay voz y vuelve después.</value></data>
+  <data name="Tip_DuckTrack" xml:space="preserve"><value>Esta pista es música: bajarla mientras haya voz en las otras pistas de audio.</value></data>
+  <data name="Tip_DuckAmount" xml:space="preserve"><value>Cuánto baja la música mientras alguien habla.</value></data>
 </root>

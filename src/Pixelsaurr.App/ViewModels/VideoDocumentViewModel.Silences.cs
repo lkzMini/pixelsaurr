@@ -221,5 +221,13 @@ public sealed partial class VideoDocumentViewModel
         await shown.Task.WaitAsync(_whileOpen);
     }
 
-    private void OnLoudnessMeasured() => RefreshSilences();
+    private void OnLoudnessMeasured()
+    {
+        RefreshSilences();
+        if (Tracks.Any(t => t.Ducks))
+        {
+            UpdateAudioTimeline();
+            RaiseEnhancementProperties();
+        }
+    }
 }

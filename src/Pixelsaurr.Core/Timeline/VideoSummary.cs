@@ -85,6 +85,8 @@ public static class VideoSummary
                 IsSolo = track.IsSolo,
                 Volume = track.Volume,
                 Enhancement = track.Enhancement,
+                Ducks = track.Ducks,
+                DuckDecibels = track.DuckDecibels,
                 Clips = track.Clips,
             });
         }
