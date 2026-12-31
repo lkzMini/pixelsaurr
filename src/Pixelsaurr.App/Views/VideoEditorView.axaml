@@ -424,6 +424,32 @@
             <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
             <Button Classes="command" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_Delete}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Timeline_Delete}" /></StackPanel></Button>
             <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_RippleDelete}"><c:Icon Kind="RippleDelete" /></Button>
+            <Button Classes="command" Command="{Binding FreezeFrameCommand}" c:Hint.Tip="{l:Tr Tip_Freeze}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Freeze" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Freeze_Button}" /></StackPanel></Button>
+            <Button Classes="command" Command="{Binding ToggleMarkerCommand}" c:Hint.Tip="{l:Tr Tip_Marker}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Marker" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Marker_Button}" /></StackPanel></Button>
+            <Button Classes="icon" c:Hint.Tip="{l:Tr Tip_MarkerList}">
+              <c:Icon Kind="ChevronDown" Size="12" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Width="300" Spacing="6">
+                    <TextBlock Classes="title" Text="{l:Tr Marker_List}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Marker_None}" IsVisible="{Binding !HasMarkers}" />
+                    <ScrollViewer MaxHeight="260">
+                      <ItemsControl ItemsSource="{Binding MarkerRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="vm:MarkerRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="0,2">
+                              <Button Classes="command" Command="{Binding GoCommand}" Content="{Binding Time}" c:Hint.Tip="{l:Tr Tip_MarkerGo}" />
+                              <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_MarkerName}" />
+                              <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" c:Hint.Tip="{l:Tr Tip_MarkerRemove}"><c:Icon Kind="Trash" Size="14" /></Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <Border Classes="vsep" />
             <!-- Transitions: click to add at the nearest cut, or drag onto one -->
             <StackPanel x:Name="TransitionButtons" Orientation="Horizontal" Spacing="2">

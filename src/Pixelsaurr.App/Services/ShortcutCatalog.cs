@@ -110,7 +110,7 @@ public static class ShortcutCatalog
     public static IReadOnlyList<CanvasKey> VideoEditor { get; } =
     [
         new("Space", "Key_VideoPlay"), new("J  /  K  /  L", "Key_VideoJkl"), new("← →", "Key_VideoStep"), new("Shift + ← →", "Key_VideoStep10"),
-        new("Home  /  End", "Key_VideoHomeEnd"),
+        new("Home  /  End", "Key_VideoHomeEnd"), new("M", "Key_VideoMarker"), new(",  /  .", "Key_VideoMarkerStep"),
     ];
 
     /// <summary>Tool keys of the image canvas (listed in the shortcuts panel).</summary>

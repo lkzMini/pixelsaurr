@@ -1404,4 +1404,23 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_ColorWarmth" xml:space="preserve"><value>Right for orange light, left for blue.</value></data>
   <data name="Tip_ColorReset" xml:space="preserve"><value>Take the clip back to how it was filmed.</value></data>
   <data name="Why_NoColor" xml:space="preserve"><value>This clip has no color changes.</value></data>
+  <data name="Clip_Frozen" xml:space="preserve"><value>Still</value></data>
+  <data name="Freeze_Button" xml:space="preserve"><value>Freeze frame</value></data>
+  <data name="Freeze_NoVideo" xml:space="preserve"><value>Put the playhead over a video to freeze what is seen.</value></data>
+  <data name="Cmd_FreezeFrame" xml:space="preserve"><value>Freeze frame</value></data>
+  <data name="Tip_Freeze" xml:space="preserve"><value>Holds the picture at the playhead for 2 seconds. Drag its edge to make it longer or shorter.</value></data>
+  <data name="Marker_Button" xml:space="preserve"><value>Marker</value></data>
+  <data name="Marker_Name" xml:space="preserve"><value>Marker {0}</value></data>
+  <data name="Marker_List" xml:space="preserve"><value>Markers</value></data>
+  <data name="Marker_None" xml:space="preserve"><value>There are no markers yet. M puts one at the playhead.</value></data>
+  <data name="Cmd_AddMarker" xml:space="preserve"><value>Add marker</value></data>
+  <data name="Cmd_RemoveMarker" xml:space="preserve"><value>Remove marker</value></data>
+  <data name="Cmd_RenameMarker" xml:space="preserve"><value>Rename marker</value></data>
+  <data name="Tip_Marker" xml:space="preserve"><value>Put a flag at the playhead to come back to it, or remove the one there (M).</value></data>
+  <data name="Tip_MarkerList" xml:space="preserve"><value>See the markers, name them and jump to them.</value></data>
+  <data name="Tip_MarkerGo" xml:space="preserve"><value>Go to this marker.</value></data>
+  <data name="Tip_MarkerName" xml:space="preserve"><value>Name of the marker.</value></data>
+  <data name="Tip_MarkerRemove" xml:space="preserve"><value>Remove this marker.</value></data>
+  <data name="Key_VideoMarker" xml:space="preserve"><value>Add or remove a marker</value></data>
+  <data name="Key_VideoMarkerStep" xml:space="preserve"><value>Previous or next marker</value></data>
 </root>

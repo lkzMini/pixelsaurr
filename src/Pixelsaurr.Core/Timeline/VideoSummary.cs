@@ -91,6 +91,7 @@ public static class VideoSummary
             });
         }
 
+        copy.Markers = original.Markers;
         return copy;
     }
 }

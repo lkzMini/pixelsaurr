@@ -104,6 +104,9 @@ public sealed record TitleSettings
     public double Y { get; init; } = 0.85;
 }
 
+/// <summary>A flag on the timeline, to come back to a place.</summary>
+public sealed record Marker(MediaTime Time, string Name);
+
 /// <summary>The light and color of a clip's picture, each from -100 to 100 with 0 meaning as filmed.</summary>
 public sealed record ClipColor
 {
@@ -163,11 +166,14 @@ public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime Sour
     /// <summary>Changes of light and color of the picture; null as filmed.</summary>
     public ClipColor? Color { get; init; }
 
-    public MediaTime SourceOut => SourceIn + Duration.Scaled(Speed);
+    /// <summary>A still of the file at <see cref="SourceIn"/>, held as long as the clip lasts.</summary>
+    public bool Frozen { get; init; }
+
+    public MediaTime SourceOut => Frozen ? SourceIn : SourceIn + Duration.Scaled(Speed);
 
     public bool Contains(MediaTime time) => time >= Start && time < End;
 
-    public MediaTime ToSourceTime(MediaTime timelineTime) => SourceIn + (timelineTime - Start).Scaled(Speed);
+    public MediaTime ToSourceTime(MediaTime timelineTime) => Frozen ? SourceIn : SourceIn + (timelineTime - Start).Scaled(Speed);
 }
 
 public sealed partial class Track : ObservableObject
@@ -234,6 +240,19 @@ public sealed class VideoDocument : Document
 
     /// <summary>Video tracks first (top track is drawn last), then audio tracks.</summary>
     public ObservableCollection<Track> Tracks { get; } = [];
+
+    private ImmutableArray<Marker> _markers = [];
+
+    /// <summary>Sorted by time.</summary>
+    public ImmutableArray<Marker> Markers
+    {
+        get => _markers;
+        set
+        {
+            _markers = value;
+            RaiseTimelineChanged();
+        }
+    }
 
     /// <summary>The audio track voice-over takes go to; null until the first one.</summary>
     public Guid? VoiceTrackId { get; set; }

@@ -64,7 +64,8 @@ internal sealed record VectorObjectEntry(Guid Id, string Name, bool Visible, boo
     : VectorNodeEntry(Id, Name, Visible, Locked, Opacity, Transform);
 
 /// <param name="Settings">Format 3 writes <c>frameRate</c>; format 1-2 files only have <c>framesPerSecond</c>.</param>
-internal sealed record VideoContent(VideoSettingsEntry Settings, List<MediaEntry> Media, List<TrackEntry> Tracks, Guid? VoiceTrackId = null);
+internal sealed record VideoContent(VideoSettingsEntry Settings, List<MediaEntry> Media, List<TrackEntry> Tracks, Guid? VoiceTrackId = null,
+    List<MarkerEntry>? Markers = null);
 
 internal sealed record VideoSettingsEntry(int Width, int Height, FrameRateEntry? FrameRate, double? FramesPerSecond, int SampleRate = 48000);
 
@@ -87,7 +88,9 @@ internal sealed record TrackEntry(
 internal sealed record ClipEntry(
     Guid Id, Guid MediaId, long StartTicks, long SourceInTicks, long DurationTicks,
     double Volume, long FadeInTicks, long FadeOutTicks, Guid? LinkedClipId,
-    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null, TitleEntry? Title = null, double? Speed = null, ClipColor? Color = null);
+    TransitionEntry? TransitionIn = null, TransitionEntry? TransitionOut = null, TitleEntry? Title = null, double? Speed = null, ClipColor? Color = null, bool? Frozen = null);
+
+internal sealed record MarkerEntry(long Ticks, string Name);
 
 /// <summary>Optional in format 3: older readers ignore it.</summary>
 internal sealed record TransitionEntry(TransitionKind Kind, long DurationTicks);

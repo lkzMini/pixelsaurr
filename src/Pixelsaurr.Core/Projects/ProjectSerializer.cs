@@ -120,10 +120,11 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                 t.Id, t.Kind, t.Name, t.IsMuted, t.IsSolo, t.Volume,
                 t.Clips.Select(c => new ClipEntry(
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
-                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title), c.Speed == 1 ? null : c.Speed, c.Color)).ToList(),
+                    ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title), c.Speed == 1 ? null : c.Speed, c.Color, c.Frozen ? true : null)).ToList(),
                 t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement,
                 t.Ducks ? t.DuckDecibels : null)).ToList();
-            var usesNewer = video.Tracks.Any(t => t.Ducks || t.Clips.Any(c => c.Speed != 1 || c.Color is not null));
+            var markers = video.Markers.IsEmpty ? null : video.Markers.Select(m => new MarkerEntry(m.Time.Ticks, m.Name)).ToList();
+            var usesNewer = markers is not null || video.Tracks.Any(t => t.Ducks || t.Clips.Any(c => c.Speed != 1 || c.Color is not null || c.Frozen));
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -137,7 +138,8 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                         ? new MediaEntry(m.Id, m.Kind, null, null, EmbeddedEntryName(m.Id, m.Path), ToEntry(m.Properties))
                         : new MediaEntry(m.Id, m.Kind, m.Path, projectFolder is null ? null : PortableRelativePath(projectFolder, m.Path), null, ToEntry(m.Properties))).ToList(),
                 tracks,
-                voiceTrack)) with
+                voiceTrack,
+                markers)) with
             {
                 FormatVersion = usesNewer ? ProjectFormat.CurrentVersion
                     : titled.Count > 0 ? ProjectFormat.VersionWithTitles : ProjectFormat.VersionWithoutTitles,
@@ -493,6 +495,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     LinkedClipId = c.LinkedClipId,
                     Speed = Math.Clamp(c.Speed ?? 1, Clip.MinSpeed, Clip.MaxSpeed),
                     Color = c.Color?.Clamped(),
+                    Frozen = c.Frozen == true,
                     TransitionIn = FromEntry(c.TransitionIn),
                     TransitionOut = FromEntry(c.TransitionOut),
                     Title = FromEntry(c.Title),
@@ -502,6 +505,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             document.Tracks.Add(track);
         }
 
+        document.Markers = [.. (content.Markers ?? []).Select(m => new Marker(new MediaTime(m.Ticks), m.Name)).OrderBy(m => m.Time)];
         return document;
     }
 

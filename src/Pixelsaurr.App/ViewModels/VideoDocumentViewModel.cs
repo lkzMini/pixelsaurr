@@ -360,6 +360,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         PruneSelection();
         OnClipPropertiesChanged();
         RefreshSilences();
+        RaiseMarkers();
         OnPropertyChanged(nameof(TimecodeText));
         TimelineChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -625,6 +626,15 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
                     DeleteSelected();
                 }
 
+                break;
+            case Key.M when e.KeyModifiers == KeyModifiers.None:
+                ToggleMarker();
+                break;
+            case Key.OemComma:
+                PreviousMarker();
+                break;
+            case Key.OemPeriod:
+                NextMarker();
                 break;
             case Key.Home:
                 GoToStart();

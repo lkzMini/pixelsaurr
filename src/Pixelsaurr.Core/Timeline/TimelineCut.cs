@@ -26,7 +26,7 @@ public static partial class TimelineEditor
         {
             foreach (var clip in track.Clips)
             {
-                var carried = clip.Title is not null
+                var carried = clip.Title is not null || clip.Frozen
                     || document.FindMedia(clip.MediaId)?.Kind is MediaKind.Image
                     || track.Kind == TrackKind.Audio && clip.LinkedClipId is null && !voiceTracks.Contains(track.Id);
                 pieces[clip.Id] = carried ? Carried(clip, cuts) : Chopped(clip, cuts);
@@ -51,7 +51,8 @@ public static partial class TimelineEditor
             }
         }
 
-        return new TimelineEdit(changes);
+        var markers = document.Markers.Select(m => m with { Time = AfterCuts(m.Time, cuts) }).DistinctBy(m => m.Time).ToImmutableArray();
+        return new TimelineEdit(changes) { Markers = markers.SequenceEqual(document.Markers) ? null : (document.Markers, markers) };
     }
 
     /// <summary>Where a moment of the timeline is once <paramref name="cuts"/> (sorted, apart) are gone.</summary>
@@ -122,7 +123,7 @@ public static partial class TimelineEditor
         {
             Id = index == 0 ? clip.Id : Guid.NewGuid(),
             Start = AfterCuts(range.Start, cuts),
-            SourceIn = clip.SourceIn + (range.Start - clip.Start).Scaled(clip.Speed),
+            SourceIn = clip.ToSourceTime(range.Start),
             Duration = range.Length,
             FadeIn = range.Start == clip.Start ? clip.FadeIn : MediaTime.Zero,
             TransitionIn = range.Start == clip.Start ? clip.TransitionIn : null,

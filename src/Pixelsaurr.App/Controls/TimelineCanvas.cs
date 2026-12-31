@@ -20,6 +20,8 @@ public sealed class TimelineCanvas : Control
 
     /// <summary>Leaves what sits under the timeline aligned with the track area.</summary>
     public static readonly Thickness HeaderMargin = new(HeaderWidth, 0, 0, 0);
+    private static readonly IBrush MarkerBrush = new SolidColorBrush(Color.FromRgb(255, 170, 40));
+    private static readonly IPen MarkerPen = new Pen(MarkerBrush, 1);
     public const double RulerHeight = 26;
     public const double VideoTrackHeight = 58;
     public const double AudioTrackHeight = 52;
@@ -263,6 +265,7 @@ public sealed class TimelineCanvas : Control
             }
 
             DrawRuler(context, viewModel, area);
+            DrawMarkers(context, viewModel, area);
         }
 
         using (context.PushClip(new Rect(0, RulerHeight, HeaderWidth, Math.Max(0, bounds.Height - RulerHeight))))
@@ -280,6 +283,29 @@ public sealed class TimelineCanvas : Control
         }
 
         context.FillRectangle(_headerBrush, new Rect(0, 0, HeaderWidth - 2, RulerHeight));
+    }
+
+    private static void DrawMarkers(DrawingContext context, VideoDocumentViewModel viewModel, Rect area)
+    {
+        using (context.PushClip(new Rect(area.X, 0, area.Width, RulerHeight)))
+        {
+            foreach (var marker in viewModel.Project.Markers)
+            {
+                var x = HeaderWidth + viewModel.Viewport.ToX(marker.Time);
+                var flag = new StreamGeometry();
+                using (var g = flag.Open())
+                {
+                    g.BeginFigure(new Point(x, 11), true);
+                    g.LineTo(new Point(x + 9, 15));
+                    g.LineTo(new Point(x, 19));
+                    g.EndFigure(true);
+                }
+
+                context.DrawGeometry(MarkerBrush, null, flag);
+                context.DrawLine(MarkerPen, new Point(x, 11), new Point(x, RulerHeight));
+                DrawText(context, marker.Name, new Point(x + 11, 12), 10.5, MarkerBrush, 90);
+            }
+        }
     }
 
     private void DrawRuler(DrawingContext context, VideoDocumentViewModel viewModel, Rect area)
@@ -384,6 +410,15 @@ public sealed class TimelineCanvas : Control
                 var name = clip.Title is { } title
                     ? (string.IsNullOrWhiteSpace(title.Text) ? Localizer.Instance["Title_DefaultText"] : title.Text.Replace('\r', ' ').Replace('\n', ' '))
                     : media?.Name ?? "?";
+                if (clip.Frozen)
+                {
+                    name = $"{Localizer.Instance["Clip_Frozen"]} · {name}";
+                }
+                else if (clip.Speed != 1)
+                {
+                    name = string.Create(Localizer.Instance.Culture, $"{clip.Speed:0.##}× · {name}");
+                }
+
                 var label = note is null ? name : $"{name} · {Localizer.Instance[note]}";
                 DrawText(context, label, new Point(x + 5, rect.Y + 3), 11.5, TextBrush, Math.Max(20, rect.Right - x - 8));
             }
@@ -582,7 +617,7 @@ public sealed class TimelineCanvas : Control
             var first = Math.Floor((visible.Left - rect.Left) / tileWidth);
             for (var x = rect.Left + first * tileWidth; x < visible.Right && x < rect.Right; x += tileWidth)
             {
-                var sourceTime = clip.SourceIn + viewModel.Viewport.SpanOf(x + tileWidth / 2 - rect.Left).Scaled(clip.Speed);
+                var sourceTime = clip.ToSourceTime(clip.Start + viewModel.Viewport.SpanOf(x + tileWidth / 2 - rect.Left));
                 var tile = strip.TileAt(sourceTime);
                 context.DrawImage(image, new Rect(tile * strip.TileWidth, 0, strip.TileWidth, strip.TileHeight),
                     new Rect(x, rect.Y + ThumbnailTop, tileWidth, tileHeight));

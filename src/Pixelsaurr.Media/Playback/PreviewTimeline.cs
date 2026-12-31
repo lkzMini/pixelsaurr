@@ -19,10 +19,12 @@ public sealed record PreviewClip(Guid ClipId, MediaTime Start, MediaTime SourceI
 
     public ClipColor? Color { get; init; }
 
+    public bool Frozen { get; init; }
+
     public MediaTime End => Start + Duration;
 
     /// <summary>The moment of the file that is seen at a moment of the timeline.</summary>
-    public MediaTime SourceAt(MediaTime time) => SourceIn + (time - Start).Scaled(Speed);
+    public MediaTime SourceAt(MediaTime time) => Frozen ? SourceIn : SourceIn + (time - Start).Scaled(Speed);
 
     public bool Contains(MediaTime time) => time >= Start && time < End;
 }
@@ -130,6 +132,7 @@ public sealed class PreviewTimeline
                 SourceLength = media.SourceLength,
                 Speed = clip.Speed,
                 Color = clip.Color,
+                Frozen = clip.Frozen,
                 Title = clip.Title,
                 FadeIn = clip.FadeIn,
                 FadeOut = clip.FadeOut,

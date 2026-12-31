@@ -13,7 +13,10 @@ public enum TrimEdge
 /// <summary>The clip lists of the tracks an edit touches, before and after it.</summary>
 public sealed record TimelineEdit(IReadOnlyList<TrackChange> Changes)
 {
-    public bool IsEmpty => Changes.Count == 0;
+    public bool IsEmpty => Changes.Count == 0 && Markers is null;
+
+    /// <summary>The markers before and after, when the edit moves them.</summary>
+    public (ImmutableArray<Marker> Before, ImmutableArray<Marker> After)? Markers { get; init; }
 
     /// <summary>Id of a clip the edit created or moved that the UI may want to select, if any.</summary>
     public IReadOnlyList<Guid> ResultingClipIds { get; init; } = [];
@@ -42,6 +45,11 @@ public sealed class TimelineEditCommand(VideoDocument document, TimelineEdit edi
         foreach (var change in edit.Changes)
         {
             change.Track.Clips = after ? change.After : change.Before;
+        }
+
+        if (edit.Markers is { } markers)
+        {
+            document.Markers = after ? markers.After : markers.Before;
         }
 
         document.RaiseTimelineChanged();
@@ -152,13 +160,12 @@ public static partial class TimelineEditor
 
             if (clip.End > end)
             {
-                var cut = end - clip.Start;
                 after.Add(clip with
                 {
                     Id = clip.Start < start ? Guid.NewGuid() : clip.Id,
                     Start = end,
-                    SourceIn = clip.SourceIn + cut.Scaled(clip.Speed),
-                    Duration = clip.Duration - cut,
+                    SourceIn = clip.ToSourceTime(end),
+                    Duration = clip.End - end,
                     FadeIn = MediaTime.Zero,
                     LinkedClipId = null,
                 });
@@ -223,7 +230,7 @@ public static partial class TimelineEditor
                 {
                     Id = rightIds[clip.Id],
                     Start = at,
-                    SourceIn = clip.SourceIn + leftDuration.Scaled(clip.Speed),
+                    SourceIn = clip.ToSourceTime(at),
                     Duration = clip.Duration - leftDuration,
                     FadeIn = MediaTime.Zero,
                     TransitionIn = null,
@@ -343,7 +350,7 @@ public static partial class TimelineEditor
         var highDelta = MediaTime.MaxValue;
         foreach (var (track, clip) in group)
         {
-            var source = document.FindMedia(clip.MediaId)?.SourceLength;
+            var source = clip.Frozen ? null : document.FindMedia(clip.MediaId)?.SourceLength;
             var neighbors = track.Clips.Where(c => c.Id != clip.Id).ToList();
             if (edge == TrimEdge.Start)
             {
@@ -387,6 +394,7 @@ public static partial class TimelineEditor
                 {
                     Start = clip.Start + delta,
                     SourceIn = document.FindMedia(clip.MediaId)?.Kind is MediaKind.Image or MediaKind.Title ? MediaTime.Zero
+                        : clip.Frozen ? clip.SourceIn
                         : MediaTime.Max(clip.SourceIn + delta.Scaled(clip.Speed), MediaTime.Zero),
                     Duration = clip.Duration - delta,
                 }
@@ -405,7 +413,7 @@ public static partial class TimelineEditor
     {
         ArgumentNullException.ThrowIfNull(document);
         speed = Math.Clamp(speed, Clip.MinSpeed, Clip.MaxSpeed);
-        if (document.FindClip(clipId) is not { } found || found.Clip.Title is not null
+        if (document.FindClip(clipId) is not { } found || found.Clip.Title is not null || found.Clip.Frozen
             || document.FindMedia(found.Clip.MediaId) is not { SourceLength: not null } media || found.Clip.Speed == speed)
         {
             return new TimelineEdit([]);
@@ -435,6 +443,77 @@ public static partial class TimelineEditor
                 : c)]))
             .ToList();
         return new TimelineEdit(changes) { ResultingClipIds = [.. group] };
+    }
+
+    /// <summary>
+    /// Holds the picture seen at <paramref name="at"/> for <paramref name="length"/>: the clip there is split, the still
+    /// goes in between and everything that starts from then on moves along. Sound that is already playing goes on.
+    /// </summary>
+    public static TimelineEdit Freeze(VideoDocument document, MediaTime at, MediaTime length)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var frames = document.Settings.FrameRate;
+        at = frames.SnapToFrame(at);
+        length = MediaTime.Max(frames.SnapToFrame(length), frames.FrameDuration);
+        var found = document.Tracks.Where(t => t.Kind == TrackKind.Video).Reverse()
+            .Select(t => (Track: t, Clip: t.Clips.FirstOrDefault(c => c.Title is null && c.Contains(at))))
+            .FirstOrDefault(f => f.Clip is not null);
+        if (found.Clip is not { Frozen: false } clip || document.FindMedia(clip.MediaId)?.Kind != MediaKind.Video)
+        {
+            return new TimelineEdit([]);
+        }
+
+        var still = new Clip(Guid.NewGuid(), clip.MediaId, at, clip.ToSourceTime(at), length) { Color = clip.Color, Frozen = true };
+        var split = new HashSet<Guid> { clip.Id };
+        if (clip.LinkedClipId is { } partner && document.FindClip(partner) is { Clip: var sound } && sound.Contains(at))
+        {
+            split.Add(partner);
+        }
+
+        var rightIds = split.ToDictionary(id => id, _ => Guid.NewGuid());
+        var changes = new List<TrackChange>();
+        foreach (var track in document.Tracks)
+        {
+            var after = new List<Clip>();
+            foreach (var one in track.Clips)
+            {
+                if (split.Contains(one.Id) && one.Start < at)
+                {
+                    after.Add(one with { Duration = at - one.Start, FadeOut = MediaTime.Zero, TransitionOut = null });
+                    after.Add(one with
+                    {
+                        Id = rightIds[one.Id],
+                        Start = at + length,
+                        SourceIn = one.ToSourceTime(at),
+                        Duration = one.End - at,
+                        FadeIn = MediaTime.Zero,
+                        TransitionIn = null,
+                        LinkedClipId = one.LinkedClipId is { } link && rightIds.TryGetValue(link, out var right) ? right : null,
+                    });
+                }
+                else
+                {
+                    after.Add(one.Start >= at ? one with { Start = one.Start + length } : one);
+                }
+            }
+
+            if (track == found.Track)
+            {
+                after.Add(still);
+            }
+
+            if (!after.SequenceEqual(track.Clips))
+            {
+                changes.Add(new TrackChange(track, track.Clips, Sorted(after)));
+            }
+        }
+
+        var markers = document.Markers.Select(m => m.Time > at ? m with { Time = m.Time + length } : m).ToImmutableArray();
+        return new TimelineEdit(changes)
+        {
+            ResultingClipIds = [still.Id],
+            Markers = markers.SequenceEqual(document.Markers) ? null : (document.Markers, markers),
+        };
     }
 
     /// <summary>
