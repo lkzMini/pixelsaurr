@@ -153,6 +153,16 @@ public sealed partial class VideoDocumentViewModel
     {
         OnPropertyChanged(nameof(ShowsClipProperties));
         OnPropertyChanged(nameof(ShowsSpeed));
+        OnPropertyChanged(nameof(ShowsColor));
+        OnPropertyChanged(nameof(HasColorChanges));
+        OnPropertyChanged(nameof(ClipBrightness));
+        OnPropertyChanged(nameof(ClipContrast));
+        OnPropertyChanged(nameof(ClipSaturation));
+        OnPropertyChanged(nameof(ClipWarmth));
+        OnPropertyChanged(nameof(ClipBrightnessText));
+        OnPropertyChanged(nameof(ClipContrastText));
+        OnPropertyChanged(nameof(ClipSaturationText));
+        OnPropertyChanged(nameof(ClipWarmthText));
         OnPropertyChanged(nameof(ClipSpeedPercent));
         OnPropertyChanged(nameof(HasClipAudio));
         OnPropertyChanged(nameof(ClipAudioHint));

@@ -1391,4 +1391,17 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Clip_Speed" xml:space="preserve"><value>Velocidad (%)</value></data>
   <data name="Cmd_ClipSpeed" xml:space="preserve"><value>Velocidad del clip</value></data>
   <data name="Tip_Speed" xml:space="preserve"><value>Más rápido o más lento sin cambiar el tono de la voz. Los clips que siguen se acomodan.</value></data>
+  <data name="Clip_Color" xml:space="preserve"><value>Color y luz</value></data>
+  <data name="Color_Brightness" xml:space="preserve"><value>Brillo</value></data>
+  <data name="Color_Contrast" xml:space="preserve"><value>Contraste</value></data>
+  <data name="Color_Saturation" xml:space="preserve"><value>Saturación</value></data>
+  <data name="Color_Warmth" xml:space="preserve"><value>Calidez</value></data>
+  <data name="Color_Reset" xml:space="preserve"><value>Como se filmó</value></data>
+  <data name="Cmd_ClipColor" xml:space="preserve"><value>Color del clip</value></data>
+  <data name="Tip_ColorBrightness" xml:space="preserve"><value>Más claro o más oscuro.</value></data>
+  <data name="Tip_ColorContrast" xml:space="preserve"><value>Más o menos diferencia entre claros y oscuros.</value></data>
+  <data name="Tip_ColorSaturation" xml:space="preserve"><value>Colores más fuertes, o hacia el gris.</value></data>
+  <data name="Tip_ColorWarmth" xml:space="preserve"><value>A la derecha, luz anaranjada; a la izquierda, azulada.</value></data>
+  <data name="Tip_ColorReset" xml:space="preserve"><value>Devolver el clip a como se filmó.</value></data>
+  <data name="Why_NoColor" xml:space="preserve"><value>Este clip no tiene cambios de color.</value></data>
 </root>

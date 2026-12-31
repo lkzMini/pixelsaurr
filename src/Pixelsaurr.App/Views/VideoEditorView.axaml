@@ -236,6 +236,31 @@
           <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
             <StackPanel Spacing="8" Margin="0,0,14,0">
               <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
+              <StackPanel Spacing="6" IsVisible="{Binding ShowsColor}">
+                <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Color}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label" Text="{l:Tr Color_Brightness}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #BrightnessSlider}" Text="{Binding ClipBrightnessText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="BrightnessSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipBrightness}" c:Hint.Tip="{l:Tr Tip_ColorBrightness}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label" Text="{l:Tr Color_Contrast}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ContrastSlider}" Text="{Binding ClipContrastText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="ContrastSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipContrast}" c:Hint.Tip="{l:Tr Tip_ColorContrast}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label" Text="{l:Tr Color_Saturation}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #SaturationSlider}" Text="{Binding ClipSaturationText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="SaturationSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipSaturation}" c:Hint.Tip="{l:Tr Tip_ColorSaturation}" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label" Text="{l:Tr Color_Warmth}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #WarmthSlider}" Text="{Binding ClipWarmthText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="WarmthSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipWarmth}" c:Hint.Tip="{l:Tr Tip_ColorWarmth}" />
+                <Button Classes="command" Content="{l:Tr Color_Reset}" Command="{Binding ResetColorCommand}" IsEnabled="{Binding HasColorChanges}" c:Hint.Tip="{l:Tr Tip_ColorReset}" c:Hint.Why="{l:Tr Why_NoColor}" />
+                <Border Height="1" Margin="0,6" Background="{DynamicResource Lz.Border}" />
+              </StackPanel>
               <StackPanel Spacing="6" IsVisible="{Binding ShowsSpeed}">
                 <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Speed}" />
                 <WrapPanel ItemSpacing="4" LineSpacing="4">

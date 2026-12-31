@@ -104,6 +104,29 @@ public sealed record TitleSettings
     public double Y { get; init; } = 0.85;
 }
 
+/// <summary>The light and color of a clip's picture, each from -100 to 100 with 0 meaning as filmed.</summary>
+public sealed record ClipColor
+{
+    public double Brightness { get; init; }
+
+    public double Contrast { get; init; }
+
+    public double Saturation { get; init; }
+
+    /// <summary>Above zero warmer (more orange), below zero colder (more blue).</summary>
+    public double Warmth { get; init; }
+
+    public bool IsNeutral => Brightness == 0 && Contrast == 0 && Saturation == 0 && Warmth == 0;
+
+    public ClipColor Clamped() => new()
+    {
+        Brightness = Math.Clamp(Brightness, -100, 100),
+        Contrast = Math.Clamp(Contrast, -100, 100),
+        Saturation = Math.Clamp(Saturation, -100, 100),
+        Warmth = Math.Clamp(Warmth, -100, 100),
+    };
+}
+
 /// <summary>
 /// A piece of media placed on a track. Clips are immutable: an edit replaces them (see <see cref="TimelineEditor"/>), which
 /// makes undo a swap of two arrays. All times are on the project's frame grid.
@@ -136,6 +159,9 @@ public sealed record Clip(Guid Id, Guid MediaId, MediaTime Start, MediaTime Sour
 
     /// <summary>How fast the file is played: 2 is twice as fast. <see cref="Duration"/> is what it lasts on the timeline.</summary>
     public double Speed { get; init; } = 1;
+
+    /// <summary>Changes of light and color of the picture; null as filmed.</summary>
+    public ClipColor? Color { get; init; }
 
     public MediaTime SourceOut => SourceIn + Duration.Scaled(Speed);
 

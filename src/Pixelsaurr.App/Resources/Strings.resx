@@ -1391,4 +1391,17 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Clip_Speed" xml:space="preserve"><value>Speed (%)</value></data>
   <data name="Cmd_ClipSpeed" xml:space="preserve"><value>Clip speed</value></data>
   <data name="Tip_Speed" xml:space="preserve"><value>Faster or slower without changing the pitch of the voice. The clips after it move along.</value></data>
+  <data name="Clip_Color" xml:space="preserve"><value>Color and light</value></data>
+  <data name="Color_Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Color_Contrast" xml:space="preserve"><value>Contrast</value></data>
+  <data name="Color_Saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="Color_Warmth" xml:space="preserve"><value>Warmth</value></data>
+  <data name="Color_Reset" xml:space="preserve"><value>As filmed</value></data>
+  <data name="Cmd_ClipColor" xml:space="preserve"><value>Clip color</value></data>
+  <data name="Tip_ColorBrightness" xml:space="preserve"><value>Lighter or darker.</value></data>
+  <data name="Tip_ColorContrast" xml:space="preserve"><value>More or less difference between light and dark.</value></data>
+  <data name="Tip_ColorSaturation" xml:space="preserve"><value>Stronger colors, or towards gray.</value></data>
+  <data name="Tip_ColorWarmth" xml:space="preserve"><value>Right for orange light, left for blue.</value></data>
+  <data name="Tip_ColorReset" xml:space="preserve"><value>Take the clip back to how it was filmed.</value></data>
+  <data name="Why_NoColor" xml:space="preserve"><value>This clip has no color changes.</value></data>
 </root>

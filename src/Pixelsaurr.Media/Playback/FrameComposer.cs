@@ -117,6 +117,13 @@ public sealed class FrameComposer(IMediaBackend backend, IStillImageLoader? stil
     private (VideoFrame Frame, IVideoDecoder? Decoder) LoadFrame(
         PreviewClip clip, MediaTime source, int width, int height, IVideoDecoder? avoid, CancellationToken token)
     {
+        var (frame, decoder) = Decode(clip, source, width, height, avoid, token);
+        return (clip.Color is { } color ? FrameColor.Apply(frame, color) : frame, decoder);
+    }
+
+    private (VideoFrame Frame, IVideoDecoder? Decoder) Decode(
+        PreviewClip clip, MediaTime source, int width, int height, IVideoDecoder? avoid, CancellationToken token)
+    {
         if (clip.Kind == MediaKind.Image)
         {
             var stillKey = new FrameKey(clip.Path, 0, width, height);

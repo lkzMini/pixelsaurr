@@ -17,6 +17,8 @@ public sealed record PreviewClip(Guid ClipId, MediaTime Start, MediaTime SourceI
 
     public double Speed { get; init; } = 1;
 
+    public ClipColor? Color { get; init; }
+
     public MediaTime End => Start + Duration;
 
     /// <summary>The moment of the file that is seen at a moment of the timeline.</summary>
@@ -127,6 +129,7 @@ public sealed class PreviewTimeline
             {
                 SourceLength = media.SourceLength,
                 Speed = clip.Speed,
+                Color = clip.Color,
                 Title = clip.Title,
                 FadeIn = clip.FadeIn,
                 FadeOut = clip.FadeOut,
