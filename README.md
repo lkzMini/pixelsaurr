@@ -35,7 +35,7 @@ Everything is in [**Releases**](https://github.com/lkzMini/pixelsaurr/releases).
 ### What your computer needs
 
 - **Windows 11**, 64-bit (Intel or AMD). Windows 10 from version 1809 should work, but nobody has tried it.
-- **Linux Mint 22, Ubuntu 24.04** or newer, 64-bit (Intel or AMD). Other distributions have not been tried.
+- **Linux Mint 22, Ubuntu 24.04** or newer, 64-bit (Intel or AMD). Other distributions have not been tried. Subtitles use the system library `libgomp1`, which these desktops normally have; if they do not work, install it with `sudo apt install libgomp1`.
 - **About 500 MB of disk**, and room for your projects.
 - **8 GB of memory** to be comfortable. Removing the background of a photo in one click needs 2 GB free for a few seconds; with less, it is done by color. Many layers of a large photo take a lot: twenty of 24 megapixels, about 2 GB.
 - Nothing else: no other program, no graphics card, no account and no internet connection.
