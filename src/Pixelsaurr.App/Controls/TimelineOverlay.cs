@@ -23,6 +23,9 @@ public sealed class TimelineOverlay : Control
     private static readonly IPen LiveBorder = new Pen(new SolidColorBrush(Color.FromRgb(255, 120, 110)), 2);
     private static readonly IPen LiveWave = new Pen(new SolidColorBrush(Color.FromRgb(255, 225, 220)), 1);
 
+    private static readonly IBrush CutFill = new SolidColorBrush(Color.FromArgb(80, 255, 64, 48));
+    private static readonly IPen CutBorder = new Pen(new SolidColorBrush(Color.FromArgb(180, 255, 100, 80)), 1);
+
     static TimelineOverlay()
     {
         AffectsRender<TimelineOverlay>(TimelineProperty, ViewModelProperty);
@@ -77,7 +80,8 @@ public sealed class TimelineOverlay : Control
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(VideoDocumentViewModel.Playhead) or nameof(VideoDocumentViewModel.LiveTake) or nameof(VideoDocumentViewModel.Tracks))
+        if (e.PropertyName is nameof(VideoDocumentViewModel.Playhead) or nameof(VideoDocumentViewModel.LiveTake) or nameof(VideoDocumentViewModel.Tracks)
+            or nameof(VideoDocumentViewModel.SilencePreview))
         {
             InvalidateVisual();
         }
@@ -103,6 +107,13 @@ public sealed class TimelineOverlay : Control
                         DrawLiveTake(context, viewModel, row, take);
                     }
                 }
+            }
+
+            foreach (var pause in viewModel.SilencePreview)
+            {
+                var x0 = TimelineCanvas.HeaderWidth + viewModel.Viewport.ToX(pause.Start);
+                var x1 = TimelineCanvas.HeaderWidth + viewModel.Viewport.ToX(pause.End);
+                context.DrawRectangle(CutFill, CutBorder, new Rect(x0, 0, Math.Max(1, x1 - x0), Bounds.Height));
             }
 
             var playheadX = TimelineCanvas.HeaderWidth + viewModel.Viewport.ToX(viewModel.Playhead);

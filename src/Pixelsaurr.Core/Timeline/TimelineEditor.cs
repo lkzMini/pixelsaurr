@@ -53,7 +53,7 @@ public sealed class TimelineEditCommand(VideoDocument document, TimelineEdit edi
 /// Each method computes a <see cref="TimelineEdit"/> without touching the document; run it through
 /// <see cref="TimelineEditCommand"/> to apply it with undo.
 /// </summary>
-public static class TimelineEditor
+public static partial class TimelineEditor
 {
     /// <summary>Default length of a still image on the timeline.</summary>
     public static MediaTime StillDuration => MediaReference.DefaultStillDuration;

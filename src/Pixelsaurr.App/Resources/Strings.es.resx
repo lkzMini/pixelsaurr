@@ -1354,4 +1354,22 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Tip_TitleY" xml:space="preserve"><value>Dónde está el título de arriba abajo.</value></data>
   <data name="Tip_TitleFadeIn" xml:space="preserve"><value>Segundos que tarda el título en aparecer al empezar su clip.</value></data>
   <data name="Tip_TitleFadeOut" xml:space="preserve"><value>Segundos que tarda el título en desvanecerse al final de su clip.</value></data>
+  <data name="Silence_Button" xml:space="preserve"><value>Cortar silencios</value></data>
+  <data name="Silence_Voice" xml:space="preserve"><value>Voz en</value></data>
+  <data name="Silence_Sensitivity" xml:space="preserve"><value>Sensibilidad</value></data>
+  <data name="Silence_Minimum" xml:space="preserve"><value>Pausas desde (s)</value></data>
+  <data name="Silence_Apply" xml:space="preserve"><value>Cortar</value></data>
+  <data name="Silence_Listening" xml:space="preserve"><value>Escuchando la voz…</value></data>
+  <data name="Silence_NoSound" xml:space="preserve"><value>Todavía no hay sonido en la línea de tiempo.</value></data>
+  <data name="Silence_None" xml:space="preserve"><value>No hay pausas con estos ajustes.</value></data>
+  <data name="Silence_Found" xml:space="preserve"><value>Pausas: {0} · se quitarán {1}</value></data>
+  <data name="Silence_Cut" xml:space="preserve"><value>Pausas quitadas: {0} ({1}). Deshacer las devuelve.</value></data>
+  <data name="Cmd_CutSilences" xml:space="preserve"><value>Cortar silencios</value></data>
+  <data name="Tip_CutSilences" xml:space="preserve"><value>Busca las pausas de la voz, las muestra en rojo en la línea de tiempo y las corta todas juntas.</value></data>
+  <data name="Tip_SilenceVoice" xml:space="preserve"><value>La pista con la voz. Solo ella decide dónde están las pausas, así la música no las tapa.</value></data>
+  <data name="Tip_SilenceSensitivity" xml:space="preserve"><value>Más alta: también toma respiraciones y ruido bajo como silencio. Más baja: solo corta lo casi mudo.</value></data>
+  <data name="Tip_SilenceMinimum" xml:space="preserve"><value>Las pausas más cortas quedan como están.</value></data>
+  <data name="Tip_CutNow" xml:space="preserve"><value>Quita los tramos en rojo y junta el resto. Es un solo paso de deshacer.</value></data>
+  <data name="Tip_CloseSilences" xml:space="preserve"><value>Cerrar sin cortar.</value></data>
+  <data name="Why_NoPauses" xml:space="preserve"><value>No hay pausas para cortar.</value></data>
 </root>

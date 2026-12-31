@@ -1354,4 +1354,22 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_TitleY" xml:space="preserve"><value>Where the title sits from top to bottom.</value></data>
   <data name="Tip_TitleFadeIn" xml:space="preserve"><value>Seconds the title takes to appear at the start of its clip.</value></data>
   <data name="Tip_TitleFadeOut" xml:space="preserve"><value>Seconds the title takes to fade away at the end of its clip.</value></data>
+  <data name="Silence_Button" xml:space="preserve"><value>Cut silences</value></data>
+  <data name="Silence_Voice" xml:space="preserve"><value>Voice on</value></data>
+  <data name="Silence_Sensitivity" xml:space="preserve"><value>Sensitivity</value></data>
+  <data name="Silence_Minimum" xml:space="preserve"><value>Pauses from (s)</value></data>
+  <data name="Silence_Apply" xml:space="preserve"><value>Cut</value></data>
+  <data name="Silence_Listening" xml:space="preserve"><value>Listening to the voice…</value></data>
+  <data name="Silence_NoSound" xml:space="preserve"><value>There is no sound on the timeline yet.</value></data>
+  <data name="Silence_None" xml:space="preserve"><value>No pauses found with these settings.</value></data>
+  <data name="Silence_Found" xml:space="preserve"><value>Pauses: {0} · {1} will be removed</value></data>
+  <data name="Silence_Cut" xml:space="preserve"><value>Pauses removed: {0} ({1}). Undo brings them back.</value></data>
+  <data name="Cmd_CutSilences" xml:space="preserve"><value>Cut silences</value></data>
+  <data name="Tip_CutSilences" xml:space="preserve"><value>Find the pauses of the voice, see them on the timeline in red and cut them all at once.</value></data>
+  <data name="Tip_SilenceVoice" xml:space="preserve"><value>The track with the voice. Only it decides where the pauses are, so music does not cover them.</value></data>
+  <data name="Tip_SilenceSensitivity" xml:space="preserve"><value>Higher also takes breathing and low noise for silence. Lower cuts only what is almost mute.</value></data>
+  <data name="Tip_SilenceMinimum" xml:space="preserve"><value>Shorter pauses are left as they are.</value></data>
+  <data name="Tip_CutNow" xml:space="preserve"><value>Removes the red stretches and joins the rest. It is a single step of undo.</value></data>
+  <data name="Tip_CloseSilences" xml:space="preserve"><value>Close without cutting.</value></data>
+  <data name="Why_NoPauses" xml:space="preserve"><value>There are no pauses to cut.</value></data>
 </root>
