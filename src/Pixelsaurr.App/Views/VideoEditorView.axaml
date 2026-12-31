@@ -58,7 +58,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="3*" MinHeight="160" />
       <RowDefinition Height="4" />
-      <RowDefinition Height="2*" MinHeight="250" />
+      <RowDefinition Height="2*" MinHeight="300" />
     </Grid.RowDefinitions>
 
     <Grid x:Name="TopPanels">

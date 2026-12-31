@@ -188,7 +188,8 @@ public sealed class RasterCanvas : ZoomPanCanvas
     }
 }
 
-public readonly record struct CanvasPointer(double X, double Y, bool IsRightButton, KeyModifiers Modifiers, int ClickCount);
+/// <param name="Pressure">0 to 1 from a tablet pen; null with a mouse.</param>
+public readonly record struct CanvasPointer(double X, double Y, bool IsRightButton, KeyModifiers Modifiers, int ClickCount, double? Pressure = null);
 
 /// <summary>Something drawn over the image in screen coordinates (selection, crop frame, brush outline…).</summary>
 public interface ICanvasOverlay

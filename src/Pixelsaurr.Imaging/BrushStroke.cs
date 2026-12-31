@@ -11,6 +11,7 @@ public abstract class BrushStroke(int width, int height)
     private double _lastX = double.NaN;
     private double _lastY;
     private double _carry;
+    private double _lastPressure = 1;
 
     /// <summary>Union of everything this stroke changed.</summary>
     public PixelRect Touched { get; protected set; }
@@ -60,33 +61,44 @@ public abstract class BrushStroke(int width, int height)
         return rect;
     }
 
-    /// <summary>Dabs from the previous point to this one, spaced at a fraction of the diameter.</summary>
-    public PixelRect LineTo(double x, double y, double diameter, double hardness)
+    /// <summary>Distance between dabs, as a part of the diameter.</summary>
+    protected virtual double Spacing => 0.12;
+
+    /// <summary>One mark of the brush. Kinds with a shape or a texture of their own draw something else than a round dab.</summary>
+    /// <param name="pressure">0 to 1; 1 without a tablet.</param>
+    /// <param name="travel">Length of the last movement of the pointer; 0 for the first mark.</param>
+    /// <param name="direction">Unit vector of that movement.</param>
+    protected virtual PixelRect Stamp(double x, double y, double diameter, double hardness, double pressure, double travel, (double X, double Y) direction) =>
+        Dab(x, y, diameter * (0.2 + (0.8 * pressure)), hardness);
+
+    /// <summary>Marks from the previous point to this one, spaced at a fraction of the diameter.</summary>
+    public PixelRect LineTo(double x, double y, double diameter, double hardness, double pressure = 1)
     {
+        pressure = Math.Clamp(pressure, 0, 1);
         if (double.IsNaN(_lastX))
         {
-            _lastX = x;
-            _lastY = y;
+            (_lastX, _lastY, _lastPressure) = (x, y, pressure);
             _carry = 0;
-            return Dab(x, y, diameter, hardness);
+            return Stamp(x, y, diameter, hardness, pressure, 0, (1, 0));
         }
 
-        var spacing = Math.Max(1, diameter * 0.12);
+        var spacing = Math.Max(1, diameter * Spacing);
         var dx = x - _lastX;
         var dy = y - _lastY;
         var length = Math.Sqrt((dx * dx) + (dy * dy));
+        var direction = length > 0 ? (dx / length, dy / length) : (1, 0);
         var changed = PixelRect.Empty;
         var distance = spacing - _carry;
         while (distance <= length)
         {
             var t = distance / length;
-            changed = changed.Union(Dab(_lastX + (dx * t), _lastY + (dy * t), diameter, hardness));
+            var between = _lastPressure + ((pressure - _lastPressure) * t);
+            changed = changed.Union(Stamp(_lastX + (dx * t), _lastY + (dy * t), diameter, hardness, between, length, direction));
             distance += spacing;
         }
 
         _carry = length - (distance - spacing);
-        _lastX = x;
-        _lastY = y;
+        (_lastX, _lastY, _lastPressure) = (x, y, pressure);
         return changed;
     }
 }

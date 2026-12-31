@@ -1458,4 +1458,29 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Tip_SubtitlesRemove" xml:space="preserve"><value>Quitar este subtítulo.</value></data>
   <data name="Tip_SubtitlesDownload" xml:space="preserve"><value>Descarga el modelo y escribe los subtítulos.</value></data>
   <data name="Tip_SubtitlesSameStyle" xml:space="preserve"><value>La fuente, tamaño, colores y posición de este pasan a todos los subtítulos.</value></data>
+  <data name="Brush_HardRound" xml:space="preserve"><value>Redondo duro</value></data>
+  <data name="Brush_SoftRound" xml:space="preserve"><value>Redondo suave</value></data>
+  <data name="Brush_Pencil" xml:space="preserve"><value>Lápiz</value></data>
+  <data name="Brush_Ink" xml:space="preserve"><value>Tinta</value></data>
+  <data name="Brush_Airbrush" xml:space="preserve"><value>Aerógrafo</value></data>
+  <data name="Brush_Marker" xml:space="preserve"><value>Marcador</value></data>
+  <data name="Brush_Charcoal" xml:space="preserve"><value>Carbonilla</value></data>
+  <data name="Brush_Watercolor" xml:space="preserve"><value>Acuarela</value></data>
+  <data name="Brush_Oil" xml:space="preserve"><value>Óleo</value></data>
+  <data name="Brush_Spray" xml:space="preserve"><value>Spray</value></data>
+  <data name="Brush_Smudge" xml:space="preserve"><value>Difuminador</value></data>
+  <data name="BrushHelp_HardRound" xml:space="preserve"><value>Trazo redondo y limpio, de borde definido.</value></data>
+  <data name="BrushHelp_SoftRound" xml:space="preserve"><value>Trazo redondo que se desvanece en los bordes.</value></data>
+  <data name="BrushHelp_Pencil" xml:space="preserve"><value>Línea fina con el grano del grafito.</value></data>
+  <data name="BrushHelp_Ink" xml:space="preserve"><value>Tinta plena: más fina al dibujar rápido o apretar menos.</value></data>
+  <data name="BrushHelp_Airbrush" xml:space="preserve"><value>Pintura suave que se acumula donde volvés a pasar.</value></data>
+  <data name="BrushHelp_Marker" xml:space="preserve"><value>Punta plana inclinada, translúcida.</value></data>
+  <data name="BrushHelp_Charcoal" xml:space="preserve"><value>Trazo áspero y cortado, como carbonilla en papel.</value></data>
+  <data name="BrushHelp_Watercolor" xml:space="preserve"><value>Aguadas livianas que se suman, con grano irregular.</value></data>
+  <data name="BrushHelp_Oil" xml:space="preserve"><value>Pintura espesa que deja ver las cerdas.</value></data>
+  <data name="BrushHelp_Spray" xml:space="preserve"><value>Gotas dispersas, como un aerosol.</value></data>
+  <data name="BrushHelp_Smudge" xml:space="preserve"><value>Arrastra los colores que ya están. No pinta nada nuevo.</value></data>
+  <data name="Tip_BrushPicker" xml:space="preserve"><value>Elegir el tipo de pincel.</value></data>
+  <data name="Brush_PressureNote" xml:space="preserve"><value>Con un lápiz de tableta, la presión cambia el trazo.</value></data>
+  <data name="Doc_Smudge" xml:space="preserve"><value>Difuminar</value></data>
 </root>

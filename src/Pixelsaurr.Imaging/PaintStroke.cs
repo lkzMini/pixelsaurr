@@ -11,7 +11,7 @@ namespace Pixelsaurr.Imaging;
 /// result = before ⊕ color × coverage × opacity × selection. The "before" tiles are the undo recorder's,
 /// so only touched tiles are ever copied.
 /// </summary>
-public sealed class PaintStroke : BrushStroke, IDisposable
+public sealed partial class PaintStroke : BrushStroke, IDisposable
 {
     private readonly PixelEditRecorder _recorder;
     private readonly PixelBuffer _target;
@@ -25,9 +25,10 @@ public sealed class PaintStroke : BrushStroke, IDisposable
 
     /// <param name="color">Unpremultiplied ARGB.</param>
     /// <param name="opacity">0 to 1, ceiling for the whole stroke.</param>
-    public PaintStroke(PixelEditRecorder recorder, RasterSelection? selection, SKColor color, double opacity, bool erase)
+    public PaintStroke(PixelEditRecorder recorder, RasterSelection? selection, SKColor color, double opacity, bool erase, BrushKind kind = BrushKind.HardRound)
         : base(recorder.Grid.ImageWidth, recorder.Grid.ImageHeight)
     {
+        _kind = kind;
         _recorder = recorder;
         _target = recorder.Layer.Pixels;
         _selection = selection;

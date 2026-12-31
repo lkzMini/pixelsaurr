@@ -275,10 +275,13 @@ public sealed class WandTool(RasterDocumentViewModel host) : RasterTool(host)
 /// <summary>Brush and eraser: dabs along the pointer path into one undo step per stroke. Shift+click draws a straight line.</summary>
 public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : RasterTool(host), IDisposable
 {
-    private PaintStroke? _stroke;
+    private BrushStroke? _stroke;
     private PixelEditRecorder? _recorder;
     private (double X, double Y)? _pointer;
     private (double X, double Y)? _lastEnd;
+    private string _description = string.Empty;
+
+    private BrushKind Kind => erase ? BrushKind.HardRound : Host.Brush;
 
     public override void Pressed(CanvasPointer input)
     {
@@ -290,13 +293,16 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
         Finish();
         Host.WarnNothingWillShow(input.X, input.Y);
         _recorder = new PixelEditRecorder(Document, layer);
-        _stroke = new PaintStroke(_recorder, Document.Selection, erase ? SKColors.Black : Host.ForegroundSk, Host.BrushOpacity / 100, erase);
+        _description = erase ? "Doc_Erase" : Kind == BrushKind.Smudge ? "Doc_Smudge" : "Doc_Paint";
+        _stroke = Kind == BrushKind.Smudge
+            ? new SmudgeStroke(_recorder, Document.Selection, Host.BrushOpacity / 100)
+            : new PaintStroke(_recorder, Document.Selection, erase ? SKColors.Black : Host.ForegroundSk, Host.BrushOpacity / 100, erase, Kind);
         if (input.Modifiers.HasFlag(KeyModifiers.Shift) && _lastEnd is { } from)
         {
-            Paint(from.X, from.Y);
+            Paint(from.X, from.Y, input.Pressure);
         }
 
-        Paint(input.X, input.Y);
+        Paint(input.X, input.Y, input.Pressure);
     }
 
     public override void Moved(CanvasPointer input, bool isPressed)
@@ -304,7 +310,7 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
         _pointer = (input.X, input.Y);
         if (_stroke is not null && isPressed)
         {
-            Paint(input.X, input.Y);
+            Paint(input.X, input.Y, input.Pressure);
         }
 
         Host.RedrawOverlay();
@@ -319,9 +325,9 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
             return;
         }
 
-        _stroke.Dispose();
+        Dispose();
         _stroke = null;
-        Host.Record(_recorder.Finish(erase ? "Doc_Erase" : "Doc_Paint"));
+        Host.Record(_recorder.Finish(_description));
         _recorder = null;
     }
 
@@ -344,12 +350,12 @@ public sealed class BrushTool(RasterDocumentViewModel host, bool erase) : Raster
 
     public override void PointerLeft() => _pointer = null;
 
-    public void Dispose() => _stroke?.Dispose();
+    public void Dispose() => (_stroke as IDisposable)?.Dispose();
 
-    private void Paint(double x, double y)
+    private void Paint(double x, double y, double? pressure)
     {
         _lastEnd = (x, y);
-        var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100);
+        var rect = _stroke!.LineTo(x, y, Host.BrushSize, Host.BrushHardness / 100, pressure ?? 1);
         if (!rect.IsEmpty)
         {
             Document.NotifyPixelsChanged(_recorder!.Layer, rect);

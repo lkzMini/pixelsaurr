@@ -56,6 +56,30 @@
           </ListBox.ItemTemplate>
         </ListBox>
         <StackPanel Classes="options" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowBrushOptions}">
+          <Button Classes="command" IsVisible="{Binding ShowBrushPicker}" c:Hint.Tip="{l:Tr Tip_BrushPicker}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LayerThumbnail Width="64" Height="18" Picture="{Binding SelectedBrush.Sample}" />
+              <TextBlock Text="{Binding SelectedBrush.Label}" />
+              <c:Icon Kind="ChevronDown" Size="12" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Width="300" Spacing="6">
+                  <ListBox MaxHeight="460" ItemsSource="{Binding Brushes}" SelectedItem="{Binding SelectedBrush}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate DataType="vm:BrushChoice">
+                        <Grid ColumnDefinitions="160,*" ColumnSpacing="10" Background="Transparent" c:Hint.Tip="{Binding Help}">
+                          <c:LayerThumbnail Width="160" Height="40" Picture="{Binding Sample}" />
+                          <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Label}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Brush_PressureNote}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <TextBlock Text="{l:Tr Opt_Size}" />
           <NumericUpDown Minimum="1" Maximum="1000" Increment="1" FormatString="0 'px'" Value="{Binding BrushSize}" c:Hint.Tip="{l:Tr Tip_BrushSize}" />
           <TextBlock Text="{l:Tr Opt_Hardness}" IsVisible="{Binding ShowHardness}" />

@@ -1458,4 +1458,29 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_SubtitlesRemove" xml:space="preserve"><value>Remove this subtitle.</value></data>
   <data name="Tip_SubtitlesDownload" xml:space="preserve"><value>Download the model and write the subtitles.</value></data>
   <data name="Tip_SubtitlesSameStyle" xml:space="preserve"><value>Font, size, colors and position of this one go to every subtitle.</value></data>
+  <data name="Brush_HardRound" xml:space="preserve"><value>Hard round</value></data>
+  <data name="Brush_SoftRound" xml:space="preserve"><value>Soft round</value></data>
+  <data name="Brush_Pencil" xml:space="preserve"><value>Pencil</value></data>
+  <data name="Brush_Ink" xml:space="preserve"><value>Ink</value></data>
+  <data name="Brush_Airbrush" xml:space="preserve"><value>Airbrush</value></data>
+  <data name="Brush_Marker" xml:space="preserve"><value>Marker</value></data>
+  <data name="Brush_Charcoal" xml:space="preserve"><value>Charcoal</value></data>
+  <data name="Brush_Watercolor" xml:space="preserve"><value>Watercolor</value></data>
+  <data name="Brush_Oil" xml:space="preserve"><value>Oil</value></data>
+  <data name="Brush_Spray" xml:space="preserve"><value>Spray</value></data>
+  <data name="Brush_Smudge" xml:space="preserve"><value>Smudge</value></data>
+  <data name="BrushHelp_HardRound" xml:space="preserve"><value>A clean round line with a sharp edge.</value></data>
+  <data name="BrushHelp_SoftRound" xml:space="preserve"><value>A round line that fades at the edges.</value></data>
+  <data name="BrushHelp_Pencil" xml:space="preserve"><value>A thin line with the grain of graphite.</value></data>
+  <data name="BrushHelp_Ink" xml:space="preserve"><value>Solid ink: thinner when drawn fast or pressing less.</value></data>
+  <data name="BrushHelp_Airbrush" xml:space="preserve"><value>Soft paint that builds up where you pass again.</value></data>
+  <data name="BrushHelp_Marker" xml:space="preserve"><value>A flat tip held at an angle, translucent.</value></data>
+  <data name="BrushHelp_Charcoal" xml:space="preserve"><value>A rough, broken line like charcoal on paper.</value></data>
+  <data name="BrushHelp_Watercolor" xml:space="preserve"><value>Light washes that add up, with an uneven grain.</value></data>
+  <data name="BrushHelp_Oil" xml:space="preserve"><value>Thick paint that shows the streaks of the bristles.</value></data>
+  <data name="BrushHelp_Spray" xml:space="preserve"><value>Scattered drops, like a spray can.</value></data>
+  <data name="BrushHelp_Smudge" xml:space="preserve"><value>Drags the colors already there. It paints nothing new.</value></data>
+  <data name="Tip_BrushPicker" xml:space="preserve"><value>Choose the kind of brush.</value></data>
+  <data name="Brush_PressureNote" xml:space="preserve"><value>With a tablet pen, how hard you press changes the stroke.</value></data>
+  <data name="Doc_Smudge" xml:space="preserve"><value>Smudge</value></data>
 </root>

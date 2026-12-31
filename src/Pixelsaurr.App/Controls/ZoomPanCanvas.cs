@@ -159,11 +159,14 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
             var (x, y) = viewport.ToImage(point.Position.X, point.Position.Y);
             e.Pointer.Capture(this);
             _toolButton = point.Properties.PointerUpdateKind.GetMouseButton();
-            _lastInput = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, e.ClickCount);
+            _lastInput = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, e.ClickCount, PressureOf(point));
             handler.PointerPressed(_lastInput);
             e.Handled = true;
         }
     }
+
+    private static double? PressureOf(PointerPoint point) =>
+        point.Pointer.Type == PointerType.Pen && point.Properties.Pressure > 0 ? point.Properties.Pressure : null;
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
@@ -184,7 +187,7 @@ public abstract class ZoomPanCanvas : Control, IDocumentCanvas
             }
 
             var (x, y) = viewport.ToImage(position.X, position.Y);
-            var input = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, 0);
+            var input = new CanvasPointer(x, y, _toolButton == MouseButton.Right, e.KeyModifiers, 0, PressureOf(e.GetCurrentPoint(this)));
             if (_toolButton != MouseButton.None)
             {
                 _lastInput = input;

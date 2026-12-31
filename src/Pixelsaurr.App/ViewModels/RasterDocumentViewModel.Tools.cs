@@ -42,18 +42,21 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActiveTool), nameof(ShowBrushOptions), nameof(ShowHardness), nameof(ShowColorOptions), nameof(ShowCropOptions),
-        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(ShowHideOptions), nameof(ShowStraightenOptions), nameof(Cursor))]
+        nameof(ShowShapeOptions), nameof(ShowSelectionOptions), nameof(ShowOpacity), nameof(ShowBrushPicker), nameof(ShowHideOptions), nameof(ShowStraightenOptions), nameof(Cursor))]
     public partial ToolChoice? SelectedTool { get; set; }
 
     public RasterToolKind ActiveTool => SelectedTool?.Kind ?? RasterToolKind.Brush;
 
     private RasterTool Tool => _tools[ActiveTool];
 
-    public bool ShowBrushOptions => ShowHardness || ActiveTool == RasterToolKind.Spot || CorrectsWithBrush;
+    public bool ShowBrushOptions => ShowBrushPicker || ShowHardness || ActiveTool == RasterToolKind.Spot || CorrectsWithBrush;
 
-    public bool ShowHardness => ActiveTool is RasterToolKind.Brush or RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Hide;
+    public bool ShowHardness => (ShowBrushPicker && Brush is BrushKind.HardRound or BrushKind.SoftRound or BrushKind.Smudge)
+        || ActiveTool is RasterToolKind.Eraser or RasterToolKind.Clone or RasterToolKind.Hide;
 
-    public bool ShowOpacity => ShowHardness || ActiveTool is RasterToolKind.Fill or RasterToolKind.Shape;
+    public bool ShowBrushPicker => ActiveTool == RasterToolKind.Brush;
+
+    public bool ShowOpacity => ShowBrushPicker || ShowHardness || ActiveTool is RasterToolKind.Fill or RasterToolKind.Shape;
 
     public bool ShowColorOptions => ActiveTool == RasterToolKind.Fill
         || (ActiveTool == RasterToolKind.Wand && (!IsRemovingBackground || (!MarksByColor && !CorrectsWithBrush)));
@@ -181,6 +184,8 @@ public sealed partial class RasterDocumentViewModel : ICanvasInputHandler
         SelectedSelectionMode = SelectionModes[0];
         SelectedHideMode = HideModes[0];
         SelectedCorrection = Corrections[0];
+        Brushes = [.. Enum.GetValues<BrushKind>().Select(k => new BrushChoice(k, Loc["Brush_" + k], Loc["BrushHelp_" + k]))];
+        SelectedBrush = Brushes[0];
         SelectedTool = Tools.First(t => t.Kind == RasterToolKind.Brush);
         _document.PropertyChanged += OnDocumentPropertyChanged;
         _document.PixelsChanged += (_, e) =>
