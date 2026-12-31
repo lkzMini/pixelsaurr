@@ -131,6 +131,14 @@ public static partial class TimelineEditor
         return new TimelineEdit([Insert(track, clip)]) { ResultingClipIds = [clip.Id] };
     }
 
+    /// <summary>Puts <paramref name="clips"/> in place of everything on the subtitles row.</summary>
+    public static TimelineEdit SetSubtitles(Track track, IReadOnlyList<Clip> clips)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentNullException.ThrowIfNull(clips);
+        return new TimelineEdit([new TrackChange(track, track.Clips, Sorted([.. clips]))]);
+    }
+
     /// <summary>
     /// Places a recording on <paramref name="track"/>. It replaces only the stretch it overlaps: clips there are cut back,
     /// split or removed. A cut clip loses the link to its video, which is left as it was. No media file is touched.

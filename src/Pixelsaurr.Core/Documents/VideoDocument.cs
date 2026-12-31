@@ -208,6 +208,9 @@ public sealed partial class Track : ObservableObject
     [ObservableProperty]
     public partial double DuckDecibels { get; set; } = DefaultDuckDecibels;
 
+    /// <summary>Video tracks: the titles on it are the subtitles of the video.</summary>
+    public bool IsSubtitles { get; init; }
+
     public const double DefaultDuckDecibels = 12;
     public const double MinDuckDecibels = 3;
     public const double MaxDuckDecibels = 30;

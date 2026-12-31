@@ -735,3 +735,20 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
 - **Format 4 only when needed:** earlier versions do not know the kind `Title` and would say the file is damaged. A project with a title is written as format 4, which they reject as newer; any other is still written as 3.
 - **Fonts** are those of the computer. A project opened where its font is missing uses another one, and keeps the name.
 - **Discarded:** `ffmpeg`'s `drawtext` (the viewer would not match the file, D-041), rendering each title to an image file (a file to keep and to lose), and a separate title track kind (a second set of editing rules).
+
+## D-067 — Subtitles are written on the computer with whisper.cpp, as titles on a row of their own
+
+- **Engine:** Whisper.net 1.9.6 (MIT), which wraps whisper.cpp and ggml (MIT) and brings them built for Windows and Linux.
+  Only the libraries of the system the app is made for are copied. It adds Microsoft.Extensions.AI.Abstractions (MIT).
+- **Models:** not shipped. `ggml-base.bin` (148 MB) by default, `ggml-small-q5_1.bin` (190 MB) as the better one, from a fixed
+  revision of huggingface.co/ggerganov/whisper.cpp (MIT), after asking and stating the size, checked against their SHA-256
+  and kept in the per-user data folder (not in the cache, so clearing it does not download them again).
+- **Format:** each line is an ordinary title clip on a video track marked as the subtitles one. Preview and export draw them
+  with the same code, the title controls edit them, and summaries and cuts move them with the rest.
+- **Invented text:** Whisper writes words over silence. A line is kept only where the voice is measured, and its times are
+  trimmed to it.
+- **Measured** (Ryzen 5 3600, 4 threads, synthetic voice): 74 s of speech in 5.4 s with the base model and 17.6 s with the
+  small one, about 0.5-0.6 GB of memory for the whole test process. **Not measured on the reference laptop**; an i5-8250U is
+  expected to take two to three times as long.
+- **Discarded:** cloud services (paid and send the voice away); Vosk (weaker punctuation and no timing as good); running a
+  `whisper` executable (nothing gained over the library).

@@ -231,7 +231,7 @@ public sealed partial class VideoDocumentViewModel
     /// </summary>
     private (Track Track, bool IsNew) TitleTrackAt(MediaTime start, MediaTime length)
     {
-        foreach (var track in _document.Tracks.Where(t => t.Kind == TrackKind.Video).Skip(1).Reverse())
+        foreach (var track in _document.Tracks.Where(t => t.Kind == TrackKind.Video).Skip(1).Where(t => !t.IsSubtitles).Reverse())
         {
             if (!track.Clips.Any(c => c.Start < start + length && start < c.End))
             {
@@ -275,7 +275,7 @@ public sealed partial class VideoDocumentViewModel
             nameof(TitleText), nameof(TitleFont), nameof(TitleFontSize), nameof(TitleColor),
             nameof(TitleShadow), nameof(TitleShadowColor), nameof(TitleBorder), nameof(TitleBorderColor), nameof(TitleBorderWidth),
             nameof(TitleXPercent), nameof(TitleXText), nameof(TitleYPercent), nameof(TitleYText),
-            nameof(TitleFadeInSeconds), nameof(TitleFadeOutSeconds),
+            nameof(TitleFadeInSeconds), nameof(TitleFadeOutSeconds), nameof(IsSubtitleSelected),
         })
         {
             OnPropertyChanged(name);

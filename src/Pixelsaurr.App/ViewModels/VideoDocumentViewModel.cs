@@ -361,6 +361,7 @@ public sealed partial class VideoDocumentViewModel : DocumentViewModel, IKeyInpu
         OnClipPropertiesChanged();
         RefreshSilences();
         RaiseMarkers();
+        RefreshSubtitles();
         OnPropertyChanged(nameof(TimecodeText));
         TimelineChanged?.Invoke(this, EventArgs.Empty);
     }

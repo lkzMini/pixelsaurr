@@ -10,7 +10,17 @@ namespace Pixelsaurr.App.ViewModels;
 /// <summary>One marker in the list, with the name that can be typed.</summary>
 public sealed class MarkerRow(VideoDocumentViewModel owner, Marker marker) : ObservableObject
 {
-    public Marker Marker { get; } = marker;
+    public Marker Marker { get; private set; } = marker;
+
+    public void Show(Marker marker)
+    {
+        if (Marker != marker)
+        {
+            Marker = marker;
+            OnPropertyChanged(nameof(Time));
+            OnPropertyChanged(nameof(Name));
+        }
+    }
 
     public string Time => owner.Rate.Timecode(Marker.Time);
 
@@ -41,7 +51,17 @@ public sealed partial class VideoDocumentViewModel
             if (_listed != _document.Markers)
             {
                 _listed = _document.Markers;
-                _markerRows = [.. _listed.Select(m => new MarkerRow(this, m))];
+                if (_markerRows.Count == _listed.Length)
+                {
+                    for (var i = 0; i < _listed.Length; i++)
+                    {
+                        _markerRows[i].Show(_listed[i]);
+                    }
+                }
+                else
+                {
+                    _markerRows = [.. _listed.Select(m => new MarkerRow(this, m))];
+                }
             }
 
             return _markerRows;

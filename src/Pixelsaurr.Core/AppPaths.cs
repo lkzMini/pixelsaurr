@@ -47,6 +47,11 @@ public sealed class AppPaths
         ? Path.Combine(RequireEnv("LOCALAPPDATA"), _folderName, "recordings")
         : Path.Combine(XdgBase("XDG_DATA_HOME", Path.Combine(".local", "share")), _folderName, "recordings");
 
+    /// <summary>Speech models that were downloaded; large, so clearing the cache leaves them.</summary>
+    public string ModelsDirectory => _isWindows
+        ? Path.Combine(RequireEnv("LOCALAPPDATA"), _folderName, "models")
+        : Path.Combine(XdgBase("XDG_DATA_HOME", Path.Combine(".local", "share")), _folderName, "models");
+
     public string AutosaveDirectory => Path.Combine(StateDirectory, "autosave");
 
     /// <summary>Notes about the exports that are running, to clean up after one that a crash cut short.</summary>

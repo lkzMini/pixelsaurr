@@ -7,15 +7,19 @@ using Pixelsaurr.Media.FFmpeg;
 using Pixelsaurr.Media.Library;
 using Pixelsaurr.Media.Playback;
 using Pixelsaurr.Media.Recording;
+using Pixelsaurr.Media.Speech;
 using SkiaSharp;
 
 namespace Pixelsaurr.App.Services;
 
 /// <summary>Video and audio services of the app. Creating them loads nothing: FFmpeg is loaded on first use.</summary>
-public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? audioOutputDevice = null, AudioDevicePlatform? devices = null)
+public sealed class MediaServices(Func<string> cacheDirectory, Func<string?>? audioOutputDevice = null, AudioDevicePlatform? devices = null, Func<string>? modelsDirectory = null)
 {
     private readonly Func<string?> _audioOutputDevice = audioOutputDevice ?? (() => null);
     private readonly AudioDevicePlatform _devices = devices ?? AudioDevicePlatform.Default;
+
+    /// <summary>What writes the subtitles; it loads nothing until it is used.</summary>
+    public ISpeechToText Speech { get; set; } = new WhisperSpeechToText(modelsDirectory ?? cacheDirectory);
 
     /// <summary>Thumbnails and waveforms of the timeline.</summary>
     public WorkLane Drawings { get; } = new(2);

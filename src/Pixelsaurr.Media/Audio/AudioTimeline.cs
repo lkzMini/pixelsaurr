@@ -52,6 +52,9 @@ public sealed class AudioTimeline
 
     public bool HasAudio => Tracks.Any(t => t.Clips.Count > 0);
 
+    /// <summary>One row alone, at its normal volume even if it is muted.</summary>
+    public AudioTimeline Alone(int track) => new([new AudioTrack(true, 1, Tracks[track].Clips)]);
+
     /// <summary>True when both play the same clips at the same places, so only gains, mute/solo or fades can differ.</summary>
     public bool HasSameLayout(AudioTimeline other)
     {

@@ -17,6 +17,7 @@ are in this folder; the subfolders hold the notices that each package brings.
 | HarfBuzzSharp (HarfBuzzSharp.NativeAssets.Linux, HarfBuzzSharp.NativeAssets.Win32) and HarfBuzz | Microsoft Corporation; the HarfBuzz authors | MIT |
 | Magick.NET (Magick.NET-Q8-AnyCPU, Magick.NET.Core) | 2013-2026 Dirk Lemstra | Apache-2.0 |
 | ImageMagick and the libraries inside Magick.Native | see `Magick.NET-Q8-AnyCPU/Notice.txt` | ImageMagick; several, some LGPL |
+| Microsoft.Extensions.AI.Abstractions | .NET Foundation and Contributors | MIT |
 | MicroCom.Runtime | 2021 Nikita Tsukanov | MIT |
 | ONNX Runtime (Microsoft.ML.OnnxRuntime, Microsoft.ML.OnnxRuntime.Managed) | Microsoft Corporation | MIT; what is inside it, in `Microsoft.ML.OnnxRuntime/ThirdPartyNotices.txt` |
 | System.Numerics.Tensors | .NET Foundation and Contributors | MIT |
@@ -26,6 +27,8 @@ are in this folder; the subfolders hold the notices that each package brings.
 | Svg.Skia (Svg.Animation, Svg.Model, Svg.SceneGraph, Svg.Skia, ShimSkiaSharp) | 2026 Wiesław Šoltés | MIT |
 | Svg.Custom | Wiesław Šoltés and the SVG.NET authors | MS-PL |
 | Tmds.DBus.Protocol | Tom Deseyn | MIT |
+| Whisper.net (Whisper.net, Whisper.net.Runtime, Whisper.net.Runtime.Metal) | Sandro Hanea | MIT |
+| whisper.cpp and ggml, inside Whisper.net.Runtime | the ggml authors | MIT |
 | Visual C++ runtime (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`; Windows only) | Microsoft Corporation | Microsoft Visual Studio license, distributable code |
 
 ## BiRefNet lite
@@ -34,6 +37,12 @@ Made by Peng Zheng and others (https://github.com/ZhengPeng7/BiRefNet; weights: 
 and turned into ONNX by https://huggingface.co/onnx-community/BiRefNet_lite-ONNX, revision `de15b22b`, file
 `onnx/model_fp16.onnx`. Pixelsaurr changes how its deformable convolutions are written, not its weights
 (`tools/Pixelsaurr.Model`). It runs on the computer: no photo is sent anywhere.
+
+## Whisper models
+
+The models that write the subtitles are not shipped. The first time one is used the app says how large it is and, if you
+agree, downloads it from https://huggingface.co/ggerganov/whisper.cpp (revision `5359861c`, MIT): OpenAI's Whisper (MIT)
+converted for whisper.cpp. It runs on the computer: no sound is sent anywhere.
 
 ## ImageMagick (LGPL parts)
 

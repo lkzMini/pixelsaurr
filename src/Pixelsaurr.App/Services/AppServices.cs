@@ -20,7 +20,7 @@ public sealed class AppServices : IDisposable
         Serializer = new ProjectSerializer(rasterCodec, AppVersion);
         Autosave = new AutosaveStore(paths.AutosaveDirectory);
         UnfinishedExports = new UnfinishedExports(paths.ExportNotesDirectory);
-        Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice, audio);
+        Media = new MediaServices(() => CacheDirectory, () => Settings.AudioOutputDevice, audio, () => Paths.ModelsDirectory);
     }
 
     public static string AppVersion { get; } =

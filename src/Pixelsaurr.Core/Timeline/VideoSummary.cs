@@ -81,6 +81,7 @@ public static class VideoSummary
             copy.Tracks.Add(new Track(track.Kind, track.Name)
             {
                 Id = track.Id,
+                IsSubtitles = track.IsSubtitles,
                 IsMuted = track.IsMuted,
                 IsSolo = track.IsSolo,
                 Volume = track.Volume,

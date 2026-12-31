@@ -249,6 +249,33 @@ public sealed class ProjectSerializerTests : IDisposable
     }
 
     [Fact]
+    public async Task Speed_color_stills_markers_ducking_and_subtitles_round_trip_and_ask_for_the_newest_format()
+    {
+        var document = new VideoDocument("Newer", new VideoSettings(1280, 720, FrameRate.Fps30));
+        var media = new MediaReference(MediaKind.Title, string.Empty);
+        document.Media.Add(media);
+        var clip = new Clip(Guid.NewGuid(), media.Id, MediaTime.Zero, MediaTime.FromSeconds(1), MediaTime.FromSeconds(5))
+        {
+            Title = new TitleSettings { Text = "Hi" },
+            Speed = 1.5,
+            Color = new ClipColor { Brightness = 10, Warmth = -20 },
+            Frozen = true,
+        };
+        document.Tracks.Add(new Track(TrackKind.Video, "Subtitles") { IsSubtitles = true, Clips = [clip] });
+        document.Tracks.Add(new Track(TrackKind.Audio, "Music") { Ducks = true, DuckDecibels = 18 });
+        document.Markers = [new Marker(MediaTime.FromSeconds(2), "here")];
+
+        Assert.Contains("\"formatVersion\": 5", await ManifestOf(document), StringComparison.Ordinal);
+        var loaded = await RoundTrip(document);
+
+        Assert.Equal(clip, Assert.Single(loaded.Tracks[0].Clips));
+        Assert.True(loaded.Tracks[0].IsSubtitles);
+        Assert.True(loaded.Tracks[1].Ducks);
+        Assert.Equal(18, loaded.Tracks[1].DuckDecibels);
+        Assert.Equal(document.Markers[0], Assert.Single(loaded.Markers));
+    }
+
+    [Fact]
     public async Task Only_a_project_with_titles_asks_for_the_newer_format()
     {
         var document = new VideoDocument("Titles", new VideoSettings(1280, 720, FrameRate.Fps30));

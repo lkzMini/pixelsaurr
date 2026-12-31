@@ -24,10 +24,19 @@
     <PackageReference Include="Silk.NET.OpenAL" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="Whisper.net" />
+    <PackageReference Include="Whisper.net.Runtime" />
     <!-- Windows has no system OpenAL Soft (docs/DECISIONS.md D-028). -->
     <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Condition="'$(NativePlatform)' == 'win-x64'" />
     <PackageReference Include="Silk.NET.OpenAL.Soft.Native" Condition="'$(NativePlatform)' != 'win-x64'" ExcludeAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
+  <!-- The speech packages copy their libraries for every system: only the ones of the system the app is made for ship. -->
+  <Target Name="KeepOnlyThisPlatformsSpeech" BeforeTargets="AssignTargetPaths;GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_OtherSpeech Include="@(None)" Condition="$([System.String]::new('%(None.FullPath)').Contains('whisper.net.runtime')) And !$([System.String]::new('%(None.TargetPath)').StartsWith('runtimes/$(NativePlatform)/'))" />
+      <None Remove="@(_OtherSpeech)" />
+    </ItemGroup>
+  </Target>
   <ItemGroup Condition="'$(NativePlatform)' == 'linux-x64' And '$(PkgSilk_NET_OpenAL_Soft_Native)' != ''">
     <!-- In a folder of its own, so that the distribution's comes first and this one is only for when it is missing (D-044). -->
     <None Include="$(PkgSilk_NET_OpenAL_Soft_Native)/runtimes/linux-x64/native/libopenal.so" Link="openal/libopenal.so.1" CopyToOutputDirectory="PreserveNewest" />

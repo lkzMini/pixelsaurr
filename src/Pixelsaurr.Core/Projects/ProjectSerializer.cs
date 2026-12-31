@@ -122,9 +122,10 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
                     c.Id, c.MediaId, c.Start.Ticks, c.SourceIn.Ticks, c.Duration.Ticks, c.Volume, c.FadeIn.Ticks, c.FadeOut.Ticks, c.LinkedClipId,
                     ToEntry(c.TransitionIn), ToEntry(c.TransitionOut), ToEntry(c.Title), c.Speed == 1 ? null : c.Speed, c.Color, c.Frozen ? true : null)).ToList(),
                 t.Enhancement == AudioEnhancement.Off ? null : t.Enhancement,
-                t.Ducks ? t.DuckDecibels : null)).ToList();
+                t.Ducks ? t.DuckDecibels : null,
+                t.IsSubtitles ? true : null)).ToList();
             var markers = video.Markers.IsEmpty ? null : video.Markers.Select(m => new MarkerEntry(m.Time.Ticks, m.Name)).ToList();
-            var usesNewer = markers is not null || video.Tracks.Any(t => t.Ducks || t.Clips.Any(c => c.Speed != 1 || c.Color is not null || c.Frozen));
+            var usesNewer = markers is not null || video.Tracks.Any(t => t.Ducks || t.IsSubtitles || t.Clips.Any(c => c.Speed != 1 || c.Color is not null || c.Frozen));
             var settings = video.Settings;
             var voiceTrack = video.VoiceTrackId;
             var settingsEntry = new VideoSettingsEntry(
@@ -477,6 +478,7 @@ public sealed class ProjectSerializer(IRasterCodec codec, string appVersion)
             var track = new Track(trackEntry.Kind, trackEntry.Name)
             {
                 Id = trackEntry.Id,
+                IsSubtitles = trackEntry.Subtitles == true,
                 IsMuted = trackEntry.Muted,
                 IsSolo = trackEntry.Solo,
                 Volume = trackEntry.Volume,

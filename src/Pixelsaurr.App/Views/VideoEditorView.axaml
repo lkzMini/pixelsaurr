@@ -192,6 +192,7 @@
             <StackPanel Spacing="8" Margin="0,0,14,0">
               <TextBlock Classes="label" Text="{l:Tr Title_Text}" />
               <TextBox Text="{Binding TitleText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" c:Hint.Tip="{l:Tr Tip_TitleText}" />
+              <Button Classes="command" Command="{Binding ApplyStyleToSubtitlesCommand}" IsVisible="{Binding IsSubtitleSelected}" Content="{l:Tr Subtitles_SameStyle}" c:Hint.Tip="{l:Tr Tip_SubtitlesSameStyle}" />
               <TextBlock Classes="label" Text="{l:Tr Title_Font}" />
               <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding TitleFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="300" c:Hint.Tip="{l:Tr Tip_TitleFont}" />
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -417,6 +418,44 @@
             </Button>
             <ToggleButton Classes="command" IsChecked="{Binding ShowsSilences}" c:Hint.Tip="{l:Tr Tip_CutSilences}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Silence" Size="16" /><TextBlock Text="{l:Tr Silence_Button}" /></StackPanel></ToggleButton>
             <Button Classes="command" Command="{Binding LowerMusicCommand}" c:Hint.Tip="{l:Tr Tip_LowerMusic}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Duck" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Duck_Button}" /></StackPanel></Button>
+            <Button Classes="command" c:Hint.Tip="{l:Tr Tip_Subtitles}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Subtitles" Size="16" /><TextBlock Text="{l:Tr Subtitles_Button}" /></StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Width="380" Spacing="6">
+                    <TextBlock Classes="title" Text="{l:Tr Subtitles_Button}" />
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                      <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Subtitles_Language}" />
+                      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SubtitleLanguageNames}" SelectedIndex="{Binding SubtitleLanguageIndex}" c:Hint.Tip="{l:Tr Tip_SubtitlesLanguage}" />
+                      <TextBlock Grid.Row="1" Classes="label" VerticalAlignment="Center" Text="{l:Tr Subtitles_Voice}" />
+                      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding VoiceChoices}" SelectedItem="{Binding SilenceTrack}" DisplayMemberBinding="{ReflectionBinding Name}" c:Hint.Tip="{l:Tr Tip_SubtitlesVoice}" />
+                      <TextBlock Grid.Row="2" Classes="label" VerticalAlignment="Center" Text="{l:Tr Subtitles_Quality}" />
+                      <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SubtitleModelNames}" SelectedIndex="{Binding SubtitleModelIndex}" c:Hint.Tip="{l:Tr Tip_SubtitlesQuality}" />
+                    </Grid>
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                      <Button Classes="command accent" Command="{Binding GenerateSubtitlesCommand}" IsVisible="{Binding !IsSubtitling}" Content="{l:Tr Subtitles_Create}" c:Hint.Tip="{l:Tr Tip_SubtitlesCreate}" />
+                      <Button Classes="command" Command="{Binding CancelSubtitlesCommand}" IsVisible="{Binding IsSubtitling}" Content="{l:Tr Common_Cancel}" c:Hint.Tip="{l:Tr Tip_SubtitlesCancel}" />
+                      <Button Classes="command" Command="{Binding AddSubtitleCommand}" Content="{l:Tr Subtitles_Add}" c:Hint.Tip="{l:Tr Tip_SubtitlesAdd}" />
+                    </WrapPanel>
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding SubtitleProgress}" IsVisible="{Binding IsSubtitling}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding SubtitleStatus}" IsVisible="{Binding SubtitleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <ScrollViewer MaxHeight="320" IsVisible="{Binding HasSubtitles}">
+                      <ItemsControl ItemsSource="{Binding SubtitleRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate DataType="vm:SubtitleRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="0,2">
+                              <Button Classes="command" VerticalAlignment="Top" Command="{Binding GoCommand}" Content="{Binding Time}" c:Hint.Tip="{l:Tr Tip_SubtitlesGo}" />
+                              <TextBox Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_SubtitlesText}" />
+                              <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top" Command="{Binding RemoveCommand}" c:Hint.Tip="{l:Tr Tip_SubtitlesRemove}"><c:Icon Kind="Trash" Size="14" /></Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <Button Classes="command" Command="{Binding CreateSummaryCommand}" c:Hint.Tip="{l:Tr Tip_Summary}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Summary" Size="16" /><TextBlock Text="{l:Tr Summary_Button}" /></StackPanel></Button>
             <Border Classes="vsep" />
             <!-- Editing -->

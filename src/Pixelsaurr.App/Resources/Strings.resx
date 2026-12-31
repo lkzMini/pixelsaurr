@@ -1423,4 +1423,39 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_MarkerRemove" xml:space="preserve"><value>Remove this marker.</value></data>
   <data name="Key_VideoMarker" xml:space="preserve"><value>Add or remove a marker</value></data>
   <data name="Key_VideoMarkerStep" xml:space="preserve"><value>Previous or next marker</value></data>
+  <data name="Subtitles_Button" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="Subtitles_Language" xml:space="preserve"><value>Spoken language</value></data>
+  <data name="Subtitles_Voice" xml:space="preserve"><value>Voice track</value></data>
+  <data name="Subtitles_Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="Subtitles_Spanish" xml:space="preserve"><value>Spanish</value></data>
+  <data name="Subtitles_English" xml:space="preserve"><value>English</value></data>
+  <data name="Subtitles_Fast" xml:space="preserve"><value>Fast ({0} download)</value></data>
+  <data name="Subtitles_Better" xml:space="preserve"><value>Better, about 3 times slower ({0} download)</value></data>
+  <data name="Subtitles_Create" xml:space="preserve"><value>Create subtitles</value></data>
+  <data name="Subtitles_Add" xml:space="preserve"><value>Add line here</value></data>
+  <data name="Subtitles_Track" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="Subtitles_DownloadTitle" xml:space="preserve"><value>Download the speech model</value></data>
+  <data name="Subtitles_DownloadMessage" xml:space="preserve"><value>To write the subtitles, a speech model of {0} is downloaded once from huggingface.co. After that it works without a connection, and your sound never leaves this computer.</value></data>
+  <data name="Subtitles_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Subtitles_Downloading" xml:space="preserve"><value>Downloading the model…</value></data>
+  <data name="Subtitles_Writing" xml:space="preserve"><value>Writing the subtitles…</value></data>
+  <data name="Subtitles_Nothing" xml:space="preserve"><value>No words were heard on that track.</value></data>
+  <data name="Subtitles_Done" xml:space="preserve"><value>{0} lines. Check them: you can correct any of them here.</value></data>
+  <data name="Subtitles_Taken" xml:space="preserve"><value>There is already a subtitle at the playhead.</value></data>
+  <data name="Subtitles_FailedTitle" xml:space="preserve"><value>The subtitles could not be written</value></data>
+  <data name="Subtitles_Failed" xml:space="preserve"><value>Something failed while downloading the model or listening to the voice: {0}</value></data>
+  <data name="Subtitles_SameStyle" xml:space="preserve"><value>Use this look for all subtitles</value></data>
+  <data name="Cmd_Subtitles" xml:space="preserve"><value>Subtitles</value></data>
+  <data name="Tip_Subtitles" xml:space="preserve"><value>Write subtitles from the voice and correct them.</value></data>
+  <data name="Tip_SubtitlesLanguage" xml:space="preserve"><value>The language spoken in the video.</value></data>
+  <data name="Tip_SubtitlesVoice" xml:space="preserve"><value>The audio track with the voice.</value></data>
+  <data name="Tip_SubtitlesQuality" xml:space="preserve"><value>The better model makes fewer mistakes and takes longer.</value></data>
+  <data name="Tip_SubtitlesCreate" xml:space="preserve"><value>Listen to the voice and put the subtitles on their own track. Replaces the ones there.</value></data>
+  <data name="Tip_SubtitlesCancel" xml:space="preserve"><value>Stop writing the subtitles.</value></data>
+  <data name="Tip_SubtitlesAdd" xml:space="preserve"><value>Add an empty subtitle at the playhead.</value></data>
+  <data name="Tip_SubtitlesGo" xml:space="preserve"><value>Go to this subtitle.</value></data>
+  <data name="Tip_SubtitlesText" xml:space="preserve"><value>The words shown. They change when you leave the box.</value></data>
+  <data name="Tip_SubtitlesRemove" xml:space="preserve"><value>Remove this subtitle.</value></data>
+  <data name="Tip_SubtitlesDownload" xml:space="preserve"><value>Download the model and write the subtitles.</value></data>
+  <data name="Tip_SubtitlesSameStyle" xml:space="preserve"><value>Font, size, colors and position of this one go to every subtitle.</value></data>
 </root>
