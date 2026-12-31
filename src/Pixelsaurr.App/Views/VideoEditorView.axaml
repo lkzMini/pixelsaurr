@@ -52,26 +52,51 @@
       <Setter Property="Minimum" Value="0" />
       <Setter Property="Maximum" Value="200" />
     </Style>
+    <Style Selector="TextBlock.group">
+      <Setter Property="Margin" Value="0,6,0,3" />
+    </Style>
+    <Style Selector="UniformGrid.tools">
+      <Setter Property="ColumnSpacing" Value="4" />
+      <Setter Property="RowSpacing" Value="4" />
+    </Style>
+    <Style Selector=":is(Button).tool">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Three in a row, with the icon over its name. -->
+    <Style Selector="Button.tool.tile">
+      <Setter Property="Padding" Value="2,4" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Button).tool TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
   </UserControl.Styles>
 
-  <Grid x:Name="Panels">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="3*" MinHeight="160" />
-      <RowDefinition Height="4" />
-      <RowDefinition Height="2*" MinHeight="300" />
-    </Grid.RowDefinitions>
+  <Grid x:Name="Columns">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="304" MinWidth="220" MaxWidth="520" />
+      <ColumnDefinition Width="4" />
+      <!-- What the viewer and the properties need at least: in a small window the left column gives way. -->
+      <ColumnDefinition Width="*" MinWidth="524" />
+    </Grid.ColumnDefinitions>
 
-    <Grid x:Name="TopPanels">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="248" MinWidth="180" MaxWidth="520" />
-        <ColumnDefinition Width="4" />
-        <ColumnDefinition Width="*" MinWidth="320" />
-        <ColumnDefinition Width="4" />
-        <ColumnDefinition Width="256" MinWidth="200" MaxWidth="420" />
-      </Grid.ColumnDefinitions>
+    <!-- Library, tools and Export: the whole height, so that the viewer does not give any to buttons -->
+    <Grid x:Name="LeftColumn">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" MinHeight="176" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
 
       <!-- Media library -->
-      <DockPanel Margin="12,8">
+      <DockPanel Margin="12,8,12,4">
         <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,8" Text="{l:Tr Library_Title}" />
         <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="6" Margin="0,0,0,8">
           <Button Classes="command accent" Command="{Binding ImportCommand}" c:Hint.Tip="{l:Tr Tip_Import}">
@@ -120,308 +145,112 @@
       </Panel>
       </DockPanel>
 
-      <GridSplitter Grid.Column="1" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
-
-      <!-- Viewer -->
-      <DockPanel Grid.Column="2" Background="{DynamicResource Lz.Workspace}">
-        <Border DockPanel.Dock="Bottom" Classes="panel" Padding="8,4">
-          <DockPanel>
-          <Button DockPanel.Dock="Right" Classes="command accent" VerticalAlignment="Top" Command="{Binding ExportCommand}" c:Hint.Tip="{l:Tr Tip_ExportVideo}" c:Hint.Why="{l:Tr Why_ExportVideo}">
-            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Export" Size="16" /><TextBlock Text="{l:Tr VideoExport_Button}" /></StackPanel>
-          </Button>
-          <WrapPanel ItemSpacing="12" LineSpacing="4">
-            <StackPanel Orientation="Horizontal" Spacing="2">
-              <Button Classes="icon" Command="{Binding GoToStartCommand}" c:Hint.Tip="{l:Tr Tip_GoStart}"><c:Icon Kind="SkipStart" /></Button>
-              <Button Classes="icon" Command="{Binding StepBackCommand}" c:Hint.Tip="{l:Tr Tip_StepBack}"><c:Icon Kind="StepBack" /></Button>
-              <Button Classes="icon" Command="{Binding TogglePlayCommand}" c:Hint.Tip="{l:Tr Tip_Play}">
-                <Panel>
-                  <c:Icon Kind="Play" IsVisible="{Binding !IsPlaying}" />
-                  <c:Icon Kind="Pause" IsVisible="{Binding IsPlaying}" />
-                </Panel>
-              </Button>
-              <Button Classes="icon" Command="{Binding StepForwardCommand}" c:Hint.Tip="{l:Tr Tip_StepForward}"><c:Icon Kind="StepForward" /></Button>
-              <Button Classes="icon" Command="{Binding GoToEndCommand}" c:Hint.Tip="{l:Tr Tip_GoEnd}"><c:Icon Kind="SkipEnd" /></Button>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Height="30">
-              <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding TimecodeText}" />
-              <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="Bold" Text="{Binding SpeedText}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6" Height="30">
-              <TextBlock Classes="meta" Text="{l:Tr Viewer_Resolution}" />
-              <ComboBox VerticalAlignment="Center" ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="80" c:Hint.Tip="{l:Tr Tip_Resolution}" />
-            </StackPanel>
-          </WrapPanel>
-          </DockPanel>
-        </Border>
-        <Panel>
-          <c:VideoViewer ViewModel="{Binding}" />
-          <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" Padding="14,10" CornerRadius="4"
-                  IsVisible="{Binding ProblemText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" MaxWidth="460">
-            <TextBlock Foreground="White" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding ProblemText}" />
-          </Border>
-        </Panel>
-      </DockPanel>
-
-      <GridSplitter Grid.Column="3" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
-
-      <!-- Inspector -->
-      <DockPanel Grid.Column="4" Margin="12,8">
-        <Panel DockPanel.Dock="Top" Margin="0,0,0,8">
-          <TextBlock Classes="title" Text="{l:Tr Clip_Properties}" IsVisible="{Binding !ShowsTransitionProperties}" />
-          <TextBlock Classes="title" Text="{l:Tr Transition_Properties}" IsVisible="{Binding ShowsTransitionProperties}" />
-        </Panel>
-        <Panel>
-          <ScrollViewer IsVisible="{Binding ShowsTransitionProperties}">
-            <StackPanel Spacing="8">
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding TransitionPlace}" />
-              <TextBlock Classes="label" Text="{l:Tr Transition_Type}" />
-              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionKinds}" SelectedItem="{Binding SelectedTransitionKind}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TransitionType}" />
-              <TextBlock Classes="label" Text="{l:Tr Transition_Duration}" />
-              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TransitionSeconds}" c:Hint.Tip="{l:Tr Tip_TransitionDuration}" />
-              <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding TransitionNote}" IsVisible="{Binding TransitionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <Button Classes="command" Command="{Binding RemoveTransitionCommand}" c:Hint.Tip="{l:Tr Tip_RemoveTransition}">
-                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Transition_Remove}" /></StackPanel>
-              </Button>
-            </StackPanel>
-          </ScrollViewer>
-          <StackPanel Margin="0,32,0,0" Spacing="8" IsVisible="{Binding ShowsNoProperties}">
-            <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
-            <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
-          </StackPanel>
-          <ScrollViewer IsVisible="{Binding ShowsTitleProperties}" AllowAutoHide="False">
-            <StackPanel Spacing="8" Margin="0,0,14,0">
-              <TextBlock Classes="label" Text="{l:Tr Title_Text}" />
-              <TextBox Text="{Binding TitleText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" c:Hint.Tip="{l:Tr Tip_TitleText}" />
-              <Button Classes="command" Command="{Binding ApplyStyleToSubtitlesCommand}" IsVisible="{Binding IsSubtitleSelected}" Content="{l:Tr Subtitles_SameStyle}" c:Hint.Tip="{l:Tr Tip_SubtitlesSameStyle}" />
-              <TextBlock Classes="label" Text="{l:Tr Title_Font}" />
-              <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding TitleFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="300" c:Hint.Tip="{l:Tr Tip_TitleFont}" />
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <TextBlock Classes="label" Text="{l:Tr Title_FontSize}" />
-                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleSizeSlider}" Text="{Binding TitleFontSize, StringFormat={}{0:0}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-              </Grid>
-              <c:ValueSlider x:Name="TitleSizeSlider" Normal="72" Unit=" px" Classes="compact" Minimum="8" Maximum="400" Step="1" Value="{Binding TitleFontSize}" c:Hint.Tip="{l:Tr Tip_TitleFontSize}" />
-              <TextBlock Classes="label" Text="{l:Tr Title_Color}" />
-              <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleColor}" c:Hint.Tip="{l:Tr Tip_TitleColor}" />
-              <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleShadow}" Content="{l:Tr Title_Shadow}" c:Hint.Tip="{l:Tr Tip_TitleShadow}" />
-              <StackPanel Spacing="4" IsVisible="{Binding TitleShadow}">
-                <TextBlock Classes="label" Text="{l:Tr Title_ShadowColor}" />
-                <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleShadowColor}" c:Hint.Tip="{l:Tr Tip_TitleShadowColor}" />
-              </StackPanel>
-              <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleBorder}" Content="{l:Tr Title_Border}" c:Hint.Tip="{l:Tr Tip_TitleBorder}" />
-              <StackPanel Spacing="4" IsVisible="{Binding TitleBorder}">
-                <TextBlock Classes="label" Text="{l:Tr Title_BorderColor}" />
-                <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleBorderColor}" c:Hint.Tip="{l:Tr Tip_TitleBorderColor}" />
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                  <TextBlock Classes="label" Text="{l:Tr Title_BorderWidth}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleBorderSlider}" Text="{Binding TitleBorderWidth, StringFormat={}{0:0.#}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="TitleBorderSlider" Normal="3" Unit=" px" Classes="compact" Minimum="0" Maximum="20" Step="0.5" Value="{Binding TitleBorderWidth}" c:Hint.Tip="{l:Tr Tip_TitleBorderWidth}" />
-              </StackPanel>
-              <TextBlock Classes="label" Margin="0,6,0,0" Text="{l:Tr Title_Position}" />
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <TextBlock Classes="label" Text="{l:Tr Title_X}" />
-                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleXSlider}" Text="{Binding TitleXText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-              </Grid>
-              <c:ValueSlider x:Name="TitleXSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleXPercent}" c:Hint.Tip="{l:Tr Tip_TitleX}" />
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                <TextBlock Classes="label" Text="{l:Tr Title_Y}" />
-                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleYSlider}" Text="{Binding TitleYText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-              </Grid>
-              <c:ValueSlider x:Name="TitleYSlider" Normal="85" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleYPercent}" c:Hint.Tip="{l:Tr Tip_TitleY}" />
-              <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeIn}" />
-              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeIn}" />
-              <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeOut}" />
-              <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeOut}" />
-            </StackPanel>
-          </ScrollViewer>
-          <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
-            <StackPanel Spacing="8" Margin="0,0,14,0">
-              <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
-              <StackPanel Spacing="6" IsVisible="{Binding ShowsColor}">
-                <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Color}" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{l:Tr Color_Brightness}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #BrightnessSlider}" Text="{Binding ClipBrightnessText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="BrightnessSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipBrightness}" c:Hint.Tip="{l:Tr Tip_ColorBrightness}" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{l:Tr Color_Contrast}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ContrastSlider}" Text="{Binding ClipContrastText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="ContrastSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipContrast}" c:Hint.Tip="{l:Tr Tip_ColorContrast}" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{l:Tr Color_Saturation}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #SaturationSlider}" Text="{Binding ClipSaturationText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="SaturationSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipSaturation}" c:Hint.Tip="{l:Tr Tip_ColorSaturation}" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{l:Tr Color_Warmth}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #WarmthSlider}" Text="{Binding ClipWarmthText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="WarmthSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipWarmth}" c:Hint.Tip="{l:Tr Tip_ColorWarmth}" />
-                <Button Classes="command" Content="{l:Tr Color_Reset}" Command="{Binding ResetColorCommand}" IsEnabled="{Binding HasColorChanges}" c:Hint.Tip="{l:Tr Tip_ColorReset}" c:Hint.Why="{l:Tr Why_NoColor}" />
-                <Border Height="1" Margin="0,6" Background="{DynamicResource Lz.Border}" />
-              </StackPanel>
-              <StackPanel Spacing="6" IsVisible="{Binding ShowsSpeed}">
-                <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Speed}" />
-                <WrapPanel ItemSpacing="4" LineSpacing="4">
-                  <Button Classes="command" Content="0.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
-                    <Button.CommandParameter><sys:Double>0.5</sys:Double></Button.CommandParameter>
-                  </Button>
-                  <Button Classes="command" Content="1×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
-                    <Button.CommandParameter><sys:Double>1</sys:Double></Button.CommandParameter>
-                  </Button>
-                  <Button Classes="command" Content="1.25×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
-                    <Button.CommandParameter><sys:Double>1.25</sys:Double></Button.CommandParameter>
-                  </Button>
-                  <Button Classes="command" Content="1.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
-                    <Button.CommandParameter><sys:Double>1.5</sys:Double></Button.CommandParameter>
-                  </Button>
-                  <Button Classes="command" Content="2×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
-                    <Button.CommandParameter><sys:Double>2</sys:Double></Button.CommandParameter>
-                  </Button>
-                </WrapPanel>
-                <NumericUpDown Minimum="25" Maximum="400" Increment="5" FormatString="0" Value="{Binding ClipSpeedPercent}" c:Hint.Tip="{l:Tr Tip_Speed}" />
-              </StackPanel>
-              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
-              <StackPanel Spacing="8" IsVisible="{Binding HasClipAudio}">
-                <TextBlock FontWeight="SemiBold" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="label" Text="{l:Tr Clip_Volume}" />
-                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ClipVolumeSlider}" Text="{Binding ClipVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                </Grid>
-                <c:ValueSlider x:Name="ClipVolumeSlider" Normal="100" Unit=" %" Classes="compact" Value="{Binding ClipVolumePercent}" c:Hint.Tip="{l:Tr Tip_ClipVolume}" />
-                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeIn}" />
-                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_FadeIn}" />
-                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeOut}" />
-                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_FadeOut}" />
-              </StackPanel>
-              </StackPanel>
-              <StackPanel Spacing="4" IsVisible="{Binding ShowsEnhancement}">
-                <Border Height="1" Margin="0,8" Background="{DynamicResource Lz.Border}" IsVisible="{Binding ShowsClipProperties}" />
-                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding EnhanceTitle}" />
-                <CheckBox FontWeight="SemiBold" IsChecked="{Binding DucksUnderVoice}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Duck_Check}" /></CheckBox>
-                <StackPanel Spacing="4" IsVisible="{Binding DucksUnderVoice}">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Duck_Amount}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #DuckSlider}" Text="{Binding DuckText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="DuckSlider" Normal="12" Unit=" dB" Classes="compact" Minimum="3" Maximum="30" Value="{Binding DuckDecibels}" c:Hint.Tip="{l:Tr Tip_DuckAmount}" />
-                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding DuckNote}" IsVisible="{Binding DuckNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                </StackPanel>
-                <Button Classes="command accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ImproveVoiceCommand}" c:Hint.Tip="{l:Tr Tip_ImproveVoice}">
-                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
-                </Button>
-                <StackPanel Spacing="4" IsVisible="{Binding IsImproved}">
-                  <ToggleButton Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Original}" IsChecked="{Binding HearOriginal}" c:Hint.Tip="{l:Tr Tip_HearOriginal}" />
-                  <Button Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Remove}" Command="{Binding RemoveImprovementsCommand}" c:Hint.Tip="{l:Tr Tip_RemoveImprovements}" />
-                </StackPanel>
-                <TextBlock Classes="meta" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding EnhanceStatus}" IsVisible="{Binding EnhanceStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Noise}" /></CheckBox>
-                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseHelp}" />
-                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding NoiseNote}" IsVisible="{Binding NoiseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #NoiseSlider}" Text="{Binding NoiseValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="NoiseSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseSee}" />
-                </StackPanel>
-
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Tone}" /></CheckBox>
-                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_ToneHelp}" />
-                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding ToneNote}" IsVisible="{Binding ToneNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <StackPanel Spacing="4" IsVisible="{Binding Equalizes}">
-                  <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Bass}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #BassSlider}" Text="{Binding BassText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="BassSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_BassSee}" />
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Mid}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #MidSlider}" Text="{Binding MidText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="MidSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_MidSee}" />
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Treble}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TrebleSlider}" Text="{Binding TrebleText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="TrebleSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_TrebleSee}" />
-                </StackPanel>
-
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Compress}" /></CheckBox>
-                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressHelp}" />
-                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding CompressionNote}" IsVisible="{Binding CompressionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #CompressionSlider}" Text="{Binding CompressionValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="CompressionSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressSee}" />
-                </StackPanel>
-
-                <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Loudness}" /></CheckBox>
-                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessHelp}" />
-                <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding LoudnessNote}" IsVisible="{Binding LoudnessNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_HowLoud}" />
-                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TargetSlider}" Text="{Binding TargetText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                  </Grid>
-                  <c:ValueSlider x:Name="TargetSlider" Normal="-16" Unit=" dB" Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessSee}" />
-                </StackPanel>
-                <TextBlock Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Enhance_Note}" />
-              </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </Panel>
-      </DockPanel>
-    </Grid>
-
-    <GridSplitter Grid.Row="1" ResizeDirection="Rows" c:Hint.Tip="{l:Tr Tip_Splitter}" />
-
-    <DockPanel Grid.Row="2">
-      <Border DockPanel.Dock="Top" Classes="toolbar">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
-            <Button Classes="icon" Command="{Binding ZoomOutCommand}" c:Hint.Tip="{l:Tr Tip_TimelineOut}"><c:Icon Kind="ZoomOut" /></Button>
-            <Button Classes="icon" Command="{Binding ZoomInCommand}" c:Hint.Tip="{l:Tr Tip_TimelineIn}"><c:Icon Kind="ZoomIn" /></Button>
-            <Button Classes="icon" Command="{Binding FitTimelineCommand}" c:Hint.Tip="{l:Tr Tip_TimelineFit}"><c:Icon Kind="Fit" /></Button>
-          </StackPanel>
-          <WrapPanel ItemSpacing="4" LineSpacing="4">
-            <!-- Voice -->
-            <Button Classes="command record" Command="{Binding ToggleRecordingCommand}" c:Hint.Tip="{l:Tr Tip_Record}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
+      <ScrollViewer x:Name="ToolsScroll" Grid.Row="1" AllowAutoHide="False" BorderBrush="{DynamicResource Lz.Border}">
+        <StackPanel Margin="8,0,14,4">
+          <!-- Voice -->
+          <TextBlock Classes="section group" Text="{l:Tr Tools_Voice}" />
+          <UniformGrid Classes="tools" Columns="2">
+            <Button Classes="tool record" Command="{Binding ToggleRecordingCommand}" c:Hint.Tip="{l:Tr Tip_Record}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <Panel>
                   <c:Icon Kind="Record" Size="16" Foreground="{DynamicResource Lz.Danger}" IsVisible="{Binding !IsRecordingBusy}" />
                   <c:Icon Kind="Stop" Size="16" Foreground="{DynamicResource Lz.Danger}" IsVisible="{Binding IsRecordingBusy}" />
                 </Panel>
-                <TextBlock Text="{Binding RecordButtonText}" FontWeight="SemiBold" />
-              </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding RecordButtonText}" FontWeight="SemiBold" />
+              </Grid>
             </Button>
-            <ToggleButton Classes="command" IsChecked="{Binding IsMicrophoneOn}" c:Hint.Tip="{l:Tr Tip_Microphone}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <c:Icon Kind="Microphone" Size="16" />
-                <TextBlock Classes="optional" Text="{l:Tr Record_Microphone}" />
-              </StackPanel>
+            <ToggleButton Classes="tool" IsChecked="{Binding IsMicrophoneOn}" c:Hint.Tip="{l:Tr Tip_Microphone}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Microphone" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Record_Microphone}" /></Grid>
             </ToggleButton>
-            <Button Classes="command" Command="{Binding ShowEnhancementCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Enhance_Voice}" /></StackPanel>
+            <Button Classes="tool" Command="{Binding ShowEnhancementCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Enhance_Voice}" /></Grid>
             </Button>
-            <ToggleButton Classes="command" IsChecked="{Binding ShowsSilences}" c:Hint.Tip="{l:Tr Tip_CutSilences}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Silence" Size="16" /><TextBlock Text="{l:Tr Silence_Button}" /></StackPanel></ToggleButton>
-            <Button Classes="command" Command="{Binding LowerMusicCommand}" c:Hint.Tip="{l:Tr Tip_LowerMusic}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Duck" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Duck_Button}" /></StackPanel></Button>
-            <Button Classes="command" c:Hint.Tip="{l:Tr Tip_Subtitles}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Subtitles" Size="16" /><TextBlock Text="{l:Tr Subtitles_Button}" /></StackPanel>
+            <Button Classes="tool" Command="{Binding LowerMusicCommand}" c:Hint.Tip="{l:Tr Tip_LowerMusic}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Duck" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Duck_Button}" /></Grid>
+            </Button>
+          </UniformGrid>
+          <!-- Only while the microphone is open -->
+          <Border x:Name="RecordingPanel" Classes="card" Padding="8" Margin="0,6,0,0" IsVisible="{Binding IsMicrophoneOn}">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="{l:Tr Record_Level}" />
+              <c:LevelMeter Height="14" Level="{Binding InputLevel}" c:Hint.Tip="{l:Tr Tip_Level}" />
+              <TextBlock FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LevelText}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="label" Text="{l:Tr Record_InputVolume}" />
+                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #InputVolumeSlider}" Text="{Binding InputVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+              </Grid>
+              <c:ValueSlider x:Name="InputVolumeSlider" Normal="100" Unit=" %" Classes="compact" Maximum="300" Value="{Binding InputVolumePercent}" c:Hint.Tip="{l:Tr Tip_InputVolume}" />
+              <Button Classes="command" HorizontalAlignment="Stretch" c:Hint.Tip="{l:Tr Tip_RecordOptions}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="Settings" Size="16" />
+                  <TextBlock Text="{l:Tr Record_Options}" />
+                  <c:Icon Kind="ChevronDown" Size="12" />
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedLeft">
+                    <StackPanel Width="280" Spacing="6">
+                      <TextBlock Classes="title" Text="{l:Tr Record_Options}" />
+                      <TextBlock Classes="label" Text="{l:Tr Record_Device}" />
+                      <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
+                        HorizontalAlignment="Stretch" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Device}" c:Hint.Why="{l:Tr Why_Recording}" />
+                      <TextBlock Classes="label" Margin="0,4,0,0" Text="{l:Tr Record_Countdown}" />
+                      <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Countdown}" c:Hint.Why="{l:Tr Why_Recording}" />
+                      <CheckBox Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_MuteOthers}" c:Hint.Why="{l:Tr Why_Recording}" />
+                      <TextBlock Classes="label" Text="{l:Tr Record_Latency}" />
+                      <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="130" HorizontalAlignment="Left" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Latency}" c:Hint.Why="{l:Tr Why_Recording}" />
+                      <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Record_LatencyHint}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <TextBlock FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding RecordStatus}" IsVisible="{Binding RecordStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </Border>
+          <!-- Editing -->
+          <TextBlock Classes="section group" Text="{l:Tr Tools_Edit}" />
+          <UniformGrid Classes="tools" Columns="2">
+            <Button Classes="tool" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Timeline_Split}" /></Grid>
+            </Button>
+            <Button Classes="tool" Command="{Binding DeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_Delete}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Timeline_Delete}" /></Grid>
+            </Button>
+            <Button Classes="tool" Command="{Binding RippleDeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RippleDelete}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="RippleDelete" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Timeline_RippleDelete}" /></Grid>
+            </Button>
+            <Button Classes="tool" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="DetachAudio" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Timeline_SeparateAudio}" /></Grid>
+            </Button>
+            <Button Classes="tool" Command="{Binding FreezeFrameCommand}" c:Hint.Tip="{l:Tr Tip_Freeze}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Freeze" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Freeze_Button}" /></Grid>
+            </Button>
+            <Button Classes="tool" Command="{Binding AddTitleCommand}" c:Hint.Tip="{l:Tr Tip_AddTitle}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Title" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Cmd_AddTitle}" /></Grid>
+            </Button>
+          </UniformGrid>
+          <!-- Transitions: click to add at the nearest cut, or drag onto one -->
+          <TextBlock Classes="section group" Text="{l:Tr Tools_Transitions}" />
+          <UniformGrid x:Name="TransitionButtons" Classes="tools" Columns="3">
+            <Button Classes="tool tile transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.CrossDissolve}" Tag="{x:Static t:TransitionKind.CrossDissolve}" c:Hint.Tip="{l:Tr Tip_Dissolve}">
+              <StackPanel Spacing="2"><c:Icon Kind="Dissolve" Size="16" /><TextBlock TextAlignment="Center" Text="{l:Tr Transition_CrossDissolve}" /></StackPanel>
+            </Button>
+            <Button Classes="tool tile transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeBlack}" Tag="{x:Static t:TransitionKind.FadeBlack}" c:Hint.Tip="{l:Tr Tip_FadeBlack}">
+              <StackPanel Spacing="2"><c:Icon Kind="FadeBlack" Size="16" /><TextBlock TextAlignment="Center" Text="{l:Tr Transition_FadeBlack}" /></StackPanel>
+            </Button>
+            <Button Classes="tool tile transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeWhite}" Tag="{x:Static t:TransitionKind.FadeWhite}" c:Hint.Tip="{l:Tr Tip_FadeWhite}">
+              <StackPanel Spacing="2"><c:Icon Kind="FadeWhite" Size="16" /><TextBlock TextAlignment="Center" Text="{l:Tr Transition_FadeWhite}" /></StackPanel>
+            </Button>
+          </UniformGrid>
+          <!-- Automatic -->
+          <TextBlock Classes="section group" Text="{l:Tr Tools_Automatic}" />
+          <UniformGrid Classes="tools" Columns="2">
+            <ToggleButton Classes="tool" IsChecked="{Binding ShowsSilences}" c:Hint.Tip="{l:Tr Tip_CutSilences}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Silence" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Silence_Button}" /></Grid>
+            </ToggleButton>
+            <Button Classes="tool" c:Hint.Tip="{l:Tr Tip_Subtitles}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Subtitles" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Subtitles_Button}" /></Grid>
               <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedLeft">
+                <Flyout Placement="RightEdgeAlignedTop">
                   <StackPanel Width="380" Spacing="6">
                     <TextBlock Classes="title" Text="{l:Tr Subtitles_Button}" />
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
@@ -456,227 +285,461 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
-            <Button Classes="command" Command="{Binding CreateSummaryCommand}" c:Hint.Tip="{l:Tr Tip_Summary}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Summary" Size="16" /><TextBlock Text="{l:Tr Summary_Button}" /></StackPanel></Button>
-            <Border Classes="vsep" />
-            <!-- Editing -->
-            <Button Classes="command" Command="{Binding AddTitleCommand}" c:Hint.Tip="{l:Tr Tip_AddTitle}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Title" Size="16" /><TextBlock Text="{l:Tr Cmd_AddTitle}" /></StackPanel></Button>
-            <Button Classes="command" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Timeline_Split}" /></StackPanel></Button>
-            <Button Classes="command" Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_Delete}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Timeline_Delete}" /></StackPanel></Button>
-            <Button Classes="icon" Command="{Binding RippleDeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" c:Hint.Why="{l:Tr Why_NoClip}" c:Hint.Tip="{l:Tr Tip_RippleDelete}"><c:Icon Kind="RippleDelete" /></Button>
-            <Button Classes="command" Command="{Binding FreezeFrameCommand}" c:Hint.Tip="{l:Tr Tip_Freeze}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Freeze" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Freeze_Button}" /></StackPanel></Button>
-            <Button Classes="command" Command="{Binding ToggleMarkerCommand}" c:Hint.Tip="{l:Tr Tip_Marker}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Marker" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Marker_Button}" /></StackPanel></Button>
-            <Button Classes="icon" c:Hint.Tip="{l:Tr Tip_MarkerList}">
-              <c:Icon Kind="ChevronDown" Size="12" />
-              <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedLeft">
-                  <StackPanel Width="300" Spacing="6">
-                    <TextBlock Classes="title" Text="{l:Tr Marker_List}" />
-                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Marker_None}" IsVisible="{Binding !HasMarkers}" />
-                    <ScrollViewer MaxHeight="260">
-                      <ItemsControl ItemsSource="{Binding MarkerRows}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate DataType="vm:MarkerRow">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="0,2">
-                              <Button Classes="command" Command="{Binding GoCommand}" Content="{Binding Time}" c:Hint.Tip="{l:Tr Tip_MarkerGo}" />
-                              <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_MarkerName}" />
-                              <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" c:Hint.Tip="{l:Tr Tip_MarkerRemove}"><c:Icon Kind="Trash" Size="14" /></Button>
-                            </Grid>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                    </ScrollViewer>
-                  </StackPanel>
-                </Flyout>
-              </Button.Flyout>
+            <Button Classes="tool" Command="{Binding CreateSummaryCommand}" c:Hint.Tip="{l:Tr Tip_Summary}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Summary" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Summary_Button}" /></Grid>
             </Button>
-            <Border Classes="vsep" />
-            <!-- Transitions: click to add at the nearest cut, or drag onto one -->
-            <StackPanel x:Name="TransitionButtons" Orientation="Horizontal" Spacing="2">
-              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.CrossDissolve}" Tag="{x:Static t:TransitionKind.CrossDissolve}" c:Hint.Tip="{l:Tr Tip_Dissolve}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Dissolve" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_CrossDissolve}" /></StackPanel></Button>
-              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeBlack}" Tag="{x:Static t:TransitionKind.FadeBlack}" c:Hint.Tip="{l:Tr Tip_FadeBlack}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeBlack" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_FadeBlack}" /></StackPanel></Button>
-              <Button Classes="command transition" Command="{Binding AddTransitionCommand}" CommandParameter="{x:Static t:TransitionKind.FadeWhite}" Tag="{x:Static t:TransitionKind.FadeWhite}" c:Hint.Tip="{l:Tr Tip_FadeWhite}"><StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="FadeWhite" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Transition_FadeWhite}" /></StackPanel></Button>
-            </StackPanel>
-            <Border Classes="vsep" />
-            <Button Classes="command" c:Hint.Tip="{l:Tr Tip_TimelineMore}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="More" Size="16" /><TextBlock Classes="optional" Text="{l:Tr Timeline_More}" /><c:Icon Kind="ChevronDown" Size="12" /></StackPanel>
-              <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                  <MenuItem Header="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}">
-                    <MenuItem.Icon><c:Icon Kind="DetachAudio" Size="16" /></MenuItem.Icon>
-                  </MenuItem>
-                  <Separator />
-                  <MenuItem Header="{l:Tr Doc_AddVideoTrack}" Command="{Binding AddVideoTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddVideoTrack}">
-                    <MenuItem.Icon><c:Icon Kind="Video" Size="16" /></MenuItem.Icon>
-                  </MenuItem>
-                  <MenuItem Header="{l:Tr Doc_AddAudioTrack}" Command="{Binding AddAudioTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddAudioTrack}">
-                    <MenuItem.Icon><c:Icon Kind="Audio" Size="16" /></MenuItem.Icon>
-                  </MenuItem>
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>
-          </WrapPanel>
-        </DockPanel>
-      </Border>
-
-      <!-- Recording bar: only while the microphone is open -->
-      <Border DockPanel.Dock="Top" Classes="panel" Padding="8,6" IsVisible="{Binding IsMicrophoneOn}">
-        <WrapPanel ItemSpacing="14" LineSpacing="4">
-          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
-            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Record_Level}" />
-            <c:LevelMeter Width="200" Height="14" VerticalAlignment="Center" Level="{Binding InputLevel}" c:Hint.Tip="{l:Tr Tip_Level}" />
-            <TextBlock MinWidth="120" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding LevelText}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
-            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Record_InputVolume}" />
-            <c:ValueSlider x:Name="InputVolumeSlider" Normal="100" Unit=" %" Classes="compact" Width="130" Maximum="300" VerticalAlignment="Center" Value="{Binding InputVolumePercent}" c:Hint.Tip="{l:Tr Tip_InputVolume}" />
-            <c:ValueText MinWidth="40" VerticalAlignment="Center" Slider="{Binding #InputVolumeSlider}" Text="{Binding InputVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-          </StackPanel>
-          <Button Classes="command" c:Hint.Tip="{l:Tr Tip_RecordOptions}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <c:Icon Kind="Settings" Size="16" />
-              <TextBlock Text="{l:Tr Record_Options}" />
-              <c:Icon Kind="ChevronDown" Size="12" />
-            </StackPanel>
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedLeft">
-                <StackPanel Width="280" Spacing="6">
-                  <TextBlock Classes="title" Text="{l:Tr Record_Options}" />
-                  <TextBlock Classes="label" Text="{l:Tr Record_Device}" />
-                  <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}" DisplayMemberBinding="{ReflectionBinding Label}"
-                    HorizontalAlignment="Stretch" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Device}" c:Hint.Why="{l:Tr Why_Recording}" />
-                  <TextBlock Classes="label" Margin="0,4,0,0" Text="{l:Tr Record_Countdown}" />
-                  <ComboBox ItemsSource="{Binding CountdownNames}" SelectedIndex="{Binding CountdownIndex}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Countdown}" c:Hint.Why="{l:Tr Why_Recording}" />
-                  <CheckBox Content="{l:Tr Record_MuteOthers}" IsChecked="{Binding MuteOtherTracks}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_MuteOthers}" c:Hint.Why="{l:Tr Why_Recording}" />
-                  <TextBlock Classes="label" Text="{l:Tr Record_Latency}" />
-                  <NumericUpDown Minimum="-500" Maximum="500" Increment="10" FormatString="0" Width="130" HorizontalAlignment="Left" Value="{Binding LatencyMilliseconds}" IsEnabled="{Binding !IsRecordingBusy}" c:Hint.Tip="{l:Tr Tip_Latency}" c:Hint.Why="{l:Tr Why_Recording}" />
-                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Record_LatencyHint}" />
-                </StackPanel>
-              </Flyout>
-            </Button.Flyout>
-          </Button>
-          <TextBlock Height="30" LineHeight="30" MaxWidth="260" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Text="{Binding RecordStatus}" />
-        </WrapPanel>
-      </Border>
-
-      <!-- Cut silences: only while it is asked for -->
-      <Border DockPanel.Dock="Top" Classes="panel" Padding="8,6" IsVisible="{Binding ShowsSilences}">
-        <WrapPanel ItemSpacing="14" LineSpacing="4">
-          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
-            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Silence_Voice}" />
-            <ComboBox VerticalAlignment="Center" MinWidth="110" ItemsSource="{Binding VoiceChoices}" SelectedItem="{Binding SilenceTrack}" DisplayMemberBinding="{ReflectionBinding Name}" c:Hint.Tip="{l:Tr Tip_SilenceVoice}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
-            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Silence_Sensitivity}" />
-            <c:ValueSlider x:Name="SensitivitySlider" Normal="50" Unit=" %" Classes="compact" Width="120" Minimum="0" Maximum="100" VerticalAlignment="Center" Value="{Binding SilenceSensitivity}" c:Hint.Tip="{l:Tr Tip_SilenceSensitivity}" />
-            <c:ValueText MinWidth="40" VerticalAlignment="Center" Slider="{Binding #SensitivitySlider}" Text="{Binding SilenceSensitivityText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Spacing="8" Height="30">
-            <TextBlock Classes="label" VerticalAlignment="Center" Text="{l:Tr Silence_Minimum}" />
-            <NumericUpDown Width="120" VerticalAlignment="Center" Minimum="0.2" Maximum="10" Increment="0.1" FormatString="0.0" Value="{Binding SilenceMinimumSeconds}" c:Hint.Tip="{l:Tr Tip_SilenceMinimum}" />
-          </StackPanel>
-          <TextBlock Height="30" LineHeight="30" FontWeight="SemiBold" Text="{Binding SilenceStatus}" />
-          <Button Classes="command accent" Command="{Binding CutSilencesCommand}" IsEnabled="{Binding HasSilences}" c:Hint.Tip="{l:Tr Tip_CutNow}" c:Hint.Why="{l:Tr Why_NoPauses}">
-            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Silence_Apply}" /></StackPanel>
-          </Button>
-          <Button Classes="icon" Command="{Binding CloseSilencesCommand}" c:Hint.Tip="{l:Tr Tip_CloseSilences}"><c:Icon Kind="Close" /></Button>
-        </WrapPanel>
-      </Border>
-
-      <!-- Export bar: while a file is being made, and until its message is closed -->
-      <Border DockPanel.Dock="Top" Classes="panel" Padding="12,6" IsVisible="{Binding ShowsExport}">
-        <Panel>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsExporting}">
-            <StackPanel Spacing="4" VerticalAlignment="Center">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <TextBlock FontWeight="SemiBold" Text="{Binding ExportText}" />
-                <TextBlock Grid.Column="1" Classes="meta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
+          </UniformGrid>
+          <!-- Only while it is asked for -->
+          <Border x:Name="SilencePanel" Classes="card" Padding="8" Margin="0,6,0,0" IsVisible="{Binding ShowsSilences}">
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="title" Text="{l:Tr Silence_Button}" />
+                <Button Grid.Column="1" Classes="icon small" Command="{Binding CloseSilencesCommand}" c:Hint.Tip="{l:Tr Tip_CloseSilences}"><c:Icon Kind="Close" Size="13" /></Button>
               </Grid>
-              <ProgressBar Minimum="0" Maximum="100" MinWidth="0" Value="{Binding ExportPercent}" />
+              <TextBlock Classes="label" Text="{l:Tr Silence_Voice}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding VoiceChoices}" SelectedItem="{Binding SilenceTrack}" DisplayMemberBinding="{ReflectionBinding Name}" c:Hint.Tip="{l:Tr Tip_SilenceVoice}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Classes="label" Text="{l:Tr Silence_Sensitivity}" />
+                <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #SensitivitySlider}" Text="{Binding SilenceSensitivityText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+              </Grid>
+              <c:ValueSlider x:Name="SensitivitySlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding SilenceSensitivity}" c:Hint.Tip="{l:Tr Tip_SilenceSensitivity}" />
+              <TextBlock Classes="label" Text="{l:Tr Silence_Minimum}" />
+              <NumericUpDown Minimum="0.2" Maximum="10" Increment="0.1" FormatString="0.0" Value="{Binding SilenceMinimumSeconds}" c:Hint.Tip="{l:Tr Tip_SilenceMinimum}" />
+              <TextBlock FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding SilenceStatus}" />
+              <Button Classes="command accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CutSilencesCommand}" IsEnabled="{Binding HasSilences}" c:Hint.Tip="{l:Tr Tip_CutNow}" c:Hint.Why="{l:Tr Why_NoPauses}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Split" Size="16" /><TextBlock Text="{l:Tr Silence_Apply}" /></StackPanel>
+              </Button>
             </StackPanel>
-            <Button Grid.Column="1" Classes="command" VerticalAlignment="Center" Content="{l:Tr VideoExport_Cancel}" Command="{Binding CancelExportCommand}" c:Hint.Tip="{l:Tr Tip_CancelExport}" />
-          </Grid>
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding HasExportedFile}">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding ExportText}" />
-              <TextBlock Classes="meta" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
-            </StackPanel>
-            <Button Grid.Column="1" Classes="command" Command="{Binding PlayExportedCommand}" c:Hint.Tip="{l:Tr Tip_PlayExported}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Play" Size="16" /><TextBlock Text="{l:Tr VideoExport_Watch}" /></StackPanel>
+          </Border>
+          <!-- Markers and rows -->
+          <TextBlock Classes="section group" Text="{l:Tr Tools_Timeline}" />
+          <UniformGrid Classes="tools" Columns="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <Button Classes="tool" Command="{Binding ToggleMarkerCommand}" c:Hint.Tip="{l:Tr Tip_Marker}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Marker" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Marker_Button}" /></Grid>
+              </Button>
+              <Button Grid.Column="1" Classes="icon small" c:Hint.Tip="{l:Tr Tip_MarkerList}">
+                <c:Icon Kind="ChevronDown" Size="12" />
+                <Button.Flyout>
+                  <Flyout Placement="RightEdgeAlignedTop">
+                    <StackPanel Width="300" Spacing="6">
+                      <TextBlock Classes="title" Text="{l:Tr Marker_List}" />
+                      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:Tr Marker_None}" IsVisible="{Binding !HasMarkers}" />
+                      <ScrollViewer MaxHeight="260">
+                        <ItemsControl ItemsSource="{Binding MarkerRows}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:MarkerRow">
+                              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" Margin="0,2">
+                                <Button Classes="command" Command="{Binding GoCommand}" Content="{Binding Time}" c:Hint.Tip="{l:Tr Tip_MarkerGo}" />
+                                <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" c:Hint.Tip="{l:Tr Tip_MarkerName}" />
+                                <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" c:Hint.Tip="{l:Tr Tip_MarkerRemove}"><c:Icon Kind="Trash" Size="14" /></Button>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </Grid>
+            <Button Classes="tool" Command="{Binding AddVideoTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddVideoTrack}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Video" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Doc_AddVideoTrack}" /></Grid>
             </Button>
-            <Button Grid.Column="2" Classes="command" Command="{Binding OpenExportFolderCommand}" c:Hint.Tip="{l:Tr Tip_OpenExportFolder}">
-              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Folder" Size="16" /><TextBlock Text="{l:Tr VideoExport_Folder}" /></StackPanel>
+            <Button Classes="tool" Command="{Binding AddAudioTrackCommand}" c:Hint.Tip="{l:Tr Tip_AddAudioTrack}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6"><c:Icon Kind="Audio" Size="16" /><TextBlock Grid.Column="1" Text="{l:Tr Doc_AddAudioTrack}" /></Grid>
             </Button>
-            <Button Grid.Column="3" Classes="icon" Command="{Binding CloseExportMessageCommand}" c:Hint.Tip="{l:Tr Tip_CloseExportMessage}"><c:Icon Kind="Close" /></Button>
-          </Grid>
-        </Panel>
-      </Border>
+          </UniformGrid>
+        </StackPanel>
+      </ScrollViewer>
 
-      <Border DockPanel.Dock="Top" Classes="hintbar">
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-          <c:Icon Kind="Info" Size="15" />
-          <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding NextStep}" Classes.alert="{Binding HasDistortion}" />
-        </Grid>
-      </Border>
+      <Button Grid.Row="2" Classes="command accent" Margin="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ExportCommand}" c:Hint.Tip="{l:Tr Tip_ExportVideo}" c:Hint.Why="{l:Tr Why_ExportVideo}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Export" Size="16" /><TextBlock Text="{l:Tr VideoExport_Button}" /></StackPanel>
+      </Button>
+    </Grid>
 
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding CanScrollTimelineSideways}">
-        <c:TimelineScrollBar x:Name="TimelineBar" Height="16" Margin="{x:Static c:TimelineCanvas.HeaderMargin}" ViewModel="{Binding}"
-                             Track="{DynamicResource Lz.Raised}" Handle="{DynamicResource Lz.TextMuted}" c:Hint.Tip="{l:Tr Tip_TimelineBar}" />
-      </Border>
+    <GridSplitter Grid.Column="1" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
 
-      <Grid>
-        <c:TimelineCanvas x:Name="Timeline" ViewModel="{Binding}" ClipToBounds="True">
-          <c:TimelineCanvas.ContextMenu>
-            <ContextMenu>
-              <MenuItem Header="{l:Tr Timeline_Split}" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}" />
-              <MenuItem Header="{l:Tr Timeline_Delete}" Command="{Binding DeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_Delete}" />
-              <MenuItem Header="{l:Tr Timeline_RippleDelete}" Command="{Binding RippleDeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RippleDelete}" />
-              <MenuItem Header="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}" />
-            </ContextMenu>
-          </c:TimelineCanvas.ContextMenu>
-        </c:TimelineCanvas>
-        <c:TimelineOverlay Timeline="{Binding #Timeline}" ViewModel="{Binding}" ClipToBounds="True" />
-        <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="276,26,20,0"
-                   TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
+    <Grid x:Name="Panels" Grid.Column="2">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="7*" MinHeight="160" />
+        <RowDefinition Height="4" />
+        <RowDefinition Height="3*" MinHeight="200" />
+      </Grid.RowDefinitions>
 
-        <!-- Track header controls, aligned with the rows the canvas draws -->
-        <Border x:Name="TrackHeaderArea" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" Margin="0,26,0,0">
-          <Canvas ClipToBounds="True">
-            <ItemsControl ItemsSource="{Binding TrackHeaders}" Canvas.Top="{Binding TimelineHeaderTop}" Width="{x:Static c:TimelineCanvas.HeaderWidth}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Spacing="{x:Static c:TimelineCanvas.RowSpacing}" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="vm:TrackHeaderViewModel">
-                  <Panel Height="{Binding Height}">
-                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Bottom" Margin="6,0,4,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
-                      <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
-                      <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
-                      <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
-                      <ToggleButton Grid.Column="3" Classes="track solo" IsChecked="{Binding IsDucking}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><c:Icon Kind="Duck" Size="15" /></ToggleButton>
-                      <c:ValueSlider x:Name="VolumeSlider" Normal="100" Unit=" %" Grid.Column="4" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
-                      <c:ValueText Grid.Column="5" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" TextElement.FontSize="10" Slider="{Binding #VolumeSlider}" Text="{Binding VolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
-                      <Button Grid.Column="6" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
-                        <c:Icon Kind="More" Size="15" />
-                        <Button.Flyout>
-                          <MenuFlyout>
-                            <MenuItem Header="{l:Tr Track_Improve}" Command="{Binding ImproveCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}" />
-                          </MenuFlyout>
-                        </Button.Flyout>
-                      </Button>
-                    </Grid>
+      <Grid x:Name="TopPanels">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="320" />
+          <ColumnDefinition Width="4" />
+          <ColumnDefinition Width="256" MinWidth="200" MaxWidth="420" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Viewer -->
+        <DockPanel Grid.Column="0" Background="{DynamicResource Lz.Workspace}">
+          <Border DockPanel.Dock="Bottom" Classes="panel" Padding="8,4">
+            <DockPanel>
+              <WrapPanel DockPanel.Dock="Left" ItemSpacing="12" LineSpacing="4" Margin="0,0,12,0">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="icon" Command="{Binding GoToStartCommand}" c:Hint.Tip="{l:Tr Tip_GoStart}"><c:Icon Kind="SkipStart" /></Button>
+                <Button Classes="icon" Command="{Binding StepBackCommand}" c:Hint.Tip="{l:Tr Tip_StepBack}"><c:Icon Kind="StepBack" /></Button>
+                <Button Classes="icon" Command="{Binding TogglePlayCommand}" c:Hint.Tip="{l:Tr Tip_Play}">
+                  <Panel>
+                    <c:Icon Kind="Play" IsVisible="{Binding !IsPlaying}" />
+                    <c:Icon Kind="Pause" IsVisible="{Binding IsPlaying}" />
                   </Panel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </Canvas>
+                </Button>
+                <Button Classes="icon" Command="{Binding StepForwardCommand}" c:Hint.Tip="{l:Tr Tip_StepForward}"><c:Icon Kind="StepForward" /></Button>
+                <Button Classes="icon" Command="{Binding GoToEndCommand}" c:Hint.Tip="{l:Tr Tip_GoEnd}"><c:Icon Kind="SkipEnd" /></Button>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Height="30">
+                <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding TimecodeText}" />
+                <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="Bold" Text="{Binding SpeedText}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" Height="30">
+                <TextBlock Classes="meta" Text="{l:Tr Viewer_Resolution}" />
+                <ComboBox VerticalAlignment="Center" ItemsSource="{Binding ResolutionNames}" SelectedIndex="{Binding ResolutionIndex}" MinWidth="80" c:Hint.Tip="{l:Tr Tip_Resolution}" />
+              </StackPanel>
+              </WrapPanel>
+              <!-- What to do next: beside the controls, so that it takes no height -->
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Height="30" ClipToBounds="True" Background="Transparent" c:Hint.Tip="{Binding NextStep}">
+                <c:Icon Kind="Info" Size="14" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="11" LineHeight="14" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Text="{Binding NextStep}" Classes.alert="{Binding HasDistortion}" />
+              </Grid>
+            </DockPanel>
+          </Border>
+          <Panel>
+            <c:VideoViewer ViewModel="{Binding}" />
+            <!-- Export bar, over the picture: while a file is being made, and until its message is closed -->
+            <Border VerticalAlignment="Top" Classes="panel" Padding="12,6" IsVisible="{Binding ShowsExport}">
+              <Panel>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsExporting}">
+                  <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding ExportText}" />
+                      <TextBlock Grid.Column="1" Classes="meta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100" MinWidth="0" Value="{Binding ExportPercent}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="command" VerticalAlignment="Center" Content="{l:Tr VideoExport_Cancel}" Command="{Binding CancelExportCommand}" c:Hint.Tip="{l:Tr Tip_CancelExport}" />
+                </Grid>
+                <StackPanel Spacing="4" IsVisible="{Binding HasExportedFile}">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding ExportText}" />
+                    <TextBlock Classes="meta" TextTrimming="CharacterEllipsis" Text="{Binding ExportDetail}" />
+                  </StackPanel>
+                  <WrapPanel ItemSpacing="6" LineSpacing="4">
+                    <Button Classes="command" Command="{Binding PlayExportedCommand}" c:Hint.Tip="{l:Tr Tip_PlayExported}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Play" Size="16" /><TextBlock Text="{l:Tr VideoExport_Watch}" /></StackPanel>
+                    </Button>
+                    <Button Classes="command" Command="{Binding OpenExportFolderCommand}" c:Hint.Tip="{l:Tr Tip_OpenExportFolder}">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Folder" Size="16" /><TextBlock Text="{l:Tr VideoExport_Folder}" /></StackPanel>
+                    </Button>
+                    <Button Classes="icon" Command="{Binding CloseExportMessageCommand}" c:Hint.Tip="{l:Tr Tip_CloseExportMessage}"><c:Icon Kind="Close" /></Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Panel>
+            </Border>
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#C0000000" Padding="14,10" CornerRadius="4"
+                    IsVisible="{Binding ProblemText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" MaxWidth="460">
+              <TextBlock Foreground="White" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding ProblemText}" />
+            </Border>
+          </Panel>
+        </DockPanel>
+
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" c:Hint.Tip="{l:Tr Tip_Splitter}" />
+
+        <!-- Inspector -->
+        <DockPanel Grid.Column="2" Margin="12,8">
+          <Panel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Classes="title" Text="{l:Tr Clip_Properties}" IsVisible="{Binding !ShowsTransitionProperties}" />
+            <TextBlock Classes="title" Text="{l:Tr Transition_Properties}" IsVisible="{Binding ShowsTransitionProperties}" />
+          </Panel>
+          <Panel>
+            <ScrollViewer IsVisible="{Binding ShowsTransitionProperties}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding TransitionPlace}" />
+                <TextBlock Classes="label" Text="{l:Tr Transition_Type}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TransitionKinds}" SelectedItem="{Binding SelectedTransitionKind}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TransitionType}" />
+                <TextBlock Classes="label" Text="{l:Tr Transition_Duration}" />
+                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TransitionSeconds}" c:Hint.Tip="{l:Tr Tip_TransitionDuration}" />
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding TransitionNote}" IsVisible="{Binding TransitionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Button Classes="command" Command="{Binding RemoveTransitionCommand}" c:Hint.Tip="{l:Tr Tip_RemoveTransition}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Trash" Size="16" /><TextBlock Text="{l:Tr Transition_Remove}" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </ScrollViewer>
+            <StackPanel Margin="0,32,0,0" Spacing="8" IsVisible="{Binding ShowsNoProperties}">
+              <c:Icon Kind="Video" Size="32" Foreground="{DynamicResource Lz.TextMuted}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Clip_NoSelection}" />
+            </StackPanel>
+            <ScrollViewer IsVisible="{Binding ShowsTitleProperties}" AllowAutoHide="False">
+              <StackPanel Spacing="8" Margin="0,0,14,0">
+                <TextBlock Classes="label" Text="{l:Tr Title_Text}" />
+                <TextBox Text="{Binding TitleText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" c:Hint.Tip="{l:Tr Tip_TitleText}" />
+                <Button Classes="command" Command="{Binding ApplyStyleToSubtitlesCommand}" IsVisible="{Binding IsSubtitleSelected}" Content="{l:Tr Subtitles_SameStyle}" c:Hint.Tip="{l:Tr Tip_SubtitlesSameStyle}" />
+                <TextBlock Classes="label" Text="{l:Tr Title_Font}" />
+                <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding TitleFont}" HorizontalAlignment="Stretch" MaxDropDownHeight="300" c:Hint.Tip="{l:Tr Tip_TitleFont}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="label" Text="{l:Tr Title_FontSize}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleSizeSlider}" Text="{Binding TitleFontSize, StringFormat={}{0:0}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="TitleSizeSlider" Normal="72" Unit=" px" Classes="compact" Minimum="8" Maximum="400" Step="1" Value="{Binding TitleFontSize}" c:Hint.Tip="{l:Tr Tip_TitleFontSize}" />
+                <TextBlock Classes="label" Text="{l:Tr Title_Color}" />
+                <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleColor}" c:Hint.Tip="{l:Tr Tip_TitleColor}" />
+                <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleShadow}" Content="{l:Tr Title_Shadow}" c:Hint.Tip="{l:Tr Tip_TitleShadow}" />
+                <StackPanel Spacing="4" IsVisible="{Binding TitleShadow}">
+                  <TextBlock Classes="label" Text="{l:Tr Title_ShadowColor}" />
+                  <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleShadowColor}" c:Hint.Tip="{l:Tr Tip_TitleShadowColor}" />
+                </StackPanel>
+                <CheckBox FontWeight="SemiBold" IsChecked="{Binding TitleBorder}" Content="{l:Tr Title_Border}" c:Hint.Tip="{l:Tr Tip_TitleBorder}" />
+                <StackPanel Spacing="4" IsVisible="{Binding TitleBorder}">
+                  <TextBlock Classes="label" Text="{l:Tr Title_BorderColor}" />
+                  <ColorPicker HorizontalAlignment="Left" Color="{Binding TitleBorderColor}" c:Hint.Tip="{l:Tr Tip_TitleBorderColor}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <TextBlock Classes="label" Text="{l:Tr Title_BorderWidth}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleBorderSlider}" Text="{Binding TitleBorderWidth, StringFormat={}{0:0.#}}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="TitleBorderSlider" Normal="3" Unit=" px" Classes="compact" Minimum="0" Maximum="20" Step="0.5" Value="{Binding TitleBorderWidth}" c:Hint.Tip="{l:Tr Tip_TitleBorderWidth}" />
+                </StackPanel>
+                <TextBlock Classes="label" Margin="0,6,0,0" Text="{l:Tr Title_Position}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="label" Text="{l:Tr Title_X}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleXSlider}" Text="{Binding TitleXText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="TitleXSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleXPercent}" c:Hint.Tip="{l:Tr Tip_TitleX}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="label" Text="{l:Tr Title_Y}" />
+                  <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TitleYSlider}" Text="{Binding TitleYText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                </Grid>
+                <c:ValueSlider x:Name="TitleYSlider" Normal="85" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Step="1" Value="{Binding TitleYPercent}" c:Hint.Tip="{l:Tr Tip_TitleY}" />
+                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeIn}" />
+                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeIn}" />
+                <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Title_FadeOut}" />
+                <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding TitleFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_TitleFadeOut}" />
+              </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer IsVisible="{Binding ShowsSoundPanels}" AllowAutoHide="False">
+              <StackPanel Spacing="8" Margin="0,0,14,0">
+                <StackPanel Spacing="8" IsVisible="{Binding ShowsClipProperties}">
+                <StackPanel Spacing="6" IsVisible="{Binding ShowsColor}">
+                  <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Color}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="{l:Tr Color_Brightness}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #BrightnessSlider}" Text="{Binding ClipBrightnessText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="BrightnessSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipBrightness}" c:Hint.Tip="{l:Tr Tip_ColorBrightness}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="{l:Tr Color_Contrast}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ContrastSlider}" Text="{Binding ClipContrastText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="ContrastSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipContrast}" c:Hint.Tip="{l:Tr Tip_ColorContrast}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="{l:Tr Color_Saturation}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #SaturationSlider}" Text="{Binding ClipSaturationText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="SaturationSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipSaturation}" c:Hint.Tip="{l:Tr Tip_ColorSaturation}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="{l:Tr Color_Warmth}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #WarmthSlider}" Text="{Binding ClipWarmthText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="WarmthSlider" Normal="0" Classes="compact" Minimum="-100" Maximum="100" Step="1" Value="{Binding ClipWarmth}" c:Hint.Tip="{l:Tr Tip_ColorWarmth}" />
+                  <Button Classes="command" Content="{l:Tr Color_Reset}" Command="{Binding ResetColorCommand}" IsEnabled="{Binding HasColorChanges}" c:Hint.Tip="{l:Tr Tip_ColorReset}" c:Hint.Why="{l:Tr Why_NoColor}" />
+                  <Border Height="1" Margin="0,6" Background="{DynamicResource Lz.Border}" />
+                </StackPanel>
+                <StackPanel Spacing="6" IsVisible="{Binding ShowsSpeed}">
+                  <TextBlock FontWeight="SemiBold" Text="{l:Tr Clip_Speed}" />
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                    <Button Classes="command" Content="0.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                      <Button.CommandParameter><sys:Double>0.5</sys:Double></Button.CommandParameter>
+                    </Button>
+                    <Button Classes="command" Content="1×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                      <Button.CommandParameter><sys:Double>1</sys:Double></Button.CommandParameter>
+                    </Button>
+                    <Button Classes="command" Content="1.25×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                      <Button.CommandParameter><sys:Double>1.25</sys:Double></Button.CommandParameter>
+                    </Button>
+                    <Button Classes="command" Content="1.5×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                      <Button.CommandParameter><sys:Double>1.5</sys:Double></Button.CommandParameter>
+                    </Button>
+                    <Button Classes="command" Content="2×" Command="{Binding SetSpeedCommand}" c:Hint.Tip="{l:Tr Tip_Speed}">
+                      <Button.CommandParameter><sys:Double>2</sys:Double></Button.CommandParameter>
+                    </Button>
+                  </WrapPanel>
+                  <NumericUpDown Minimum="25" Maximum="400" Increment="5" FormatString="0" Value="{Binding ClipSpeedPercent}" c:Hint.Tip="{l:Tr Tip_Speed}" />
+                </StackPanel>
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ClipAudioHint}" IsVisible="{Binding !HasClipAudio}" />
+                <StackPanel Spacing="8" IsVisible="{Binding HasClipAudio}">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding ClipName}" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="{l:Tr Clip_Volume}" />
+                    <c:ValueText Grid.Column="1" TextElement.FontSize="12" Slider="{Binding #ClipVolumeSlider}" Text="{Binding ClipVolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                  </Grid>
+                  <c:ValueSlider x:Name="ClipVolumeSlider" Normal="100" Unit=" %" Classes="compact" Value="{Binding ClipVolumePercent}" c:Hint.Tip="{l:Tr Tip_ClipVolume}" />
+                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeIn}" />
+                  <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeInSeconds}" c:Hint.Tip="{l:Tr Tip_FadeIn}" />
+                  <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Clip_FadeOut}" />
+                  <NumericUpDown Minimum="0" Increment="0.1" FormatString="0.00" Value="{Binding ClipFadeOutSeconds}" c:Hint.Tip="{l:Tr Tip_FadeOut}" />
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding ShowsEnhancement}">
+                  <Border Height="1" Margin="0,8" Background="{DynamicResource Lz.Border}" IsVisible="{Binding ShowsClipProperties}" />
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding EnhanceTitle}" />
+                  <CheckBox FontWeight="SemiBold" IsChecked="{Binding DucksUnderVoice}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Duck_Check}" /></CheckBox>
+                  <StackPanel Spacing="4" IsVisible="{Binding DucksUnderVoice}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Duck_Amount}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #DuckSlider}" Text="{Binding DuckText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="DuckSlider" Normal="12" Unit=" dB" Classes="compact" Minimum="3" Maximum="30" Value="{Binding DuckDecibels}" c:Hint.Tip="{l:Tr Tip_DuckAmount}" />
+                    <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding DuckNote}" IsVisible="{Binding DuckNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <Button Classes="command accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ImproveVoiceCommand}" c:Hint.Tip="{l:Tr Tip_ImproveVoice}">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Kind="Wand" Size="16" /><TextBlock Text="{l:Tr Enhance_Voice}" /></StackPanel>
+                  </Button>
+                  <StackPanel Spacing="4" IsVisible="{Binding IsImproved}">
+                    <ToggleButton Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Original}" IsChecked="{Binding HearOriginal}" c:Hint.Tip="{l:Tr Tip_HearOriginal}" />
+                    <Button Classes="command" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:Tr Enhance_Remove}" Command="{Binding RemoveImprovementsCommand}" c:Hint.Tip="{l:Tr Tip_RemoveImprovements}" />
+                  </StackPanel>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding EnhanceStatus}" IsVisible="{Binding EnhanceStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                  <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding ReducesNoise}" c:Hint.Tip="{l:Tr Tip_Noise}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Noise}" /></CheckBox>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseHelp}" />
+                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding NoiseNote}" IsVisible="{Binding NoiseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="4" IsVisible="{Binding ReducesNoise}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #NoiseSlider}" Text="{Binding NoiseValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="NoiseSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding NoisePercent}" c:Hint.Tip="{l:Tr Tip_NoiseStrength}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_NoiseSee}" />
+                  </StackPanel>
+
+                  <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Equalizes}" c:Hint.Tip="{l:Tr Tip_Tone}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Tone}" /></CheckBox>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_ToneHelp}" />
+                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding ToneNote}" IsVisible="{Binding ToneNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="4" IsVisible="{Binding Equalizes}">
+                    <ComboBox HorizontalAlignment="Stretch" PlaceholderText="{l:Tr Enhance_Preset}" ItemsSource="{Binding TonePresets}" SelectedItem="{Binding SelectedTonePreset}" DisplayMemberBinding="{ReflectionBinding Label}" c:Hint.Tip="{l:Tr Tip_TonePreset}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Bass}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #BassSlider}" Text="{Binding BassText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="BassSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Bass}" c:Hint.Tip="{l:Tr Tip_Bass}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_BassSee}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Mid}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #MidSlider}" Text="{Binding MidText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="MidSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Mid}" c:Hint.Tip="{l:Tr Tip_Mid}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_MidSee}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Treble}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TrebleSlider}" Text="{Binding TrebleText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="TrebleSlider" Normal="0" Unit=" dB" Classes="compact" Minimum="-12" Maximum="12" Value="{Binding Treble}" c:Hint.Tip="{l:Tr Tip_Treble}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_TrebleSee}" />
+                  </StackPanel>
+
+                  <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Compresses}" c:Hint.Tip="{l:Tr Tip_Compress}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Compress}" /></CheckBox>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressHelp}" />
+                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding CompressionNote}" IsVisible="{Binding CompressionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="4" IsVisible="{Binding Compresses}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_Strength}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #CompressionSlider}" Text="{Binding CompressionValueText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="CompressionSlider" Normal="50" Unit=" %" Classes="compact" Minimum="0" Maximum="100" Value="{Binding CompressionPercent}" c:Hint.Tip="{l:Tr Tip_CompressStrength}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_CompressSee}" />
+                  </StackPanel>
+
+                  <CheckBox Margin="0,8,0,0" FontWeight="SemiBold" IsChecked="{Binding Normalizes}" c:Hint.Tip="{l:Tr Tip_Loudness}"><TextBlock TextWrapping="Wrap" Text="{l:Tr Enhance_Loudness}" /></CheckBox>
+                  <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessHelp}" />
+                  <TextBlock Classes="meta warning" TextWrapping="Wrap" Text="{Binding LoudnessNote}" IsVisible="{Binding LoudnessNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <StackPanel Spacing="4" IsVisible="{Binding Normalizes}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                      <TextBlock Classes="label" TextWrapping="Wrap" Text="{l:Tr Enhance_HowLoud}" />
+                      <c:ValueText Grid.Column="1" TextElement.FontSize="12" TextAlignment="Right" Slider="{Binding #TargetSlider}" Text="{Binding TargetText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                    </Grid>
+                    <c:ValueSlider x:Name="TargetSlider" Normal="-16" Unit=" dB" Classes="compact" Minimum="-24" Maximum="-12" Value="{Binding TargetDecibels}" c:Hint.Tip="{l:Tr Tip_HowLoud}" />
+                    <TextBlock Classes="meta" TextWrapping="Wrap" Text="{l:Tr Enhance_LoudnessSee}" />
+                  </StackPanel>
+                  <TextBlock Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:Tr Enhance_Note}" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Panel>
+        </DockPanel>
+      </Grid>
+
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows" c:Hint.Tip="{l:Tr Tip_Splitter}" />
+
+      <DockPanel Grid.Row="2">
+        <Border DockPanel.Dock="Bottom" IsVisible="{Binding CanScrollTimelineSideways}">
+          <c:TimelineScrollBar x:Name="TimelineBar" Height="16" Margin="{x:Static c:TimelineCanvas.HeaderMargin}" ViewModel="{Binding}"
+                               Track="{DynamicResource Lz.Raised}" Handle="{DynamicResource Lz.TextMuted}" c:Hint.Tip="{l:Tr Tip_TimelineBar}" />
         </Border>
 
-        <ScrollBar Orientation="Vertical" HorizontalAlignment="Right" Margin="0,26,0,0" AllowAutoHide="False"
-                   Minimum="0" Maximum="{Binding TimelineScrollMaximum}" ViewportSize="{Binding TimelineViewHeight}" SmallChange="20"
-                   Value="{Binding TimelineScroll}" IsVisible="{Binding CanScrollTimeline}" />
-      </Grid>
-    </DockPanel>
+        <Grid>
+          <c:TimelineCanvas x:Name="Timeline" ViewModel="{Binding}" ClipToBounds="True">
+            <c:TimelineCanvas.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{l:Tr Timeline_Split}" Command="{Binding SplitAtPlayheadCommand}" c:Hint.Tip="{l:Tr Tip_Split}" />
+                <MenuItem Header="{l:Tr Timeline_Delete}" Command="{Binding DeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_Delete}" />
+                <MenuItem Header="{l:Tr Timeline_RippleDelete}" Command="{Binding RippleDeleteSelectedCommand}" c:Hint.Tip="{l:Tr Tip_RippleDelete}" />
+                <MenuItem Header="{l:Tr Timeline_SeparateAudio}" Command="{Binding SeparateAudioCommand}" c:Hint.Tip="{l:Tr Tip_SeparateAudio}" />
+              </ContextMenu>
+            </c:TimelineCanvas.ContextMenu>
+          </c:TimelineCanvas>
+          <c:TimelineOverlay Timeline="{Binding #Timeline}" ViewModel="{Binding}" ClipToBounds="True" />
+          <TextBlock Classes="muted" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="276,26,20,0"
+                     TextWrapping="Wrap" TextAlignment="Center" Text="{l:Tr Timeline_Empty}" IsVisible="{Binding IsTimelineEmpty}" />
+
+          <!-- Track header controls, aligned with the rows the canvas draws -->
+          <Border x:Name="TrackHeaderArea" Width="{x:Static c:TimelineCanvas.HeaderWidth}" HorizontalAlignment="Left" Margin="0,26,0,0">
+            <Canvas ClipToBounds="True">
+              <ItemsControl ItemsSource="{Binding TrackHeaders}" Canvas.Top="{Binding TimelineHeaderTop}" Width="{x:Static c:TimelineCanvas.HeaderWidth}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="{x:Static c:TimelineCanvas.RowSpacing}" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:TrackHeaderViewModel">
+                    <Panel Height="{Binding Height}">
+                      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" VerticalAlignment="Bottom" Margin="6,0,4,4" ColumnSpacing="3" IsVisible="{Binding HasAudioControls}">
+                        <ToggleButton Classes="track mute" IsChecked="{Binding IsMuted}" c:Hint.Tip="{l:Tr Tip_Mute}"><Panel><c:Icon Kind="Speaker" Size="15" IsVisible="{Binding !IsMuted}" /><c:Icon Kind="SpeakerMuted" Size="15" IsVisible="{Binding IsMuted}" /></Panel></ToggleButton>
+                        <ToggleButton Grid.Column="1" Classes="track solo" IsChecked="{Binding IsSolo}" c:Hint.Tip="{l:Tr Tip_Solo}"><c:Icon Kind="Headphones" Size="15" /></ToggleButton>
+                        <ToggleButton Grid.Column="2" Classes="track arm" IsChecked="{Binding IsArmed}" c:Hint.Tip="{l:Tr Tip_Arm}"><c:Icon Kind="Microphone" Size="15" /></ToggleButton>
+                        <ToggleButton Grid.Column="3" Classes="track solo" IsChecked="{Binding IsDucking}" c:Hint.Tip="{l:Tr Tip_DuckTrack}"><c:Icon Kind="Duck" Size="15" /></ToggleButton>
+                        <c:ValueSlider x:Name="VolumeSlider" Normal="100" Unit=" %" Grid.Column="4" Classes="compact" Value="{Binding VolumePercent}" c:Hint.Tip="{l:Tr Tip_TrackVolume}" />
+                        <c:ValueText Grid.Column="5" MinWidth="34" VerticalAlignment="Center" TextAlignment="Right" TextElement.FontSize="10" Slider="{Binding #VolumeSlider}" Text="{Binding VolumeText}" c:Hint.Tip="{l:Tr Tip_ValueText}" />
+                        <Button Grid.Column="6" Classes="rowmenu" c:Hint.Tip="{l:Tr Tip_RowMenu}">
+                          <c:Icon Kind="More" Size="15" />
+                          <Button.Flyout>
+                            <MenuFlyout>
+                              <MenuItem Header="{l:Tr Track_Improve}" Command="{Binding ImproveCommand}" c:Hint.Tip="{l:Tr Tip_OpenEnhance}" />
+                            </MenuFlyout>
+                          </Button.Flyout>
+                        </Button>
+                      </Grid>
+                    </Panel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Canvas>
+          </Border>
+
+          <!-- Timeline zoom, in the empty corner above the row headers -->
+          <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,2,0,0">
+            <Button Classes="icon small" Command="{Binding ZoomOutCommand}" c:Hint.Tip="{l:Tr Tip_TimelineOut}"><c:Icon Kind="ZoomOut" Size="15" /></Button>
+            <Button Classes="icon small" Command="{Binding ZoomInCommand}" c:Hint.Tip="{l:Tr Tip_TimelineIn}"><c:Icon Kind="ZoomIn" Size="15" /></Button>
+            <Button Classes="icon small" Command="{Binding FitTimelineCommand}" c:Hint.Tip="{l:Tr Tip_TimelineFit}"><c:Icon Kind="Fit" Size="15" /></Button>
+          </StackPanel>
+
+          <ScrollBar Orientation="Vertical" HorizontalAlignment="Right" Margin="0,26,0,0" AllowAutoHide="False"
+                     Minimum="0" Maximum="{Binding TimelineScrollMaximum}" ViewportSize="{Binding TimelineViewHeight}" SmallChange="20"
+                     Value="{Binding TimelineScroll}" IsVisible="{Binding CanScrollTimeline}" />
+        </Grid>
+      </DockPanel>
+    </Grid>
   </Grid>
 </UserControl>

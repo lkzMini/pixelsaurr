@@ -12,7 +12,7 @@ Rules for every screen. References: DaVinci Resolve, CapCut and Kdenlive — den
 | Work area | Canvas or viewer. Never holds permanent controls | `Workspace` |
 | Properties | Right panel: inspector on top, layers/objects under it. In images, what is being edited (name, thumbnail and "This layer / Whole image") goes first, then what the person wants to achieve. With several layers the goals scroll, so that the list of layers keeps its room | `Panel` |
 | Media library | Left panel (video) | `Panel` |
-| Timeline | Full width at the bottom, with its own toolbar (video) | `Panel` |
+| Timeline | At the bottom, without a toolbar; in video, right of the left column | `Panel` |
 | Status bar | Zoom buttons, size, cursor, history | `Chrome` |
 
 Panels are separated by a 4 px splitter that can be dragged; splitters never take keyboard focus. Sizes are not saved between sessions. Every editor must stay usable at the smallest window (800 × 500): toolbars wrap, panels scroll.
@@ -50,9 +50,9 @@ Own line icons on a 24 × 24 grid, stroke 1.7, drawn by `Controls/Icon.cs` in th
 
 ## Grouping
 
-Controls sit in groups by function, divided by a 1 px separator: in the video toolbar, voice · editing, with zoom at the right; in the illustration bar, snapping · arrange · align · contextual.
+Controls sit in groups by function. In the video editor they are in the left column, under the library, each group with a short title (D-071); in the illustration bar they are divided by a 1 px separator: snapping · arrange · align · contextual.
 
-**Simplifying must not add clicks to frequent actions.** A frequent action (delete and close the gap, silence, listen alone or record on a row) keeps its own visible button; if the buttons do not fit, the panel gets wider, also at the smallest window. Only occasional actions go under "More", a right-click menu or a row's "⋯" menu. In a narrow window a toolbar button may drop its name (`TextBlock.optional`), never itself.
+**Simplifying must not add clicks to frequent actions.** A frequent action (delete and close the gap, silence, listen alone or record on a row) keeps its own visible button; if the buttons do not fit, the panel gets wider, also at the smallest window. Only occasional actions go under a right-click menu or a row's "⋯" menu. The video editor has no "More" menu. In a narrow window a toolbar button may drop its name (`TextBlock.optional`), never itself.
 
 Names are the ones a person who never edited would use ("delete and close the gap", "separate the sound"), and an effect is shown with one sentence saying what it does.
 

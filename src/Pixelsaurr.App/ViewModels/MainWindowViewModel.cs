@@ -95,6 +95,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Tabs.Add(viewModel);
         SelectedTab = viewModel;
+        Notice = Localizer.Instance.Format("Tab_Opened", viewModel.Header);
         return viewModel;
     }
 
@@ -185,20 +186,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>A short notice about something that just happened, such as a tab that was opened; empty when there is none.</summary>
+    [ObservableProperty]
+    public partial string Notice { get; set; } = string.Empty;
+
+    [RelayCommand]
+    private void DismissNotice() => Notice = string.Empty;
+
     /// <summary>
-    /// A copy of a video project without the pauses of its voice, saved next to it under a free name and opened in
-    /// another tab. The project it is made from stays as it is.
+    /// A copy of a video project without the pauses of its voice, saved without asking next to it (next to its video
+    /// when the project was never saved) under a free name, and opened in another tab. The project it is made from
+    /// stays as it is.
     /// </summary>
     public async Task CreateSummaryAsync(VideoDocumentViewModel video)
     {
         ArgumentNullException.ThrowIfNull(video);
         var loc = Localizer.Instance;
         video.FinishGesture();
-        if (video.Document.FilePath is null && !await SaveDocumentAsync(video, saveAs: false))
-        {
-            return;
-        }
-
+        var source = video.Document.FilePath ?? MainMediaOf(video.Project);
         try
         {
             var pauses = await video.PausesAsync();
@@ -208,15 +213,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            var original = video.Document.FilePath!;
-            var path = FreeSummaryPath(original, loc["Summary_Suffix"]);
-            var summary = VideoSummary.Create(video.Project, pauses, [voice.Id], Path.GetFileNameWithoutExtension(path));
-            await _services.Serializer.SaveAsync(ProjectSerializer.CreateSnapshot(summary), path);
+            var name = $"{(source is null ? video.Document.Title : Path.GetFileNameWithoutExtension(source))} - {loc["Summary_Suffix"]}";
+            var summary = VideoSummary.Create(video.Project, pauses, [voice.Id], name);
+            if (await SaveSummaryAsync(summary, source is null ? null : Path.GetDirectoryName(source), name) is not { } path)
+            {
+                return;
+            }
+
             await OpenPathAsync(path);
+            var done = loc.Format("Summary_Done", Path.GetFileName(path), Path.GetDirectoryName(path)!);
             if (ActiveDocument is VideoDocumentViewModel opened)
             {
-                opened.StatusMessage = loc.Format("Summary_Done", Path.GetFileName(path));
+                opened.StatusMessage = done;
             }
+
+            Notice = done;
         }
         catch (OperationCanceledException)
         {
@@ -225,16 +236,92 @@ public sealed partial class MainWindowViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Log.Error($"Summary of {video.Document.FilePath}", ex);
-            await _dialogs.ShowMessageAsync(loc["Error_SaveTitle"], ErrorMessages.ForFile(ex, video.Document.FilePath!));
+            await _dialogs.ShowMessageAsync(loc["Error_SaveTitle"], ErrorMessages.ForFile(ex, source ?? video.Document.Title));
         }
     }
 
-    /// <summary>"name - summary.pixelsaurr" in the same folder, numbered when it is taken: nothing is overwritten.</summary>
-    private static string FreeSummaryPath(string original, string suffix)
+    /// <summary>The video the project is about: the first one on the timeline; with sound alone, its first file.</summary>
+    private static string? MainMediaOf(VideoDocument project)
     {
-        var stem = Path.Combine(Path.GetDirectoryName(original)!, $"{Path.GetFileNameWithoutExtension(original)} - {suffix}");
+        var first = project.Tracks.OrderBy(t => t.Kind == TrackKind.Video ? 0 : 1)
+            .SelectMany(t => t.Clips.Where(c => c.Title is null))
+            .Select(c => project.Media.FirstOrDefault(m => m.Id == c.MediaId))
+            .FirstOrDefault(m => m is not null);
+        return first?.Path;
+    }
+
+    /// <summary>
+    /// Writes the summary in <paramref name="folder"/>; only when that cannot be done does it ask where. Returns the
+    /// file written, or null when the question was cancelled.
+    /// </summary>
+    private async Task<string?> SaveSummaryAsync(VideoDocument summary, string? folder, string name)
+    {
+        while (true)
+        {
+            if (folder is null)
+            {
+                if (await PickSavePathAsync(name + ProjectFormat.Extension) is not { } picked)
+                {
+                    return null;
+                }
+
+                (folder, name) = (Path.GetDirectoryName(Path.GetFullPath(picked))!, Path.GetFileNameWithoutExtension(picked));
+            }
+
+            var path = FreeSummaryPath(folder, name);
+            summary.Title = Path.GetFileNameWithoutExtension(path);
+            var copied = new List<(MediaReference Media, string From)>();
+            try
+            {
+                CopyUnsavedTakes(summary, path, copied);
+                await _services.Serializer.SaveAsync(ProjectSerializer.CreateSnapshot(summary), path);
+                return path;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error($"Writing the summary {path}", ex);
+                foreach (var (media, from) in copied)
+                {
+                    File.Delete(media.Path);
+                    media.Path = from;
+                }
+
+                await _dialogs.ShowMessageAsync(Localizer.Instance["Summary_Title"], Localizer.Instance.Format("Summary_Folder", folder));
+                folder = null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Recordings of a project that was never saved move next to it when it is saved, so the summary takes copies of
+    /// its own.
+    /// </summary>
+    private void CopyUnsavedTakes(VideoDocument summary, string path, List<(MediaReference Media, string From)> copied)
+    {
+        var unsaved = Path.GetFullPath(_services.Paths.RecordingsDirectory) + Path.DirectorySeparatorChar;
+        foreach (var media in summary.Media.Where(m => m.Kind != MediaKind.Title && m.Exists
+            && Path.GetFullPath(m.Path).StartsWith(unsaved, StringComparison.OrdinalIgnoreCase)))
+        {
+            var stem = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path));
+            var number = 1;
+            var target = $"{stem} {number:000}.wav";
+            while (File.Exists(target))
+            {
+                target = $"{stem} {++number:000}.wav";
+            }
+
+            File.Copy(media.Path, target, overwrite: false);
+            copied.Add((media, media.Path));
+            media.Path = target;
+        }
+    }
+
+    /// <summary>The name in that folder, numbered when it is taken: nothing is overwritten.</summary>
+    private string FreeSummaryPath(string folder, string name)
+    {
+        var stem = Path.Combine(folder, name);
         var path = stem + ProjectFormat.Extension;
-        for (var number = 2; File.Exists(path); number++)
+        for (var number = 2; File.Exists(path) || Documents.Any(d => FilePaths.AreSame(d.Document.FilePath, path)); number++)
         {
             path = $"{stem} {number}{ProjectFormat.Extension}";
         }

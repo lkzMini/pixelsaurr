@@ -904,7 +904,6 @@ Detalle: {1}</value></data>
   <data name="Tip_HowLoud" xml:space="preserve"><value>Derecha: más fuerte.</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cortar (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Borrar</value></data>
-  <data name="Timeline_More" xml:space="preserve"><value>Más</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separar el sonido</value></data>
   <data name="Cmd_RippleDelete" xml:space="preserve"><value>Borrar y cerrar el hueco</value></data>
@@ -930,7 +929,6 @@ Detalle: {1}</value></data>
   <data name="Next_Compare" xml:space="preserve"><value>Apretá Espacio para escuchar. Con «Escuchar sin cambios» podés comparar.</value></data>
   <data name="Tip_Solo" xml:space="preserve"><value>Escuchar solo esta fila: se oyen solo las filas que tengan esto activado.</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>Más para esta fila: mejorar su sonido.</value></data>
-  <data name="Tip_TimelineMore" xml:space="preserve"><value>Otras cosas: separar el sonido, agregar filas.</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Biblioteca de medios</value></data>
   <data name="Enhance_Noise" xml:space="preserve"><value>Quitar ruido de fondo (reducción de ruido)</value></data>
   <data name="Enhance_Tone" xml:space="preserve"><value>Tono (ecualización)</value></data>
@@ -1376,8 +1374,8 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Summary_Title" xml:space="preserve"><value>Resumen</value></data>
   <data name="Summary_Suffix" xml:space="preserve"><value>resumen</value></data>
   <data name="Summary_NoPauses" xml:space="preserve"><value>No se encontraron pausas en la voz, así que no hay nada que acortar. En "Cortar silencios" se puede cambiar la sensibilidad.</value></data>
-  <data name="Summary_Done" xml:space="preserve"><value>Resumen guardado como {0}. El proyecto original no cambió.</value></data>
-  <data name="Tip_Summary" xml:space="preserve"><value>Crea un proyecto nuevo sin las pausas, con uniones suaves, guardado junto a este. Este proyecto no cambia.</value></data>
+  <data name="Summary_Done" xml:space="preserve"><value>Resumen guardado como «{0}» en {1}. Está abierto en una pestaña nueva; el proyecto original no cambió.</value></data>
+  <data name="Tip_Summary" xml:space="preserve"><value>Arma un proyecto nuevo sin las pausas, con uniones suaves, guardado junto a este y abierto en otra pestaña. Este proyecto no cambia.</value></data>
   <data name="Duck_Button" xml:space="preserve"><value>Música bajo la voz</value></data>
   <data name="Duck_Check" xml:space="preserve"><value>Bajar esta pista cuando hay voz</value></data>
   <data name="Duck_Amount" xml:space="preserve"><value>Cuánto</value></data>
@@ -1483,4 +1481,12 @@ Lo que corregiste a mano se conserva al cambiar.</value></data>
   <data name="Tip_BrushPicker" xml:space="preserve"><value>Elegir el tipo de pincel.</value></data>
   <data name="Brush_PressureNote" xml:space="preserve"><value>Con un lápiz de tableta, la presión cambia el trazo.</value></data>
   <data name="Doc_Smudge" xml:space="preserve"><value>Difuminar</value></data>
+  <data name="Tools_Voice" xml:space="preserve"><value>Voz y audio</value></data>
+  <data name="Tools_Edit" xml:space="preserve"><value>Cortar y editar</value></data>
+  <data name="Tools_Transitions" xml:space="preserve"><value>Transiciones</value></data>
+  <data name="Tools_Automatic" xml:space="preserve"><value>Automáticos</value></data>
+  <data name="Tools_Timeline" xml:space="preserve"><value>Marcadores y filas</value></data>
+  <data name="Tab_Opened" xml:space="preserve"><value>«{0}» se abrió en una pestaña nueva.</value></data>
+  <data name="Summary_Folder" xml:space="preserve"><value>No se pudo guardar el resumen en {0}. Elegí otro lugar.</value></data>
+  <data name="Tip_Notice" xml:space="preserve"><value>Clic para cerrar este aviso.</value></data>
 </root>

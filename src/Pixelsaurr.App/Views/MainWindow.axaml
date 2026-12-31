@@ -33,10 +33,41 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="MinHeight" Value="32" />
       <Setter Property="Padding" Value="12,0,6,0" />
-      <Setter Property="Margin" Value="0,0,1,0" />
+      <Setter Property="Margin" Value="0,2,2,0" />
+      <Setter Property="Foreground" Value="{DynamicResource Lz.TextMuted}" />
+    </Style>
+    <!-- The open document is filled with the accent color, so that it is told apart at a glance in both themes. -->
+    <Style Selector="TabControl#Tabs TabItem /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Lz.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Lz.Border}" />
+      <Setter Property="BorderThickness" Value="1,1,1,0" />
+      <Setter Property="CornerRadius" Value="6,6,0,0" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Lz.Hover}" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem:selected">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="TabControl#Tabs TabItem:selected /template/ Border#PART_LayoutRoot">
-      <Setter Property="Background" Value="{DynamicResource Lz.Panel}" />
+      <Setter Property="Background" Value="{DynamicResource Lz.Accent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Lz.Accent}" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem /template/ Border#PART_SelectedPipe">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TabControl#Tabs TabItem:selected Button.tabclose">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.notice /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Lz.Raised}" />
+      <Setter Property="Foreground" Value="{DynamicResource Lz.Text}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Lz.Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,1" />
+      <Setter Property="FontSize" Value="11.5" />
     </Style>
     <Style Selector="Button.tabclose">
       <Setter Property="Background" Value="Transparent" />
@@ -331,6 +362,14 @@
         </Grid>
       </StackPanel>
     </Border>
+    <!-- A short notice at the right of the tabs, where it covers no control: what just opened, and where it was saved. -->
+    <Button x:Name="NoticeCard" Classes="notice" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            Command="{Binding DismissNoticeCommand}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,8,0" MaxWidth="640" MinHeight="30" c:Hint.Tip="{l:Tr Tip_Notice}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <c:Icon Kind="Info" Size="15" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Notice}" />
+      </Grid>
+    </Button>
     <v:BusyOverlay IsVisible="{Binding IsBusy}" Text="{Binding BusyText}" CancelCommand="{Binding CancelBusyCommand}" />
     </Grid>
   </DockPanel>

@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Pixelsaurr.App.Controls;
 using Pixelsaurr.App.Services;
@@ -15,6 +16,7 @@ public partial class MainWindow : Window
 {
     private bool _closeConfirmed;
     private bool _confirmingClose;
+    private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(7) };
 
     public MainWindow()
     {
@@ -23,6 +25,7 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(ValueSlider.AdjustingEvent, (_, _) => ViewModel?.ActiveDocument?.Document.History.EndMerge());
         AddHandler(KeyDownEvent, OnKeyDownAnywhere, Avalonia.Interactivity.RoutingStrategies.Bubble);
+        _noticeTimer.Tick += (_, _) => ViewModel?.DismissNoticeCommand.Execute(null);
     }
 
     /// <summary>
@@ -62,6 +65,18 @@ public partial class MainWindow : Window
         viewModel.RecentFiles.CollectionChanged += (_, _) => RebuildRecentMenu(viewModel);
         Localizer.Instance.LanguageChanged += (_, _) => RebuildRecentMenu(viewModel);
         RebuildRecentMenu(viewModel);
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            // Every new notice stays for its whole time.
+            if (e.PropertyName == nameof(MainWindowViewModel.Notice))
+            {
+                _noticeTimer.Stop();
+                if (viewModel.Notice.Length > 0)
+                {
+                    _noticeTimer.Start();
+                }
+            }
+        };
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)

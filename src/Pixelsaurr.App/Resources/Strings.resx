@@ -904,7 +904,6 @@ Detail: {1}</value></data>
   <data name="Tip_HowLoud" xml:space="preserve"><value>Right: louder.</value></data>
   <data name="Timeline_Split" xml:space="preserve"><value>Cut (S)</value></data>
   <data name="Timeline_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Timeline_More" xml:space="preserve"><value>More</value></data>
   <data name="Timeline_RippleDelete" xml:space="preserve"><value>Delete and close the gap</value></data>
   <data name="Timeline_SeparateAudio" xml:space="preserve"><value>Separate the sound</value></data>
   <data name="Cmd_RippleDelete" xml:space="preserve"><value>Delete and close the gap</value></data>
@@ -930,7 +929,6 @@ Detail: {1}</value></data>
   <data name="Next_Compare" xml:space="preserve"><value>Press Space to listen. “Hear it without changes” lets you compare.</value></data>
   <data name="Tip_Solo" xml:space="preserve"><value>Listen to this row only: only the rows with this on are heard.</value></data>
   <data name="Tip_RowMenu" xml:space="preserve"><value>More for this row: improve its sound.</value></data>
-  <data name="Tip_TimelineMore" xml:space="preserve"><value>Other things you can do: separate the sound, add rows.</value></data>
   <data name="Library_Title" xml:space="preserve"><value>Media library</value></data>
   <data name="Enhance_Noise" xml:space="preserve"><value>Remove background noise (noise reduction)</value></data>
   <data name="Enhance_Tone" xml:space="preserve"><value>Tone (equalizer)</value></data>
@@ -1376,8 +1374,8 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Summary_Title" xml:space="preserve"><value>Summary</value></data>
   <data name="Summary_Suffix" xml:space="preserve"><value>summary</value></data>
   <data name="Summary_NoPauses" xml:space="preserve"><value>No pauses were found in the voice, so there is nothing to shorten. "Cut silences" lets you change the sensitivity.</value></data>
-  <data name="Summary_Done" xml:space="preserve"><value>Summary saved as {0}. The original project was not changed.</value></data>
-  <data name="Tip_Summary" xml:space="preserve"><value>Make a new project without the pauses, with soft joins, saved next to this one. This project is not changed.</value></data>
+  <data name="Summary_Done" xml:space="preserve"><value>Summary saved as “{0}” in {1}. It is open in a new tab; the original project was not changed.</value></data>
+  <data name="Tip_Summary" xml:space="preserve"><value>Make a new project without the pauses, with soft joins, saved next to this one and opened in a new tab. This project is not changed.</value></data>
   <data name="Duck_Button" xml:space="preserve"><value>Music under voice</value></data>
   <data name="Duck_Check" xml:space="preserve"><value>Lower this track when there is a voice</value></data>
   <data name="Duck_Amount" xml:space="preserve"><value>How much</value></data>
@@ -1483,4 +1481,12 @@ What you corrected by hand is kept when you change.</value></data>
   <data name="Tip_BrushPicker" xml:space="preserve"><value>Choose the kind of brush.</value></data>
   <data name="Brush_PressureNote" xml:space="preserve"><value>With a tablet pen, how hard you press changes the stroke.</value></data>
   <data name="Doc_Smudge" xml:space="preserve"><value>Smudge</value></data>
+  <data name="Tools_Voice" xml:space="preserve"><value>Voice and sound</value></data>
+  <data name="Tools_Edit" xml:space="preserve"><value>Cut and edit</value></data>
+  <data name="Tools_Transitions" xml:space="preserve"><value>Transitions</value></data>
+  <data name="Tools_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Tools_Timeline" xml:space="preserve"><value>Markers and rows</value></data>
+  <data name="Tab_Opened" xml:space="preserve"><value>“{0}” opened in a new tab.</value></data>
+  <data name="Summary_Folder" xml:space="preserve"><value>The summary could not be saved in {0}. Choose another place.</value></data>
+  <data name="Tip_Notice" xml:space="preserve"><value>Click to close this notice.</value></data>
 </root>

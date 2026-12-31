@@ -619,3 +619,22 @@ Windows and Linux Mint. Use a real recording of your voice with pauses, and a so
 - [ ] Smudge over two colors; undo. With a selection, nothing changes outside it.
 - [ ] Shift+click draws a straight line. The eraser is as before.
 - [ ] With a tablet pen, if there is one: pressing harder changes the stroke (Windows and Mint).
+
+## Video layout, tabs and summary (D-071)
+
+Seen only in renders without a window, at 1366×697 and 1920×1009 (a maximized window on those screens), both themes and
+languages: `dotnet run -c Release --project tools/Pixelsaurr.Shots -- <folder> dark-es editor`.
+
+- [ ] Between the picture and the timeline there are only the playback controls and the next step. The picture is bigger
+      than before.
+- [ ] Every tool is in the left column and does what it did. On the small screen the column scrolls and Export stays.
+- [ ] "Microphone" and "Cut silences" open their settings under the button, and the column shows them.
+- [ ] Drag a transition from the column onto a cut.
+- [ ] Drag the splitter above the timeline both ways, and the one beside the column. Close and open: they stay.
+- [ ] Make the window as small as it goes: nothing is cut off at the right.
+- [ ] The open tab is obvious, in the dark and the light theme.
+- [ ] Open a file: a short notice says it opened in a new tab; a click closes it.
+- [ ] "Summary" on a saved project: no question; "… - summary" (or "… - resumen") appears beside it and the notice says
+      name and folder. Again: "summary 2". The original is unchanged.
+- [ ] "Summary" on a project never saved: no question; the file is in the folder of the video.
+- [ ] Record a take in a project never saved, make a summary, then save the original: both still play the take.

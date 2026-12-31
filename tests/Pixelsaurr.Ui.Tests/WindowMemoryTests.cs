@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Pixelsaurr.App.Services;
 using Pixelsaurr.App.Views;
 using Pixelsaurr.Core.Documents;
@@ -109,12 +110,12 @@ public class WindowMemoryTests : UiTest
         main.AddDocument(VideoDocument.CreateBlank("Trip", VideoSettings.Default, "Video 1", "Audio 1"));
         Settle();
         var view = Find<VideoEditorView>(window);
-        var library = CenterOf(Find<GridSplitter>(view.TopPanels), window);
+        var library = CenterOf(Find<GridSplitter>(view.Columns, s => s.GetVisualParent() == view.Columns), window);
         Drag(window, library, library + new Point(150, 0));
         var timeline = CenterOf(Find<GridSplitter>(view.Panels, s => s.ResizeDirection == GridResizeDirection.Rows), window);
         Drag(window, timeline, timeline - new Point(0, 80));
-        var (width, height) = (view.TopPanels.ColumnDefinitions[0].ActualWidth, view.Panels.RowDefinitions[2].ActualHeight);
-        Assert.Equal(398, width, 1.0);
+        var (width, height) = (view.Columns.ColumnDefinitions[0].ActualWidth, view.Panels.RowDefinitions[2].ActualHeight);
+        Assert.Equal(454, width, 1.0);
         main.Tabs.RemoveAt(main.Tabs.Count - 1);
         Close(window, services);
 
@@ -123,16 +124,16 @@ public class WindowMemoryTests : UiTest
         main.AddDocument(VideoDocument.CreateBlank("Another", VideoSettings.Default, "Video 1", "Audio 1"));
         Settle();
         view = Find<VideoEditorView>(window);
-        Assert.Equal(width, view.TopPanels.ColumnDefinitions[0].ActualWidth, 1.0);
+        Assert.Equal(width, view.Columns.ColumnDefinitions[0].ActualWidth, 1.0);
         Assert.Equal(height, view.Panels.RowDefinitions[2].ActualHeight, 1.5);
 
         window.Width = 860;
         Settle();
-        Assert.True(view.TopPanels.ColumnDefinitions[2].ActualWidth >= 320);
-        Assert.Equal(852, view.TopPanels.ColumnDefinitions.Sum(c => c.ActualWidth) - 8, 1.5);
+        Assert.True(view.TopPanels.ColumnDefinitions[0].ActualWidth >= 320);
+        Assert.Equal(852, view.Columns.ColumnDefinitions[0].ActualWidth + view.TopPanels.ColumnDefinitions.Sum(c => c.ActualWidth) - 4, 1.5);
         window.Width = 1500;
         Settle();
-        Assert.Equal(width, view.TopPanels.ColumnDefinitions[0].ActualWidth, 1.0);
+        Assert.Equal(width, view.Columns.ColumnDefinitions[0].ActualWidth, 1.0);
         main.Tabs.RemoveAt(main.Tabs.Count - 1);
         Close(window, services);
     });

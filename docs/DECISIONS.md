@@ -782,3 +782,21 @@ Queried on nuget.org on **2026-12-19** (`api.nuget.org/v3-flatcontainer/<package
   stroke of its own, since it moves paint. Grain and spray use a fixed seed: the same gesture gives the same picture.
 - The samples in the list are painted by the engine itself, so they cannot differ from it.
 - Tablet pressure comes from Avalonia's pen pointer; a mouse paints at full pressure, and ink then thins with speed.
+
+## D-071 — Video tools in the left column; open tabs announced; the summary does not ask
+
+- The toolbar between the viewer and the timeline took height, which is what a 16:9 screen lacks, while width was spare.
+  Its buttons are now in the left column, under the library, in five groups (voice and sound, cut and edit, transitions,
+  automatic, markers and rows), with icon and name. What was under "More" has its own button. The column is as tall as the
+  editor, so the timeline starts to its right; when the tools do not fit (1366×768) they scroll, with Export fixed below.
+  Discarded: a column only as tall as the viewer (the tools would get about 200 px at 768), icons without names, and menus.
+- The recording and "Cut silences" panels open under their buttons; the export message is drawn over the picture; the next
+  step is beside the playback controls (whole in its tooltip); timeline zoom is in the corner above the row headers.
+  Nothing but the playback controls is between viewer and timeline.
+- The timeline starts with less height (30 % instead of 40 %, minimum 200 instead of 300), so that the rows keep theirs and
+  the viewer gets what the bars used. The remembered share has a new name, because the old one counted the bars.
+- The open tab is filled with the accent color. Every new document tab is announced for 7 s at the right of the tab strip,
+  where it covers no control (at the bottom it hid the row volume, which the UI tests caught).
+- The summary is saved without asking: next to the project, or next to its video when it was never saved; numbered, never
+  over a file. It asks only if that folder cannot be written. Recordings of a project never saved are copied for the
+  summary, because saving the original later moves its own.

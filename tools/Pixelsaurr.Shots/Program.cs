@@ -5,6 +5,7 @@ using Avalonia.Input;
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> [dark-en | dark-es | light-en | light-es] [image] [photo to edit]
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> opacity     a layer at five opacities, measured
 //   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> dark-es layers     only the screens with several layers
+//   dotnet run -c Release --project tools/Pixelsaurr.Shots -- <output folder> dark-es editor     only the video editor, at two screen sizes
 // Each theme and language gets its own folder, plus a contact sheet per variant in <output folder>/sheets.
 // Needs ffmpeg in PATH (sample media) and never opens an audio device.
 using System.Diagnostics;
@@ -196,6 +197,47 @@ void Capture(AppTheme theme, string language, string folder)
 
     void Open(string path) => Wait(main.OpenPathAsync(path));
 
+    // The room a maximized window has on a 1366×768 and on a 1920×1080 screen, without title bar and taskbar.
+    void EditorScreens()
+    {
+        main.Guide.CloseCommand.Execute(null);
+        Open(photo);
+        Open(clip);
+        var video = (VideoDocumentViewModel)main.ActiveDocument!;
+        Wait(video.ImportAsync([music], addToTimeline: true));
+        video.SeekTo(Pixelsaurr.Core.Timeline.MediaTime.FromSeconds(3));
+        foreach (var (width, height) in new[] { (1366, 697), (1920, 1009) })
+        {
+            (window.Width, window.Height) = (width, height);
+            main.Notice = string.Empty;
+            video.SelectClip(video.Project.Tracks[0].Clips[0].Id, additive: false);
+            Settle(40);
+            Shot($"{width}-editor");
+            var tools = window.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.Name == "ToolsScroll" && v.IsEffectivelyVisible);
+            var viewer = window.GetVisualDescendants().OfType<Pixelsaurr.App.Controls.VideoViewer>().First(v => v.IsEffectivelyVisible);
+            var rows = window.GetVisualDescendants().OfType<TimelineCanvas>().First(v => v.IsEffectivelyVisible);
+            Console.WriteLine($"  {width}: viewer {viewer.Bounds.Width:0}×{viewer.Bounds.Height:0}, timeline {rows.Bounds.Width:0}×{rows.Bounds.Height:0}, tools {tools.Extent.Height:0} in {tools.Viewport.Height:0}");
+            tools.Offset = new Vector(0, tools.Extent.Height);
+            Shot($"{width}-tools-end");
+            tools.Offset = default;
+            video.IsMicrophoneOn = true;
+            Wait(video.MicrophoneReady);
+            Settle(30);
+            Shot($"{width}-microphone");
+            video.IsMicrophoneOn = false;
+            tools.Offset = default;
+            video.ShowsSilences = true;
+            Wait(video.EnvelopesReady);
+            Settle(30);
+            Shot($"{width}-silences");
+            video.ShowsSilences = false;
+            tools.Offset = default;
+            main.Notice = Localizer.Instance.Format("Summary_Done", "holiday - " + Localizer.Instance["Summary_Suffix"] + ".pixelsaurr", @"C:\Users\Mini\Videos\Holiday");
+            Shot($"{width}-notice");
+            main.Notice = string.Empty;
+        }
+    }
+
     void LayerScreens(RasterDocumentViewModel raster)
     {
         var title = new RasterLayer("Lake", new PixelBuffer(raster.Raster.Width, raster.Raster.Height));
@@ -252,6 +294,14 @@ void Capture(AppTheme theme, string language, string folder)
         raster.StraightenAngle = 0;
         raster.ToggleLockedCommand.Execute(raster.Rows[^1]);
         raster.Raster.Arrange(raster.Raster.Tree.Without([raster.Raster.Tree[^1].Item]), raster.Raster.Width, raster.Raster.Height);
+    }
+
+    if (args.Length > 2 && args[2] == "editor")
+    {
+        EditorScreens();
+        window.DataContext = null;
+        window.Hide();
+        return;
     }
 
     Shot("start-guide");
@@ -427,7 +477,6 @@ void Capture(AppTheme theme, string language, string folder)
     }
 
     OpenFlyout(WithFlyout(b => b.Flyout is Flyout), "record-options");
-    OpenFlyout(WithFlyout(b => b.Flyout is MenuFlyout && !b.Classes.Contains("rowmenu")), "timeline-more");
     OpenFlyout(WithFlyout(b => b.Classes.Contains("rowmenu")), "row-menu");
     var row = video.TrackHeaders.First(h => h.HasAudioControls);
     (row.IsMuted, row.IsSolo) = (true, true);

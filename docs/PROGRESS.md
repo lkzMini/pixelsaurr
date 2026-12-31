@@ -16,6 +16,8 @@
 
 **Eight features of 2026-12-31 (D-067 to D-070):** cut silences, summary, music under the voice, clip speed, clip color, markers and freeze frame, subtitles (whisper.cpp), eleven brushes. Built and tested without a window on Windows, one commit each on `testing`. Nobody has used them by hand. Not verified: speed of subtitles and brushes on the reference laptop, a tablet, and the Windows package on a clean computer (`vcomp140.dll` was added to `build.ps1`; the package is only made and tried by CI on a tag). On Linux only CI. Linux needs `libgomp1` (part of Mint). Exact next step: Mini tries the last two sections of `docs/TESTING.md`.
 
+**Video layout, tabs and summary (2026-12-31, D-071):** the video tools are in the left column, the open tab is filled with the accent color, new tabs are announced, and the summary is saved without asking. 1007 tests pass on Windows without warnings; screenshots without a window at 1366×697 and 1920×1009. Nobody has used it by hand; on Linux only CI. Exact next step: Mini tries "Video layout, tabs and summary" in `docs/TESTING.md`; no merge to `master` and no tag until then.
+
 ## Done
 
 ### Adjustments before phase 2 (requested by Mini)

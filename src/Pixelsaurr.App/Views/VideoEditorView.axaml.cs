@@ -16,9 +16,12 @@ public partial class VideoEditorView : UserControl
     public VideoEditorView()
     {
         InitializeComponent();
-        PanelMemory.Attach(this, TopPanels, (TopPanels.ColumnDefinitions[0], "video.library"), (TopPanels.ColumnDefinitions[4], "video.properties"));
-        PanelMemory.AttachShare(this, Panels, Panels.RowDefinitions[0], Panels.RowDefinitions[2], "video.timeline");
-        SizeChanged += (_, e) => Classes.Set("narrow", e.NewSize.Width < NarrowBelow);
+        PanelMemory.Attach(this, Columns, (Columns.ColumnDefinitions[0], "video.library"));
+        PanelMemory.Attach(this, TopPanels, (TopPanels.ColumnDefinitions[2], "video.properties"));
+        PanelMemory.AttachShare(this, Panels, Panels.RowDefinitions[0], Panels.RowDefinitions[2], "video.tracks");
+        LeftColumn.SizeChanged += (_, _) => LimitTools();
+        BringIntoViewWhenShown(RecordingPanel);
+        BringIntoViewWhenShown(SilencePanel);
         _timer.Tick += (_, _) => (DataContext as VideoDocumentViewModel)?.Tick();
         LibraryList.DoubleTapped += OnLibraryDoubleTapped;
         TrackHeaderArea.PointerWheelChanged += OnTrackHeaderWheel;
@@ -31,9 +34,6 @@ public partial class VideoEditorView : UserControl
             button.AddHandler(PointerReleasedEvent, OnTransitionReleased, RoutingStrategies.Tunnel);
         }
     }
-
-    /// <summary>Below this width the toolbar with every name would take two lines and hide the rows.</summary>
-    private const double NarrowBelow = 1150;
 
     private Point _transitionPress;
     private bool _draggingTransition;
@@ -71,6 +71,20 @@ public partial class VideoEditorView : UserControl
         Timeline.Drop(e.GetPosition(Timeline));
         // Released outside the button, so it does not also click.
     }
+
+    /// <summary>The tools take what they need and scroll when the library would be left without room.</summary>
+    private void LimitTools() => ToolsScroll.MaxHeight = Math.Max(0, LeftColumn.Bounds.Height - LeftColumn.RowDefinitions[0].MinHeight - ExportHeight);
+
+    private const double ExportHeight = 46;
+
+    /// <summary>A panel that opens under its button may be below what the tool column shows.</summary>
+    private static void BringIntoViewWhenShown(Control panel) => panel.PropertyChanged += (_, e) =>
+    {
+        if (e.Property == IsVisibleProperty && panel.IsVisible)
+        {
+            Dispatcher.UIThread.Post(panel.BringIntoView, DispatcherPriority.Background);
+        }
+    };
 
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
